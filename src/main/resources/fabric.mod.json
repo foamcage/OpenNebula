@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "nebula",
+  "version": "Universal",
+  "name": "Nebula Mixin stage diagnostic fixture",
+  "description": "Loader for NebulaClient.",
+  "icon": "assets/nebula/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "preLaunch": [
+      "zip.nebula.restoration.FabricMixinStageEntrypoint"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.4",
+    "minecraft": ">=1.21",
+    "java": ">=21"
+  },
+  "custom": {
+    "firmament:hide_from_modlist": true,
+    "restoration": {
+      "target": "2.5.10",
+      "candidate": true,
+      "verified_offline": false,
+      "diagnostic_fixture": true,
+      "product_native_load_implemented": false,
+      "client_initialization_complete": false
+    }
+  },
+  "accessWidener": "nebula-game-access.accesswidener"
+}
