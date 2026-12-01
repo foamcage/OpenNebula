@@ -87,7 +87,7 @@ public final class DuelSessionManager {
    }
 
    @Subscribe
-   private void onPre(MinecraftTickEvent.Pre pre) {
+   public final void onPre(MinecraftTickEvent.Pre pre) {
       while (true) {
          MinigameDuelController cancelled = this.getCancelled();
          Boolean boolVal = (Boolean)primaryEventQueue.poll();

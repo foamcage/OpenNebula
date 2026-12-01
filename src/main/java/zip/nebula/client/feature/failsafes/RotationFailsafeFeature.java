@@ -1,7 +1,6 @@
 package zip.nebula.client.feature.failsafes;
 
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.List;
 import java.util.Map;
@@ -49,7 +48,7 @@ import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 import zip.nebula.client.feature.failsafes.detector.FailsafeDetector;
 public final class RotationFailsafeFeature implements FailsafeDetector, FeatureBase {
    public static final RotationFailsafeFeature INSTANCE = new RotationFailsafeFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(RotationFailsafeFeature.class, "enabled", "getEnabled()Z", 0)};
    public static final String FAILSAFE_NAME = "Rotation";
    public static final SettingCategory SETTING_CATEGORY = ConfigManager.getOrCreateCategoryWithDefaults(
       FailsafesModule.INSTANCE.getConfigManager(), INSTANCE.getFailsafeName() + " Failsafe", null, 2, null
@@ -83,14 +82,8 @@ public final class RotationFailsafeFeature implements FailsafeDetector, FeatureB
       return (Boolean)enabledSetting.getValueDelegate(this, DELEGATED_PROPERTIES[0]);
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfb6110} ({@code Java_zip_nebula_client_lIIIlllIllIIIIlIIlIIIIllIIllllIlIIIIllIIlIIIllIllIIIIIIlllIIIIII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIIIlllIllIIIIlIIlIIIIllIIllllIlIIIIllIIlIIIllIllIIIIIIlllIIIIII}
-    * @jniSymbol {@code IIIlIlIIIIlIIlIlllIlIIlIIIIIIIlIllIlIlIlIIlIIllIlIIlllIlIIllllII}
-    */
-   public final native void evaluateRotationPacket(Rotation rotation, String str, Set set);
+   public final void evaluateRotationPacket(Rotation rotation, String str, Set set) {
+   }
 
 
    @Override
@@ -109,23 +102,7 @@ public final class RotationFailsafeFeature implements FailsafeDetector, FeatureB
 
 
 
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(RotationFailsafeFeature.class, "enabled", "getEnabled()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
-   }
-
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfb6110}
-    * JNI Export: {@code Java_zip_nebula_client_lIIIlllIllIIIIlIIlIIIIllIIllllIlIIIIllIIlIIIllIllIIIIIIlllIIIIII__00024obliqa}
-    * Original Class: {@code zip/nebula/client/lIIIlllIllIIIIlIIlIIIIllIIllllIlIIIIllIIlIIIllIllIIIIIIlllIIIIII}
-    */
-   private static native void $obliqa();
-
-   public static final Unit cancelActiveRotations() {
+public static final Unit cancelActiveRotations() {
       RotationController.INSTANCE.processTargetExtended();
       PathfindingEngine.INSTANCE.setPathfindingEngine(KotlinStdlib.durationZero());
       return Unit.INSTANCE;

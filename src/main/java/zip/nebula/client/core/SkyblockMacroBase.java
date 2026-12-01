@@ -57,6 +57,11 @@ public abstract class SkyblockMacroBase extends MacroBase {
       return this.recoverySubscribers;
    }
 
+   @Override
+   public List getBaseEventSubscribers() {
+      return this.recoverySubscribers;
+   }
+
    public static final Unit stopMacroOnError(SkyblockMacroBase skyblockMacroBase) {
       MacroLifecycleManager.INSTANCE.scheduleMacroTransition(skyblockMacroBase, MacroLifecycleManager.Mode.ERROR);
       return Unit.INSTANCE;
@@ -199,8 +204,6 @@ public abstract class SkyblockMacroBase extends MacroBase {
       super(str, moduleBase, str2, longVal, null);
    }
 
-   static {
-   }
 
    public boolean onDeath() {
       return true;
@@ -210,14 +213,14 @@ public abstract class SkyblockMacroBase extends MacroBase {
       public final SkyblockMacroBase this$0;
 
       @Subscribe
-      private void onPlayerDeathFailsafeEvent(PlayerDeathFailsafeEvent playerDeathFailsafeEvent) {
+      public final void onPlayerDeathFailsafeEvent(PlayerDeathFailsafeEvent playerDeathFailsafeEvent) {
          if (this.handleRecoveryEvent(playerDeathFailsafeEvent, this.this$0.onDeath(), "death")) {
             MacroBase.returnBackAndContinueWithDefaults(this.this$0, null, null, null, 7, null);
          }
       }
 
       @Subscribe
-      private void onWarpOutFailsafeEvent(WarpOutFailsafeEvent warpOutFailsafeEvent) {
+      public final void onWarpOutFailsafeEvent(WarpOutFailsafeEvent warpOutFailsafeEvent) {
          if (this.handleRecoveryEvent(warpOutFailsafeEvent, this.this$0.onWarp(), "warp")) {
             MacroBase.returnBackAndContinueWithDefaults(this.this$0, null, null, null, 7, null);
          }
@@ -240,12 +243,12 @@ public abstract class SkyblockMacroBase extends MacroBase {
       }
 
       @Subscribe
-      private void onBreakStarted(SchedulerBreakEvent.BreakStarted breakStarted) {
+      public final void onBreakStarted(SchedulerBreakEvent.BreakStarted breakStarted) {
          this.this$0.onSchedulerBreakStart();
       }
 
       @Subscribe
-      private void onBreakEnded(SchedulerBreakEvent.BreakEnded breakEnded) {
+      public final void onBreakEnded(SchedulerBreakEvent.BreakEnded breakEnded) {
          this.this$0.onSchedulerBreakEnd();
          if (SchedulerFeature.INSTANCE.getActionDuringBreak() != 0) {
             SkyblockMacroBase.continueAfterBreakWithDefaults(this.this$0, "scheduler break", SchedulerFeature.INSTANCE.getActionDuringBreak() == 1, null, 4, null);
@@ -253,7 +256,7 @@ public abstract class SkyblockMacroBase extends MacroBase {
       }
 
       @Subscribe
-      private void onFailsafeDisconnectEvent(FailsafeDisconnectEvent failsafeDisconnectEvent) {
+      public final void onFailsafeDisconnectEvent(FailsafeDisconnectEvent failsafeDisconnectEvent) {
          if (this.handleRecoveryEvent(failsafeDisconnectEvent, this.this$0.onDisconnect(), "disconnect")) {
             this.this$0.abortTravelSilently();
             SkyblockMacroBase.reconnectAndContinueWithDefaults(this.this$0, null, 1, null);

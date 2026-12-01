@@ -4,7 +4,6 @@ import zip.nebula.client.util.pathfinding.settings.WalkSettings;
 import androidx.compose.runtime.Composer;
 import androidx.compose.runtime.internal.ComposableLambdaKt;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.Collection;
 import java.util.Iterator;
@@ -106,7 +105,7 @@ public final class ShinyPigMacroFeature extends SkyblockMacroBase implements Fea
 
     public static final ShinyPigMacroFeature INSTANCE = new ShinyPigMacroFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(ShinyPigMacroFeature.class, "showHud", "getShowHud()Z", 0), new PropertyReference1Impl(ShinyPigMacroFeature.class, "buyOrbs", "getBuyOrbs()Z", 0), new PropertyReference1Impl(ShinyPigMacroFeature.class, "orbAmount", "getOrbAmount()I", 0) };
 
     public static final Role REQUIRED_ROLE = Role.Beta;
 
@@ -116,7 +115,7 @@ public final class ShinyPigMacroFeature extends SkyblockMacroBase implements Fea
 
     public static final AreaRequirement OVERLAY_HUD = AreaRequirement.COMPANION.ofIsland(SkyBlockProfileTracker.Stage.HUB);
 
-    public static final List EVENT_LISTENERS = CollectionsKt.plus(INSTANCE.getEventSubscribers(), ShinyOrbBuyer.INSTANCE);
+    public static final List EVENT_LISTENERS = CollectionsKt.plus(INSTANCE.getBaseEventSubscribers(), ShinyOrbBuyer.INSTANCE);
 
     public static final MacroStatsTracker.NamedEntry PIGS_CAUGHT_COUNTER = INSTANCE.getSessionStats().getText("Pigs Caught");
 
@@ -474,20 +473,14 @@ public final class ShinyPigMacroFeature extends SkyblockMacroBase implements Fea
 
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         IGNORED_PIG_IDS.clear();
         this.resetTransientState();
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfcd160} ({@code Java_zip_nebula_client_llIlIllIIllIlIlIIIIIIlIlIllIlIIllIIIIIlIIIIIIlIlIlllIIlIIlIIlIll__00024obliqa})
-     * Original Class: {@code zip/nebula/client/llIlIllIIllIlIlIIIIIIlIlIllIlIIllIIIIIlIIIIIIlIlIlllIIlIIlIIlIll}
-     * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
     @Override
-    public native void onDisable();
+    public void onDisable() {
+    }
 
 
 
@@ -615,7 +608,7 @@ public final class ShinyPigMacroFeature extends SkyblockMacroBase implements Fea
     }
 
     @Subscribe(priority = -25)
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         Pig pig2 = null;
         Object obj = null;
         this.enableMovementKeys();
@@ -770,15 +763,10 @@ public final class ShinyPigMacroFeature extends SkyblockMacroBase implements Fea
         }
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfcd160} ({@code Java_zip_nebula_client_llIlIllIIllIlIlIIIIIIlIlIllIlIIllIIIIIlIIIIIIlIlIlllIIlIIlIIlIll__00024obliqa})
-     * Original Class: {@code zip/nebula/client/llIlIllIIllIlIlIIIIIIlIlIllIlIIllIIIIIlIIIIIIlIlIlllIIlIIlIIlIll}
-     * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
     @Override
-    public native boolean onEnable();
+    public boolean onEnable() {
+       return false;
+    }
 
     @Override
     public NamedSettingOption getTargetLocation() {
@@ -836,7 +824,7 @@ public final class ShinyPigMacroFeature extends SkyblockMacroBase implements Fea
 
 
     @Subscribe
-    private void onRender3DEvent(Render3DEvent render3DEvent) {
+    public final void onRender3DEvent(Render3DEvent render3DEvent) {
         Pig pig = findNearestPigWithDefaults(this, null, 1, null);
         if (pig != null) {
             Pig pig2 = pig;
@@ -867,25 +855,12 @@ public final class ShinyPigMacroFeature extends SkyblockMacroBase implements Fea
     }
 
     static {
-        ObliqaBootstrapGuard.ensureBootstrapped();
-        $obliqa();
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(ShinyPigMacroFeature.class, "showHud", "getShowHud()Z", 0), new PropertyReference1Impl(ShinyPigMacroFeature.class, "buyOrbs", "getBuyOrbs()Z", 0), new PropertyReference1Impl(ShinyPigMacroFeature.class, "orbAmount", "getOrbAmount()I", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-        FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
         String[] strs = new String[] { "8", "16", "32", "64" };
         orbAmountDelegate = FeatureBase.selectorSettingWithDefaults(featureBase, 0, "Orb Amount", null, strs, ((kotlin.jvm.functions.Function0) ShinyPigMacroFeature::isHudHidden), null, 36, null);
     }
 
-    /**
-     * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * RVA: {@code 0xfcd160}
-     * JNI Export: {@code Java_zip_nebula_client_llIlIllIIllIlIlIIIIIIlIlIllIlIIllIIIIIlIIIIIIlIlIlllIIlIIlIIlIll__00024obliqa}
-     * Original Class: {@code zip/nebula/client/llIlIllIIllIlIlIIIIIIlIlIllIlIIllIIIIIlIIIIIIlIlIlllIIlIIlIIlIll}
-     */
-    private static native void $obliqa();
-
-    private boolean isClaimingOrbReady() {
+private boolean isClaimingOrbReady() {
         if (currentPhase == ShinyPigMacroFeature.PigMacroPhase.CLAIMING_SHINY_ORB) {
             if (!CooldownTimer.hasElapsedWithDefaults(CLAIM_TIMEOUT_COOLDOWN, false, 1, null)) {
                 return false;
@@ -1122,7 +1097,7 @@ public final class ShinyPigMacroFeature extends SkyblockMacroBase implements Fea
     }
 
     @Subscribe
-    private void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         String str = StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString();
         if (Objects.equals(str, "Oink! Bring the pig back to the Shiny Orb!")) {
             PathfindingEngine.INSTANCE.updatePathfindingEngineNow();

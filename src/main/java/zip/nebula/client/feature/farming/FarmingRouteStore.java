@@ -1,7 +1,6 @@
 package zip.nebula.client.feature.farming;
 
 import androidx.compose.runtime.internal.StabilityInferred;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
@@ -155,14 +154,8 @@ public final class FarmingRouteStore {
       return farmingRouteStore;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfcb330} ({@code Java_zip_nebula_client_llIlIIIlIllIIIllllIIIlIIIIllIIllIIIlllIlIllIlIIllIIlIIIIIlIIlIIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/llIlIIIlIllIIIllllIIIlIIIIllIIllIIIlllIlIllIlIIllIIlIIIIIlIIlIIl}
-    * @jniSymbol {@code lIIllIlIlllllllIIIIIllIIllIlIIlIIIIlllIllllllIIIlIIIlIIlIIlIIIlI}
-    */
-   private final native void executeNativeLabel(String str, byte byteVal, byte[] byteVals);
+   private final void executeNativeLabel(String str, byte byteVal, byte[] byteVals) {
+   }
 
    public final boolean isReady() {
       return Objects.equals(label, SkyBlockProfileTracker.INSTANCE.getEXTENDED_TEXT());
@@ -264,7 +257,7 @@ public final class FarmingRouteStore {
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.GARDEN
          && receive.getMessage().getString().startsWith("Your spawn location has been set!")) {
          LocalPlayer player = MinecraftAccessor.getPlayer();
@@ -528,14 +521,8 @@ public final class FarmingRouteStore {
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfcb330} ({@code Java_zip_nebula_client_llIlIIIlIllIIIllllIIIlIIIIllIIllIIIlllIlIllIlIIllIIlIIIIIlIIlIIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/llIlIIIlIllIIIllllIIIlIIIIllIIllIIIlllIlIllIlIIllIIlIIIIIlIIlIIl}
-    * @jniSymbol {@code lIIlIllIlllIlIIIIlIIIlIIllIlIllIlllIIllllIlIIIlllIlIlIlIlIllIllI}
-    */
-   private final native void executeNativeLabel(String str);
+   private final void executeNativeLabel(String str) {
+   }
 
    public static final String transformLabel(String str, int idx) {
       return idx == 1 ? str : str + "-" + idx;
@@ -638,7 +625,7 @@ public final class FarmingRouteStore {
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if ((FarmingMacroFeature.INSTANCE.getRenderFarmingNodes() || FarmEditorFeature.INSTANCE.isUiState())
          && SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.GARDEN
          && !SkyBlockProfileTracker.INSTANCE.isProfileReady()
@@ -686,12 +673,7 @@ public final class FarmingRouteStore {
       }
    }
 
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-   }
-
-   public static final FarmSetup resolveFarmSetupForCount(int idx, FarmingNode farmingNode, FarmSetup farmSetup) {
+public static final FarmSetup resolveFarmSetupForCount(int idx, FarmingNode farmingNode, FarmSetup farmSetup) {
       INSTANCE.applyItems(FarmRouteValidator.INSTANCE.resolveItemsForFarmSetupAlt(farmSetup, idx, farmingNode));
       List list = CollectionsKt.toMutableList(farmSetup.getNodes());
       Object obj = null;
@@ -700,16 +682,7 @@ public final class FarmingRouteStore {
       return FarmSetup.copyWithDefaults(farmSetup, (String)item, (SkyblockCropType)obj, list, null, false, 27, null);
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfcb330}
-    * JNI Export: {@code Java_zip_nebula_client_llIlIIIlIllIIIllllIIIlIIIIllIIllIIIlllIlIllIlIIllIIlIIIIIlIIlIIl__00024obliqa}
-    * Original Class: {@code zip/nebula/client/llIlIIIlIllIIIllllIIIlIIIIllIIllIIIlllIlIllIlIIllIIlIIIIIlIIlIIl}
-    */
-   private static native void $obliqa();
-
-   private static final void processRenderDEvent(Render3DEvent render3DEvent, FarmingPosition farmingPosition, Color color) {
+private static final void processRenderDEvent(Render3DEvent render3DEvent, FarmingPosition farmingPosition, Color color) {
       WorldRender3D.handleWorldRender(
          WorldRender3D.INSTANCE, render3DEvent, new AABB(farmingPosition.getBlockPos()), ColorUtil.withAlpha(color, 70), color, 0.0, false, false, 8, null
       );
@@ -719,14 +692,8 @@ public final class FarmingRouteStore {
       return TINT_COLOR_EXTRA;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfcb330} ({@code Java_zip_nebula_client_llIlIIIlIllIIIllllIIIlIIIIllIIllIIIlllIlIllIlIIllIIlIIIIIlIIlIIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/llIlIIIlIllIIIllllIIIlIIIIllIIllIIIlllIlIllIlIIllIIlIIIIIlIIlIIl}
-    * @jniSymbol {@code IIIIIllllIIIIlllIlIlIIlIIIIIllllllIIIllIlllllIIIIIIIlIIlIlIIlIll}
-    */
-   private final native void runNativeAction();
+   private final void runNativeAction() {
+   }
 
    private void applyTimestamp(long longVal) {
       timeMark = KotlinStdlib.valueTimeMarkBox(KotlinReflectBridge.TimeSource$Monotonic$ValueTimeMark_plus_LRDsOJo(KotlinStdlib.monotonicMarkNow(), longVal));
@@ -855,7 +822,7 @@ public final class FarmingRouteStore {
    }
 
    @Subscribe
-   private void onPre(MinecraftTickEvent.Pre pre) {
+   public final void onPre(MinecraftTickEvent.Pre pre) {
       if (((timeMark != null) && (timeMark.hasPassedNow())) && !ENABLED) {
          this.runNativeAction();
       }
@@ -990,14 +957,8 @@ public final class FarmingRouteStore {
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfcb330} ({@code Java_zip_nebula_client_llIlIIIlIllIIIllllIIIlIIIIllIIllIIIlllIlIllIlIIllIIlIIIIIlIIlIIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/llIlIIIlIllIIIllllIIIlIIIIllIIllIIIlllIlIllIlIIllIIlIIIIIlIIlIIl}
-    * @jniSymbol {@code IlIlllIIlIIIlIIllllIllllIllIIIIIlllIIIIlIllIIIIllIlIIIlIlIllIlII}
-    */
-   private final native void executeNativeCode(byte byteVal, byte[] byteVals);
+   private final void executeNativeCode(byte byteVal, byte[] byteVals) {
+   }
 
    @Serializable
    public static final class FarmingSetupsData {

@@ -79,7 +79,11 @@ import zip.nebula.client.feature.dungeonutils.room.DungeonBossPhaseTracker;
 import zip.nebula.client.feature.dungeonutils.room.DungeonPlayer;
 public final class SpiritLeapFeature implements FeatureBase {
    public static final SpiritLeapFeature INSTANCE = new SpiritLeapFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(SpiritLeapFeature.class, "timeout", "getTimeout()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(SpiritLeapFeature.class, "announceLeap", "getAnnounceLeap()Z", 0),
+         new PropertyReference1Impl(SpiritLeapFeature.class, "leapMessage", "getLeapMessage()Ljava/lang/String;", 0)
+      };
    public static final SettingCategory spiritLeapCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonUtilsModule.INSTANCE.getConfigManager(), "Spirit Leap", null, 2, null);
    public static final SliderSetting timeoutSetting = FeatureBase.numberSettingWithDefaults(
       INSTANCE, 1000, "Leap Timeout", null, 250, 5000, 0, null, null, null, 484, null
@@ -355,7 +359,7 @@ public final class SpiritLeapFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onEnd(ClientTickEvent.End end) {
+   public final void onEnd(ClientTickEvent.End end) {
       this.updateEntry();
    }
 
@@ -380,7 +384,7 @@ public final class SpiritLeapFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onContainerClickEvent(ContainerClickEvent containerClickEvent) {
+   public final void onContainerClickEvent(ContainerClickEvent containerClickEvent) {
       if (!active && this.isEntry()) {
          ChestMenu secondaryActive2 = this.getSecondaryActive();
          if ((secondaryActive2 != null) && (secondaryActive2.containerId == containerClickEvent.getContainerId())) {
@@ -390,7 +394,7 @@ public final class SpiritLeapFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onInventoryClosed(InventoryEvent.InventoryClosed inventoryClosed) {
+   public final void onInventoryClosed(InventoryEvent.InventoryClosed inventoryClosed) {
       boolean flag;
       label38: {
          if (secondaryEntry != null) {
@@ -448,7 +452,7 @@ public final class SpiritLeapFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onScreenOpenEvent(ScreenOpenEvent screenOpenEvent) {
+   public final void onScreenOpenEvent(ScreenOpenEvent screenOpenEvent) {
       secondaryEntry = null;
       pair = null;
    }
@@ -502,18 +506,12 @@ public final class SpiritLeapFeature implements FeatureBase {
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(SpiritLeapFeature.class, "timeout", "getTimeout()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(SpiritLeapFeature.class, "announceLeap", "getAnnounceLeap()Z", 0),
-         new PropertyReference1Impl(SpiritLeapFeature.class, "leapMessage", "getLeapMessage()Ljava/lang/String;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      String[] strs = new String[]{"INFINITE_SPIRIT_LEAP", "SPIRIT_LEAP"};
+String[] strs = new String[]{"INFINITE_SPIRIT_LEAP", "SPIRIT_LEAP"};
       items = CollectionsKt.listOf(strs);
    }
 
    @Subscribe
-   private void onInventoryUpdated(InventoryEvent.InventoryUpdated inventoryUpdated) {
+   public final void onInventoryUpdated(InventoryEvent.InventoryUpdated inventoryUpdated) {
       if (this.shouldSpiritLeap(inventoryUpdated.getInventory().getText())) {
          Iterable entries = inventoryUpdated.getInventory().getLookupMap().entrySet();
          Collection list = new ArrayList();
@@ -605,7 +603,7 @@ public final class SpiritLeapFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       String str;
       String text;
       label66: {
@@ -776,7 +774,7 @@ public final class SpiritLeapFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onPost(PacketProcessEvent.Post post) {
+   public final void onPost(PacketProcessEvent.Post post) {
       if (pair != null) {
          Pair pair2 = pair;
          int idx = ((Number)pair2.component1()).intValue();
@@ -797,7 +795,7 @@ public final class SpiritLeapFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       entry = null;
       secondaryEntry = null;
       pair = null;

@@ -124,7 +124,7 @@ public final class CommandKeybindManager {
    }
 
    @Subscribe
-   private void onRawKeyEvent(RawKeyEvent rawKeyEvent) {
+   public final void onRawKeyEvent(RawKeyEvent rawKeyEvent) {
       if (!MacroLifecycleManager.INSTANCE.hasState()) {
          boolean flag = rawKeyEvent.getAction() == 1;
          boolean matched = rawKeyEvent.getAction() == 0;

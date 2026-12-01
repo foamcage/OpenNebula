@@ -55,7 +55,10 @@ import zip.nebula.client.skyblock.scoreboard.SkyBlockProfileTracker;
 import zip.nebula.client.util.kotlin.CoroutineUtils;
 public final class KuudraLegoSoundFeature implements FeatureBase {
    public static final KuudraLegoSoundFeature INSTANCE = new KuudraLegoSoundFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(KuudraLegoSoundFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(KuudraLegoSoundFeature.class, "soundVolume", "getSoundVolume()Ljava/lang/Number;", 0)
+      };
    public static final SettingCategory kuudraLegoSoundCategory = ConfigManager.getOrCreateCategoryWithDefaults(KuudraUtilsModule.INSTANCE.getConfigManager(), "Kuudra Lego Sound", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Kuudra Lego Building Sound", null, null, null, 28, null
@@ -88,16 +91,8 @@ public final class KuudraLegoSoundFeature implements FeatureBase {
 
 
 
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(KuudraLegoSoundFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(KuudraLegoSoundFeature.class, "soundVolume", "getSoundVolume()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-   }
-
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (this.getEnabled() && SkyBlockProfileTracker.INSTANCE.isSecondaryActive() && SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.KUUDRAS_HOLLOW) {
          String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
          if (Objects.equals(str, "[NPC] Elle: Phew! The Ballista is finally ready! It should be strong enough to tank Kuudra's blows now!")) {

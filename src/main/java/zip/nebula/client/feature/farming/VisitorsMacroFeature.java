@@ -3,7 +3,6 @@ package zip.nebula.client.feature.farming;
 import androidx.compose.runtime.Composer;
 import androidx.compose.runtime.internal.ComposableLambdaKt;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.List;
 import kotlin.Unit;
@@ -52,7 +51,20 @@ import zip.nebula.client.util.rotation.core.RotationController;
 import zip.nebula.client.feature.farming.visitor.VisitorsHudView;
 public final class VisitorsMacroFeature extends SkyblockMacroBase implements FeatureBase {
    public static final VisitorsMacroFeature INSTANCE = new VisitorsMacroFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(VisitorsMacroFeature.class, "sellItemsFirst", "getSellItemsFirst()Z", 0),
+         new PropertyReference1Impl(VisitorsMacroFeature.class, "sellInventory", "getSellInventory()Z", 0),
+         new PropertyReference1Impl(VisitorsMacroFeature.class, "sellSacks", "getSellSacks()Z", 0),
+         new PropertyReference1Impl(VisitorsMacroFeature.class, "showHud", "getShowHud()Z", 0),
+         new PropertyReference1Impl(VisitorsMacroFeature.class, "maxPaymentPerVisitor", "getMaxPaymentPerVisitor()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(VisitorsMacroFeature.class, "uncommonVisitorsOption", "getUncommonVisitorsOption()I", 0),
+         new PropertyReference1Impl(VisitorsMacroFeature.class, "rareVisitorsOption", "getRareVisitorsOption()I", 0),
+         new PropertyReference1Impl(VisitorsMacroFeature.class, "legendaryVisitorsOption", "getLegendaryVisitorsOption()I", 0),
+         new PropertyReference1Impl(VisitorsMacroFeature.class, "mythicVisitorsOption", "getMythicVisitorsOption()I", 0),
+         new PropertyReference1Impl(VisitorsMacroFeature.class, "specialVisitorsOption", "getSpecialVisitorsOption()I", 0),
+         new PropertyReference1Impl(VisitorsMacroFeature.class, "ignoredVisitors", "getIgnoredVisitors()Ljava/util/List;", 0),
+         new PropertyReference1Impl(VisitorsMacroFeature.class, "refusedVisitors", "getRefusedVisitors()Ljava/util/List;", 0)
+      };
    public static final SettingCategory mainCategory = ConfigManager.getOrCreateCategoryWithDefaults(INSTANCE.getParentModule().getConfigManager(), INSTANCE.getMacroName(), null, 2, null);
    public static final KeybindSetting toggleVisitorsMacroSetting = FeatureBase.keybindSettingWithDefaults(
       INSTANCE, InputController.INSTANCE.getKeyFromCode(-1), "Toggle Visitors Macro", null, ((kotlin.jvm.functions.Function1) boolVal -> VisitorsMacroFeature.onEnabled(((java.lang.Boolean) boolVal).booleanValue())), null, null, 52, null
@@ -167,7 +179,7 @@ public final class VisitorsMacroFeature extends SkyblockMacroBase implements Fea
 
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (!VisitorServiceTask.INSTANCE.isRunning()) {
          VisitorServiceTask.INSTANCE
             .executeNativeUnit(
@@ -181,15 +193,9 @@ public final class VisitorsMacroFeature extends SkyblockMacroBase implements Fea
    }
 
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf85f00} ({@code Java_zip_nebula_client_IIIIlIlIlIllIlllllIlllllIIllllllIIlllIIlllIlIllIllIIIllIIlIllIll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIIIlIlIlIllIlllllIlllllIIllllllIIlllIIlllIlIllIllIIIllIIlIllIll}
-    * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
    @Override
-   public native void onDisable();
+   public void onDisable() {
+   }
 
 
 
@@ -212,15 +218,10 @@ public final class VisitorsMacroFeature extends SkyblockMacroBase implements Fea
       return toggleVisitorsMacroSetting;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf85f00} ({@code Java_zip_nebula_client_IIIIlIlIlIllIlllllIlllllIIllllllIIlllIIlllIlIllIllIIIllIIlIllIll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIIIlIlIlIllIlllllIlllllIIllllllIIlllIIlllIlIllIllIIIllIIlIllIll}
-    * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
    @Override
-   public native boolean onEnable();
+   public boolean onEnable() {
+      return false;
+   }
 
    public static final boolean isReady() {
       return INSTANCE.getShowHud();
@@ -262,24 +263,7 @@ public final class VisitorsMacroFeature extends SkyblockMacroBase implements Fea
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(VisitorsMacroFeature.class, "sellItemsFirst", "getSellItemsFirst()Z", 0),
-         new PropertyReference1Impl(VisitorsMacroFeature.class, "sellInventory", "getSellInventory()Z", 0),
-         new PropertyReference1Impl(VisitorsMacroFeature.class, "sellSacks", "getSellSacks()Z", 0),
-         new PropertyReference1Impl(VisitorsMacroFeature.class, "showHud", "getShowHud()Z", 0),
-         new PropertyReference1Impl(VisitorsMacroFeature.class, "maxPaymentPerVisitor", "getMaxPaymentPerVisitor()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(VisitorsMacroFeature.class, "uncommonVisitorsOption", "getUncommonVisitorsOption()I", 0),
-         new PropertyReference1Impl(VisitorsMacroFeature.class, "rareVisitorsOption", "getRareVisitorsOption()I", 0),
-         new PropertyReference1Impl(VisitorsMacroFeature.class, "legendaryVisitorsOption", "getLegendaryVisitorsOption()I", 0),
-         new PropertyReference1Impl(VisitorsMacroFeature.class, "mythicVisitorsOption", "getMythicVisitorsOption()I", 0),
-         new PropertyReference1Impl(VisitorsMacroFeature.class, "specialVisitorsOption", "getSpecialVisitorsOption()I", 0),
-         new PropertyReference1Impl(VisitorsMacroFeature.class, "ignoredVisitors", "getIgnoredVisitors()Ljava/util/List;", 0),
-         new PropertyReference1Impl(VisitorsMacroFeature.class, "refusedVisitors", "getRefusedVisitors()Ljava/util/List;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       MacroTravelSettings.Mode[] modes = new MacroTravelSettings.Mode[]{MacroTravelSettings.Mode.WALK, MacroTravelSettings.Mode.FLY};
       macroTravel = new MacroTravelSettings(featureBase, SetsKt.setOf(modes), SetsKt.emptySet());
       FeatureBase featureBase2 = INSTANCE;
@@ -302,16 +286,7 @@ public final class VisitorsMacroFeature extends SkyblockMacroBase implements Fea
       ignoredVisitorsDelegate = FeatureBase.listSettingWithDefaults(featureBase2, CollectionsKt.listOf(strs6), "Ignored Visitors", null, 0, 0, null, null, 124, null);
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xf85f00}
-    * JNI Export: {@code Java_zip_nebula_client_IIIIlIlIlIllIlllllIlllllIIllllllIIlllIIlllIlIllIllIIIllIIlIllIll__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IIIIlIlIlIllIlllllIlllllIIllllllIIlllIIlllIlIllIllIIIllIIlIllIll}
-    */
-   private static native void $obliqa();
-
-   @Override
+@Override
    public MacroTravelSettings getTravelConfig() {
       return macroTravel;
    }

@@ -23,7 +23,7 @@ public final class CropFeverTracker {
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
       if (Objects.equals(str, "WOAH! You caught a case of the CROP FEVER for 60 seconds!")) {
          context.reset();

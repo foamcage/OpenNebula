@@ -74,7 +74,7 @@ public final class LastBreathHelperFeature implements FeatureBase {
 
     public static final LastBreathHelperFeature INSTANCE = new LastBreathHelperFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(LastBreathHelperFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(LastBreathHelperFeature.class, "semiAuto", "getSemiAuto()Z", 0), new PropertyReference1Impl(LastBreathHelperFeature.class, "readySound", "getReadySound()Z", 0), new PropertyReference1Impl(LastBreathHelperFeature.class, "progressSound", "getProgressSound()Z", 0), new PropertyReference1Impl(LastBreathHelperFeature.class, "generalTicks", "getGeneralTicks()Ljava/lang/Number;", 0) };
 
     public static final SettingCategory lastBreathHelperCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonUtilsModule.INSTANCE.getConfigManager(), "Last Breath Helper", null, 2, null);
 
@@ -109,7 +109,7 @@ public final class LastBreathHelperFeature implements FeatureBase {
     public static final Map secondaryEntries;
 
     @Subscribe(priority = -100)
-    private void onPost(PacketProcessEvent.Post post) {
+    public final void onPost(PacketProcessEvent.Post post) {
         label65: {
             Packet packet = post.getPacket();
             switch ((Object) (packet)) {
@@ -248,7 +248,7 @@ public final class LastBreathHelperFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         long val = altTimestamp;
         altTimestamp = val + 1L;
         if (!this.shouldBreathReady()) {
@@ -338,9 +338,7 @@ public final class LastBreathHelperFeature implements FeatureBase {
 
 
     static {
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(LastBreathHelperFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(LastBreathHelperFeature.class, "semiAuto", "getSemiAuto()Z", 0), new PropertyReference1Impl(LastBreathHelperFeature.class, "readySound", "getReadySound()Z", 0), new PropertyReference1Impl(LastBreathHelperFeature.class, "progressSound", "getProgressSound()Z", 0), new PropertyReference1Impl(LastBreathHelperFeature.class, "generalTicks", "getGeneralTicks()Ljava/lang/Number;", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-        Iterable intRange = new IntRange(1, 4);
+Iterable intRange = new IntRange(1, 4);
         Collection list = new ArrayList(CollectionsKt.collectionSizeOrDefault(intRange, 10));
         Iterator it = intRange.iterator();
         while (it.hasNext()) {
@@ -460,7 +458,7 @@ public final class LastBreathHelperFeature implements FeatureBase {
     }
 
     @Subscribe(priority = Integer.MIN_VALUE)
-    private void onSend(PacketEvent.Send send) {
+    public final void onSend(PacketEvent.Send send) {
         Object obj = null;
         if (!send.isCancelled()) {
             Packet packet = send.getPacket();
@@ -497,7 +495,7 @@ public final class LastBreathHelperFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         this.updateEntry("world changed");
         secondaryActive = false;
         altTimestamp = 0L;

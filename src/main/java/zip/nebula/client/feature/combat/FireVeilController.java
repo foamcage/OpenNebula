@@ -1,6 +1,5 @@
 package zip.nebula.client.feature.combat;
 
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.Iterator;
 import java.util.List;
@@ -144,22 +143,16 @@ public final class FireVeilController extends SubTaskBase {
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf883e0} ({@code Java_zip_nebula_client_IIIlIIlIIIlIIllIlIllIIlIIIIlllIIlIlIlIllIIllIIlIlIIlIIIIIIIIllll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIIlIIlIIIlIIllIlIllIIlIIIIlllIIlIlIlIllIIllIIlIlIIlIIIIIIIIllll}
-    * @jniSymbol {@code IllIlIlIllllIIllllllIIllIIIIIlIIIlIlIIlIlllllllllllIIlIIIlIlIlII}
-    */
    @Override
-   public native void startTask(Object obj, Object obj2);
+   public void startTask(Object obj, Object obj2) {
+   }
 
    public static final void updateFireVeil() {
       INSTANCE.updateEntry();
    }
 
    @Subscribe
-   private void onPre(PacketProcessEvent.Pre pre) {
+   public final void onPre(PacketProcessEvent.Pre pre) {
       if (fB != null) {
          LivingEntity targetEntity = fB.getTargetEntity();
          if (targetEntity != null) {
@@ -288,7 +281,7 @@ public final class FireVeilController extends SubTaskBase {
    }
 
    @Subscribe
-   private void onPost(PacketProcessEvent.Post post) {
+   public final void onPost(PacketProcessEvent.Post post) {
       boolean flag = false;
       boolean matched = false;
       boolean matched2 = false;
@@ -354,7 +347,7 @@ public final class FireVeilController extends SubTaskBase {
    }
 
    @Subscribe
-   private void onPreAlt(PacketProcessEvent.Pre pre) {
+   public final void onPreAlt(PacketProcessEvent.Pre pre) {
       if (pre.getPacket() instanceof ClientboundPlayerPositionPacket && active && this.isRunning()) {
          NebulaChatLogger.logText("Tp with aotv");
          PathfindingEngine.INSTANCE.updatePathfindingEngineNow();
@@ -363,7 +356,7 @@ public final class FireVeilController extends SubTaskBase {
    }
 
    @Subscribe
-   private void onPreExtra(HandleKeybindsEvent.Pre pre) {
+   public final void onPreExtra(HandleKeybindsEvent.Pre pre) {
       if (this.isRunning() && !ActionLockRegistry.INSTANCE.isAnyLockActive()) {
          if (!entry.getWeapon().tickEngagement(fB, entry)) {
             if (!entry.isUseAotvAbility() || entry.getWeapon().isEngagementActive() || !this.shouldFB()) {
@@ -432,7 +425,7 @@ public final class FireVeilController extends SubTaskBase {
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (this.isRunning()) {
          if (entry != null) {
             CombatStrategy weapon = entry.getWeapon();
@@ -487,9 +480,6 @@ public final class FireVeilController extends SubTaskBase {
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-
       INSTANCE = new FireVeilController();
       count = Integer.MAX_VALUE;
       cooldownTimer = new CooldownTimer(
@@ -503,16 +493,7 @@ public final class FireVeilController extends SubTaskBase {
       task = ((Runnable) FireVeilController::updateFireVeil);
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xf883e0}
-    * JNI Export: {@code Java_zip_nebula_client_IIIlIIlIIIlIIllIlIllIIlIIIIlllIIlIlIlIllIIllIIlIlIIlIIIIIIIIllll__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IIIlIIlIIIlIIllIlIllIIlIIIIlllIIlIlIlIllIIllIIlIlIIlIIIIIIIIllll}
-    */
-   private static native void $obliqa();
-
-   public static RotationHandle invokeWithDefaults(FireVeilController fireVeilController, RotationTarget rotationTarget, AimSettings aimSettings, boolean flag, int idx, Object obj) {
+public static RotationHandle invokeWithDefaults(FireVeilController fireVeilController, RotationTarget rotationTarget, AimSettings aimSettings, boolean flag, int idx, Object obj) {
       if ((idx & 4) != 0) {
          flag = false;
       }
@@ -577,17 +558,11 @@ public final class FireVeilController extends SubTaskBase {
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf883e0} ({@code Java_zip_nebula_client_IIIlIIlIIIlIIllIlIllIIlIIIIlllIIlIlIlIllIIllIIlIlIIlIIIIIIIIllll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIIlIIlIIIlIIllIlIllIIlIIIIlllIIlIlIlIllIIllIIlIlIIlIIIIIIIIllll}
-    * @jniSymbol {@code lllIlIlIIIIIllIllllIIIIIIlIllIlllIlIllIIlIlIllIllIlIlIllIlllIIlI}
-    */
-   public native void executeFireVeilCycle(CombatTarget combatTarget, FireVeilController.CombatSettings combatSettings);
+   public void executeFireVeilCycle(CombatTarget combatTarget, FireVeilController.CombatSettings combatSettings) {
+   }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (this.isRunning()) {
          String text = receive.getMessage().getString();
          if (!text.contains(":")
@@ -617,7 +592,7 @@ public final class FireVeilController extends SubTaskBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (count < Integer.MAX_VALUE) {
          int idx = count++;
       }

@@ -6,7 +6,6 @@ import androidx.compose.runtime.internal.ComposableLambdaKt;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -132,7 +131,14 @@ import zip.nebula.client.feature.rift.navigation.RiftZone;
 import zip.nebula.client.feature.rift.snake.TimiteHudOverlay;
 public final class TimiteMacroFeature extends SkyblockMacroBase implements FeatureBase {
    public static final TimiteMacroFeature INSTANCE = new TimiteMacroFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(TimiteMacroFeature.class, "mode", "getMode()I", 0),
+         new PropertyReference1Impl(TimiteMacroFeature.class, "agingType", "getAgingType()I", 0),
+         new PropertyReference1Impl(TimiteMacroFeature.class, "maxChainSize", "getMaxChainSize()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(TimiteMacroFeature.class, "renderAgingChain", "getRenderAgingChain()Z", 0),
+         new PropertyReference1Impl(TimiteMacroFeature.class, "rotationDurationMultiplier", "getRotationDurationMultiplier()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(TimiteMacroFeature.class, "showHud", "getShowHud()Z", 0)
+      };
    public static final SettingCategory mainCategory = ConfigManager.getOrCreateCategoryWithDefaults(INSTANCE.getParentModule().getConfigManager(), INSTANCE.getMacroName(), null, 2, null);
    public static final KeybindSetting toggleTimiteMacroSetting = FeatureBase.keybindSettingWithDefaults(
       INSTANCE, InputController.INSTANCE.getKeyFromCode(-1), "Toggle Timite Macro", null, ((kotlin.jvm.functions.Function1) boolVal -> TimiteMacroFeature.handleTimiteMacro(((java.lang.Boolean) boolVal).booleanValue())), null, null, 52, null
@@ -316,7 +322,7 @@ public final class TimiteMacroFeature extends SkyblockMacroBase implements Featu
    }
 
    @Subscribe
-   private void onChanged(BlockUpdateEvent.Changed changed) {
+   public final void onChanged(BlockUpdateEvent.Changed changed) {
       if (Objects.equals(changed.getPos(), activeTargetPos) && macroState == TimiteMacroFeature.MacroState.RecolorTarget) {
          InputController.INSTANCE.releaseKey(MinecraftAccessor.getInstance().options.keyUse);
          Block block = changed.getNewState().getBlock();
@@ -492,15 +498,9 @@ public final class TimiteMacroFeature extends SkyblockMacroBase implements Featu
    }
 
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf9e180} ({@code Java_zip_nebula_client_IlIllIllIllIlIlIIlIllllIIlllIIIIlllllIIIlIlllIIlIlIlIIIllIlllIlI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlIllIllIllIlIlIIlIllllIIlllIIIIlllllIIIlIlllIIlIlIlIIIllIlllIlI}
-    * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
    @Override
-   public native void onDisable();
+   public void onDisable() {
+   }
 
    private boolean canVein(TimiteMacroFeature.Vein vein2) {
       VeinContestTracker.VeinClaim veinClaim = VeinContestTracker.findEarliestClaimOnBlocksDefault(VeinContestTracker.INSTANCE, vein2.getBlocks(), null, 2, null);
@@ -586,7 +586,7 @@ public final class TimiteMacroFeature extends SkyblockMacroBase implements Featu
    }
 
    @Subscribe
-   private void onAutoItemUseEvent(AutoItemUseEvent autoItemUseEvent) {
+   public final void onAutoItemUseEvent(AutoItemUseEvent autoItemUseEvent) {
       if (autoItemUseEvent.getSource() == AutoItemUseEvent.Source.AUTO_TUBA) {
          if (macroState == TimiteMacroFeature.MacroState.RecolorTarget
             || macroState == TimiteMacroFeature.MacroState.MineTarget
@@ -607,7 +607,7 @@ public final class TimiteMacroFeature extends SkyblockMacroBase implements Featu
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       Iterable iterable = PRIMARY_ITEMS;
 
       for (Object item : iterable) {
@@ -716,15 +716,10 @@ public final class TimiteMacroFeature extends SkyblockMacroBase implements Featu
       return toggleTimiteMacroSetting;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf9e180} ({@code Java_zip_nebula_client_IlIllIllIllIlIlIIlIllllIIlllIIIIlllllIIIlIlllIIlIlIlIIIllIlllIlI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlIllIllIllIlIlIIlIllllIIlllIIIIlllllIIIlIlllIIlIlIlIIIllIlllIlI}
-    * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
    @Override
-   public native boolean onEnable();
+   public boolean onEnable() {
+      return false;
+   }
 
    private void recordBlockPosNow(BlockPos pos) {
       this.updateTimiteMacroNow();
@@ -947,15 +942,9 @@ public final class TimiteMacroFeature extends SkyblockMacroBase implements Featu
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf9e180} ({@code Java_zip_nebula_client_IlIllIllIllIlIlIIlIllllIIlllIIIIlllllIIIlIlllIIlIlIlIIIllIlllIlI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlIllIllIllIlIlIIlIllllIIlllIIIIlllllIIIlIlllIIlIlIlIIIllIlllIlI}
-    * @jniSymbol {@code lIIIlIIIIIIIIllIIlIlllIlIlIlIlIlIIIllIlIlIllIIlIIIllIIIllIllIlII}
-    */
    @Override
-   public native void onSchedulerBreakStart();
+   public void onSchedulerBreakStart() {
+   }
 
    private DyeColor resolveDyeColor() {
       if (this.getMode() < 3) {
@@ -1142,18 +1131,7 @@ public final class TimiteMacroFeature extends SkyblockMacroBase implements Featu
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(TimiteMacroFeature.class, "mode", "getMode()I", 0),
-         new PropertyReference1Impl(TimiteMacroFeature.class, "agingType", "getAgingType()I", 0),
-         new PropertyReference1Impl(TimiteMacroFeature.class, "maxChainSize", "getMaxChainSize()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(TimiteMacroFeature.class, "renderAgingChain", "getRenderAgingChain()Z", 0),
-         new PropertyReference1Impl(TimiteMacroFeature.class, "rotationDurationMultiplier", "getRotationDurationMultiplier()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(TimiteMacroFeature.class, "showHud", "getShowHud()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"Youngite", "Timite", "Obsolite", "Highlite (Auto Craft)", "Discrite (Auto Craft)"};
       modeDelegate = FeatureBase.selectorSettingWithDefaults(featureBase, 0, "Ore Type", null, strs, null, null, 52, null);
       featureBase = INSTANCE;
@@ -1222,16 +1200,7 @@ public final class TimiteMacroFeature extends SkyblockMacroBase implements Featu
       PRIMARY_ITEMS = CollectionsKt.listOf(pairs);
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xf9e180}
-    * JNI Export: {@code Java_zip_nebula_client_IlIllIllIllIlIlIIlIllllIIlllIIIIlllllIIIlIlllIIlIlIlIIIllIlllIlI__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IlIllIllIllIlIlIIlIllllIIlllIIIIlllllIIIlIlllIIlIlIlIIIllIlllIlI}
-    */
-   private static native void $obliqa();
-
-   public static final Unit handleText(String str) {
+public static final Unit handleText(String str) {
       NebulaChatLogger.processTextSecondary(INSTANCE.getMacroName(), str);
       MacroLifecycleManager.INSTANCE.scheduleMacroTransition(INSTANCE, MacroLifecycleManager.Mode.ERROR);
       return Unit.INSTANCE;
@@ -1739,7 +1708,7 @@ public final class TimiteMacroFeature extends SkyblockMacroBase implements Featu
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (this.getRenderAgingChain() && !ACTIVE_ITEMS.isEmpty()) {
          Iterable iterable = CollectionsKt.zipWithNext(ACTIVE_ITEMS);
          int idx = 0;

@@ -46,7 +46,11 @@ import zip.nebula.client.util.player.MinecraftAccessor;
 
 public final class ClickBlockerFeature implements FeatureBase {
    public static final ClickBlockerFeature INSTANCE = new ClickBlockerFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(ClickBlockerFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(ClickBlockerFeature.class, "leftClickItems", "getLeftClickItems()Ljava/util/List;", 0),
+         new PropertyReference1Impl(ClickBlockerFeature.class, "rightClickItems", "getRightClickItems()Ljava/util/List;", 0)
+      };
    public static final SettingCategory clickBlockerCategory = ConfigManager.getOrCreateCategoryWithDefaults(QolModule.INSTANCE.getConfigManager(), "Click Blocker", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, false, "Enable Click Blocker", null, null, null, 28, null);
    public static final StringListSetting leftClickItemsSetting = FeatureBase.listSettingWithDefaults(
@@ -59,7 +63,7 @@ public final class ClickBlockerFeature implements FeatureBase {
    @Subscribe(
       priority = 1000
    )
-   private void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
+   public final void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
       if (this.canHandleItems(this.getRightClickItems())) {
          startUseItem.cancel();
       }
@@ -72,7 +76,7 @@ public final class ClickBlockerFeature implements FeatureBase {
    @Subscribe(
       priority = 1000
    )
-   private void onStartAttack(ClickInteractionEvent.StartAttack startAttack) {
+   public final void onStartAttack(ClickInteractionEvent.StartAttack startAttack) {
       if (this.canHandleItems(this.getLeftClickItems())) {
          startAttack.cancel();
       }
@@ -82,7 +86,7 @@ public final class ClickBlockerFeature implements FeatureBase {
    @Subscribe(
       priority = 1000
    )
-   private void onContinueAttack(ClickInteractionEvent.ContinueAttack continueAttack) {
+   public final void onContinueAttack(ClickInteractionEvent.ContinueAttack continueAttack) {
       if (this.canHandleItems(this.getLeftClickItems())) {
          continueAttack.cancel();
       }
@@ -151,14 +155,5 @@ public final class ClickBlockerFeature implements FeatureBase {
 
 
 
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(ClickBlockerFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(ClickBlockerFeature.class, "leftClickItems", "getLeftClickItems()Ljava/util/List;", 0),
-         new PropertyReference1Impl(ClickBlockerFeature.class, "rightClickItems", "getRightClickItems()Ljava/util/List;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-   }
 
 }

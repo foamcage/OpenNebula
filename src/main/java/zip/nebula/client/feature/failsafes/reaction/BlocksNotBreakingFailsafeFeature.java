@@ -91,7 +91,10 @@ import zip.nebula.client.feature.failsafes.FailsafeGeneralFeature;
 import zip.nebula.client.feature.failsafes.detector.FailsafeDetector;
 public final class BlocksNotBreakingFailsafeFeature implements FailsafeDetector, FeatureBase {
    public static final BlocksNotBreakingFailsafeFeature INSTANCE = new BlocksNotBreakingFailsafeFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(BlocksNotBreakingFailsafeFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(BlocksNotBreakingFailsafeFeature.class, "durationSeconds", "getDurationSeconds()Ljava/lang/Number;", 0)
+      };
    public static final String FAILSAFE_NAME = "Blocks Not Breaking";
    public static final SettingCategory SETTING_CATEGORY = ConfigManager.getOrCreateCategoryWithDefaults(
       FailsafesModule.INSTANCE.getConfigManager(), INSTANCE.getFailsafeName() + " Failsafe", null, 2, null
@@ -143,7 +146,7 @@ public final class BlocksNotBreakingFailsafeFeature implements FailsafeDetector,
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.resetDetector();
    }
 
@@ -161,7 +164,7 @@ public final class BlocksNotBreakingFailsafeFeature implements FailsafeDetector,
    // $VF: Could not create synchronized statement, marking monitor enters and exits
    // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       MacroBase activeMacro = MacroLifecycleManager.INSTANCE.getActiveMacro();
       if ((!(activeMacro != null) || (activeMacro.isPaused()))
          || !IGNORED_BLOCKS.contains(activeMacro)
@@ -412,12 +415,7 @@ public final class BlocksNotBreakingFailsafeFeature implements FailsafeDetector,
 
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(BlocksNotBreakingFailsafeFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(BlocksNotBreakingFailsafeFeature.class, "durationSeconds", "getDurationSeconds()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      MacroBase[] macroBases = new MacroBase[]{
+MacroBase[] macroBases = new MacroBase[]{
          MiningMacroFeature.INSTANCE,
          MineshaftMacroFeature.INSTANCE,
          PowderMacroFeature.INSTANCE,
@@ -456,7 +454,7 @@ public final class BlocksNotBreakingFailsafeFeature implements FailsafeDetector,
    @Subscribe(
       priority = Integer.MAX_VALUE
    )
-   private void onSend(PacketEvent.Send send) {
+   public final void onSend(PacketEvent.Send send) {
       if (!isBreakingActive) {
          MacroBase activeMacro = MacroLifecycleManager.INSTANCE.getActiveMacro();
          if ((activeMacro != null) && (!activeMacro.isPaused())) {
@@ -539,7 +537,7 @@ public final class BlocksNotBreakingFailsafeFeature implements FailsafeDetector,
    // $VF: Could not create synchronized statement, marking monitor enters and exits
    // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
    @Subscribe
-   private void onReceive(PacketEvent.Receive receive) {
+   public final void onReceive(PacketEvent.Receive receive) {
       synchronized (MacroLifecycleManager.INSTANCE){} // $VF: monitorenter 
 
       try {

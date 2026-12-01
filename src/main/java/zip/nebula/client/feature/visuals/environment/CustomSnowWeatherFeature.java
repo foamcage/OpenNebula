@@ -32,7 +32,16 @@ import zip.nebula.client.model.Role;
 import zip.nebula.client.module.general.VisualsModule;
 
 public final class CustomSnowWeatherFeature implements FeatureBase {
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(CustomSnowWeatherFeature.class, "amount", "getAmount()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CustomSnowWeatherFeature.class, "fallSpeed", "getFallSpeed()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CustomSnowWeatherFeature.class, "wind", "getWind()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CustomSnowWeatherFeature.class, "flakeSize", "getFlakeSize()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CustomSnowWeatherFeature.class, "groundCover", "getGroundCover()I", 0),
+         new PropertyReference1Impl(CustomSnowWeatherFeature.class, "coverAmount", "getCoverAmount()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CustomSnowWeatherFeature.class, "thickness", "getThickness()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CustomSnowWeatherFeature.class, "sparkle", "getSparkle()Ljava/lang/Number;", 0)
+      };
    public final SettingCategory execute;
    public final SliderSetting amountDelegate;
    public final SliderSetting fallSpeedDelegate;
@@ -138,20 +147,6 @@ public final class CustomSnowWeatherFeature implements FeatureBase {
          this, 0.18, "Snow Thickness", "Height of the 3D snow layer in blocks", 0.05, 0.5, 2, null, ((kotlin.jvm.functions.Function0) () -> CustomSnowWeatherFeature.matchesSnowAmountFeature(this)), null, 320, null
       );
       this.sparkleDelegate = FeatureBase.numberSettingWithDefaults(this, 0.5, "Sparkle", "Glints on the snow cover", 0.0, 1.0, 2, null, null, null, 448, null);
-   }
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(CustomSnowWeatherFeature.class, "amount", "getAmount()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CustomSnowWeatherFeature.class, "fallSpeed", "getFallSpeed()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CustomSnowWeatherFeature.class, "wind", "getWind()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CustomSnowWeatherFeature.class, "flakeSize", "getFlakeSize()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CustomSnowWeatherFeature.class, "groundCover", "getGroundCover()I", 0),
-         new PropertyReference1Impl(CustomSnowWeatherFeature.class, "coverAmount", "getCoverAmount()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CustomSnowWeatherFeature.class, "thickness", "getThickness()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CustomSnowWeatherFeature.class, "sparkle", "getSparkle()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
    }
 
 }

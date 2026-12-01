@@ -452,7 +452,7 @@ public final class MouseHandFeature implements FeatureBase, SettingsOwner {
    }
 
    @Subscribe
-   private void onRenderTickStartEvent(RenderTickStartEvent renderTickStartEvent) {
+   public final void onRenderTickStartEvent(RenderTickStartEvent renderTickStartEvent) {
       MouseMovementSimulator handRecorder = this.getHandRecorder();
       if (handRecorder != null) {
          handRecorder.updateSimulation();
@@ -594,7 +594,7 @@ public final class MouseHandFeature implements FeatureBase, SettingsOwner {
    }
 
    @Subscribe
-   private void onPre(PacketProcessEvent.Pre pre) {
+   public final void onPre(PacketProcessEvent.Pre pre) {
       MouseMovementSimulator handRecorder = this.getHandRecorder();
       if (handRecorder != null) {
          MouseMovementSimulator mouseMovementSimulator = handRecorder;

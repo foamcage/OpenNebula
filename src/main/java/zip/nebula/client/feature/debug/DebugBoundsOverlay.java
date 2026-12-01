@@ -25,7 +25,7 @@ public final class DebugBoundsOverlay {
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (bounds != null) {
          AABB bounds2 = bounds;
          WorldRender3D.handleWorldRender(

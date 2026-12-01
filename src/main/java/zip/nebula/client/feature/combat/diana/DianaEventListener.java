@@ -97,7 +97,7 @@ public final class DianaEventListener {
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (Objects.equals(MacroLifecycleManager.INSTANCE.getActiveMacro(), DianaMacroFeature.INSTANCE) && !MacroLifecycleManager.INSTANCE.getActiveMacro().isPaused()) {
          String str = StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString();
          if (!str.contains(":")) {

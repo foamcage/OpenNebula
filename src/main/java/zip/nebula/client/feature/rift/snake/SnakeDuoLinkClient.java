@@ -172,7 +172,7 @@ public final class SnakeDuoLinkClient {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (active) {
          if (uuidSerializer == null && !currentActive) {
             boolean flag;
@@ -362,7 +362,7 @@ public final class SnakeDuoLinkClient {
    }
 
    @Subscribe
-   private void onReceiveMessageEvent(ReceiveMessageEvent receiveMessageEvent) {
+   public final void onReceiveMessageEvent(ReceiveMessageEvent receiveMessageEvent) {
       DirectSendMessagePacket message = receiveMessageEvent.getMessage();
       if (Objects.equals(message.getName(), "LivingSnakes") && pendingQueue.size() < 64) {
          pendingQueue.add(message);

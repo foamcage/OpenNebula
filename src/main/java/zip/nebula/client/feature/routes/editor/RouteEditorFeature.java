@@ -132,7 +132,12 @@ import zip.nebula.client.feature.routes.waypoint.WaitTimeWaypoint;
 import zip.nebula.client.feature.routes.waypoint.WalkWaypoint;
 public final class RouteEditorFeature implements FeatureBase, SettingsOwner {
    public static final RouteEditorFeature INSTANCE = new RouteEditorFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(
+            RouteEditorFeature.class, "panelKey", "getPanelKey()Lzip/nebula/client/config/setting/Keybind;", 0
+         ),
+         new MutablePropertyReference1Impl(RouteEditorFeature.class, "showShortcuts", "getShowShortcuts()Z", 0)
+      };
    public static final Color accentColor = new Color(255, 85, 85);
    public static final SettingCategory routeEditorCategory = ConfigManager.getOrCreateCategoryWithDefaults(RoutesModule.INSTANCE.getConfigManager(), "Route Editor", null, 2, null);
    public static final KeybindSetting panelKeySetting = FeatureBase.keybindSettingWithDefaults(
@@ -180,7 +185,7 @@ public final class RouteEditorFeature implements FeatureBase, SettingsOwner {
    }
 
    @Subscribe
-   void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
         RouteEditorTasks.onRender3DEvent(this, render3DEvent);
     }
 
@@ -226,7 +231,7 @@ public final class RouteEditorFeature implements FeatureBase, SettingsOwner {
    }
 
    @Subscribe
-   void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       RouteDraft builderSession2 = this.getBuilderSession();
       if (builderSession2 != null) {
          RouteDraft routeDraft = builderSession2;
@@ -323,7 +328,7 @@ public final class RouteEditorFeature implements FeatureBase, SettingsOwner {
    }
 
    @Subscribe
-   void onKeyPressedEvent(KeyPressedEvent keyPressedEvent) {
+   public final void onKeyPressedEvent(KeyPressedEvent keyPressedEvent) {
       if (this.getBuilderSession() != null && !this.hasState() && this.isCount(keyPressedEvent.getKey().getValue())) {
          keyPressedEvent.cancel();
       }
@@ -399,7 +404,7 @@ public final class RouteEditorFeature implements FeatureBase, SettingsOwner {
    }
 
    @Subscribe
-   void onRender2DEvent(Render2DEvent render2DEvent) {
+   public final void onRender2DEvent(Render2DEvent render2DEvent) {
       if (this.getBuilderSession() != null && !this.hasState()) {
          Pair pair = this.resolvePair();
          if (pair != null) {
@@ -779,7 +784,7 @@ public final class RouteEditorFeature implements FeatureBase, SettingsOwner {
 
 
    @Subscribe
-   void onStartAttack(ClickInteractionEvent.StartAttack startAttack) {
+   public final void onStartAttack(ClickInteractionEvent.StartAttack startAttack) {
       if (this.getBuilderSession() != null && !this.hasState()) {
          RouteEditorFeature.Aim aim = this.resolveTarget();
          if (aim != null) {
@@ -891,16 +896,6 @@ public final class RouteEditorFeature implements FeatureBase, SettingsOwner {
       }
    }
 
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(
-            RouteEditorFeature.class, "panelKey", "getPanelKey()Lzip/nebula/client/config/setting/Keybind;", 0
-         ),
-         new MutablePropertyReference1Impl(RouteEditorFeature.class, "showShortcuts", "getShowShortcuts()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-   }
-
    public final boolean isStateFallback() {
       return switch (RouteEditorFeature.StateData.COUNT_ARRAY[this.getPanelKey().getKey().getType().ordinal()]) {
          case 1 -> {
@@ -938,7 +933,7 @@ public final class RouteEditorFeature implements FeatureBase, SettingsOwner {
    }
 
    @Subscribe
-   void onKeyStateEvent(KeyStateEvent keyStateEvent) {
+   public final void onKeyStateEvent(KeyStateEvent keyStateEvent) {
       if (this.getBuilderSession() != null && keyStateEvent.isState() && keyStateEvent.getKey().getValue() == 83) {
          int[] idxs = new int[]{341, 345};
          if (this.isInt(idxs)) {
@@ -983,7 +978,7 @@ public final class RouteEditorFeature implements FeatureBase, SettingsOwner {
    }
 
    @Subscribe
-   void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
+   public final void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
       if (this.getBuilderSession() != null && !this.hasState() && !MinecraftAccessor.getPlayer().isShiftKeyDown()) {
          if (secondaryEnabled) {
             startUseItem.cancel();
@@ -1022,7 +1017,7 @@ public final class RouteEditorFeature implements FeatureBase, SettingsOwner {
    }
 
    @Subscribe
-   void onEnd(ClientTickEvent.End end) {
+   public final void onEnd(ClientTickEvent.End end) {
       primaryEnabled = MinecraftAccessor.getInstance().options.keyUse.isDown();
       if (!primaryEnabled) {
          secondaryEnabled = false;
@@ -1095,7 +1090,7 @@ public final class RouteEditorFeature implements FeatureBase, SettingsOwner {
    }
 
    @Subscribe
-   void onPickBlock(ClickInteractionEvent.PickBlock pickBlock) {
+   public final void onPickBlock(ClickInteractionEvent.PickBlock pickBlock) {
       if (this.getBuilderSession() != null && !this.hasState()) {
          pickBlock.cancel();
          this.applyEnabled(!MinecraftAccessor.getPlayer().isShiftKeyDown());
@@ -1206,7 +1201,7 @@ public final class RouteEditorFeature implements FeatureBase, SettingsOwner {
     }
 
    @Subscribe
-   void onContinueAttack(ClickInteractionEvent.ContinueAttack continueAttack) {
+   public final void onContinueAttack(ClickInteractionEvent.ContinueAttack continueAttack) {
       if (this.getBuilderSession() != null && !this.hasState()) {
          continueAttack.cancel();
       }

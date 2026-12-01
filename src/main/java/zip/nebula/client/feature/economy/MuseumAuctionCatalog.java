@@ -1,7 +1,6 @@
 package zip.nebula.client.feature.economy;
 
 import androidx.compose.runtime.internal.StabilityInferred;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.Objects;
 import java.util.Set;
 import kotlin.ResultKt;
@@ -19,14 +18,8 @@ public final class MuseumAuctionCatalog {
       return ENABLED;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf94220} ({@code Java_zip_nebula_client_IIllllIlIIIlllIllllIIlIIlIIIIllllIIlllllIlIIIlIllIlllIIIIlIIllII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIllllIlIIIlllIllllIIlIIlIIIIllllIIlllllIlIIIlIllIlllIIIIlIIllII}
-    * @jniSymbol {@code IlIlIIlllIIlIIIlIllllIIIlllIlIIIlIlIlIIIlIIllIlIllIlllIllIIIlllI}
-    */
-   public final native void executeNativeItemSet(Set set, long longVal, long longVal2, long longVal3, Function1 callback);
+   public final void executeNativeItemSet(Set set, long longVal, long longVal2, long longVal3, Function1 callback) {
+   }
 
    public final MuseumAuctionCatalog.SkyblockItem computeSkyblockItem(AuctionListingSummary auctionListingSummary) {
       return new MuseumAuctionCatalog.SkyblockItem(auctionListingSummary.getLabel(), auctionListingSummary.getLabelPrimary(), auctionListingSummary.getLabelSecondary(), auctionListingSummary.getTimestamp());
@@ -55,21 +48,7 @@ public final class MuseumAuctionCatalog {
       return Unit.INSTANCE;
    }
 
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-   }
-
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xf94220}
-    * JNI Export: {@code Java_zip_nebula_client_IIllllIlIIIlllIllllIIlIIlIIIIllllIIlllllIlIIIlIllIlllIIIIlIIllII__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IIllllIlIIIlllIllllIIlIIlIIIIllllIIlllllIlIIIlIllIlllIIIIlIIllII}
-    */
-   private static native void $obliqa();
-
-   public static final class SkyblockItem {
+public static final class SkyblockItem {
       public final String id;
       public final String name;
       public final String tier;

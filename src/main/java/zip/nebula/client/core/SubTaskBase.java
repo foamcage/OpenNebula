@@ -23,7 +23,7 @@ public abstract class SubTaskBase implements StoppableTask {
 
 
    @Subscribe
-   private void onStopped(MacroLifecycleEvent.Stopped stopped) {
+   public final void onSubTaskBaseStopped(MacroLifecycleEvent.Stopped stopped) {
       this.stopTask();
    }
 

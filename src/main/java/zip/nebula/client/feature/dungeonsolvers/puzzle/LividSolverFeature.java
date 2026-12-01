@@ -80,7 +80,24 @@ import zip.nebula.client.util.text.NebulaChatLogger;
 import zip.nebula.client.util.world.WorldUtils;
 public final class LividSolverFeature implements FeatureBase {
    public static final LividSolverFeature INSTANCE = new LividSolverFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(LividSolverFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(LividSolverFeature.class, "renderType", "getRenderType()I", 0),
+         new PropertyReference1Impl(LividSolverFeature.class, "highlightColor", "getHighlightColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(LividSolverFeature.class, "throughWalls", "getThroughWalls()Z", 0),
+         new PropertyReference1Impl(LividSolverFeature.class, "showTracers", "getShowTracers()Z", 0),
+         new PropertyReference1Impl(LividSolverFeature.class, "edgesWidth", "getEdgesWidth()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(LividSolverFeature.class, "outlineThickness", "getOutlineThickness()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(LividSolverFeature.class, "outlineInnerThickness", "getOutlineInnerThickness()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(LividSolverFeature.class, "glowRadius", "getGlowRadius()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(LividSolverFeature.class, "glowIntensity", "getGlowIntensity()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(LividSolverFeature.class, "glowFalloff", "getGlowFalloff()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(LividSolverFeature.class, "showHp", "getShowHp()Z", 0),
+         new PropertyReference1Impl(LividSolverFeature.class, "hideWrong", "getHideWrong()Z", 0),
+         new PropertyReference1Impl(LividSolverFeature.class, "invulnerabilityTimer", "getInvulnerabilityTimer()Z", 0),
+         new PropertyReference1Impl(LividSolverFeature.class, "iceSprayNotification", "getIceSprayNotification()Z", 0),
+         new PropertyReference1Impl(LividSolverFeature.class, "textSize", "getTextSize()Ljava/lang/Number;", 0)
+      };
    public static final SettingCategory lividSolverCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonSolversModule.INSTANCE.getConfigManager(), "Livid Solver", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE,
@@ -164,7 +181,7 @@ public final class LividSolverFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       this.updateLivid();
       if (!this.shouldLividSolverCached()) {
          this.updateLividSolver();
@@ -287,7 +304,7 @@ public final class LividSolverFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (this.getEnabled() && this.getInvulnerabilityTimer()) {
          Integer secondaryUi = DungeonBossPhaseTracker.INSTANCE.getSecondaryUi();
          byte sizeDp = 5;
@@ -337,7 +354,7 @@ public final class LividSolverFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onRender2DEvent(Render2DEvent render2DEvent) {
+   public final void onRender2DEvent(Render2DEvent render2DEvent) {
       if (!this.getEnabled() || !this.getInvulnerabilityTimer() || !this.getIceSprayNotification()) {
          ScreenTitleManager.INSTANCE.removeTitle(value);
       }
@@ -392,7 +409,7 @@ public final class LividSolverFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.updateLividSolverNow();
    }
 
@@ -404,7 +421,7 @@ public final class LividSolverFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (this.shouldLividSolverCached()) {
          if (abstractClientPlayer != null) {
             AbstractClientPlayer abstractClientPlayer2 = abstractClientPlayer;
@@ -471,26 +488,7 @@ public final class LividSolverFeature implements FeatureBase {
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(LividSolverFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(LividSolverFeature.class, "renderType", "getRenderType()I", 0),
-         new PropertyReference1Impl(LividSolverFeature.class, "highlightColor", "getHighlightColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(LividSolverFeature.class, "throughWalls", "getThroughWalls()Z", 0),
-         new PropertyReference1Impl(LividSolverFeature.class, "showTracers", "getShowTracers()Z", 0),
-         new PropertyReference1Impl(LividSolverFeature.class, "edgesWidth", "getEdgesWidth()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(LividSolverFeature.class, "outlineThickness", "getOutlineThickness()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(LividSolverFeature.class, "outlineInnerThickness", "getOutlineInnerThickness()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(LividSolverFeature.class, "glowRadius", "getGlowRadius()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(LividSolverFeature.class, "glowIntensity", "getGlowIntensity()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(LividSolverFeature.class, "glowFalloff", "getGlowFalloff()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(LividSolverFeature.class, "showHp", "getShowHp()Z", 0),
-         new PropertyReference1Impl(LividSolverFeature.class, "hideWrong", "getHideWrong()Z", 0),
-         new PropertyReference1Impl(LividSolverFeature.class, "invulnerabilityTimer", "getInvulnerabilityTimer()Z", 0),
-         new PropertyReference1Impl(LividSolverFeature.class, "iceSprayNotification", "getIceSprayNotification()Z", 0),
-         new PropertyReference1Impl(LividSolverFeature.class, "textSize", "getTextSize()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"Bounding Box", "Outline", "Glow"};
       renderTypeDelegate = FeatureBase.selectorSettingWithDefaults(featureBase, 1, "Render Type", null, strs, ((kotlin.jvm.functions.Function0) LividSolverFeature::shouldLividSolverDetail), null, 36, null);
       Pair[] pairs = new Pair[]{
@@ -607,7 +605,7 @@ public final class LividSolverFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onEntityRenderStateEvent(EntityRenderStateEvent entityRenderStateEvent) {
+   public final void onEntityRenderStateEvent(EntityRenderStateEvent entityRenderStateEvent) {
       if (this.shouldLividSolverCached()) {
          if (abstractClientPlayer != null) {
             AbstractClientPlayer abstractClientPlayer2 = abstractClientPlayer;

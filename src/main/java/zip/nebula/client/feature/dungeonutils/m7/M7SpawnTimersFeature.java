@@ -43,7 +43,12 @@ import zip.nebula.client.util.text.NebulaChatLogger;
 import zip.nebula.client.feature.dungeonutils.room.DungeonListener;
 public final class M7SpawnTimersFeature implements FeatureBase {
    public static final M7SpawnTimersFeature INSTANCE = new M7SpawnTimersFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(M7SpawnTimersFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(M7SpawnTimersFeature.class, "hud", "getHud()Z", 0),
+         new PropertyReference1Impl(M7SpawnTimersFeature.class, "world", "getWorld()Z", 0),
+         new PropertyReference1Impl(M7SpawnTimersFeature.class, "units", "getUnits()I", 0)
+      };
    public static final SettingCategory m7SpawnTimersCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonUtilsModule.INSTANCE.getConfigManager(), "M7 Spawn Timers", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, false, "Enable Spawn Timers", null, null, null, 28, null);
    public static final ToggleSetting hudSetting = FeatureBase.booleanSettingWithDefaults(
@@ -107,7 +112,7 @@ public final class M7SpawnTimersFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (this.getEnabled() && this.getWorld() && DungeonListener.INSTANCE.isHealth()) {
          Iterable values = DungeonListener.INSTANCE.getHealth().getOrderedMap().values();
          Collection list = new ArrayList();
@@ -150,14 +155,7 @@ public final class M7SpawnTimersFeature implements FeatureBase {
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(M7SpawnTimersFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(M7SpawnTimersFeature.class, "hud", "getHud()Z", 0),
-         new PropertyReference1Impl(M7SpawnTimersFeature.class, "world", "getWorld()Z", 0),
-         new PropertyReference1Impl(M7SpawnTimersFeature.class, "units", "getUnits()I", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"Seconds", "Milliseconds", "Ticks"};
       unitsDelegate = FeatureBase.selectorSettingWithDefaults(featureBase, 0, "Timer Units", null, strs, ((kotlin.jvm.functions.Function0) M7SpawnTimersFeature::shouldTimersReadySecondary), null, 36, null);
    }

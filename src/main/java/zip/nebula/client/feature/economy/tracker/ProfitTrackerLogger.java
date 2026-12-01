@@ -32,8 +32,6 @@ public final class ProfitTrackerLogger {
    }
 
 
-   static {
-   }
 
    public final String resolveText(double doubleVal) {
       return doubleVal >= 0.0 ? "+" + this.formatText(doubleVal) : this.formatText(doubleVal);

@@ -49,7 +49,15 @@ import zip.nebula.client.util.player.MinecraftAccessor;
 import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 public final class SoundSilencerFeature implements FeatureBase {
    public static final SoundSilencerFeature INSTANCE = new SoundSilencerFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(SoundSilencerFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(SoundSilencerFeature.class, "silenceHyperionSounds", "getSilenceHyperionSounds()Z", 0),
+         new PropertyReference1Impl(SoundSilencerFeature.class, "silenceAotvSounds", "getSilenceAotvSounds()Z", 0),
+         new PropertyReference1Impl(SoundSilencerFeature.class, "silenceGiantsSwordSounds", "getSilenceGiantsSwordSounds()Z", 0),
+         new PropertyReference1Impl(SoundSilencerFeature.class, "silenceEnderDragonSounds", "getSilenceEnderDragonSounds()Z", 0),
+         new PropertyReference1Impl(SoundSilencerFeature.class, "silenceEndermenSounds", "getSilenceEndermenSounds()Z", 0),
+         new PropertyReference1Impl(SoundSilencerFeature.class, "silenceGhastSounds", "getSilenceGhastSounds()Z", 0)
+      };
    public static final SettingCategory soundSilencerCategory = ConfigManager.getOrCreateCategoryWithDefaults(QolModule.INSTANCE.getConfigManager(), "Sound Silencer", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, false, "Enable Sound Silencer", null, null, null, 28, null);
    public static final ToggleSetting silenceHyperionSoundsSetting = FeatureBase.booleanSettingWithDefaults(
@@ -79,7 +87,7 @@ public final class SoundSilencerFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       instant = Instant.Companion.getDISTANT_PAST();
       secondaryInstant = Instant.Companion.getDISTANT_PAST();
       altInstant = Instant.Companion.getDISTANT_PAST();
@@ -140,7 +148,7 @@ public final class SoundSilencerFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
+   public final void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
       if (this.getEnabled()) {
          Instant instant2;
          String str;
@@ -216,19 +224,6 @@ public final class SoundSilencerFeature implements FeatureBase {
       return (Boolean)silenceHyperionSoundsSetting.getValueDelegate(this, DELEGATED_PROPERTIES[1]);
    }
 
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(SoundSilencerFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(SoundSilencerFeature.class, "silenceHyperionSounds", "getSilenceHyperionSounds()Z", 0),
-         new PropertyReference1Impl(SoundSilencerFeature.class, "silenceAotvSounds", "getSilenceAotvSounds()Z", 0),
-         new PropertyReference1Impl(SoundSilencerFeature.class, "silenceGiantsSwordSounds", "getSilenceGiantsSwordSounds()Z", 0),
-         new PropertyReference1Impl(SoundSilencerFeature.class, "silenceEnderDragonSounds", "getSilenceEnderDragonSounds()Z", 0),
-         new PropertyReference1Impl(SoundSilencerFeature.class, "silenceEndermenSounds", "getSilenceEndermenSounds()Z", 0),
-         new PropertyReference1Impl(SoundSilencerFeature.class, "silenceGhastSounds", "getSilenceGhastSounds()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-   }
-
    private boolean matchesTextAlt(String str, float floatVal, float floatVal2, double doubleVal, double doubleVal2, double doubleVal3) {
       Instant instant2 = System.INSTANCE.now();
       LocalPlayer player = MinecraftAccessor.getPlayer();
@@ -285,7 +280,7 @@ public final class SoundSilencerFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onSoundPlayEvent(SoundPlayEvent soundPlayEvent) {
+   public final void onSoundPlayEvent(SoundPlayEvent soundPlayEvent) {
       if (this.getEnabled()) {
          String trimmed = StringsKt.removePrefix(soundPlayEvent.getSound().getIdentifier().toString(), "minecraft:");
          if (this.matchesTextAlt(trimmed, soundPlayEvent.getVolume(), soundPlayEvent.getPitch(), soundPlayEvent.getSound().getX(), soundPlayEvent.getSound().getY(), soundPlayEvent.getSound().getZ())) {

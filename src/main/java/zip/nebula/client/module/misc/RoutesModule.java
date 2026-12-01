@@ -28,9 +28,8 @@ public final class RoutesModule extends FeatureModule {
    public static final RoutesModule INSTANCE = new RoutesModule();
    public static final String WAYPOINTS_LABEL = "waypoints";
    public static final Role REQUIRED_ROLE = Role.Premium;
-   public static final List items;
-   public static final List primaryItems;
-
+   public static List items;
+   public static List primaryItems;
    @Override
    public Role getRequiredRole() {
       return REQUIRED_ROLE;
@@ -43,11 +42,13 @@ public final class RoutesModule extends FeatureModule {
 
    @Override
    public List getEventListeners() {
+      ensureListsInitialized();
       return items;
    }
 
    @Override
    public List getFeatures() {
+      ensureListsInitialized();
       return primaryItems;
    }
 
@@ -55,14 +56,6 @@ public final class RoutesModule extends FeatureModule {
       super("Misc", "Routes", "Custom route builder and editor for the macros.");
    }
 
-   static {
-      Object[] objs = new Object[]{
-         RouteRegistry.INSTANCE, RouteExecutor.INSTANCE, RouteRenderingFeature.INSTANCE, ObstacleRenderingFeature.INSTANCE, RouteEditorFeature.INSTANCE
-      };
-      items = CollectionsKt.listOf(objs);
-      objs = new Object[]{RoutesModule.RoutesCommand.INSTANCE, RouteBuilderCommand.INSTANCE};
-      primaryItems = CollectionsKt.listOf(objs);
-   }
 
    @Command(
       name = "nebula routes"
@@ -134,5 +127,20 @@ public final class RoutesModule extends FeatureModule {
             }
          }
       }
+   }
+
+   private static volatile boolean listsInitialized = false;
+
+   private static synchronized void ensureListsInitialized() {
+      if (listsInitialized) {
+         return;
+      }
+         Object[] objs = new Object[]{
+            RouteRegistry.INSTANCE, RouteExecutor.INSTANCE, RouteRenderingFeature.INSTANCE, ObstacleRenderingFeature.INSTANCE, RouteEditorFeature.INSTANCE
+         };
+         items = CollectionsKt.listOf(objs);
+         objs = new Object[]{RoutesModule.RoutesCommand.INSTANCE, RouteBuilderCommand.INSTANCE};
+         primaryItems = CollectionsKt.listOf(objs);
+      listsInitialized = true;
    }
 }

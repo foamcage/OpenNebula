@@ -552,7 +552,7 @@ public final class FlightSegmentExecutor extends SubTaskBase {
    }
 
    @Subscribe
-   private void onPre(PacketProcessEvent.Pre pre) {
+   public final void onPre(PacketProcessEvent.Pre pre) {
       boolean matched = false;
       if (this.isRunning()) {
          Packet packet = pre.getPacket();
@@ -600,7 +600,7 @@ public final class FlightSegmentExecutor extends SubTaskBase {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.stopIfRunning();
    }
 
@@ -693,7 +693,7 @@ public final class FlightSegmentExecutor extends SubTaskBase {
    }
 
    @Subscribe
-   private void onPreAlt(PacketProcessEvent.Pre pre) {
+   public final void onPreAlt(PacketProcessEvent.Pre pre) {
       if (this.isRunning()) {
          LocalPlayer player = MinecraftAccessor.getPlayer();
          if (player != null) {
@@ -1079,7 +1079,7 @@ public final class FlightSegmentExecutor extends SubTaskBase {
    }
 
    @Subscribe
-   private void onPost(PacketProcessEvent.Post post) {
+   public final void onPost(PacketProcessEvent.Post post) {
       if (flag != null) {
          boolean matched = flag;
          LocalPlayer player = MinecraftAccessor.getPlayer();
@@ -1098,7 +1098,7 @@ public final class FlightSegmentExecutor extends SubTaskBase {
    @Subscribe(
       priority = -20
    )
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.isRunning()) {
          int idx = activeCounter++;
          long nowNanos = System.nanoTime();
@@ -1203,7 +1203,7 @@ public final class FlightSegmentExecutor extends SubTaskBase {
    }
 
    @Subscribe
-   private void onPostAlt(PacketProcessEvent.Post post) {
+   public final void onPostAlt(PacketProcessEvent.Post post) {
       if (this.isRunning() && post.getPacket() instanceof ClientboundPlayerPositionPacket) {
          LocalPlayer player = MinecraftAccessor.getPlayer();
          if (player != null) {

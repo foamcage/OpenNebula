@@ -6,7 +6,6 @@ import androidx.compose.runtime.State;
 import androidx.compose.runtime.internal.ComposableLambdaKt;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -107,7 +106,7 @@ public final class PowderMacroFeature extends SkyblockMacroBase implements Featu
 
     public static final PowderMacroFeature INSTANCE = new PowderMacroFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(PowderMacroFeature.class, "selectedArea", "getSelectedArea()I", 0), new PropertyReference1Impl(PowderMacroFeature.class, "drillSlot", "getDrillSlot()Ljava/lang/Number;", 0), new PropertyReference1Impl(PowderMacroFeature.class, "weaponSlot", "getWeaponSlot()Ljava/lang/Number;", 0), new PropertyReference1Impl(PowderMacroFeature.class, "boundaryMargin", "getBoundaryMargin()Ljava/lang/Number;", 0), new PropertyReference1Impl(PowderMacroFeature.class, "leaveMagmaFields", "getLeaveMagmaFields()Z", 0), new PropertyReference1Impl(PowderMacroFeature.class, "showHud", "getShowHud()Z", 0), new PropertyReference1Impl(PowderMacroFeature.class, "nuker", "getNuker()Z", 0), new PropertyReference1Impl(PowderMacroFeature.class, "nukerSpeed", "getNukerSpeed()Ljava/lang/Number;", 0), new PropertyReference1Impl(PowderMacroFeature.class, "nukerFov", "getNukerFov()Ljava/lang/Number;", 0), new PropertyReference1Impl(PowderMacroFeature.class, "nukerHeight", "getNukerHeight()Ljava/lang/Number;", 0), new PropertyReference1Impl(PowderMacroFeature.class, "shouldCrouch", "getShouldCrouch()Z", 0), new PropertyReference1Impl(PowderMacroFeature.class, "strafe", "getStrafe()Z", 0), new PropertyReference1Impl(PowderMacroFeature.class, "tunnelWidthSetting", "getTunnelWidthSetting()Ljava/lang/Number;", 0), new PropertyReference1Impl(PowderMacroFeature.class, "standDistance", "getStandDistance()Lzip/nebula/client/config/setting/MinMaxValue;", 0), new PropertyReference1Impl(PowderMacroFeature.class, "sweepTime", "getSweepTime()Ljava/lang/Number;", 0), new PropertyReference1Impl(PowderMacroFeature.class, "pitchFollowsYaw", "getPitchFollowsYaw()Z", 0), new PropertyReference1Impl(PowderMacroFeature.class, "upperPitch", "getUpperPitch()Ljava/lang/Number;", 0), new PropertyReference1Impl(PowderMacroFeature.class, "lowerPitch", "getLowerPitch()Ljava/lang/Number;", 0), new PropertyReference1Impl(PowderMacroFeature.class, "openChests", "getOpenChests()Z", 0), new PropertyReference1Impl(PowderMacroFeature.class, "maxedGreatExplorer", "getMaxedGreatExplorer()Z", 0), new PropertyReference1Impl(PowderMacroFeature.class, "chestReactionDelay", "getChestReactionDelay()Lzip/nebula/client/config/setting/MinMaxValue;", 0), new PropertyReference1Impl(PowderMacroFeature.class, "chestRotation", "getChestRotation()Z", 0), new PropertyReference1Impl(PowderMacroFeature.class, "chestRotationMultiplier", "getChestRotationMultiplier()Ljava/lang/Number;", 0), new PropertyReference1Impl(PowderMacroFeature.class, "jasperSwap", "getJasperSwap()Z", 0), new PropertyReference1Impl(PowderMacroFeature.class, "jasperSlot", "getJasperSlot()Ljava/lang/Number;", 0), new PropertyReference1Impl(PowderMacroFeature.class, "autoRefuel", "getAutoRefuel()Z", 0), new PropertyReference1Impl(PowderMacroFeature.class, "fuelThreshold", "getFuelThreshold()Ljava/lang/Number;", 0), new PropertyReference1Impl(PowderMacroFeature.class, "fuelType", "getFuelType()I", 0), new PropertyReference1Impl(PowderMacroFeature.class, "autoBuyFuel", "getAutoBuyFuel()Z", 0), new PropertyReference1Impl(PowderMacroFeature.class, "autoHotmUpgrader", "getAutoHotmUpgrader()Z", 0), new PropertyReference1Impl(PowderMacroFeature.class, "hotmMinUpgrades", "getHotmMinUpgrades()Ljava/lang/Number;", 0) };
 
     public static final SettingCategory mainCategory = ConfigManager.getOrCreateCategoryWithDefaults(INSTANCE.getParentModule().getConfigManager(), INSTANCE.getMacroName(), null, 2, null);
 
@@ -500,16 +499,10 @@ public final class PowderMacroFeature extends SkyblockMacroBase implements Featu
     LivingEntity findNearbyThreatMob(Player player) { return PowderMacroHelpers.findNearbyThreatMob(this, player); }
 
     @Subscribe
-    void onPre(HandleKeybindsEvent.Pre pre) { PowderMacroHelpers.onPre(this, pre); }
+    public final void onPre(HandleKeybindsEvent.Pre pre) { PowderMacroHelpers.onPre(this, pre); }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf97230} ({@code Java_zip_nebula_client_IlIIIIIIlllIIIlIIIlIlIIIIIlIIllIlIlIlIlIlIIIIlIllllIlIIIIIIlIllI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IlIIIIIIlllIIIlIIIlIlIIIIIlIIllIlIlIlIlIlIIIIlIllllIlIIIIIIlIllI}
-     * @jniSymbol {@code IlIllllIlIllIllIIlIlIlIllllIllIIIIIlllllIlIIlllIIIIllIllIlIlIIIl}
-    */
-    final native void handleMacroError(String str);
+    final void handleMacroError(String str) {
+    }
 
     static final String formatBlockedAheadLog(PowderTunnelScanner.TunnelProbe tunnelProbe, double doubleVal) {
         return tunnelProbe.getStopReason() + " along " + PowderMacroLogger.INSTANCE.resolveTextAlt(doubleVal) + " and no turn within 90\u00b0 is clear, carrying on until it is reached";
@@ -522,14 +515,8 @@ public final class PowderMacroFeature extends SkyblockMacroBase implements Featu
 
     public static void startEscapeWithDefaults(PowderMacroFeature powderMacroFeature, PowderTunnelScanner.MiningSpot miningSpot, Double doubleVal, boolean flag, int idx, Object obj) { PowderMacroSolver.startEscapeWithDefaults(powderMacroFeature, miningSpot, doubleVal, flag, idx, obj); }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf97230} ({@code Java_zip_nebula_client_IlIIIIIIlllIIIlIIIlIlIIIIIlIIllIlIlIlIlIlIIIIlIllllIlIIIIIIlIllI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IlIIIIIIlllIIIlIIIlIlIIIIIlIIllIlIlIlIlIlIIIIlIllllIlIIIIIIlIllI}
-     * @jniSymbol {@code llIIllIIlIIllIIIIllIIIIllllIlIIIIllIlIIIIlIIllIIlllIIIIIlIIIllIl}
-    */
-    final native void stopTunnelMining(boolean flag);
+    final void stopTunnelMining(boolean flag) {
+    }
 
     public static final CharSequence formatKeyPairLabel(Pair pair) {
         return (CharSequence) pair.getFirst();
@@ -598,14 +585,8 @@ public final class PowderMacroFeature extends SkyblockMacroBase implements Featu
 
     void tickCombatEngagement() { PowderMacroSolver.tickCombatEngagement(this); }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf97230} ({@code Java_zip_nebula_client_IlIIIIIIlllIIIlIIIlIlIIIIIlIIllIlIlIlIlIlIIIIlIllllIlIIIIIIlIllI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IlIIIIIIlllIIIlIIIlIlIIIIIlIIllIlIlIlIlIlIIIIlIllllIlIIIIIIlIllI}
-     * @jniSymbol {@code lllIIIllIlIllIIIIIllllIlIllIlllIlllIlIlIlIlIlIllIlIlIIIIllIIllIl}
-    */
-    final native void startTunnelHeading(double headingYaw, int strafeDirection, boolean resetTimers, boolean preservePitch);
+    final void startTunnelHeading(double headingYaw, int strafeDirection, boolean resetTimers, boolean preservePitch) {
+    }
 
     void tickChestSearch() { PowderMacroTasks.tickChestSearch(this); }
     public static final boolean isFixedPitchMode() { return INSTANCE.getNuker(); }
@@ -681,15 +662,9 @@ public final class PowderMacroFeature extends SkyblockMacroBase implements Featu
     boolean hasMobLevelNametag(LivingEntity livingEntity) { return PowderMacroHelpers.hasMobLevelNametag(this, livingEntity); }
 
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf97230} ({@code Java_zip_nebula_client_IlIIIIIIlllIIIlIIIlIlIIIIIlIIllIlIlIlIlIlIIIIlIllllIlIIIIIIlIllI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IlIIIIIIlllIIIlIIIlIlIIIIIlIIllIlIlIlIlIlIIIIlIllllIlIIIIIIlIllI}
-     * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
     @Override
-    public native void onDisable();
+    public void onDisable() {
+    }
 
 
 
@@ -728,19 +703,14 @@ public final class PowderMacroFeature extends SkyblockMacroBase implements Featu
         return !INSTANCE.getOpenChests();
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf97230} ({@code Java_zip_nebula_client_IlIIIIIIlllIIIlIIIlIlIIIIIlIIllIlIlIlIlIlIIIIlIllllIlIIIIIIlIllI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IlIIIIIIlllIIIlIIIlIlIIIIIlIIllIlIlIlIlIlIIIIlIllllIlIIIIIIlIllI}
-     * @jniSymbol {@code IIllIIIllllIIlIIIIIIIIlIllllIlIIllIIIIlIIIIIIlllIIIlIllIIllIllIl}
-    */
-    final native boolean shouldRefuelDrill();
+    final boolean shouldRefuelDrill() {
+       return false;
+    }
 
     void onTrackedBlockChanged(BlockUpdateEvent.Changed changed) { PowderMacroHelpers.onTrackedBlockChanged(this, changed); }
 
     @Subscribe
-    void onStart(ClientTickEvent.Start start) { PowderMacroSolver.onStart(this, start); }
+    public final void onStart(ClientTickEvent.Start start) { PowderMacroSolver.onStart(this, start); }
     void abandonTreasureChest(String str, BlockPos pos) {
         NebulaChatLogger.logText(this.getMacroName(), "Chest at " + pos + " is a dead end (" + str + "), abandoning it");
         this.onChestInteractionStarted(pos);
@@ -793,15 +763,10 @@ public final class PowderMacroFeature extends SkyblockMacroBase implements Featu
     void runReturnRoute(NamedSettingOption namedSettingOption, boolean flag, Function0 action) { PowderMacroSolver.runReturnRoute(this, namedSettingOption, flag, action); }
     void onChestInteractionStarted(BlockPos pos) { PowderMacroHelpers.onChestInteractionStarted(this, pos); }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf97230} ({@code Java_zip_nebula_client_IlIIIIIIlllIIIlIIIlIlIIIIIlIIllIlIlIlIlIlIIIIlIllllIlIIIIIIlIllI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IlIIIIIIlllIIIlIIIlIlIIIIIlIIllIlIlIlIlIlIIIIlIllllIlIIIIIIlIllI}
-     * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
     @Override
-    public native boolean onEnable();
+    public boolean onEnable() {
+       return false;
+    }
 
     void updateHeadingAnchor(Vec3 vec) {
         headingAnchorPos = vec;
@@ -829,7 +794,7 @@ public final class PowderMacroFeature extends SkyblockMacroBase implements Featu
     void beginEscapeToOpenStone() { PowderMacroTasks.beginEscapeToOpenStone(this); }
 
     @Subscribe
-    void onReceive(ChatEvent.Receive receive) { PowderMacroSolver.onReceive(this, receive); }
+    public final void onReceive(ChatEvent.Receive receive) { PowderMacroSolver.onReceive(this, receive); }
 
 
     boolean isGreatExplorerChestMode() { return this.getJasperSwap() && HotbarSwapManager.INSTANCE.isState(); }
@@ -845,15 +810,9 @@ public final class PowderMacroFeature extends SkyblockMacroBase implements Featu
     public static final String formatChestDistanceLog(BlockPos pos, Double doubleVal) { return PowderMacroSolver.formatChestDistanceLog(pos, doubleVal); }
     boolean isHandlingMenuScreen() { return MinecraftAccessor.getInstance().gui.screen() != null && (this.getCurrentState() == PowderMacroFeature.PowderMacroState.MINING || this.getCurrentState() == PowderMacroFeature.PowderMacroState.DIGGING || this.getCurrentState() == PowderMacroFeature.PowderMacroState.ESCAPING) || this.getCurrentState() == PowderMacroFeature.PowderMacroState.MINING && RotationController.INSTANCE.isStateSecondary(); }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf97230} ({@code Java_zip_nebula_client_IlIIIIIIlllIIIlIIIlIlIIIIIlIIllIlIlIlIlIlIIIIlIllllIlIIIIIIlIllI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IlIIIIIIlllIIIlIIIlIlIIIIIlIIllIlIlIlIlIlIIIIlIllllIlIIIIIIlIllI}
-     * @jniSymbol {@code lIIIlIIIIIIIIllIIlIlllIlIlIlIlIlIIIllIlIlIllIIlIIIllIIIllIllIlII}
-    */
     @Override
-    public native void onSchedulerBreakStart();
+    public void onSchedulerBreakStart() {
+    }
 
     void resetMovementController() { KeyMovementController.applyKeyStatesDefault(MOVEMENT_CONTROLLER, null, null, null, null, null, this.getShouldCrouch(), null, 95, null); }
     boolean hasExcessActionCooldown() {
@@ -877,7 +836,7 @@ public final class PowderMacroFeature extends SkyblockMacroBase implements Featu
     Number getUpperPitch() { return (Number) upperPitchDelegate.getValueDelegate(this, DELEGATED_PROPERTIES[16]); }
 
     @Subscribe
-    void onChanged(BlockUpdateEvent.Changed changed) { PowderMacroHelpers.onChanged(this, changed); }
+    public final void onChanged(BlockUpdateEvent.Changed changed) { PowderMacroHelpers.onChanged(this, changed); }
     public static final boolean isPitchRangeHidden() {
         return !INSTANCE.getNuker();
     }
@@ -931,11 +890,7 @@ public final class PowderMacroFeature extends SkyblockMacroBase implements Featu
     }
 
     static {
-        ObliqaBootstrapGuard.ensureBootstrapped();
-        $obliqa();
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(PowderMacroFeature.class, "selectedArea", "getSelectedArea()I", 0), new PropertyReference1Impl(PowderMacroFeature.class, "drillSlot", "getDrillSlot()Ljava/lang/Number;", 0), new PropertyReference1Impl(PowderMacroFeature.class, "weaponSlot", "getWeaponSlot()Ljava/lang/Number;", 0), new PropertyReference1Impl(PowderMacroFeature.class, "boundaryMargin", "getBoundaryMargin()Ljava/lang/Number;", 0), new PropertyReference1Impl(PowderMacroFeature.class, "leaveMagmaFields", "getLeaveMagmaFields()Z", 0), new PropertyReference1Impl(PowderMacroFeature.class, "showHud", "getShowHud()Z", 0), new PropertyReference1Impl(PowderMacroFeature.class, "nuker", "getNuker()Z", 0), new PropertyReference1Impl(PowderMacroFeature.class, "nukerSpeed", "getNukerSpeed()Ljava/lang/Number;", 0), new PropertyReference1Impl(PowderMacroFeature.class, "nukerFov", "getNukerFov()Ljava/lang/Number;", 0), new PropertyReference1Impl(PowderMacroFeature.class, "nukerHeight", "getNukerHeight()Ljava/lang/Number;", 0), new PropertyReference1Impl(PowderMacroFeature.class, "shouldCrouch", "getShouldCrouch()Z", 0), new PropertyReference1Impl(PowderMacroFeature.class, "strafe", "getStrafe()Z", 0), new PropertyReference1Impl(PowderMacroFeature.class, "tunnelWidthSetting", "getTunnelWidthSetting()Ljava/lang/Number;", 0), new PropertyReference1Impl(PowderMacroFeature.class, "standDistance", "getStandDistance()Lzip/nebula/client/config/setting/MinMaxValue;", 0), new PropertyReference1Impl(PowderMacroFeature.class, "sweepTime", "getSweepTime()Ljava/lang/Number;", 0), new PropertyReference1Impl(PowderMacroFeature.class, "pitchFollowsYaw", "getPitchFollowsYaw()Z", 0), new PropertyReference1Impl(PowderMacroFeature.class, "upperPitch", "getUpperPitch()Ljava/lang/Number;", 0), new PropertyReference1Impl(PowderMacroFeature.class, "lowerPitch", "getLowerPitch()Ljava/lang/Number;", 0), new PropertyReference1Impl(PowderMacroFeature.class, "openChests", "getOpenChests()Z", 0), new PropertyReference1Impl(PowderMacroFeature.class, "maxedGreatExplorer", "getMaxedGreatExplorer()Z", 0), new PropertyReference1Impl(PowderMacroFeature.class, "chestReactionDelay", "getChestReactionDelay()Lzip/nebula/client/config/setting/MinMaxValue;", 0), new PropertyReference1Impl(PowderMacroFeature.class, "chestRotation", "getChestRotation()Z", 0), new PropertyReference1Impl(PowderMacroFeature.class, "chestRotationMultiplier", "getChestRotationMultiplier()Ljava/lang/Number;", 0), new PropertyReference1Impl(PowderMacroFeature.class, "jasperSwap", "getJasperSwap()Z", 0), new PropertyReference1Impl(PowderMacroFeature.class, "jasperSlot", "getJasperSlot()Ljava/lang/Number;", 0), new PropertyReference1Impl(PowderMacroFeature.class, "autoRefuel", "getAutoRefuel()Z", 0), new PropertyReference1Impl(PowderMacroFeature.class, "fuelThreshold", "getFuelThreshold()Ljava/lang/Number;", 0), new PropertyReference1Impl(PowderMacroFeature.class, "fuelType", "getFuelType()I", 0), new PropertyReference1Impl(PowderMacroFeature.class, "autoBuyFuel", "getAutoBuyFuel()Z", 0), new PropertyReference1Impl(PowderMacroFeature.class, "autoHotmUpgrader", "getAutoHotmUpgrader()Z", 0), new PropertyReference1Impl(PowderMacroFeature.class, "hotmMinUpgrades", "getHotmMinUpgrades()Ljava/lang/Number;", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-        Iterable entries = CrystalHollowsRegion.getEntries();
+Iterable entries = CrystalHollowsRegion.getEntries();
         List regionLabels = new ArrayList(CollectionsKt.collectionSizeOrDefault(entries, 10));
         for (Object item : entries) {
             CrystalHollowsRegion crystalHollowsRegion = (CrystalHollowsRegion) item;
@@ -1047,16 +1002,7 @@ public final class PowderMacroFeature extends SkyblockMacroBase implements Featu
         return Unit.INSTANCE;
     }
 
-    /**
-     * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * RVA: {@code 0xf97230}
-     * JNI Export: {@code Java_zip_nebula_client_IlIIIIIIlllIIIlIIIlIlIIIIIlIIllIlIlIlIlIlIIIIlIllllIlIIIIIIlIllI__00024obliqa}
-     * Original Class: {@code zip/nebula/client/IlIIIIIIlllIIIlIIIlIlIIIIIlIIllIlIlIlIlIlIIIIlIllllIlIIIIIIlIllI}
-     */
-    private static native void $obliqa();
-
-    static final double scoreCandidateHeading(double doubleVal) {
+static final double scoreCandidateHeading(double doubleVal) {
         return 2.0 * (double) INSTANCE.evaluateDirectionClearance(doubleVal);
     }
 
@@ -1122,7 +1068,7 @@ public final class PowderMacroFeature extends SkyblockMacroBase implements Featu
     }
 
     @Subscribe
-    void onPost(HandleKeybindsEvent.Post post) { PowderMacroHelpers.onPost(this, post); }
+    public final void onPost(HandleKeybindsEvent.Post post) { PowderMacroHelpers.onPost(this, post); }
     Double evaluateChestApproachHeading(BlockPos chestPos, Vec3 playerPos, double maxRange) { return PowderMacroTasks.evaluateChestApproachHeading(this, chestPos, playerPos, maxRange); }
     public static double computeLateralOffsetWithDefaults(PowderMacroFeature powderMacroFeature, float floatVal, int idx, Object obj) { return PowderMacroSolver.computeLateralOffsetWithDefaults(powderMacroFeature, floatVal, idx, obj); }
     Number getSweepTime() { return (Number) sweepTimeDelegate.getValueDelegate(this, DELEGATED_PROPERTIES[14]); }
@@ -1155,14 +1101,8 @@ public final class PowderMacroFeature extends SkyblockMacroBase implements Featu
         return ((Number) pair.getSecond()).longValue() < longVal;
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf97230} ({@code Java_zip_nebula_client_IlIIIIIIlllIIIlIIIlIlIIIIIlIIllIlIlIlIlIlIIIIlIllllIlIIIIIIlIllI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IlIIIIIIlllIIIlIIIlIlIIIIIlIIllIlIlIlIlIlIIIIlIllllIlIIIIIIlIllI}
-     * @jniSymbol {@code lIIIlIlllIIIIllIlIIIlIlIIIllllIllIlIIIlllllIllIlIlllIlIlIIIlllll}
-    */
-    final native void tickPowderMacro();
+    final void tickPowderMacro() {
+    }
 
     public static final boolean isVisitedTunnelCell(BlockPos pos) { return VISITED_TUNNEL_CELLS.containsKey(pos); }
     Double findTurnAngleAroundObstacle(Vec3 vec) { return PowderMacroTasks.findTurnAngleAroundObstacle(this, vec); }
@@ -1173,14 +1113,9 @@ public final class PowderMacroFeature extends SkyblockMacroBase implements Featu
         return "Step down ahead along " + PowderMacroLogger.INSTANCE.resolveTextAlt(tunnelHeadingYaw);
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf97230} ({@code Java_zip_nebula_client_IlIIIIIIlllIIIlIIIlIlIIIIIlIIllIlIlIlIlIlIIIIlIllllIlIIIIIIlIllI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IlIIIIIIlllIIIlIIIlIlIIIIIlIIllIlIlIlIlIlIIIIlIllllIlIIIIIIlIllI}
-     * @jniSymbol {@code lIIllIIllIlIIlIIlIlIlIIIIIllIIlIIIllIlIlllIIlIIlIlIIIllIIlllllII}
-    */
-    final native boolean isSafeToMine();
+    final boolean isSafeToMine() {
+       return false;
+    }
 
     static final boolean isSpotInsideBiomeForPath(Vec3 vec) {
         return isPointInBiomeWithDefaults(INSTANCE, vec, 0.0, 2, null);
@@ -1256,7 +1191,7 @@ public final class PowderMacroFeature extends SkyblockMacroBase implements Featu
     }
 
     @Subscribe
-    void onReceiveAlt(PacketEvent.Receive receive) { PowderMacroSolver.onReceiveAlt(this, receive); }
+    public final void onReceiveAlt(PacketEvent.Receive receive) { PowderMacroSolver.onReceiveAlt(this, receive); }
     public static final void onWalkToChestReached(BlockPos pos) { PowderMacroHelpers.onWalkToChestReached(pos); }
     PowderMacroFeature.PowderMacroState readStateHolder() {
         State state = MACRO_STATE_HOLDER;
@@ -1321,7 +1256,7 @@ public final class PowderMacroFeature extends SkyblockMacroBase implements Featu
 
 
         @Subscribe
-        private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+        public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
             PowderMacroFeature.getEXPLORED_SECTOR_KEYS().clear();
             PowderMacroFeature.getFAILED_ESCAPE_SPOTS().clear();
             PowderTunnelScanner.INSTANCE.clearRefusedCells();
@@ -1361,7 +1296,7 @@ public final class PowderMacroFeature extends SkyblockMacroBase implements Featu
         }
 
         @Subscribe
-        private void onReceive(ChatEvent.Receive receive) {
+        public final void onReceive(ChatEvent.Receive receive) {
             if (StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString().startsWith("You haven't unlocked this fast travel destination")) { PowderMacroFeature.setIsCombatEngaged(true); }
         }
 

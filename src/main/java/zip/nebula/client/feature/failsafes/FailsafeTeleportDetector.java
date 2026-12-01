@@ -1,6 +1,5 @@
 package zip.nebula.client.feature.failsafes;
 
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.Objects;
@@ -83,7 +82,7 @@ public final class FailsafeTeleportDetector {
     }
 
     @Subscribe
-    private void onSend(PacketEvent.Send send) {
+    public final void onSend(PacketEvent.Send send) {
         Packet packet = send.getPacket();
         if (packet instanceof ServerboundMovePlayerPacket) {
             ServerboundMovePlayerPacket serverboundMovePlayerPacket = (packet instanceof ServerboundMovePlayerPacket ? (ServerboundMovePlayerPacket) packet : null);
@@ -97,14 +96,9 @@ public final class FailsafeTeleportDetector {
         }
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfc6d30} ({@code Java_zip_nebula_client_lIlllllIIlIllIIlIIIIlIIllIIIlIIlIIlllIIIlIllIIlIlIlIIIIllIlIIlIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lIlllllIIlIllIIlIIIIlIIllIIIlIIlIIlllIIIlIllIIlIlIlIIIIllIlIIlIl}
-     * @jniSymbol {@code llllIIllIIIIlllllIIIIlIlIlllllllIlIIllIlllIlllIIIllIIIllIIIllIIl}
-    */
-    public final native boolean isUnexpectedTeleportPacket(ClientboundPlayerPositionPacket clientboundPlayerPositionPacket);
+    public final boolean isUnexpectedTeleportPacket(ClientboundPlayerPositionPacket clientboundPlayerPositionPacket) {
+       return false;
+    }
 
     public static boolean invokeWithDefaults(FailsafeTeleportDetector failsafeTeleportDetector, Rotation rotation, float floatVal, int idx, Object obj) {
         if ((idx & 2) != 0) {
@@ -144,14 +138,9 @@ public final class FailsafeTeleportDetector {
         return flag;
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfc6d30} ({@code Java_zip_nebula_client_lIlllllIIlIllIIlIIIIlIIllIIIlIIlIIlllIIIlIllIIlIlIlIIIIllIlIIlIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lIlllllIIlIllIIlIIIIlIIllIIIlIIlIIlllIIIlIllIIlIlIlIIIIllIlIIlIl}
-     * @jniSymbol {@code lIllIlllIlIlIllIIlllllIlIIlllIIlIllllIIIIlIIIlIlIIIIlIIIlIIIIIII}
-    */
-    public final native boolean isSuppressedEtherwarpPacket(ClientboundPlayerPositionPacket clientboundPlayerPositionPacket);
+    public final boolean isSuppressedEtherwarpPacket(ClientboundPlayerPositionPacket clientboundPlayerPositionPacket) {
+       return false;
+    }
 
     public final long getTimestamp() {
         return timestamp;
@@ -184,22 +173,11 @@ public final class FailsafeTeleportDetector {
     }
 
     static {
-        ObliqaBootstrapGuard.ensureBootstrapped();
-        $obliqa();
         setText("FAnN0");
     }
 
-    /**
-     * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * RVA: {@code 0xfc6d30}
-     * JNI Export: {@code Java_zip_nebula_client_lIlllllIIlIllIIlIIIIlIIllIIIlIIlIIlllIIIlIllIIlIlIlIIIIllIlIIlIl__00024obliqa}
-     * Original Class: {@code zip/nebula/client/lIlllllIIlIllIIlIIIIlIIllIIIlIIlIIlllIIIlIllIIlIlIlIIIIllIlIIlIl}
-     */
-    private static native void $obliqa();
-
-    @Subscribe
-    private void onSendAlt(PacketEvent.Send send) {
+@Subscribe
+    public final void onSendAlt(PacketEvent.Send send) {
         Integer intVal = null;
         Packet packet = send.getPacket();
         if (MinecraftAccessor.getPlayer() != null && MinecraftAccessor.getLevel() != null && (packet instanceof ServerboundUseItemPacket || packet instanceof ServerboundUseItemOnPacket)) {

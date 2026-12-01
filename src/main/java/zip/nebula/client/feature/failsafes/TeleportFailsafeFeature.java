@@ -3,7 +3,6 @@ package zip.nebula.client.feature.failsafes;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.List;
 import java.util.Map;
@@ -74,7 +73,7 @@ import zip.nebula.client.feature.failsafes.detector.FailsafeDetector;
 import zip.nebula.client.feature.failsafes.detector.FailsafeWarpDetector;
 public final class TeleportFailsafeFeature implements FailsafeDetector, FeatureBase {
    public static final TeleportFailsafeFeature INSTANCE = new TeleportFailsafeFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(TeleportFailsafeFeature.class, "enabled", "getEnabled()Z", 0)};
    public static final String FAILSAFE_NAME = "Teleport";
    public static final SettingCategory SETTING_CATEGORY = ConfigManager.getOrCreateCategoryWithDefaults(
       FailsafesModule.INSTANCE.getConfigManager(), INSTANCE.getFailsafeName() + " Failsafe", null, 2, null
@@ -182,31 +181,21 @@ public final class TeleportFailsafeFeature implements FailsafeDetector, FeatureB
       return (Boolean)enabledSetting.getValueDelegate(this, DELEGATED_PROPERTIES[0]);
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfdb780} ({@code Java_zip_nebula_client_lllllIllIlIlIIlIIlIIlIIIllIIlIIIIlIlIIlIllIIlllIlIllllllIIlIlIIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lllllIllIlIlIIlIIlIIlIIIllIIlIIIIlIlIIlIllIIlllIlIllllllIIlIlIIl}
-    * @jniSymbol {@code lIIllIlIlIIIlIIIIIIIIlIIIIIllllIllllIIIlIllIlIIIllIIIIIIIllIllll}
-    */
-   public final native boolean evaluateTeleportPacket(Rotation rotation, Vec3 vec, String str, Set set);
+   public final boolean evaluateTeleportPacket(Rotation rotation, Vec3 vec, String str, Set set) {
+      return false;
+   }
 
    private AABB createPlayerBoundingBox(Vec3 vec) {
       return new AABB(vec.x - 0.3, vec.y, vec.z - 0.3, vec.x + 0.3, vec.y + 1.8, vec.z + 0.3);
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfdb780} ({@code Java_zip_nebula_client_lllllIllIlIlIIlIIlIIlIIIllIIlIIIIlIlIIlIllIIlllIlIllllllIIlIlIIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lllllIllIlIlIIlIIlIIlIIIllIIlIIIIlIlIIlIllIIlllIlIllllllIIlIlIIl}
-    * @jniSymbol {@code IlIIlllIIllIlIIlIIIIlIIIIllllIlIlllIlIlIIlIlIIlIlIIllIIIlllIIlIl}
-    */
-   private final native boolean isTeleportPositionExpected(Vec3 vec);
+   private final boolean isTeleportPositionExpected(Vec3 vec) {
+      return false;
+   }
 
 
    @Subscribe
-   private void onSend(PacketEvent.Send send) {
+   public final void onSend(PacketEvent.Send send) {
       LocalPlayer player = MinecraftAccessor.getPlayer();
       if (player != null) {
          LocalPlayer player2 = player;
@@ -243,14 +232,9 @@ public final class TeleportFailsafeFeature implements FailsafeDetector, FeatureB
       return SETTING_CATEGORY;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfdb780} ({@code Java_zip_nebula_client_lllllIllIlIlIIlIIlIIlIIIllIIlIIIIlIlIIlIllIIlllIlIllllllIIlIlIIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lllllIllIlIlIIlIIlIIlIIIllIIlIIIIlIlIIlIllIIlllIlIllllllIIlIlIIl}
-    * @jniSymbol {@code IIIIllIllIIllllIIllllllIlllIlIIllIlIIllIIlIlIIIllllllIlIIIIlllII}
-    */
-   public final native boolean checkTeleportAnomaly(Vec3 vec, Rotation rotation, Set set);
+   public final boolean checkTeleportAnomaly(Vec3 vec, Rotation rotation, Set set) {
+      return false;
+   }
 
 
 
@@ -263,7 +247,7 @@ public final class TeleportFailsafeFeature implements FailsafeDetector, FeatureB
 
 
    @Subscribe
-   private void onReceive(PacketEvent.Receive receive) {
+   public final void onReceive(PacketEvent.Receive receive) {
       Packet packet = receive.getPacket();
       if (packet instanceof ClientboundBlockUpdatePacket && ((ClientboundBlockUpdatePacket)packet).getBlockState().isAir()) {
          if (EXPECTED_WARPS_CACHE.getIfPresent(((ClientboundBlockUpdatePacket)packet).getPos()) != null) {
@@ -300,23 +284,7 @@ public final class TeleportFailsafeFeature implements FailsafeDetector, FeatureB
       return Unit.INSTANCE;
    }
 
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(TeleportFailsafeFeature.class, "enabled", "getEnabled()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
-   }
-
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfdb780}
-    * JNI Export: {@code Java_zip_nebula_client_lllllIllIlIlIIlIIlIIlIIIllIIlIIIIlIlIIlIllIIlllIlIllllllIIlIlIIl__00024obliqa}
-    * Original Class: {@code zip/nebula/client/lllllIllIlIlIIlIIlIIlIIIllIIlIIIIlIlIIlIllIIlllIlIllllllIIlIlIIl}
-    */
-   private static native void $obliqa();
-
-   private boolean exceedsMovementRatio(double doubleVal, double doubleVal2) {
+private boolean exceedsMovementRatio(double doubleVal, double doubleVal2) {
       return !(doubleVal < 0.1 && doubleVal2 < 0.2) && (doubleVal > doubleVal2 * 1.5);
    }
 

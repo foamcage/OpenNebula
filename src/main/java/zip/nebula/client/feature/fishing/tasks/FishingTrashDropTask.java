@@ -103,7 +103,7 @@ public final class FishingTrashDropTask extends SubTaskBase {
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         ItemStack stack = null;
         if (this.isRunning() && CooldownTimer.hasElapsedWithDefaults(timeoutTimer, false, 1, null)) {
             if (!MacroLifecycleManager.INSTANCE.hasState() || !Objects.equals(MacroLifecycleManager.INSTANCE.getActiveMacro(), FishingMacroFeature.INSTANCE) || FishingMacroFeature.INSTANCE.isPaused()) {

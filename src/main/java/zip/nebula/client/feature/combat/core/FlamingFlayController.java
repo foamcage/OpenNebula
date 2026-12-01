@@ -41,7 +41,7 @@ public final class FlamingFlayController {
    public static final Color color = new Color(255, 85, 85);
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       LocalPlayer player = MinecraftAccessor.getPlayer();
       if (player != null) {
          LocalPlayer player2 = player;

@@ -55,7 +55,7 @@ import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 import zip.nebula.client.feature.dungeonutils.room.DungeonBossPhaseTracker;
 public final class AutoRequeueFeature implements FeatureBase {
    public static final AutoRequeueFeature INSTANCE = new AutoRequeueFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(AutoRequeueFeature.class, "enabled", "getEnabled()Z", 0)};
    public static final SettingCategory autoRequeueCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonUtilsModule.INSTANCE.getConfigManager(), "Auto Requeue", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Enable Auto Requeue", "Requeues 3 seconds after the run ends when you're a party leader.", null, null, 24, null
@@ -89,13 +89,8 @@ public final class AutoRequeueFeature implements FeatureBase {
 
 
 
-   static {
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(AutoRequeueFeature.class, "enabled", "getEnabled()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
-   }
-
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (this.getEnabled() && DungeonBossPhaseTracker.INSTANCE.isActive()) {
          String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
          MatchResult match = MATCH_PATTERN.matchEntire(str);
@@ -126,7 +121,7 @@ public final class AutoRequeueFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (instant != null) {
          Instant instant2 = instant;
          if (KotlinStdlib.durationCompare(KotlinStdlib.instantMinus(System.INSTANCE.now(), instant2), TIMEOUT_DURATION) >= 0) {
@@ -145,7 +140,7 @@ public final class AutoRequeueFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       instant = null;
       text = null;
    }

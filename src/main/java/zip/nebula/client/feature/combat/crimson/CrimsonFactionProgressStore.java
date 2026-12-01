@@ -362,8 +362,6 @@ public final class CrimsonFactionProgressStore {
       return INSTANCE.resolveEntryMap();
    }
 
-   static {
-   }
 
 
 

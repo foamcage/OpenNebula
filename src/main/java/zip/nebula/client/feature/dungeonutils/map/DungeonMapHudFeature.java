@@ -45,7 +45,56 @@ import zip.nebula.client.feature.dungeonutils.leap.SpiritLeapFeature;
 import zip.nebula.client.feature.dungeonutils.room.DungeonBossPhaseTracker;
 public final class DungeonMapHudFeature implements FeatureBase, SettingsOwner {
    public static final DungeonMapHudFeature INSTANCE = new DungeonMapHudFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "hideInBoss", "getHideInBoss()Z", 0),
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "darkenRooms", "getDarkenRooms()Z", 0),
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "darkenPercentage", "getDarkenPercentage()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "showCheckmarks", "getShowCheckmarks()Z", 0),
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "checkmarkStyle", "getCheckmarkStyle()I", 0),
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "roomNamesMode", "getRoomNamesMode()I", 0),
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "showSecretCount", "getShowSecretCount()Z", 0),
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "roomTextScale", "getRoomTextScale()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "autoScaleRoomText", "getAutoScaleRoomText()Z", 0),
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "showPlayers", "getShowPlayers()Z", 0),
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "playerNamesMode", "getPlayerNamesMode()I", 0),
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "playerSize", "getPlayerSize()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "movementSmoothing", "getMovementSmoothing()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "showHeader", "getShowHeader()Z", 0),
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "showRunInfo", "getShowRunInfo()Z", 0),
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "showHudChrome", "getShowHudChrome()Z", 0),
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "showMapChrome", "getShowMapChrome()Z", 0),
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "rotationMode", "getRotationMode()I", 0),
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "centerOnPlayer", "getCenterOnPlayer()Z", 0),
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "roundedMapTiles", "getRoundedMapTiles()Z", 0),
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "showMapOutline", "getShowMapOutline()Z", 0),
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "mapOutlineColor", "getMapOutlineColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "showMapShadow", "getShowMapShadow()Z", 0),
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "mapShadowColor", "getMapShadowColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "normalRoomColor", "getNormalRoomColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "rareRoomColor", "getRareRoomColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "championRoomColor", "getChampionRoomColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "entranceRoomColor", "getEntranceRoomColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "fairyRoomColor", "getFairyRoomColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "puzzleRoomColor", "getPuzzleRoomColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "trapRoomColor", "getTrapRoomColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "bloodRoomColor", "getBloodRoomColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "mimicRoomColor", "getMimicRoomColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "normalDoorColor", "getNormalDoorColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "witherDoorColor", "getWitherDoorColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "roomTextColor", "getRoomTextColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "roomTextOutlineColor", "getRoomTextOutlineColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "clearedColor", "getClearedColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "completedColor", "getCompletedColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "failedColor", "getFailedColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "archerColor", "getArcherColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "berserkColor", "getBerserkColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "healerColor", "getHealerColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "mageColor", "getMageColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "tankColor", "getTankColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "unknownPlayerColor", "getUnknownPlayerColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(DungeonMapHudFeature.class, "localPlayerColor", "getLocalPlayerColor()Ljava/awt/Color;", 0)
+      };
    public static final SettingCategory dungeonMapHudCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonUtilsModule.INSTANCE.getConfigManager(), "Dungeon Map HUD", null, 2, null);
    public static final List ITEMS = CollectionsKt.listOf(
       new HudPanelEntry("Dungeon Map", ((kotlin.jvm.functions.Function0) DungeonMapHudFeature::shouldMapReadyLambda), ((kotlin.jvm.functions.Function0) DungeonMapHudFeature::shouldMapReadyInner), true, DungeonMapHudFeature.HudContentHolder.INSTANCE.getComposableContent())
@@ -544,58 +593,7 @@ public final class DungeonMapHudFeature implements FeatureBase, SettingsOwner {
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "hideInBoss", "getHideInBoss()Z", 0),
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "darkenRooms", "getDarkenRooms()Z", 0),
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "darkenPercentage", "getDarkenPercentage()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "showCheckmarks", "getShowCheckmarks()Z", 0),
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "checkmarkStyle", "getCheckmarkStyle()I", 0),
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "roomNamesMode", "getRoomNamesMode()I", 0),
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "showSecretCount", "getShowSecretCount()Z", 0),
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "roomTextScale", "getRoomTextScale()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "autoScaleRoomText", "getAutoScaleRoomText()Z", 0),
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "showPlayers", "getShowPlayers()Z", 0),
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "playerNamesMode", "getPlayerNamesMode()I", 0),
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "playerSize", "getPlayerSize()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "movementSmoothing", "getMovementSmoothing()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "showHeader", "getShowHeader()Z", 0),
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "showRunInfo", "getShowRunInfo()Z", 0),
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "showHudChrome", "getShowHudChrome()Z", 0),
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "showMapChrome", "getShowMapChrome()Z", 0),
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "rotationMode", "getRotationMode()I", 0),
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "centerOnPlayer", "getCenterOnPlayer()Z", 0),
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "roundedMapTiles", "getRoundedMapTiles()Z", 0),
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "showMapOutline", "getShowMapOutline()Z", 0),
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "mapOutlineColor", "getMapOutlineColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "showMapShadow", "getShowMapShadow()Z", 0),
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "mapShadowColor", "getMapShadowColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "normalRoomColor", "getNormalRoomColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "rareRoomColor", "getRareRoomColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "championRoomColor", "getChampionRoomColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "entranceRoomColor", "getEntranceRoomColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "fairyRoomColor", "getFairyRoomColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "puzzleRoomColor", "getPuzzleRoomColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "trapRoomColor", "getTrapRoomColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "bloodRoomColor", "getBloodRoomColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "mimicRoomColor", "getMimicRoomColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "normalDoorColor", "getNormalDoorColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "witherDoorColor", "getWitherDoorColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "roomTextColor", "getRoomTextColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "roomTextOutlineColor", "getRoomTextOutlineColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "clearedColor", "getClearedColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "completedColor", "getCompletedColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "failedColor", "getFailedColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "archerColor", "getArcherColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "berserkColor", "getBerserkColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "healerColor", "getHealerColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "mageColor", "getMageColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "tankColor", "getTankColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "unknownPlayerColor", "getUnknownPlayerColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(DungeonMapHudFeature.class, "localPlayerColor", "getLocalPlayerColor()Ljava/awt/Color;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"Fancy", "Clean"};
       checkmarkStyleDelegate = FeatureBase.selectorSettingWithDefaults(featureBase, 0, "Checkmark Style", null, strs, ((kotlin.jvm.functions.Function0) DungeonMapHudFeature::shouldMapReadyScoped), null, 36, null);
       featureBase = INSTANCE;

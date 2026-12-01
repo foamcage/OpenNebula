@@ -18,8 +18,7 @@ import zip.nebula.client.module.FeatureModule;
 public final class MiscModule extends FeatureModule {
    public static final MiscModule INSTANCE = new MiscModule();
    public static final String SHAPES = "shapes";
-   public static final List ITEMS;
-
+   public static List ITEMS;
    @Override
    public void registerFeatures() {
       super.registerFeatures();
@@ -33,6 +32,7 @@ public final class MiscModule extends FeatureModule {
 
    @Override
    public List getEventListeners() {
+      ensureListsInitialized();
       return ITEMS;
    }
 
@@ -40,19 +40,27 @@ public final class MiscModule extends FeatureModule {
       super("Misc", "Misc", "General macro settings like scheduling, banwave handling and detection mitigation.");
    }
 
-   static {
-      FeatureBase[] featureBases = new FeatureBase[]{
-         SchedulerFeature.INSTANCE,
-         BanwaveHandlerFeature.INSTANCE,
-         MacroBreaksFeature.INSTANCE,
-         AutoSellFeature.INSTANCE,
-         PrimalFearHandlerFeature.INSTANCE,
-         JerryHandlerFeature.INSTANCE,
-         ProfitTrackerFeature.INSTANCE,
-         PerformanceOptimizationFeature.INSTANCE,
-         HardRestartFeature.INSTANCE,
-         MouseHandFeature.INSTANCE
-      };
-      ITEMS = CollectionsKt.listOf(featureBases);
+
+
+   private static volatile boolean listsInitialized = false;
+
+   private static synchronized void ensureListsInitialized() {
+      if (listsInitialized) {
+         return;
+      }
+         FeatureBase[] featureBases = new FeatureBase[]{
+            SchedulerFeature.INSTANCE,
+            BanwaveHandlerFeature.INSTANCE,
+            MacroBreaksFeature.INSTANCE,
+            AutoSellFeature.INSTANCE,
+            PrimalFearHandlerFeature.INSTANCE,
+            JerryHandlerFeature.INSTANCE,
+            ProfitTrackerFeature.INSTANCE,
+            PerformanceOptimizationFeature.INSTANCE,
+            HardRestartFeature.INSTANCE,
+            MouseHandFeature.INSTANCE
+         };
+         ITEMS = CollectionsKt.listOf(featureBases);
+      listsInitialized = true;
    }
 }

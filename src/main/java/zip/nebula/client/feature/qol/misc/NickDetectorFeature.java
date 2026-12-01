@@ -45,7 +45,7 @@ import zip.nebula.client.util.player.MinecraftAccessor;
 import zip.nebula.client.util.text.NebulaChatLogger;
 public final class NickDetectorFeature implements FeatureBase {
    public static final NickDetectorFeature INSTANCE = new NickDetectorFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(NickDetectorFeature.class, "enabled", "getEnabled()Z", 0)};
    public static final SettingCategory nickDetectorCategory = ConfigManager.getOrCreateCategoryWithDefaults(QolModule.INSTANCE.getConfigManager(), "Nick Detector", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Nick Detector", "Prints a chat message when a nicked player is found in your lobby", null, null, 24, null
@@ -53,7 +53,7 @@ public final class NickDetectorFeature implements FeatureBase {
    public static final Set trackedSet = new LinkedHashSet();
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.getEnabled()) {
          LocalPlayer player = MinecraftAccessor.getPlayer();
          if (player != null) {
@@ -91,7 +91,7 @@ public final class NickDetectorFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       trackedSet.clear();
    }
 
@@ -103,10 +103,5 @@ public final class NickDetectorFeature implements FeatureBase {
 
 
 
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(NickDetectorFeature.class, "enabled", "getEnabled()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
-   }
 
 }

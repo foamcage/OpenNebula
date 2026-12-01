@@ -57,7 +57,12 @@ import zip.nebula.client.feature.dungeonutils.room.DungeonListener;
 import zip.nebula.client.feature.dungeonutils.room.DungeonPlayer;
 public final class M7ArrivalCounterFeature implements FeatureBase {
    public static final M7ArrivalCounterFeature INSTANCE = new M7ArrivalCounterFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(M7ArrivalCounterFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(M7ArrivalCounterFeature.class, "completeAlert", "getCompleteAlert()Z", 0),
+         new PropertyReference1Impl(M7ArrivalCounterFeature.class, "positionMessage", "getPositionMessage()Z", 0),
+         new PropertyReference1Impl(M7ArrivalCounterFeature.class, "message", "getMessage()Ljava/lang/String;", 0)
+      };
    public static final SettingCategory m7ArrivalCounterCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonUtilsModule.INSTANCE.getConfigManager(), "M7 Arrival Counter", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Relic Leap Counter HUD", "Tracks teammate arrivals while standing at the relic leap spot.", null, null, 24, null
@@ -90,7 +95,7 @@ public final class M7ArrivalCounterFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.clearState();
    }
 
@@ -118,7 +123,7 @@ public final class M7ArrivalCounterFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (!this.isCounterReady()) {
          this.updateUiState("");
       } else {
@@ -217,16 +222,6 @@ public final class M7ArrivalCounterFeature implements FeatureBase {
             }
          }
       }
-   }
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(M7ArrivalCounterFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(M7ArrivalCounterFeature.class, "completeAlert", "getCompleteAlert()Z", 0),
-         new PropertyReference1Impl(M7ArrivalCounterFeature.class, "positionMessage", "getPositionMessage()Z", 0),
-         new PropertyReference1Impl(M7ArrivalCounterFeature.class, "message", "getMessage()Ljava/lang/String;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
    }
 
    private boolean getCompleteAlert() {

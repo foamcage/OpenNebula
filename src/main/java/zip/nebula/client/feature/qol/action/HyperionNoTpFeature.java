@@ -54,7 +54,14 @@ import zip.nebula.client.util.player.MinecraftAccessor;
 import zip.nebula.client.util.text.NebulaChatLogger;
 public final class HyperionNoTpFeature implements FeatureBase {
    public static final HyperionNoTpFeature INSTANCE = new HyperionNoTpFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new MutablePropertyReference1Impl(HyperionNoTpFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(
+            HyperionNoTpFeature.class, "keybind", "getKeybind()Lzip/nebula/client/config/setting/Keybind;", 0
+         ),
+         new PropertyReference1Impl(HyperionNoTpFeature.class, "groundOnly", "getGroundOnly()Z", 0),
+         new PropertyReference1Impl(HyperionNoTpFeature.class, "hideBlockedTeleportMessage", "getHideBlockedTeleportMessage()Z", 0)
+      };
    public static final SettingCategory hyperionNoTpCategory = ConfigManager.getOrCreateCategoryWithDefaults(QolModule.INSTANCE.getConfigManager(), "Hyperion No TP", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Enable Hyperion No TP", "Aim Wither Impact straight down.", null, null, 24, null
@@ -121,7 +128,7 @@ public final class HyperionNoTpFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (this.getEnabled() && this.getHideBlockedTeleportMessage()) {
          if (Objects.equals(NebulaRuntime.parseTextSecondary(receive.getMessage().getString()), "There are blocks in the way!")) {
             LocalPlayer player = MinecraftAccessor.getPlayer();
@@ -185,23 +192,14 @@ public final class HyperionNoTpFeature implements FeatureBase {
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new MutablePropertyReference1Impl(HyperionNoTpFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(
-            HyperionNoTpFeature.class, "keybind", "getKeybind()Lzip/nebula/client/config/setting/Keybind;", 0
-         ),
-         new PropertyReference1Impl(HyperionNoTpFeature.class, "groundOnly", "getGroundOnly()Z", 0),
-         new PropertyReference1Impl(HyperionNoTpFeature.class, "hideBlockedTeleportMessage", "getHideBlockedTeleportMessage()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      String[] strs = new String[]{"HYPERION", "SCYLLA", "VALKYRIE", "ASTRAEA"};
+String[] strs = new String[]{"HYPERION", "SCYLLA", "VALKYRIE", "ASTRAEA"};
       entries = SetsKt.setOf(strs);
    }
 
    @Subscribe(
       priority = Integer.MAX_VALUE
    )
-   private void onSend(PacketEvent.Send send) {
+   public final void onSend(PacketEvent.Send send) {
       if (this.getEnabled() && !send.isCancelled()) {
          Packet packet = send.getPacket();
          if (packet instanceof ServerboundUseItemPacket) {

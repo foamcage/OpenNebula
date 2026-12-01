@@ -177,7 +177,7 @@ public final class MineshaftCaptureFeature implements FeatureBase {
 
     public static final MineshaftCaptureFeature INSTANCE = new MineshaftCaptureFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(MineshaftCaptureFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(MineshaftCaptureFeature.class, "mark", "getMark()Lzip/nebula/client/config/setting/Keybind;", 0) };
 
     public static final SettingCategory mineshaftCaptureCategory = ConfigManager.getOrCreateCategoryWithDefaults(DebugModule.INSTANCE.getConfigManager(), "Mineshaft Capture", null, 2, null);
 
@@ -222,7 +222,7 @@ public final class MineshaftCaptureFeature implements FeatureBase {
     public static final Function2 function = (str, str2) -> MineshaftCaptureFeature.resolveDebug((java.lang.String) str, (java.lang.String) str2);
 
     @Subscribe
-    private void onLocationPacketEvent(LocationPacketEvent locationPacketEvent) {
+    public final void onLocationPacketEvent(LocationPacketEvent locationPacketEvent) {
         if (bufferedWriter != null) {
             this.applyLabel("location", locationPacketEvent.getPacket().toString());
         }
@@ -241,7 +241,7 @@ public final class MineshaftCaptureFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onChanged(BlockUpdateEvent.Changed changed) {
+    public final void onChanged(BlockUpdateEvent.Changed changed) {
         LocalPlayer player = MinecraftAccessor.getPlayer();
         if (player != null) {
             LocalPlayer player2 = player;
@@ -282,7 +282,7 @@ public final class MineshaftCaptureFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
+    public final void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
         if (bufferedWriter != null) {
             ScreenSyncTracker.NamedEntry inventory = inventoryOpened.getInventory();
             Integer intVal = inventory.getPrimaryCount() - 36;
@@ -314,7 +314,7 @@ public final class MineshaftCaptureFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onTitle(OverlayTitleEvent.Title title) {
+    public final void onTitle(OverlayTitleEvent.Title title) {
         if (bufferedWriter != null) {
             this.applyLabel("title", NebulaChatLogger.formatText(title.getText()));
         }
@@ -411,7 +411,7 @@ public final class MineshaftCaptureFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onResumed(MacroLifecycleEvent.Resumed resumed) {
+    public final void onResumed(MacroLifecycleEvent.Resumed resumed) {
         if (bufferedWriter != null) {
             this.applyLabel("macro", "started " + resumed.getMacro().getMacroName());
         }
@@ -437,7 +437,7 @@ public final class MineshaftCaptureFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onStopped(MacroLifecycleEvent.Stopped stopped) {
+    public final void onStopped(MacroLifecycleEvent.Stopped stopped) {
         if (bufferedWriter != null) {
             this.applyLabel("macro", "stopped " + stopped.getMacro().getMacroName() + " reason=" + stopped.getStopReason());
         }
@@ -459,7 +459,7 @@ public final class MineshaftCaptureFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onPre(PacketProcessEvent.Pre pre) {
+    public final void onPre(PacketProcessEvent.Pre pre) {
         if (bufferedWriter != null) {
             LocalPlayer player = MinecraftAccessor.getPlayer();
             if (player != null) {
@@ -724,7 +724,7 @@ public final class MineshaftCaptureFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onEnd(ClientTickEvent.End end) {
+    public final void onEnd(ClientTickEvent.End end) {
         if (!this.getEnabled()) {
             this.updateStateFallback();
         } else {
@@ -813,7 +813,7 @@ public final class MineshaftCaptureFeature implements FeatureBase {
     }
 
     @Subscribe(priority = 6000)
-    private void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         if (this.getEnabled()) {
             if (bufferedWriter == null && this.isReadyPrimary() && NebulaRuntime.parseTextSecondary(receive.getMessage().getString()).startsWith("WOW! You found a Glacite Mineshaft portal!")) {
                 this.applyLabel("chat");
@@ -829,7 +829,7 @@ public final class MineshaftCaptureFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onActionBarTitle(OverlayTitleEvent.ActionBarTitle actionBarTitle) {
+    public final void onActionBarTitle(OverlayTitleEvent.ActionBarTitle actionBarTitle) {
         if (bufferedWriter != null) {
             this.applyLabelPrimary("actionbar", NebulaChatLogger.formatText(actionBarTitle.getText()));
         }
@@ -946,7 +946,7 @@ public final class MineshaftCaptureFeature implements FeatureBase {
 
 
     @Subscribe(priority = Integer.MIN_VALUE)
-    private void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
+    public final void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
         if (bufferedWriter != null) {
             String str = this.resolveLabelForHitResult(startUseItem.getHitResult());
             String text = startUseItem.isCancelled() ? " CANCELLED" : "";
@@ -958,13 +958,8 @@ public final class MineshaftCaptureFeature implements FeatureBase {
 
 
     @Subscribe(priority = 6000)
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         int idx = ((int)(timestamp++));
-    }
-
-    static {
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(MineshaftCaptureFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(MineshaftCaptureFeature.class, "mark", "getMark()Lzip/nebula/client/config/setting/Keybind;", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
     }
 
     private ArmorStand resolveArmorStandForPlayer(Player player) {
@@ -1036,7 +1031,7 @@ public final class MineshaftCaptureFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onSubTitle(OverlayTitleEvent.SubTitle subTitle) {
+    public final void onSubTitle(OverlayTitleEvent.SubTitle subTitle) {
         if (bufferedWriter != null) {
             this.applyLabel("subtitle", NebulaChatLogger.formatText(subTitle.getText()));
         }
@@ -1093,7 +1088,7 @@ public final class MineshaftCaptureFeature implements FeatureBase {
     }
 
     @Subscribe(priority = Integer.MIN_VALUE)
-    private void onStartAttack(ClickInteractionEvent.StartAttack startAttack) {
+    public final void onStartAttack(ClickInteractionEvent.StartAttack startAttack) {
         if (bufferedWriter != null) {
             String str = this.resolveLabelForHitResult(startAttack.getHitResult());
             String text = startAttack.isCancelled() ? " CANCELLED" : "";
@@ -1103,7 +1098,7 @@ public final class MineshaftCaptureFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onChatSend(ChatEvent.ChatSend chatSend) {
+    public final void onChatSend(ChatEvent.ChatSend chatSend) {
         if (bufferedWriter != null) {
             this.applyLabel("command", chatSend.getMessage());
         }
@@ -1134,14 +1129,14 @@ public final class MineshaftCaptureFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onScoreboardUpdateEvent(ScoreboardUpdateEvent scoreboardUpdateEvent) {
+    public final void onScoreboardUpdateEvent(ScoreboardUpdateEvent scoreboardUpdateEvent) {
         if (bufferedWriter != null) {
             this.updateStateExtra();
         }
     }
 
     @Subscribe(priority = Integer.MIN_VALUE)
-    private void onSend(PacketEvent.Send send) {
+    public final void onSend(PacketEvent.Send send) {
         int idx = 0;
         String str = null;
         if (bufferedWriter != null) {
@@ -1480,7 +1475,7 @@ public final class MineshaftCaptureFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onSoundPlayEvent(SoundPlayEvent soundPlayEvent) {
+    public final void onSoundPlayEvent(SoundPlayEvent soundPlayEvent) {
         Object player = MinecraftAccessor.getPlayer();
         if (player != null) {
             LocalPlayer player2 = ((LocalPlayer) player);
@@ -1551,7 +1546,7 @@ public final class MineshaftCaptureFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         if (bufferedWriter != null) {
             this.applyLabel("world", worldChangeEvent.getWorld() == null ? "disconnected" : "changed");
             timestampPrimary = Math.max(timestampPrimary, timestamp + (long) 1200);

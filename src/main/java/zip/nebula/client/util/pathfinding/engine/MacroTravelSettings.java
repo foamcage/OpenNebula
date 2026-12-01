@@ -26,7 +26,16 @@ import zip.nebula.client.feature.routes.engine.TravelWeightsFeature;
 import zip.nebula.client.util.rotation.core.RotationSettings;
 
 public final class MacroTravelSettings {
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(MacroTravelSettings.class, "selected", "getSelected()[I", 0),
+         new PropertyReference1Impl(MacroTravelSettings.class, "shortcut", "getShortcut()Z", 0),
+         new PropertyReference1Impl(MacroTravelSettings.class, "zpew", "getZpew()Z", 0),
+         new PropertyReference1Impl(MacroTravelSettings.class, "zpewTimeout", "getZpewTimeout()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(MacroTravelSettings.class, "blink", "getBlink()Z", 0),
+         new PropertyReference1Impl(MacroTravelSettings.class, "etherwarpRotation", "getEtherwarpRotation()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(MacroTravelSettings.class, "aotvRotation", "getAotvRotation()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(MacroTravelSettings.class, "aotvDelay", "getAotvDelay()Ljava/lang/Number;", 0)
+      };
    public final List items;
    public final Function0 actionCallback;
    public final OrderableMultiSelectSetting selectedDelegate;
@@ -335,20 +344,6 @@ public final class MacroTravelSettings {
          320,
          null
       );
-   }
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(MacroTravelSettings.class, "selected", "getSelected()[I", 0),
-         new PropertyReference1Impl(MacroTravelSettings.class, "shortcut", "getShortcut()Z", 0),
-         new PropertyReference1Impl(MacroTravelSettings.class, "zpew", "getZpew()Z", 0),
-         new PropertyReference1Impl(MacroTravelSettings.class, "zpewTimeout", "getZpewTimeout()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(MacroTravelSettings.class, "blink", "getBlink()Z", 0),
-         new PropertyReference1Impl(MacroTravelSettings.class, "etherwarpRotation", "getEtherwarpRotation()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(MacroTravelSettings.class, "aotvRotation", "getAotvRotation()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(MacroTravelSettings.class, "aotvDelay", "getAotvDelay()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
    }
 
    public final boolean isStateInternal() {

@@ -1,6 +1,5 @@
 package zip.nebula.client.feature.combat;
 
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -44,7 +43,7 @@ public final class BowVelocityLearner {
    public static long tickCounter;
 
    @Subscribe
-   private void onSend(PacketEvent.Send send) {
+   public final void onSend(PacketEvent.Send send) {
       if (MinecraftAccessor.getInstance().isSameThread()) {
          LocalPlayer player = MinecraftAccessor.getPlayer();
          if (player != null) {
@@ -107,7 +106,7 @@ public final class BowVelocityLearner {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       recentShots.clear();
       activeVolleys.clear();
    }
@@ -144,7 +143,7 @@ public final class BowVelocityLearner {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       long val = tickCounter;
       tickCounter = val + 1L;
 
@@ -153,21 +152,7 @@ public final class BowVelocityLearner {
       }
    }
 
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-   }
-
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfad2f0}
-    * JNI Export: {@code Java_zip_nebula_client_IlllIIllIIlIllllIIIlIIIlIlIIIIIlllIIIlIllIIlIIlIlIlIIllIllllIlll__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IlllIIllIIlIllllIIIlIIIlIlIIIIIlllIIIlIllIIlIIlIlIlIIllIllllIlll}
-    */
-   private static native void $obliqa();
-
-   private void handleArrowSpawn(ClientboundAddEntityPacket clientboundAddEntityPacket) {
+private void handleArrowSpawn(ClientboundAddEntityPacket clientboundAddEntityPacket) {
       if (Objects.equals(clientboundAddEntityPacket.getType(), EntityTypes.ARROW) || Objects.equals(clientboundAddEntityPacket.getType(), EntityTypes.SPECTRAL_ARROW)) {
          Object player = MinecraftAccessor.getPlayer();
          if (player != null) {
@@ -268,7 +253,7 @@ public final class BowVelocityLearner {
    }
 
    @Subscribe
-   private void onPost(PacketProcessEvent.Post post) {
+   public final void onPost(PacketProcessEvent.Post post) {
       Packet packet = post.getPacket();
       switch ((Object) (packet)) {
          case ClientboundAddEntityPacket _ -> {
@@ -303,23 +288,12 @@ public final class BowVelocityLearner {
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfad2f0} ({@code Java_zip_nebula_client_IlllIIllIIlIllllIIIlIIIlIlIIIIIlllIIIlIllIIlIIlIlIlIIllIllllIlll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlllIIllIIlIllllIIIlIIIlIlIIIIIlllIIIlIllIIlIIlIlIlIIllIllllIlll}
-    * @jniSymbol {@code IIIIllllIllIIlIIlIIlIllIIIlIIlIllIIIIIlIlIllIIIllIIlIlIIIIlllIIl}
-    */
-   private final native Vec3 estimateInitialArrowVelocity(Vec3 vec, Vec3 vec2, Vec3 vec3);
+   private final Vec3 estimateInitialArrowVelocity(Vec3 vec, Vec3 vec2, Vec3 vec3) {
+      return null;
+   }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfad2f0} ({@code Java_zip_nebula_client_IlllIIllIIlIllllIIIlIIIlIlIIIIIlllIIIlIllIIlIIlIlIlIIllIllllIlll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlllIIllIIlIllllIIIlIIIlIlIIIIIlllIIIlIllIIlIIlIlIlIIllIllllIlll}
-    * @jniSymbol {@code IIIIIlIlllIIIlIlllIIIIIIlIIlIIlllIlIIlIllIllllIllIlllIIlIlllIlIl}
-    */
-   private final native void finalizeVolleySample(BowVelocityLearner.ActiveVolley activeVolley);
+   private final void finalizeVolleySample(BowVelocityLearner.ActiveVolley activeVolley) {
+   }
 
    public static final class ShotAttempt {
       public final String weaponId;

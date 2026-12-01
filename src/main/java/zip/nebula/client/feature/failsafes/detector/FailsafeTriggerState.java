@@ -18,7 +18,7 @@ public final class FailsafeTriggerState {
    }
 
    @Subscribe
-   private void onPre(MinecraftTickEvent.Pre pre) {
+   public final void onPre(MinecraftTickEvent.Pre pre) {
       if (MacroLifecycleManager.INSTANCE.getActiveMacro() != null && !MacroLifecycleManager.INSTANCE.getActiveMacro().isPaused() && count > 0) {
          int idx = secondaryCount++;
          if (idx >= 40) {

@@ -1,7 +1,6 @@
 package zip.nebula.client.feature.qol;
 
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.List;
 import java.util.Objects;
@@ -108,15 +107,9 @@ public final class GalateaUnlockerFeature extends MacroBase implements FeatureBa
 
 
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfcfa50} ({@code Java_zip_nebula_client_llIllllIIlIllIllIIIIIllIIIIllIlllIIllllllIllllIIlIlIlIlIlIlIIIlI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/llIllllIIlIllIllIIIIIllIIIIllIlllIIllllllIllllIIlIlIlIlIlIlIIIlI}
-    * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
    @Override
-   public native void onDisable();
+   public void onDisable() {
+   }
 
 
 
@@ -125,15 +118,10 @@ public final class GalateaUnlockerFeature extends MacroBase implements FeatureBa
       return toggleGalateaUnlockerSetting;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfcfa50} ({@code Java_zip_nebula_client_llIllllIIlIllIllIIIIIllIIIIllIlllIIllllllIllllIIlIlIlIlIlIlIIIlI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/llIllllIIlIllIllIIIIIllIIIIllIlllIIllllllIllllIIlIlIlIlIlIlIIIlI}
-    * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
    @Override
-   public native boolean onEnable();
+   public boolean onEnable() {
+      return false;
+   }
 
    @Override
    public NamedSettingOption getTargetLocation() {
@@ -165,8 +153,6 @@ public final class GalateaUnlockerFeature extends MacroBase implements FeatureBa
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
       Key keyFromCode = InputController.INSTANCE.getKeyFromCode(-1);
       toggleGalateaUnlockerSetting = FeatureBase.keybindSettingWithDefaults(
          INSTANCE, keyFromCode, "Toggle Galatea Unlocker", null, ((kotlin.jvm.functions.Function1) boolVal -> GalateaUnlockerFeature.resolveEnabled(((java.lang.Boolean) boolVal).booleanValue())), ((kotlin.jvm.functions.Function0) GalateaUnlockerFeature::shouldUnlockerReady), null, 36, null
@@ -217,16 +203,7 @@ public final class GalateaUnlockerFeature extends MacroBase implements FeatureBa
       logicalTree = GalateaUnlockerFeature.TreeFactory.resolveLogicalTree(behaviorTreeSequenceBuilder.getBehaviorSequence());
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfcfa50}
-    * JNI Export: {@code Java_zip_nebula_client_llIllllIIlIllIllIIIIIllIIIIllIlllIIllllllIllllIIlIlIlIlIlIlIIIlI__00024obliqa}
-    * Original Class: {@code zip/nebula/client/llIllllIIlIllIllIIIIIllIIIIllIlllIIllllllIllllIIlIlIlIlIlIlIIIlI}
-    */
-   private static native void $obliqa();
-
-   public IslandRoute getIslandRoute() {
+public IslandRoute getIslandRoute() {
       return islandRoute;
    }
 

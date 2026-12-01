@@ -121,7 +121,7 @@ public final class ZeroPingEtherwarpController {
    @Subscribe(
       priority = Integer.MAX_VALUE
    )
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       secondaryCount = 0;
       if (this.isPendingQueue()) {
          if (fallbackEntry != null) {
@@ -149,7 +149,7 @@ public final class ZeroPingEtherwarpController {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       if (this.isPendingQueue()) {
          this.updateSecondaryPending(false);
       }
@@ -660,7 +660,7 @@ public final class ZeroPingEtherwarpController {
    }
 
    @Subscribe
-   private void onPost(PacketProcessEvent.Post post) {
+   public final void onPost(PacketProcessEvent.Post post) {
       {
          Object _swTarget = post.getPacket();
          if (_swTarget instanceof ClientboundPlayerPositionPacket) {
@@ -722,7 +722,7 @@ public final class ZeroPingEtherwarpController {
    }
 
    @Subscribe
-   private void onPre(PacketProcessEvent.Pre pre) {
+   public final void onPre(PacketProcessEvent.Pre pre) {
       if (!pre.isCancelled()) {
          Packet packet2 = pre.getPacket();
          if (packet2 instanceof ClientboundPlayerPositionPacket) {

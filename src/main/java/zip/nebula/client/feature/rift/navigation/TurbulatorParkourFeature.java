@@ -47,7 +47,10 @@ import zip.nebula.client.util.render.WorldRender3D;
 
 public final class TurbulatorParkourFeature implements FeatureBase {
    public static final TurbulatorParkourFeature INSTANCE = new TurbulatorParkourFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(TurbulatorParkourFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(TurbulatorParkourFeature.class, "autoParkour", "getAutoParkour()Z", 0)
+      };
    public static final SettingCategory turbulatorParkourCategory = ConfigManager.getOrCreateCategoryWithDefaults(RiftModule.INSTANCE.getConfigManager(), "Turbulator Parkour", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Turbulator Parkour Helper", "Renders platform positions for the Turbulator parkour", null, null, 24, null
@@ -64,7 +67,7 @@ public final class TurbulatorParkourFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.getAutoParkour()
          && this.matchesTurbulatorParkour()
          && MinecraftAccessor.getPlayer() != null
@@ -80,7 +83,7 @@ public final class TurbulatorParkourFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       riftParkourNavigator.updateParkourNavigatorSafe();
    }
 
@@ -109,12 +112,7 @@ public final class TurbulatorParkourFeature implements FeatureBase {
 
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(TurbulatorParkourFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(TurbulatorParkourFeature.class, "autoParkour", "getAutoParkour()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      BlockPos[] posArr = new BlockPos[]{
+BlockPos[] posArr = new BlockPos[]{
          new BlockPos(-304, 2, -107),
          new BlockPos(-306, 4, -103),
          new BlockPos(-308, 6, -105),
@@ -155,7 +153,7 @@ public final class TurbulatorParkourFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (this.getEnabled() && this.matchesTurbulatorParkour()) {
          Color color = new Color(255, 165, 0, 60);
          Color color2 = new Color(255, 165, 0);

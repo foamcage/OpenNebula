@@ -74,7 +74,7 @@ public final class AutoMageGyroFeature implements FeatureBase {
 
     public static final AutoMageGyroFeature INSTANCE = new AutoMageGyroFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(AutoMageGyroFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(AutoMageGyroFeature.class, "clickEarly", "getClickEarly()Ljava/lang/Number;", 0), new PropertyReference1Impl(AutoMageGyroFeature.class, "textSize", "getTextSize()Ljava/lang/Number;", 0), new PropertyReference1Impl(AutoMageGyroFeature.class, "cancelKey", "getCancelKey()Lzip/nebula/client/config/setting/Keybind;", 0) };
 
     public static final SettingCategory autoMageGyroCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonUtilsModule.INSTANCE.getConfigManager(), "Auto Mage Gyro", null, 2, null);
 
@@ -95,7 +95,7 @@ public final class AutoMageGyroFeature implements FeatureBase {
     public static final KeybindSetting cancelKeyDelegate;
 
     @Subscribe
-    private void onRender2DEvent(Render2DEvent render2DEvent) {
+    public final void onRender2DEvent(Render2DEvent render2DEvent) {
         if (MinecraftAccessor.getPlayer() != null && !MinecraftAccessor.getInstance().gui.hud.isHidden()) {
             String str;
             if (entry.isEntrySecondary()) {
@@ -259,7 +259,7 @@ public final class AutoMageGyroFeature implements FeatureBase {
     }
 
     @Subscribe(priority = Integer.MIN_VALUE)
-    private void onStartAttack(ClickInteractionEvent.StartAttack startAttack) {
+    public final void onStartAttack(ClickInteractionEvent.StartAttack startAttack) {
         if (active) {
             active = false;
             if (!startAttack.isCancelled()) {
@@ -289,9 +289,7 @@ public final class AutoMageGyroFeature implements FeatureBase {
     }
 
     static {
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(AutoMageGyroFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(AutoMageGyroFeature.class, "clickEarly", "getClickEarly()Ljava/lang/Number;", 0), new PropertyReference1Impl(AutoMageGyroFeature.class, "textSize", "getTextSize()Ljava/lang/Number;", 0), new PropertyReference1Impl(AutoMageGyroFeature.class, "cancelKey", "getCancelKey()Lzip/nebula/client/config/setting/Keybind;", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-        Key keyFromCode = InputController.INSTANCE.getKeyFromCode(-1);
+Key keyFromCode = InputController.INSTANCE.getKeyFromCode(-1);
         cancelKeyDelegate = FeatureBase.keybindSettingWithDefaults(INSTANCE, keyFromCode, "Cancel Auto Mage Gyro Keybind", "Cancels Auto Mage Gyro for the current dungeon run.", ((kotlin.jvm.functions.Function1) boolVal -> AutoMageGyroFeature.resolveEnabled(((java.lang.Boolean) boolVal).booleanValue())), ((kotlin.jvm.functions.Function0) AutoMageGyroFeature::shouldGyroReady), null, 32, null);
     }
 
@@ -302,7 +300,7 @@ public final class AutoMageGyroFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onPre(MinecraftTickEvent.Pre pre) {
+    public final void onPre(MinecraftTickEvent.Pre pre) {
         if (this.getEnabled() && this.shouldGyroReadyFallback()) {
             if (!entry.isEntry()) {
                 if (this.shouldDisabled()) {
@@ -321,12 +319,12 @@ public final class AutoMageGyroFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onPost(HandleKeybindsEvent.Post post) {
+    public final void onPost(HandleKeybindsEvent.Post post) {
         this.updateActive();
     }
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         ScreenTitleManager.INSTANCE.removeTitle(this);
         this.updateActive();
         entry = new AutoMageGyroFeature.TimingWindowState();
@@ -335,7 +333,7 @@ public final class AutoMageGyroFeature implements FeatureBase {
     }
 
     @Subscribe(priority = Integer.MIN_VALUE)
-    private void onPreAlt(HandleKeybindsEvent.Pre pre) {
+    public final void onPreAlt(HandleKeybindsEvent.Pre pre) {
         if (this.getEnabled() && this.shouldGyroReadyFallback()) {
             if (!entry.isEntry()) {
                 if (this.shouldDisabled()) {

@@ -13,5 +13,3 @@ plugins {
 }
 
 rootProject.name = "OpenNebula"
-
-include(":agents")

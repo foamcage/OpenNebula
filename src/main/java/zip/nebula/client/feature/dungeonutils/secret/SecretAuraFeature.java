@@ -88,7 +88,21 @@ import zip.nebula.client.feature.dungeonutils.route.DungeonRouteExecutor;
 import zip.nebula.client.feature.dungeonutils.route.DungeonRouteRecorder;
 public final class SecretAuraFeature implements FeatureBase {
    public static final SecretAuraFeature INSTANCE = new SecretAuraFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new MutablePropertyReference1Impl(SecretAuraFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(
+            SecretAuraFeature.class, "keybind", "getKeybind()Lzip/nebula/client/config/setting/Keybind;", 0
+         ),
+         new PropertyReference1Impl(SecretAuraFeature.class, "mode", "getMode()I", 0),
+         new PropertyReference1Impl(SecretAuraFeature.class, "normalReach", "getNormalReach()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(SecretAuraFeature.class, "witherEssenceReach", "getWitherEssenceReach()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(SecretAuraFeature.class, "auraFov", "getAuraFov()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(SecretAuraFeature.class, "throughWalls", "getThroughWalls()Z", 0),
+         new PropertyReference1Impl(SecretAuraFeature.class, "doors", "getDoors()Z", 0),
+         new PropertyReference1Impl(SecretAuraFeature.class, "playSound", "getPlaySound()Z", 0),
+         new PropertyReference1Impl(SecretAuraFeature.class, "onlyWhenHoldingItem", "getOnlyWhenHoldingItem()Ljava/lang/String;", 0),
+         new PropertyReference1Impl(SecretAuraFeature.class, "autoSwapToItem", "getAutoSwapToItem()Ljava/lang/String;", 0)
+      };
    public static final SettingCategory secretAuraCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonUtilsModule.INSTANCE.getConfigManager(), "Secret Aura", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, false, "Enable Secret Aura", null, null, null, 28, null);
    public static final KeybindSetting toggleSecretAuraKeybindSetting = FeatureBase.keybindSettingWithDefaults(
@@ -140,7 +154,7 @@ public final class SecretAuraFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onPre(PacketProcessEvent.Pre pre) {
+   public final void onPre(PacketProcessEvent.Pre pre) {
       if (this.getEnabled() && DungeonBossPhaseTracker.INSTANCE.isActive() && pre.getPacket() instanceof ClientboundSoundPacket) {
          if ((((ClientboundSoundPacket)pre.getPacket()).getSound().getRegisteredName()).contains(".click")
             )
@@ -231,7 +245,7 @@ public final class SecretAuraFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onSecretCollectedEvent(SecretCollectedEvent secretCollectedEvent) {
+   public final void onSecretCollectedEvent(SecretCollectedEvent secretCollectedEvent) {
       if (this.getEnabled() && DungeonBossPhaseTracker.INSTANCE.isActive()) {
          if (secretCollectedEvent.getType() != DungeonSecretKind.ITEM && secretCollectedEvent.getType() != DungeonSecretKind.BAT) {
             SecretAuraFeature.ClickedBlock clickedBlock = (SecretAuraFeature.ClickedBlock)entriesMap.get(BlockPos.containing(secretCollectedEvent.getPos()));
@@ -511,7 +525,7 @@ public final class SecretAuraFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       entriesMap.clear();
       secondaryEntriesMap.clear();
       active = false;
@@ -540,23 +554,7 @@ public final class SecretAuraFeature implements FeatureBase {
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new MutablePropertyReference1Impl(SecretAuraFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(
-            SecretAuraFeature.class, "keybind", "getKeybind()Lzip/nebula/client/config/setting/Keybind;", 0
-         ),
-         new PropertyReference1Impl(SecretAuraFeature.class, "mode", "getMode()I", 0),
-         new PropertyReference1Impl(SecretAuraFeature.class, "normalReach", "getNormalReach()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(SecretAuraFeature.class, "witherEssenceReach", "getWitherEssenceReach()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(SecretAuraFeature.class, "auraFov", "getAuraFov()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(SecretAuraFeature.class, "throughWalls", "getThroughWalls()Z", 0),
-         new PropertyReference1Impl(SecretAuraFeature.class, "doors", "getDoors()Z", 0),
-         new PropertyReference1Impl(SecretAuraFeature.class, "playSound", "getPlaySound()Z", 0),
-         new PropertyReference1Impl(SecretAuraFeature.class, "onlyWhenHoldingItem", "getOnlyWhenHoldingItem()Ljava/lang/String;", 0),
-         new PropertyReference1Impl(SecretAuraFeature.class, "autoSwapToItem", "getAutoSwapToItem()Ljava/lang/String;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"Aura", "Triggerbot"};
       modeDelegate = FeatureBase.selectorSettingWithDefaults(featureBase, 0, "Secret Aura Mode", null, strs, ((kotlin.jvm.functions.Function0) SecretAuraFeature::shouldAuraReadyPending), null, 36, null);
    }
@@ -570,7 +568,7 @@ public final class SecretAuraFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onPreAlt(HandleKeybindsEvent.Pre pre) {
+   public final void onPreAlt(HandleKeybindsEvent.Pre pre) {
       if (this.getEnabled() && DungeonBossPhaseTracker.INSTANCE.isActive()) {
          if (!DungeonRouteRecorder.INSTANCE.isEntry() && !DungeonRouteExecutor.INSTANCE.isExtendedActive()) {
             if (!active) {

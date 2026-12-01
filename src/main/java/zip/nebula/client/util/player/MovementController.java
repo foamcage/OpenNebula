@@ -79,7 +79,7 @@ public final class MovementController {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (!(MinecraftAccessor.getPlayer().input instanceof MovementController.OverrideClientInput)) {
          MinecraftAccessor.getPlayer().input = MovementController.OverrideClientInput.INSTANCE;
       }

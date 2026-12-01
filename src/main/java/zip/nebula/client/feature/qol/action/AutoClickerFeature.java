@@ -56,7 +56,20 @@ import zip.nebula.client.util.player.MinecraftAccessor;
 import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 public final class AutoClickerFeature implements FeatureBase {
    public static final AutoClickerFeature INSTANCE = new AutoClickerFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(AutoClickerFeature.class, "mode", "getMode()I", 0),
+         new PropertyReference1Impl(
+            AutoClickerFeature.class, "keybind", "getKeybind()Lzip/nebula/client/config/setting/Keybind;", 0
+         ),
+         new PropertyReference1Impl(AutoClickerFeature.class, "buttonToPress", "getButtonToPress()I", 0),
+         new PropertyReference1Impl(AutoClickerFeature.class, "whileHoldingAttack", "getWhileHoldingAttack()Z", 0),
+         new PropertyReference1Impl(AutoClickerFeature.class, "whileHoldingUse", "getWhileHoldingUse()Z", 0),
+         new PropertyReference1Impl(AutoClickerFeature.class, "cps", "getCps()Lzip/nebula/client/config/setting/MinMaxValue;", 0),
+         new PropertyReference1Impl(AutoClickerFeature.class, "pauseOnInteraction", "getPauseOnInteraction()Z", 0),
+         new PropertyReference1Impl(AutoClickerFeature.class, "useStartDelay", "getUseStartDelay()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(AutoClickerFeature.class, "itemFilterMode", "getItemFilterMode()I", 0),
+         new PropertyReference1Impl(AutoClickerFeature.class, "itemFilterList", "getItemFilterList()Ljava/util/List;", 0)
+      };
    public static final SettingCategory autoClickerCategory = ConfigManager.getOrCreateCategoryWithDefaults(QolModule.INSTANCE.getConfigManager(), "Auto Clicker", null, 2, null);
    public static final DropdownSetting modeDelegate;
    public static final KeybindSetting autoClickerKeybindSetting;
@@ -94,7 +107,7 @@ public final class AutoClickerFeature implements FeatureBase {
    public static Instant instant = Instant.Companion.getDISTANT_PAST();
 
    @Subscribe
-   private void onPost(HandleKeybindsEvent.Post post) {
+   public final void onPost(HandleKeybindsEvent.Post post) {
       if (this.getMode() == 2 && !MacroLifecycleManager.INSTANCE.hasState()) {
          if (secondaryActive && this.getWhileHoldingAttack()) {
             MinecraftAccessor.getInstance().options.keyAttack.setDown(true);
@@ -114,7 +127,7 @@ public final class AutoClickerFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onPre(HandleKeybindsEvent.Pre pre) {
+   public final void onPre(HandleKeybindsEvent.Pre pre) {
       if (active && !MacroLifecycleManager.INSTANCE.hasState()) {
          if (this.shouldClickerReady()) {
             entry.setMinCps((int)this.getCps().getMin());
@@ -143,7 +156,7 @@ public final class AutoClickerFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onScreenOpenEvent(ScreenOpenEvent screenOpenEvent) {
+   public final void onScreenOpenEvent(ScreenOpenEvent screenOpenEvent) {
       active = false;
    }
 
@@ -219,7 +232,7 @@ public final class AutoClickerFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onPreAlt(HandleKeybindsEvent.Pre pre) {
+   public final void onPreAlt(HandleKeybindsEvent.Pre pre) {
       if (this.getMode() == 2 && MinecraftAccessor.getInstance().gui.screen() == null && !MacroLifecycleManager.INSTANCE.hasState()) {
          if (this.shouldClickerReady()) {
             boolean flag;
@@ -294,7 +307,7 @@ public final class AutoClickerFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       active = false;
    }
 
@@ -339,22 +352,7 @@ public final class AutoClickerFeature implements FeatureBase {
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(AutoClickerFeature.class, "mode", "getMode()I", 0),
-         new PropertyReference1Impl(
-            AutoClickerFeature.class, "keybind", "getKeybind()Lzip/nebula/client/config/setting/Keybind;", 0
-         ),
-         new PropertyReference1Impl(AutoClickerFeature.class, "buttonToPress", "getButtonToPress()I", 0),
-         new PropertyReference1Impl(AutoClickerFeature.class, "whileHoldingAttack", "getWhileHoldingAttack()Z", 0),
-         new PropertyReference1Impl(AutoClickerFeature.class, "whileHoldingUse", "getWhileHoldingUse()Z", 0),
-         new PropertyReference1Impl(AutoClickerFeature.class, "cps", "getCps()Lzip/nebula/client/config/setting/MinMaxValue;", 0),
-         new PropertyReference1Impl(AutoClickerFeature.class, "pauseOnInteraction", "getPauseOnInteraction()Z", 0),
-         new PropertyReference1Impl(AutoClickerFeature.class, "useStartDelay", "getUseStartDelay()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(AutoClickerFeature.class, "itemFilterMode", "getItemFilterMode()I", 0),
-         new PropertyReference1Impl(AutoClickerFeature.class, "itemFilterList", "getItemFilterList()Ljava/util/List;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"Toggle", "Hold", "While Holding Attack/Use"};
       modeDelegate = FeatureBase.selectorSettingWithDefaults(featureBase, 0, "Auto Clicker Mode", null, strs, null, null, 52, null);
       Key keyFromCode = InputController.INSTANCE.getKeyFromCode(-1);

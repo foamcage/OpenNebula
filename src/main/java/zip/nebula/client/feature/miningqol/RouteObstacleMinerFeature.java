@@ -2,7 +2,6 @@ package zip.nebula.client.feature.miningqol;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -57,7 +56,12 @@ import zip.nebula.client.util.world.WorldUtils;
 
 public final class RouteObstacleMinerFeature extends MacroBase implements FeatureBase {
    public static final RouteObstacleMinerFeature INSTANCE = new RouteObstacleMinerFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(RouteObstacleMinerFeature.class, "info", "getInfo()Lkotlin/Unit;", 0),
+         new PropertyReference1Impl(RouteObstacleMinerFeature.class, "onlyCurrentSegment", "getOnlyCurrentSegment()Z", 0),
+         new PropertyReference1Impl(RouteObstacleMinerFeature.class, "reach", "getReach()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(RouteObstacleMinerFeature.class, "packetMining", "getPacketMining()Z", 0)
+      };
    public static final Role role = Role.Alpha;
    public static final SettingCategory routeObstacleMinerCategory = ConfigManager.getOrCreateCategoryWithDefaults(MiningQolModule.INSTANCE.getConfigManager(), "Route Obstacle Miner", null, 2, null);
    public static final KeybindSetting routeObstacleMinerSetting = FeatureBase.keybindSettingWithDefaults(
@@ -91,7 +95,7 @@ public final class RouteObstacleMinerFeature extends MacroBase implements Featur
 
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.CRYSTAL_HOLLOWS && RouteRenderingFeature.INSTANCE.getRouteData() instanceof MiningRoute) {
          List list = this.getOnlyCurrentSegment() ? ObstacleRenderingFeature.INSTANCE.getPrimaryItems() : ObstacleRenderingFeature.INSTANCE.getItems();
          if (list.isEmpty()) {
@@ -113,15 +117,9 @@ public final class RouteObstacleMinerFeature extends MacroBase implements Featur
    }
 
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf8a860} ({@code Java_zip_nebula_client_IIIllIllIlllllllIIIIIIIllIIIIllIlIlIllllIIIIIlIIllIlllIIIIlllIll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIIllIllIlllllllIIIIIIIllIIIIllIlIlIllllIIIIIlIIllIlllIIIIlllIll}
-    * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
    @Override
-   public native void onDisable();
+   public void onDisable() {
+   }
 
 
 
@@ -139,15 +137,10 @@ public final class RouteObstacleMinerFeature extends MacroBase implements Featur
       return routeObstacleMinerSetting;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf8a860} ({@code Java_zip_nebula_client_IIIllIllIlllllllIIIIIIIllIIIIllIlIlIllllIIIIIlIIllIlllIIIIlllIll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIIllIllIlllllllIIIIIIIllIIIIllIlIlIllllIIIIIlIIllIlllIIIIlllIll}
-    * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
    @Override
-   public native boolean onEnable();
+   public boolean onEnable() {
+      return false;
+   }
 
 
    public static final Unit handleObstacleMiner(boolean flag) {
@@ -181,28 +174,7 @@ public final class RouteObstacleMinerFeature extends MacroBase implements Featur
       super("Route Obstacle Miner", MiningQolModule.INSTANCE, null, 0L, 12, null);
    }
 
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(RouteObstacleMinerFeature.class, "info", "getInfo()Lkotlin/Unit;", 0),
-         new PropertyReference1Impl(RouteObstacleMinerFeature.class, "onlyCurrentSegment", "getOnlyCurrentSegment()Z", 0),
-         new PropertyReference1Impl(RouteObstacleMinerFeature.class, "reach", "getReach()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(RouteObstacleMinerFeature.class, "packetMining", "getPacketMining()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-   }
-
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xf8a860}
-    * JNI Export: {@code Java_zip_nebula_client_IIIllIllIlllllllIIIIIIIllIIIIllIlIlIllllIIIIIlIIllIlllIIIIlllIll__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IIIllIllIlllllllIIIIIIIllIIIIllIlIlIllllIIIIIlIIllIlllIIIIlllIll}
-    */
-   private static native void $obliqa();
-
-   private boolean getOnlyCurrentSegment() {
+private boolean getOnlyCurrentSegment() {
       return (Boolean)onlyCurrentSegmentSetting.getValueDelegate(this, DELEGATED_PROPERTIES[1]);
    }
 
@@ -262,7 +234,7 @@ public final class RouteObstacleMinerFeature extends MacroBase implements Featur
 
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       MacroLifecycleManager.INSTANCE.scheduleMacroTransition(this, MacroLifecycleManager.Mode.ERROR);
    }
 

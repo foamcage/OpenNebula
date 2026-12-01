@@ -575,7 +575,7 @@ public final class BalBossFightTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       latestActive = false;
    }
 
@@ -675,7 +675,7 @@ public final class BalBossFightTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       String str = StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString();
       MatchResult match = this.getFightPhase() == BalBossFightTask.FightPhase.CLOAKING && previousActive
          ? VoidgloomSummonController.INSTANCE.getMATCH_PATTERN().matchEntire(str)
@@ -1317,7 +1317,7 @@ public final class BalBossFightTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (settings != null) {
          BalBossFightTask.Settings settings2 = settings;
          if (MinecraftAccessor.getPlayer() != null) {
@@ -1654,8 +1654,6 @@ public final class BalBossFightTask extends SubTaskBase {
          this.label = label2;
       }
 
-      static {
-      }
 
 
    }

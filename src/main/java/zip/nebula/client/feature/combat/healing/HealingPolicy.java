@@ -55,8 +55,6 @@ public final class HealingPolicy {
       this(doubleVal, doubleVal2, idx, autoHealPolicy);
    }
 
-   static {
-   }
 
    @Override
    public boolean equals(Object other) {

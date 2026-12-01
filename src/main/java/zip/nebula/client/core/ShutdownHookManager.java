@@ -1,6 +1,5 @@
 package zip.nebula.client.core;
 
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.concurrent.ConcurrentLinkedQueue;
@@ -26,28 +25,10 @@ public final class ShutdownHookManager {
    public static final ConcurrentLinkedQueue crashHooks = new ConcurrentLinkedQueue();
    public static final ConcurrentLinkedQueue finalHooks = new ConcurrentLinkedQueue();
 
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
+
+
+   public final void onClientCrash() {
    }
-
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xf86d70}
-    * JNI Export: {@code Java_zip_nebula_client_IIIIlllIlIlIIIIllIllIlllIllIIIIIIIllllIllllIIllIllIIlIllIIllIIIl__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IIIIlllIlIlIIIIllIllIlllIllIIIIIIIllllIllllIIllIllIIlIllIIllIIIl}
-    */
-   private static native void $obliqa();
-
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf86d70} ({@code Java_zip_nebula_client_IIIIlllIlIlIIIIllIllIlllIllIIIIIIIllllIllllIIllIllIIlIllIIllIIIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIIIlllIlIlIIIIllIllIlllIllIIIIIIIllllIllllIIllIllIIlIllIIllIIIl}
-    * @jniSymbol {@code llllllllIlIIlllllIlllllIlIllIIIIlIlIllIllIIIlIIllIlIlIlllllIlllI}
-    */
-   public final native void onClientCrash();
 
    private void runHooksBlocking(Collection collection) {
       KotlinReflectBridge.BuildersKt_runBlockingK$default(null, new ShutdownHookManager.RunHooksBlockingJob(collection, null), 1, null);
@@ -116,14 +97,8 @@ public final class ShutdownHookManager {
       return Unit.INSTANCE;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf86d70} ({@code Java_zip_nebula_client_IIIIlllIlIlIIIIllIllIlllIllIIIIIIIllllIllllIIllIllIIlIllIIllIIIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIIIlllIlIlIIIIllIllIlllIllIIIIIIIllllIllllIIllIllIIlIllIIllIIIl}
-    * @jniSymbol {@code IllllIlllIIlIIlIlllIIlIllIllllIlIIIIlIIIlIIIllllllIlIIIlIIlIllII}
-    */
-   public final native void onClientClose();
+   public final void onClientClose() {
+   }
 
    public final void registerShutdownHook(Function1 callback) {
       closeHooks.add(callback);

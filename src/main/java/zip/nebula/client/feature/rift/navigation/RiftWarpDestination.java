@@ -29,8 +29,6 @@ public enum RiftWarpDestination {
       this.riftZone = riftZone2;
    }
 
-   static {
-   }
 
    public final RiftZone getRiftZone() {
       return this.riftZone;

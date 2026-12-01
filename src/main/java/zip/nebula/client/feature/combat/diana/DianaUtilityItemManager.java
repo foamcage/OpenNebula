@@ -33,7 +33,11 @@ import zip.nebula.client.feature.combat.DianaMacroFeature;
 import zip.nebula.client.feature.combat.core.ShurikenThrowTask;
 public final class DianaUtilityItemManager {
    public static final DianaUtilityItemManager INSTANCE = new DianaUtilityItemManager();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(DianaUtilityItemManager.class, "fireFreezeMobs", "getFireFreezeMobs()[I", 0),
+         new PropertyReference1Impl(DianaUtilityItemManager.class, "iceSprayMobs", "getIceSprayMobs()[I", 0),
+         new PropertyReference1Impl(DianaUtilityItemManager.class, "shurikenMobs", "getShurikenMobs()[I", 0)
+      };
    public static final OrderableMultiSelectSetting fireFreezeMobsSetting = SettingCategory.invokeWithDefaultsAlt(
       DianaMacroFeature.INSTANCE.getSettingCategory(),
       new int[0],
@@ -223,15 +227,6 @@ public final class DianaUtilityItemManager {
 
    private int[] getIceSprayMobs() {
       return (int[])iceSprayMobsSetting.getValueDelegate(this, DELEGATED_PROPERTIES[1]);
-   }
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(DianaUtilityItemManager.class, "fireFreezeMobs", "getFireFreezeMobs()[I", 0),
-         new PropertyReference1Impl(DianaUtilityItemManager.class, "iceSprayMobs", "getIceSprayMobs()[I", 0),
-         new PropertyReference1Impl(DianaUtilityItemManager.class, "shurikenMobs", "getShurikenMobs()[I", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
    }
 
    private int[] getShurikenMobs() {

@@ -1,7 +1,6 @@
 package zip.nebula.client.feature.slayer;
 
 import androidx.compose.runtime.internal.StabilityInferred;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.List;
 import java.util.Objects;
 import kotlin.Unit;
@@ -328,14 +327,8 @@ public final class VoidgloomSummonController {
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfb3f60} ({@code Java_zip_nebula_client_lIIIllIIIIIIIIllIIIllIllllIlllIIllIlIIllIlIlIlIIlIlIIIIIIIIlIlll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIIIllIIIIIIIIllIIIllIllllIlllIIllIlIIllIlIlIlIIlIlIIIIIIIIlIlll}
-    * @jniSymbol {@code IIlllIIlIIllIIIlIIIIIllllllllIllIIIllIllIlIlIIlllllllIIIIIlIlIll}
-    */
-   private final native void triggerVoidgloomSummons(int idx, long longVal);
+   private final void triggerVoidgloomSummons(int idx, long longVal) {
+   }
 
    public final void setEntry(ClickInteractionEvent.StartUseItem startUseItem) {
       if (this.isSummonReady()) {
@@ -444,8 +437,6 @@ public final class VoidgloomSummonController {
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
       String[] strs = new String[]{"TERMINATOR", "JUJU_SHORTBOW"};
       items = CollectionsKt.listOf(strs);
       strs = new String[]{"SUMMONING_RING", "NECROMANCER_SWORD", "REAPER_SCYTHE"};
@@ -454,12 +445,4 @@ public final class VoidgloomSummonController {
       altItems = CollectionsKt.listOf(strs);
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfb3f60}
-    * JNI Export: {@code Java_zip_nebula_client_lIIIllIIIIIIIIllIIIllIllllIlllIIllIlIIllIlIlIlIIlIlIIIIIIIIlIlll__00024obliqa}
-    * Original Class: {@code zip/nebula/client/lIIIllIIIIIIIIllIIIllIllllIlllIIllIlIIllIlIlIlIIlIlIIIIIIIIlIlll}
-    */
-   private static native void $obliqa();
 }

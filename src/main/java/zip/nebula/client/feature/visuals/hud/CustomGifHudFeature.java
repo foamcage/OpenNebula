@@ -72,7 +72,13 @@ import zip.nebula.client.ui.hud.layout.HudLayoutRegistry;
 import zip.nebula.client.ui.hud.core.HudPanelEntry;
 public final class CustomGifHudFeature implements FeatureBase, SettingsOwner {
    public static final CustomGifHudFeature INSTANCE = new CustomGifHudFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(CustomGifHudFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(CustomGifHudFeature.class, "sources", "getSources()Ljava/util/List;", 0),
+         new PropertyReference1Impl(CustomGifHudFeature.class, "reloadButton", "getReloadButton()Lkotlin/jvm/functions/Function0;", 0),
+         new PropertyReference1Impl(CustomGifHudFeature.class, "width", "getWidth()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CustomGifHudFeature.class, "height", "getHeight()Ljava/lang/Number;", 0)
+      };
    public static final SettingCategory customGifHudCategory = ConfigManager.getOrCreateCategoryWithDefaults(VisualsModule.INSTANCE.getConfigManager(), "Custom GIF HUD", null, 2, null);
    public static final List items = new ArrayList();
    public static final List itemsPrimary = CollectionsKt.listOf(INSTANCE.getOther());
@@ -255,17 +261,6 @@ public final class CustomGifHudFeature implements FeatureBase, SettingsOwner {
    @Override
    public List getFeatureSettings() {
       return itemsPrimary;
-   }
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(CustomGifHudFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(CustomGifHudFeature.class, "sources", "getSources()Ljava/util/List;", 0),
-         new PropertyReference1Impl(CustomGifHudFeature.class, "reloadButton", "getReloadButton()Lkotlin/jvm/functions/Function0;", 0),
-         new PropertyReference1Impl(CustomGifHudFeature.class, "width", "getWidth()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CustomGifHudFeature.class, "height", "getHeight()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
    }
 
     public static final class CustomHudImageView {

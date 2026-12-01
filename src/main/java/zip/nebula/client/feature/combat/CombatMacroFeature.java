@@ -15,7 +15,6 @@ import zip.nebula.client.ui.image.AssetImageLoader;
 import androidx.compose.runtime.Composer;
 import androidx.compose.runtime.internal.ComposableLambdaKt;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -119,7 +118,33 @@ import zip.nebula.client.feature.combat.weapons.CombatTargetFinder;
 import zip.nebula.client.feature.combat.weapons.MeleeCombatStrategy;
 public final class CombatMacroFeature extends SkyblockMacroBase implements FeatureBase {
    public static final CombatMacroFeature INSTANCE = new CombatMacroFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(CombatMacroFeature.class, "showHud", "getShowHud()Z", 0),
+         new PropertyReference1Impl(CombatMacroFeature.class, "presetSelector", "getPresetSelector()I", 0),
+         new PropertyReference1Impl(CombatMacroFeature.class, "targetsList", "getTargetsList()[I", 0),
+         new PropertyReference1Impl(CombatMacroFeature.class, "targetSeers", "getTargetSeers()Z", 0),
+         new PropertyReference1Impl(CombatMacroFeature.class, "targetObsidianDefenders", "getTargetObsidianDefenders()Z", 0),
+         new PropertyReference1Impl(CombatMacroFeature.class, "targetSilverfish", "getTargetSilverfish()Z", 0),
+         new PropertyReference1Impl(CombatMacroFeature.class, "oneTapMode", "getOneTapMode()Z", 0),
+         new PropertyReference1Impl(CombatMacroFeature.class, "rotationDurationMultiplier", "getRotationDurationMultiplier()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CombatMacroFeature.class, "useAotvAbility", "getUseAotvAbility()Z", 0),
+         new PropertyReference1Impl(CombatMacroFeature.class, "fireVeilUsage", "getFireVeilUsage()Z", 0),
+         new PropertyReference1Impl(CombatMacroFeature.class, "fireVeilNearMobs", "getFireVeilNearMobs()Z", 0),
+         new PropertyReference1Impl(CombatMacroFeature.class, "weaponType", "getWeaponType()I", 0),
+         new PropertyReference1Impl(CombatMacroFeature.class, "useGemstoneGauntletAbility", "getUseGemstoneGauntletAbility()Z", 0),
+         new PropertyReference1Impl(CombatMacroFeature.class, "bowAbilityWeaponRange", "getBowAbilityWeaponRange()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CombatMacroFeature.class, "bowAbilityMinRange", "getBowAbilityMinRange()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CombatMacroFeature.class, "bowAbilityUseRightClick", "getBowAbilityUseRightClick()Z", 0),
+         new PropertyReference1Impl(CombatMacroFeature.class, "bowAbilityUseLeftClick", "getBowAbilityUseLeftClick()Z", 0),
+         new PropertyReference1Impl(CombatMacroFeature.class, "showFlayBeam", "getShowFlayBeam()Z", 0),
+         new PropertyReference1Impl(CombatMacroFeature.class, "voidSepultureWarpUnlocked", "getVoidSepultureWarpUnlocked()Z", 0),
+         new PropertyReference1Impl(
+            CombatMacroFeature.class,
+            "configuredReturnBackRoute",
+            "getConfiguredReturnBackRoute()Lzip/nebula/client/config/setting/NamedSettingOption;",
+            0
+         )
+      };
    public static boolean enabled = true;
    public static final SettingCategory mainCategory = ConfigManager.getOrCreateCategoryWithDefaults(INSTANCE.getParentModule().getConfigManager(), INSTANCE.getMacroName(), null, 2, null);
    public static final SettingCategory weaponsCategory = ConfigManager.getOrCreateCategoryWithDefaults(INSTANCE.getParentModule().getConfigManager(), "Weapons", null, 2, null);
@@ -420,15 +445,9 @@ public final class CombatMacroFeature extends SkyblockMacroBase implements Featu
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfd7860} ({@code Java_zip_nebula_client_lllIllllllIlIllIlIlllIllIIlIIIlIIlIlIIllllIIIlllllIlIlIlIlIIIlIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lllIllllllIlIllIlIlllIllIIlIIIlIIlIlIIllllIIIlllllIlIlIlIlIIIlIl}
-    * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
    @Override
-   public native void onDisable();
+   public void onDisable() {
+   }
 
 
 
@@ -527,15 +546,10 @@ public final class CombatMacroFeature extends SkyblockMacroBase implements Featu
       return toggleCombatMacroSetting;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfd7860} ({@code Java_zip_nebula_client_lllIllllllIlIllIlIlllIllIIlIIIlIIlIlIIllllIIIlllllIlIlIlIlIIIlIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lllIllllllIlIllIlIlllIllIIlIIIlIIlIlIIllllIIIlllllIlIlIlIlIIIlIl}
-    * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
    @Override
-   public native boolean onEnable();
+   public boolean onEnable() {
+      return false;
+   }
 
    public static final boolean shouldMacroReadyAuxiliary() {
       int weaponType = INSTANCE.getWeaponType();
@@ -628,15 +642,9 @@ public final class CombatMacroFeature extends SkyblockMacroBase implements Featu
       return (Boolean)fireVeilNearMobsDelegate.getValueDelegate(this, DELEGATED_PROPERTIES[10]);
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfd7860} ({@code Java_zip_nebula_client_lllIllllllIlIllIlIlllIllIIlIIIlIIlIlIIllllIIIlllllIlIlIlIlIIIlIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lllIllllllIlIllIlIlllIllIIlIIIlIIlIlIIllllIIIlllllIlIlIlIlIIIlIl}
-    * @jniSymbol {@code lIIIlIIIIIIIIllIIlIlllIlIlIlIlIlIIIllIlIlIllIIlIIIllIIIllIllIlII}
-    */
    @Override
-   public native void onSchedulerBreakStart();
+   public void onSchedulerBreakStart() {
+   }
 
    @Override
    public SettingCategory getSettingCategory() {
@@ -679,7 +687,7 @@ public final class CombatMacroFeature extends SkyblockMacroBase implements Featu
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (secondaryEntry == null || (Boolean)secondaryEntry.getIsAtLocation().invoke()) {
          final kotlin.jvm.functions.Function1 captured1 = entry -> CombatMacroFeature.canHandleEntry((java.util.Map.Entry) entry);
          lookupMap.entrySet().removeIf(((java.util.function.Predicate) arg -> CombatMacroFeature.canHandleHandlerSecondary(captured1, arg)));
@@ -769,7 +777,7 @@ public final class CombatMacroFeature extends SkyblockMacroBase implements Featu
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (!this.getOneTapMode()) {
          boolean flag;
          label31: {
@@ -817,37 +825,7 @@ public final class CombatMacroFeature extends SkyblockMacroBase implements Featu
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(CombatMacroFeature.class, "showHud", "getShowHud()Z", 0),
-         new PropertyReference1Impl(CombatMacroFeature.class, "presetSelector", "getPresetSelector()I", 0),
-         new PropertyReference1Impl(CombatMacroFeature.class, "targetsList", "getTargetsList()[I", 0),
-         new PropertyReference1Impl(CombatMacroFeature.class, "targetSeers", "getTargetSeers()Z", 0),
-         new PropertyReference1Impl(CombatMacroFeature.class, "targetObsidianDefenders", "getTargetObsidianDefenders()Z", 0),
-         new PropertyReference1Impl(CombatMacroFeature.class, "targetSilverfish", "getTargetSilverfish()Z", 0),
-         new PropertyReference1Impl(CombatMacroFeature.class, "oneTapMode", "getOneTapMode()Z", 0),
-         new PropertyReference1Impl(CombatMacroFeature.class, "rotationDurationMultiplier", "getRotationDurationMultiplier()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CombatMacroFeature.class, "useAotvAbility", "getUseAotvAbility()Z", 0),
-         new PropertyReference1Impl(CombatMacroFeature.class, "fireVeilUsage", "getFireVeilUsage()Z", 0),
-         new PropertyReference1Impl(CombatMacroFeature.class, "fireVeilNearMobs", "getFireVeilNearMobs()Z", 0),
-         new PropertyReference1Impl(CombatMacroFeature.class, "weaponType", "getWeaponType()I", 0),
-         new PropertyReference1Impl(CombatMacroFeature.class, "useGemstoneGauntletAbility", "getUseGemstoneGauntletAbility()Z", 0),
-         new PropertyReference1Impl(CombatMacroFeature.class, "bowAbilityWeaponRange", "getBowAbilityWeaponRange()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CombatMacroFeature.class, "bowAbilityMinRange", "getBowAbilityMinRange()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CombatMacroFeature.class, "bowAbilityUseRightClick", "getBowAbilityUseRightClick()Z", 0),
-         new PropertyReference1Impl(CombatMacroFeature.class, "bowAbilityUseLeftClick", "getBowAbilityUseLeftClick()Z", 0),
-         new PropertyReference1Impl(CombatMacroFeature.class, "showFlayBeam", "getShowFlayBeam()Z", 0),
-         new PropertyReference1Impl(CombatMacroFeature.class, "voidSepultureWarpUnlocked", "getVoidSepultureWarpUnlocked()Z", 0),
-         new PropertyReference1Impl(
-            CombatMacroFeature.class,
-            "configuredReturnBackRoute",
-            "getConfiguredReturnBackRoute()Lzip/nebula/client/config/setting/NamedSettingOption;",
-            0
-         )
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      String[] strs = new String[]{"Custom"};
+String[] strs = new String[]{"Custom"};
       Collection items = SlayerAreaRegistry.INSTANCE.getItems();
       stateTokens = (String[])ArraysKt.plus(strs, items.toArray(new String[0]));
       presetSelectorDelegate = FeatureBase.selectorSettingWithDefaults(
@@ -951,16 +929,7 @@ public final class CombatMacroFeature extends SkyblockMacroBase implements Featu
       deque = new ArrayDeque();
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfd7860}
-    * JNI Export: {@code Java_zip_nebula_client_lllIllllllIlIllIlIlllIllIIlIIIlIIlIlIIllllIIIlllllIlIlIlIlIIIlIl__00024obliqa}
-    * Original Class: {@code zip/nebula/client/lllIllllllIlIllIlIlllIllIIlIIIlIIlIlIIllllIIIlllllIlIlIlIlIIIlIl}
-    */
-   private static native void $obliqa();
-
-   @Override
+@Override
    public MacroTravelSettings getTravelConfig() {
       return travelMode;
    }
@@ -1144,7 +1113,7 @@ public final class CombatMacroFeature extends SkyblockMacroBase implements Featu
       }
 
       @Subscribe
-      private void onStart(ClientTickEvent.Start start) {
+      public final void onStart(ClientTickEvent.Start start) {
          if (this.callback != null) {
             Function0 callback2 = this.callback;
             CombatPreset combatPreset = CombatMacroFeature.resolveEntry(CombatMacroFeature.INSTANCE);

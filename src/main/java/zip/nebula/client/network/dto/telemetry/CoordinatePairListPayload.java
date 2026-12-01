@@ -44,8 +44,6 @@ public final class CoordinatePairListPayload {
 
 
 
-      static {
-      }
    }
 
    public final static class IntTripletListCodec {

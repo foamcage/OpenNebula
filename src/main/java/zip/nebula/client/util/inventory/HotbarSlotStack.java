@@ -241,7 +241,7 @@ public final class HotbarSlotStack {
     }
 
     @Subscribe
-    private void onStopped(MacroLifecycleEvent.Stopped stopped) {
+    public final void onStopped(MacroLifecycleEvent.Stopped stopped) {
         this.resetState();
     }
 
@@ -281,7 +281,7 @@ public final class HotbarSlotStack {
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         if (!ENABLED && !HotbarSwapManager.INSTANCE.isState()) {
             Pair pair = (Pair) primaryTaskQueue.pollFirst();
             if (pair != null) {

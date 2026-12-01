@@ -63,7 +63,14 @@ import zip.nebula.client.util.text.NebulaChatLogger;
 import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 public final class SchedulerFeature implements FeatureBase {
    public static final SchedulerFeature INSTANCE = new SchedulerFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(SchedulerFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(SchedulerFeature.class, "macroDuration", "getMacroDuration()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(SchedulerFeature.class, "actionDuringBreak", "getActionDuringBreak()I", 0),
+         new PropertyReference1Impl(SchedulerFeature.class, "toggleAfterBreak", "getToggleAfterBreak()Z", 0),
+         new PropertyReference1Impl(SchedulerFeature.class, "breakDuration", "getBreakDuration()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(SchedulerFeature.class, "randomSeconds", "getRandomSeconds()Ljava/lang/Number;", 0)
+      };
    public static final SettingCategory schedulerCategory = ConfigManager.getOrCreateCategoryWithDefaults(MiscModule.INSTANCE.getConfigManager(), "Scheduler", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, false, "Enable Scheduler", null, null, null, 28, null);
    public static final SliderSetting macroDurationSetting = FeatureBase.numberSettingWithDefaults(
@@ -102,7 +109,7 @@ public final class SchedulerFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onStopped(MacroLifecycleEvent.Stopped stopped) {
+   public final void onStopped(MacroLifecycleEvent.Stopped stopped) {
       if (this.shouldSchedulerNow()) {
          this.handleScheduler(false);
       }
@@ -201,7 +208,7 @@ public final class SchedulerFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onScreenOpenEvent(ScreenOpenEvent screenOpenEvent) {
+   public final void onScreenOpenEvent(ScreenOpenEvent screenOpenEvent) {
       if (this.getBreakState() != null && screenOpenEvent.getScreen() instanceof DisconnectedScreen) {
          screenOpenEvent.cancel();
          MinecraftAccessor.getInstance().gui.setScreen(ScheduledBreakScreen.INSTANCE);
@@ -235,7 +242,7 @@ public final class SchedulerFeature implements FeatureBase {
    @Subscribe(
       priority = -100
    )
-   private void onPre(MinecraftTickEvent.Pre pre) {
+   public final void onPre(MinecraftTickEvent.Pre pre) {
       if (this.shouldSchedulerNow()) {
          if (!MacroLifecycleManager.INSTANCE.hasState()) {
             this.handleScheduler(false);
@@ -296,22 +303,13 @@ public final class SchedulerFeature implements FeatureBase {
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(SchedulerFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(SchedulerFeature.class, "macroDuration", "getMacroDuration()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(SchedulerFeature.class, "actionDuringBreak", "getActionDuringBreak()I", 0),
-         new PropertyReference1Impl(SchedulerFeature.class, "toggleAfterBreak", "getToggleAfterBreak()Z", 0),
-         new PropertyReference1Impl(SchedulerFeature.class, "breakDuration", "getBreakDuration()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(SchedulerFeature.class, "randomSeconds", "getRandomSeconds()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"None", "Disconnect", "Warp Island"};
       actionDuringBreakDelegate = FeatureBase.selectorSettingWithDefaults(featureBase, 0, "Action During Break", null, strs, null, null, 52, null);
    }
 
    @Subscribe
-   private void onResumed(MacroLifecycleEvent.Resumed resumed) {
+   public final void onResumed(MacroLifecycleEvent.Resumed resumed) {
       if (this.getEnabled()) {
          this.handleScheduler(true);
          this.handleSchedulePhase(SchedulerFeature.SchedulePhase.Macroing);

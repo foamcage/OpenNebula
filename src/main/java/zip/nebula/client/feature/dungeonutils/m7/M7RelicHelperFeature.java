@@ -65,7 +65,17 @@ import zip.nebula.client.feature.dungeonutils.leap.SpiritLeapFeature;
 import zip.nebula.client.feature.dungeonutils.room.DungeonListener;
 public final class M7RelicHelperFeature implements FeatureBase {
    public static final M7RelicHelperFeature INSTANCE = new M7RelicHelperFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(M7RelicHelperFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(M7RelicHelperFeature.class, "destination", "getDestination()Z", 0),
+         new PropertyReference1Impl(M7RelicHelperFeature.class, "tracer", "getTracer()Z", 0),
+         new PropertyReference1Impl(M7RelicHelperFeature.class, "timer", "getTimer()Z", 0),
+         new PropertyReference1Impl(M7RelicHelperFeature.class, "spawnBoxes", "getSpawnBoxes()Z", 0),
+         new PropertyReference1Impl(M7RelicHelperFeature.class, "blockWrong", "getBlockWrong()Z", 0),
+         new PropertyReference1Impl(M7RelicHelperFeature.class, "autoLook", "getAutoLook()Z", 0),
+         new PropertyReference1Impl(M7RelicHelperFeature.class, "lookColors", "getLookColors()[I", 0),
+         new PropertyReference1Impl(M7RelicHelperFeature.class, "lookSpeed", "getLookSpeed()Ljava/lang/Number;", 0)
+      };
    public static final SettingCategory m7RelicHelperCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonUtilsModule.INSTANCE.getConfigManager(), "M7 Relic Helper", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, false, "Enable Relic Helper", null, null, null, 28, null);
    public static final ToggleSetting destinationSetting = FeatureBase.booleanSettingWithDefaults(
@@ -185,7 +195,7 @@ public final class M7RelicHelperFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onStartAttack(ClickInteractionEvent.StartAttack startAttack) {
+   public final void onStartAttack(ClickInteractionEvent.StartAttack startAttack) {
       this.updateEntry(startAttack);
    }
 
@@ -194,7 +204,7 @@ public final class M7RelicHelperFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (this.getEnabled() && DungeonListener.INSTANCE.isHealth()) {
          if (this.getSpawnBoxes() && DungeonListener.INSTANCE.getHealth().getOrderedMap().isEmpty()) {
             Iterable entries2 = M7DragonType.getEntries();
@@ -260,19 +270,7 @@ public final class M7RelicHelperFeature implements FeatureBase {
 
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(M7RelicHelperFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(M7RelicHelperFeature.class, "destination", "getDestination()Z", 0),
-         new PropertyReference1Impl(M7RelicHelperFeature.class, "tracer", "getTracer()Z", 0),
-         new PropertyReference1Impl(M7RelicHelperFeature.class, "timer", "getTimer()Z", 0),
-         new PropertyReference1Impl(M7RelicHelperFeature.class, "spawnBoxes", "getSpawnBoxes()Z", 0),
-         new PropertyReference1Impl(M7RelicHelperFeature.class, "blockWrong", "getBlockWrong()Z", 0),
-         new PropertyReference1Impl(M7RelicHelperFeature.class, "autoLook", "getAutoLook()Z", 0),
-         new PropertyReference1Impl(M7RelicHelperFeature.class, "lookColors", "getLookColors()[I", 0),
-         new PropertyReference1Impl(M7RelicHelperFeature.class, "lookSpeed", "getLookSpeed()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       int[] idxs = new int[]{0, 1};
       Iterable entries2 = M7DragonType.getEntries();
       Object obj = null;
@@ -305,7 +303,7 @@ public final class M7RelicHelperFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (!(entry != null) || (!entry.isStateSecondary())) {
          entry = null;
       }
@@ -372,7 +370,7 @@ public final class M7RelicHelperFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
+   public final void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
       this.updateEntry(startUseItem);
    }
 
@@ -385,7 +383,7 @@ public final class M7RelicHelperFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.clearState();
    }
 

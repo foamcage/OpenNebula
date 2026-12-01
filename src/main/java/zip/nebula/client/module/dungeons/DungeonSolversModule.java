@@ -33,8 +33,7 @@ public final class DungeonSolversModule extends FeatureModule {
    public static final String PUZZLE = "puzzle";
    public static final Role role = Role.Premium;
    public static boolean active;
-   public static final List ITEMS;
-
+   public static List ITEMS;
    @Override
    public Role getRequiredRole() {
       return role;
@@ -61,6 +60,7 @@ public final class DungeonSolversModule extends FeatureModule {
 
    @Override
    public List getEventListeners() {
+      ensureListsInitialized();
       return ITEMS;
    }
 
@@ -87,27 +87,35 @@ public final class DungeonSolversModule extends FeatureModule {
       super("Dungeons", "Dungeon Solvers", "Solvers for dungeon puzzles, F7 terminals and devices, and Livid, with optional auto mode.");
    }
 
-   static {
-      FeatureBase[] featureBases = new FeatureBase[]{
-         BlazeSolverFeature.INSTANCE,
-         BoulderSolverFeature.INSTANCE,
-         CreeperBeamSolverFeature.INSTANCE,
-         IceFillSolverFeature.INSTANCE,
-         IcePathSolverFeature.INSTANCE,
-         QuizSolverFeature.INSTANCE,
-         TeleportMazeSolverFeature.INSTANCE,
-         TicTacToeSolverFeature.INSTANCE,
-         ThreeWeirdosSolverFeature.INSTANCE,
-         WaterBoardSolverFeature.INSTANCE,
-         LividSolverFeature.INSTANCE,
-         SimonSaysDeviceFeature.INSTANCE,
-         LeversDeviceFeature.INSTANCE,
-         ArrowAlignDeviceFeature.INSTANCE,
-         ShootTargetsDeviceFeature.INSTANCE,
-         TerminalAuraFeature.INSTANCE,
-         TerminalSolverFeature.INSTANCE,
-         TerminalHudFeature.INSTANCE
-      };
-      ITEMS = CollectionsKt.listOf(featureBases);
+
+
+   private static volatile boolean listsInitialized = false;
+
+   private static synchronized void ensureListsInitialized() {
+      if (listsInitialized) {
+         return;
+      }
+         FeatureBase[] featureBases = new FeatureBase[]{
+            BlazeSolverFeature.INSTANCE,
+            BoulderSolverFeature.INSTANCE,
+            CreeperBeamSolverFeature.INSTANCE,
+            IceFillSolverFeature.INSTANCE,
+            IcePathSolverFeature.INSTANCE,
+            QuizSolverFeature.INSTANCE,
+            TeleportMazeSolverFeature.INSTANCE,
+            TicTacToeSolverFeature.INSTANCE,
+            ThreeWeirdosSolverFeature.INSTANCE,
+            WaterBoardSolverFeature.INSTANCE,
+            LividSolverFeature.INSTANCE,
+            SimonSaysDeviceFeature.INSTANCE,
+            LeversDeviceFeature.INSTANCE,
+            ArrowAlignDeviceFeature.INSTANCE,
+            ShootTargetsDeviceFeature.INSTANCE,
+            TerminalAuraFeature.INSTANCE,
+            TerminalSolverFeature.INSTANCE,
+            TerminalHudFeature.INSTANCE
+         };
+         ITEMS = CollectionsKt.listOf(featureBases);
+      listsInitialized = true;
    }
 }

@@ -36,7 +36,11 @@ import zip.nebula.client.module.general.VisualsModule;
 
 public final class MotionBlurFeature implements FeatureBase {
    public static final MotionBlurFeature INSTANCE = new MotionBlurFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(MotionBlurFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(MotionBlurFeature.class, "shutterSpeed", "getShutterSpeed()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(MotionBlurFeature.class, "quality", "getQuality()I", 0)
+      };
    public static final SettingCategory motionBlurCategory = ConfigManager.getOrCreateCategoryWithDefaults(VisualsModule.INSTANCE.getConfigManager(), "Motion Blur", null, 2, null);
    public static final int[] countArray;
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
@@ -114,13 +118,7 @@ public final class MotionBlurFeature implements FeatureBase {
 
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(MotionBlurFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(MotionBlurFeature.class, "shutterSpeed", "getShutterSpeed()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(MotionBlurFeature.class, "quality", "getQuality()I", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      int[] idxs = new int[]{8, 16, 24};
+int[] idxs = new int[]{8, 16, 24};
       countArray = idxs;
       FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"Low", "Medium", "High"};

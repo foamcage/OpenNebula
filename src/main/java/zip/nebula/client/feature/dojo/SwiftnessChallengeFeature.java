@@ -75,7 +75,10 @@ import zip.nebula.client.util.render.WorldRender3D;
 import zip.nebula.client.util.text.NebulaChatLogger;
 public final class SwiftnessChallengeFeature implements FeatureBase {
    public static final SwiftnessChallengeFeature INSTANCE = new SwiftnessChallengeFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(SwiftnessChallengeFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(SwiftnessChallengeFeature.class, "rotationDurationMultiplier", "getRotationDurationMultiplier()Ljava/lang/Number;", 0)
+      };
    public static final Color TINT_COLOR = new Color(255, 255, 0, 48);
    public static final Color TINT_COLOR_PRIMARY = Color.YELLOW;
    public static final SettingCategory swiftnessChallengeCategory = ConfigManager.getOrCreateCategoryWithDefaults(DojoModule.INSTANCE.getConfigManager(), "Swiftness Challenge", null, 2, null);
@@ -350,7 +353,7 @@ public final class SwiftnessChallengeFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       if (enabled) {
          this.updateStateCached();
       }
@@ -381,7 +384,7 @@ public final class SwiftnessChallengeFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (enabled) {
          if (blockPos != null) {
             BlockPos pos = blockPos;
@@ -417,7 +420,7 @@ public final class SwiftnessChallengeFeature implements FeatureBase {
    @Subscribe(
       priority = -25
    )
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       boolean isReadySecondary = this.isReadySecondary();
       boolean flag = enabled && this.isReadyFallback();
       if (!isReadySecondary && !flag) {
@@ -744,14 +747,6 @@ public final class SwiftnessChallengeFeature implements FeatureBase {
       return new SwiftnessArenaGraph.Node(Mth.floor(player.getX()), Mth.floor(player.getY()), Mth.floor(player.getZ()));
    }
 
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(SwiftnessChallengeFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(SwiftnessChallengeFeature.class, "rotationDurationMultiplier", "getRotationDurationMultiplier()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-   }
-
    private void updateStateActive() {
       MinecraftAccessor.getInstance().options.keyUp.setDown(false);
       MinecraftAccessor.getInstance().options.keyDown.setDown(false);
@@ -798,7 +793,7 @@ public final class SwiftnessChallengeFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onPost(PacketProcessEvent.Post post) {
+   public final void onPost(PacketProcessEvent.Post post) {
       if (enabled) {
          Packet packet = post.getPacket();
          switch ((Object) (packet)) {

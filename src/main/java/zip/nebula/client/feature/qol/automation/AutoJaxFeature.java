@@ -65,7 +65,7 @@ public final class AutoJaxFeature implements FeatureBase {
 
     public static final AutoJaxFeature INSTANCE = new AutoJaxFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(AutoJaxFeature.class, "autoJax", "getAutoJax()Z", 0), new PropertyReference1Impl(AutoJaxFeature.class, "rotationModifier", "getRotationModifier()Ljava/lang/Number;", 0) };
 
     public static final SettingCategory autoJaxCategory = ConfigManager.getOrCreateCategoryWithDefaults(QolModule.INSTANCE.getConfigManager(), "Auto Jax", null, 2, null);
 
@@ -94,7 +94,7 @@ public final class AutoJaxFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onTitle(OverlayTitleEvent.Title title) {
+    public final void onTitle(OverlayTitleEvent.Title title) {
         if (this.getAutoJax() && !active && Objects.equals(NebulaRuntime.parseTextSecondary(title.getText().getString()), "GO")) {
             this.updateAutoJaxSecondary();
         }
@@ -128,7 +128,7 @@ public final class AutoJaxFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onPre(MinecraftTickEvent.Pre pre) {
+    public final void onPre(MinecraftTickEvent.Pre pre) {
         if (this.getAutoJax() && active && !RotationController.INSTANCE.isRunning()) {
             BlockPos orNull = (BlockPos) CollectionsKt.getOrNull(items, count);
             if (orNull == null) {
@@ -167,7 +167,7 @@ public final class AutoJaxFeature implements FeatureBase {
 
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         if (active) {
             this.updateActive();
         }
@@ -271,7 +271,7 @@ public final class AutoJaxFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         if (this.getAutoJax() && active) {
             String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
             if (str.startsWith("Cancelled! You cannot leave the pressure plate") || str.contains("You completed Practice Mode")) {
@@ -281,9 +281,7 @@ public final class AutoJaxFeature implements FeatureBase {
     }
 
     static {
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(AutoJaxFeature.class, "autoJax", "getAutoJax()Z", 0), new PropertyReference1Impl(AutoJaxFeature.class, "rotationModifier", "getRotationModifier()Ljava/lang/Number;", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-        FeatureBase.decoratorSettingWithDefaults(INSTANCE, "Requires Shortbow", null, null, null, null, null, 62, null);
+FeatureBase.decoratorSettingWithDefaults(INSTANCE, "Requires Shortbow", null, null, null, null, null, 62, null);
         BlockPos[] posArr = new BlockPos[] { new BlockPos(-63, 63, -86), new BlockPos(-63, 62, -82), new BlockPos(-63, 61, -78), new BlockPos(-61, 63, -73), new BlockPos(-56, 63, -71), new BlockPos(-55, 61, -71), new BlockPos(-51, 63, -71), new BlockPos(-46, 60, -75), new BlockPos(-47, 64, -78), new BlockPos(-46, 62, -80), new BlockPos(-44, 63, -82), new BlockPos(-44, 62, -87), new BlockPos(-46, 64, -88), new BlockPos(-52, 66, -86) };
         items = CollectionsKt.listOf(posArr);
     }

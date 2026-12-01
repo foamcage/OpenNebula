@@ -201,7 +201,7 @@ public final class NucleusSlotQueue {
     }
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         if (this.shouldQueueReady()) {
             NebulaChatLogger.logText("Auto Nucleus", "World changed");
         }
@@ -512,7 +512,7 @@ public final class NucleusSlotQueue {
     }
 
     @Subscribe
-    private void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         if (this.shouldQueueReady()) {
             NebulaChatLogger.logText("Auto Nucleus", "Chat: " + NebulaRuntime.parseTextSecondary(receive.getMessage().getString()));
         }
@@ -650,7 +650,7 @@ public final class NucleusSlotQueue {
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         if (!this.shouldQueueReady()) {
             entriesMap.clear();
             position = null;

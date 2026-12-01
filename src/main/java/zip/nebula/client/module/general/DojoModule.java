@@ -23,8 +23,7 @@ public final class DojoModule extends FeatureModule {
    public static final String TARGET = "target";
    public static final long TINT_COLOR = ColorKt.Color(4294928957L);
    public static final Role role = Role.Premium;
-   public static final List items;
-
+   public static List items;
    @Override
    public Role getRequiredRole() {
       return role;
@@ -37,6 +36,7 @@ public final class DojoModule extends FeatureModule {
 
    @Override
    public List getEventListeners() {
+      ensureListsInitialized();
       return items;
    }
 
@@ -49,23 +49,30 @@ public final class DojoModule extends FeatureModule {
       super("General", "Dojo Module", "Solvers for the Force, Discipline, Control, Mastery, Swiftness, Stamina and Tenacity Dojo challenges.");
    }
 
-   static {
-      Object[] objs = new Object[]{
-         DojoArenaState.INSTANCE,
-         ForceChallengeFeature.INSTANCE,
-         DisciplineChallengeFeature.INSTANCE,
-         ControlSkeletonTracker.INSTANCE,
-         ControlScoreTickTracker.INSTANCE,
-         ControlChallengeFeature.INSTANCE,
-         MasteryChallengeFeature.INSTANCE,
-         SwiftnessChallengeFeature.INSTANCE,
-         StaminaChallengeFeature.INSTANCE,
-         TenacityChallengeFeature.INSTANCE
-      };
-      items = CollectionsKt.listOf(objs);
-   }
 
    public long getTINT_COLOR() {
       return TINT_COLOR;
+   }
+
+   private static volatile boolean listsInitialized = false;
+
+   private static synchronized void ensureListsInitialized() {
+      if (listsInitialized) {
+         return;
+      }
+         Object[] objs = new Object[]{
+            DojoArenaState.INSTANCE,
+            ForceChallengeFeature.INSTANCE,
+            DisciplineChallengeFeature.INSTANCE,
+            ControlSkeletonTracker.INSTANCE,
+            ControlScoreTickTracker.INSTANCE,
+            ControlChallengeFeature.INSTANCE,
+            MasteryChallengeFeature.INSTANCE,
+            SwiftnessChallengeFeature.INSTANCE,
+            StaminaChallengeFeature.INSTANCE,
+            TenacityChallengeFeature.INSTANCE
+         };
+         items = CollectionsKt.listOf(objs);
+      listsInitialized = true;
    }
 }

@@ -92,7 +92,7 @@ public final class ShinyOrbBuyer {
     }
 
     @Subscribe
-    private void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         if (this.isRunning()) {
             String str = StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString();
             if (str.startsWith("You bought Shiny Orb x" + this.getPurchaseQuantity())) {
@@ -125,7 +125,7 @@ public final class ShinyOrbBuyer {
     }
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         if (this.isRunning()) {
             state = ShinyOrbBuyer.BuyState.WAITING_FOR_HUB;
             pathingStarted = false;
@@ -135,7 +135,7 @@ public final class ShinyOrbBuyer {
     }
 
     @Subscribe
-    private void onInventoryClosed(InventoryEvent.InventoryClosed inventoryClosed) {
+    public final void onInventoryClosed(InventoryEvent.InventoryClosed inventoryClosed) {
         if (state == ShinyOrbBuyer.BuyState.SHOP_MENU || state == ShinyOrbBuyer.BuyState.OPTIONS_MENU) {
             state = ShinyOrbBuyer.BuyState.WALKING;
         }
@@ -219,7 +219,7 @@ public final class ShinyOrbBuyer {
     }
 
     @Subscribe
-    private void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
+    public final void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
         if (this.isRunning()) {
             String str = NebulaRuntime.parseTextSecondary(inventoryOpened.getInventory().getText()).toUpperCase(Locale.ROOT);
             ShinyOrbBuyer.BuyState buyState;
@@ -237,7 +237,7 @@ public final class ShinyOrbBuyer {
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         boolean flag = SkyBlockProfileTracker.INSTANCE.isSecondaryActive() && SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.HUB;
         if (state == ShinyOrbBuyer.BuyState.WAITING_FOR_HUB && flag) {
             state = ShinyOrbBuyer.BuyState.IDLE;

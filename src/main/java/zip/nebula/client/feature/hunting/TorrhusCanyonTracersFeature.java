@@ -95,7 +95,7 @@ public final class TorrhusCanyonTracersFeature implements FeatureBase {
 
     public static final TorrhusCanyonTracersFeature INSTANCE = new TorrhusCanyonTracersFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(TorrhusCanyonTracersFeature.class, "selectedEntities", "getSelectedEntities()[I", 0), new PropertyReference1Impl(TorrhusCanyonTracersFeature.class, "showTracers", "getShowTracers()Z", 0) };
 
     public static final SettingCategory helpersCategory = ConfigManager.getOrCreateCategoryWithDefaults(HuntingModule.INSTANCE.getConfigManager(), "Helpers", null, 2, null);
 
@@ -118,7 +118,7 @@ public final class TorrhusCanyonTracersFeature implements FeatureBase {
     public static final List CURRENT_ITEMS;
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         Pair pair = null;
         if (!this.shouldCanyonTracers()) {
             this.updateCanyonTracers();
@@ -406,7 +406,7 @@ public final class TorrhusCanyonTracersFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onEntityRenderStateEvent(EntityRenderStateEvent entityRenderStateEvent) {
+    public final void onEntityRenderStateEvent(EntityRenderStateEvent entityRenderStateEvent) {
         if (this.shouldCanyonTracers()) {
             Color color = (Color) entriesByKey.get(entityRenderStateEvent.getEntity());
             if (color != null) {
@@ -433,9 +433,7 @@ public final class TorrhusCanyonTracersFeature implements FeatureBase {
 
 
     static {
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(TorrhusCanyonTracersFeature.class, "selectedEntities", "getSelectedEntities()[I", 0), new PropertyReference1Impl(TorrhusCanyonTracersFeature.class, "showTracers", "getShowTracers()Z", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-        String[] strs = new String[] { "Ant", "Beeheemoth", "Blue Jay", "Bunbun", "Cheeky Tiki", "Drybark", "Dustybit", "Ember", "Firefox", "Goldolot", "Grizzly Bear", "Groundhog", "Hideonsun", "Hivethief", "Honeybuzz", "Mountain Goat", "Pangolin", "Parched", "Pollendart", "Puck", "Queen Ant", "Sepialot", "Shrieky Tiki", "Sneaky Tiki", "Solar", "Timil", "Water Snake" };
+String[] strs = new String[] { "Ant", "Beeheemoth", "Blue Jay", "Bunbun", "Cheeky Tiki", "Drybark", "Dustybit", "Ember", "Firefox", "Goldolot", "Grizzly Bear", "Groundhog", "Hideonsun", "Hivethief", "Honeybuzz", "Mountain Goat", "Pangolin", "Parched", "Pollendart", "Puck", "Queen Ant", "Sepialot", "Shrieky Tiki", "Sneaky Tiki", "Solar", "Timil", "Water Snake" };
         TEXT_ARRAY = strs;
         selectedEntitiesDelegate = FeatureBase.multiSelectorSettingWithDefaults(INSTANCE, new int[0], "Torrhus Canyon ESP", "Select critters to highlight", TEXT_ARRAY, CollectionsKt.listOf(new IconSource("torrhus_canyon")), null, null, 96, null);
         Pair[] pairs = new Pair[] { TuplesKt.to("Beeheemoth", 1000000.0), TuplesKt.to("Blue Jay", 1000.0), TuplesKt.to("Bunbun", 3.0), TuplesKt.to("Drybark", 50000.0), TuplesKt.to("Dustybit", 500.0), TuplesKt.to("Ember", 250.0), TuplesKt.to("Firefox", 2500.0), TuplesKt.to("Goldolot", 1000.0), TuplesKt.to("Grizzly Bear", null), TuplesKt.to("Groundhog", 5000.0), TuplesKt.to("Hideonsun", 5000.0), TuplesKt.to("Hivethief", 50000.0), TuplesKt.to("Honeybuzz", 500.0), TuplesKt.to("Mountain Goat", 20000.0), TuplesKt.to("Pangolin", 2500.0), TuplesKt.to("Pollendart", 2500.0), TuplesKt.to("Puck", null), TuplesKt.to("Sepialot", 500.0), TuplesKt.to("Solar", 100.0), TuplesKt.to("Timil", 50.0), TuplesKt.to("Water Snake", 1000.0) };
@@ -449,7 +447,7 @@ public final class TorrhusCanyonTracersFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         this.updateCanyonTracers();
     }
 
@@ -528,7 +526,7 @@ public final class TorrhusCanyonTracersFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onRender3DEvent(Render3DEvent render3DEvent) {
+    public final void onRender3DEvent(Render3DEvent render3DEvent) {
         if (this.shouldCanyonTracers()) {
             Map map = entriesByKey;
             for (Entry entry : ((Iterable<java.util.Map.Entry>)(map.entrySet()))) {

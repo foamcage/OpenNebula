@@ -1,7 +1,6 @@
 package zip.nebula.client.feature.visuals;
 
 import com.github.benmanes.caffeine.cache.Caffeine;
-import dev.obliqa.ObliqaBootstrapGuard;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import io.ktor.client.HttpClient;
 import io.ktor.client.request.HttpRequestBuilder;
@@ -59,7 +58,7 @@ import net.minecraft.world.entity.Entity;
 import zip.nebula.client.NebulaClient;
 import zip.nebula.client.config.ClientGeneralSettings;
 import zip.nebula.client.core.NebulaRuntime;
-import zip.nebula.client.mixins.duck.ChatComponentAccess;
+import zip.nebula.client.duck.ChatComponentAccess;
 import zip.nebula.client.mixins.render.MixinDisplay_TextDisplay;
 import zip.nebula.client.network.dto.feature.CosmeticDTO;
 import zip.nebula.client.network.dto.feature.CosmeticDataDTO;
@@ -388,14 +387,8 @@ public final class NickProtectFormatter {
       return flag;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfc32f0} ({@code Java_zip_nebula_client_lIllIlIllIlIIIlIlIIlIIllIIlIllIllIIIlIllllIlIIllIIIllIIlIlIlIIll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIllIlIllIlIIIlIlIIlIIllIIlIllIllIIIlIllllIlIIllIIIllIIlIlIlIIll}
-    * @jniSymbol {@code llllIIIlIlIlIllllIIIIlIIlIlIIIIlllIIlIIllIllIIlllllIlIlIlIllllIl}
-    */
-   public final native void runNativeAction();
+   public final void runNativeAction() {
+   }
 
    private NickProtectFormatter.NickHolder resolveNickHolderForLabel(String str, Function1 callback) {
       NickProtectFormatter.NickCosmetic nickCosmetic = (NickProtectFormatter.NickCosmetic)cacheMap.get(str);
@@ -718,21 +711,7 @@ public final class NickProtectFormatter {
       return nickProtectFormatter.resolveNickForNickCosmetic(nickCosmetic);
    }
 
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-   }
-
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfc32f0}
-    * JNI Export: {@code Java_zip_nebula_client_lIllIlIllIlIIIlIlIIlIIllIIlIllIllIIIlIllllIlIIllIIIllIIlIlIlIIll__00024obliqa}
-    * Original Class: {@code zip/nebula/client/lIllIlIllIlIIIlIlIIlIIllIIlIllIllIIIlIllllIlIIllIIIllIIlIlIlIIll}
-    */
-   private static native void $obliqa();
-
-   public static final void updateStatePrimary() {
+public static final void updateStatePrimary() {
       activeFlag.set(false);
       Gui gui = MinecraftAccessor.getInstance().gui;
       ChatComponent chatComponent = gui != null && gui.hud != null ? gui.hud.getChat() : null;

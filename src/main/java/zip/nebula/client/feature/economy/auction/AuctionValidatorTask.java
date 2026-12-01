@@ -105,7 +105,7 @@ public final class AuctionValidatorTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.isRunning() && CooldownTimer.hasElapsedWithDefaults(context, false, 1, null)) {
          switch (currentNoneOption) {
             case NONE:

@@ -49,7 +49,12 @@ import zip.nebula.client.util.rotation.core.Rotation;
 import zip.nebula.client.util.text.NebulaChatLogger;
 public final class FreeLookFeature implements FeatureBase {
    public static final FreeLookFeature INSTANCE = new FreeLookFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(
+            FreeLookFeature.class, "keybind", "getKeybind()Lzip/nebula/client/config/setting/Keybind;", 0
+         ),
+         new PropertyReference1Impl(FreeLookFeature.class, "keybindMode", "getKeybindMode()I", 0)
+      };
    public static final SettingCategory freeLookCategory = ConfigManager.getOrCreateCategoryWithDefaults(VisualsModule.INSTANCE.getConfigManager(), "Free Look", null, 2, null);
    public static final KeybindSetting toggleFreelookSetting = FeatureBase.keybindSettingWithDefaults(
       INSTANCE, InputController.INSTANCE.getKeyFromCode(-1), "Toggle FreeLook", null, ((kotlin.jvm.functions.Function1) boolVal -> FreeLookFeature.onEnabled(((java.lang.Boolean) boolVal).booleanValue())), null, null, 52, null
@@ -72,7 +77,7 @@ public final class FreeLookFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onRenderTickStartEvent(RenderTickStartEvent renderTickStartEvent) {
+   public final void onRenderTickStartEvent(RenderTickStartEvent renderTickStartEvent) {
       if (ENABLED) {
          LocalPlayer player = MinecraftAccessor.getPlayer();
          if (player != null) {
@@ -199,25 +204,18 @@ public final class FreeLookFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.updateState();
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(
-            FreeLookFeature.class, "keybind", "getKeybind()Lzip/nebula/client/config/setting/Keybind;", 0
-         ),
-         new PropertyReference1Impl(FreeLookFeature.class, "keybindMode", "getKeybindMode()I", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"Toggle", "Hold"};
       keybindModeDelegate = FeatureBase.selectorSettingWithDefaults(featureBase, 0, "Keybind Mode", null, strs, null, null, 52, null);
    }
 
    @Subscribe
-   private void onKeyPressedEvent(KeyPressedEvent keyPressedEvent) {
+   public final void onKeyPressedEvent(KeyPressedEvent keyPressedEvent) {
       if (ENABLED
          && Objects.equals(keyPressedEvent.getKey(), InputController.INSTANCE.getBoundKey(MinecraftAccessor.getInstance().options.keyTogglePerspective))) {
          keyPressedEvent.cancel();

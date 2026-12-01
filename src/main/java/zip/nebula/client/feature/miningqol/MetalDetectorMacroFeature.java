@@ -11,7 +11,6 @@ import zip.nebula.client.ui.hud.core.MacroHudComponents;
 import androidx.compose.runtime.Composer;
 import androidx.compose.runtime.internal.ComposableLambdaKt;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -66,7 +65,15 @@ import zip.nebula.client.feature.miningqol.metaldetector.MetalDetectorMacroTask;
 import zip.nebula.client.feature.miningqol.metaldetector.ScavengedToolSpec;
 public final class MetalDetectorMacroFeature extends SkyblockMacroBase implements FeatureBase {
    public static final MetalDetectorMacroFeature INSTANCE = new MetalDetectorMacroFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(MetalDetectorMacroFeature.class, "showHud", "getShowHud()Z", 0),
+         new PropertyReference1Impl(MetalDetectorMacroFeature.class, "rotationSpeed", "getRotationSpeed()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(MetalDetectorMacroFeature.class, "stashTools", "getStashTools()Z", 0),
+         new PropertyReference1Impl(MetalDetectorMacroFeature.class, "solverOverlay", "getSolverOverlay()Z", 0),
+         new PropertyReference1Impl(MetalDetectorMacroFeature.class, "showTracer", "getShowTracer()Z", 0),
+         new PropertyReference1Impl(MetalDetectorMacroFeature.class, "announceTreasure", "getAnnounceTreasure()Z", 0),
+         new PropertyReference1Impl(MetalDetectorMacroFeature.class, "showTimeTaken", "getShowTimeTaken()Z", 0)
+      };
    public static final SettingCategory mainCategory = ConfigManager.getOrCreateCategoryWithDefaults(INSTANCE.getParentModule().getConfigManager(), INSTANCE.getMacroName(), null, 2, null);
    public static final KeybindSetting toggleMetalDetectorMacroSetting = FeatureBase.keybindSettingWithDefaults(
       INSTANCE, InputController.INSTANCE.getKeyFromCode(-1), "Toggle Metal Detector Macro", null, ((kotlin.jvm.functions.Function1) boolVal -> MetalDetectorMacroFeature.handleDetectorMacro(((java.lang.Boolean) boolVal).booleanValue())), null, null, 52, null
@@ -142,15 +149,9 @@ public final class MetalDetectorMacroFeature extends SkyblockMacroBase implement
       return (Boolean)announceTreasureDelegate.getValueDelegate(this, DELEGATED_PROPERTIES[5]);
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfc97f0} ({@code Java_zip_nebula_client_llIIlllIllIIIIllllllllIIIlIIllllIIIIlIllIIIlIlIIIllIIlIlIIIIIlll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/llIIlllIllIIIIllllllllIIIlIIllllIIIIlIllIIIlIlIIIllIIlIlIIIIIlll}
-    * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
    @Override
-   public native void onDisable();
+   public void onDisable() {
+   }
 
 
 
@@ -178,15 +179,10 @@ public final class MetalDetectorMacroFeature extends SkyblockMacroBase implement
       return toggleMetalDetectorMacroSetting;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfc97f0} ({@code Java_zip_nebula_client_llIIlllIllIIIIllllllllIIIlIIllllIIIIlIllIIIlIlIIIllIIlIlIIIIIlll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/llIIlllIllIIIIllllllllIIIlIIllllIIIIlIllIIIlIlIIIllIIlIlIIIIIlll}
-    * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
    @Override
-   public native boolean onEnable();
+   public boolean onEnable() {
+      return false;
+   }
 
    public final String getText() {
       return Objects.equals(MacroLifecycleManager.INSTANCE.getActiveMacro(), this) ? MetalDetectorMacroTask.INSTANCE.getText() : "Idle";
@@ -201,15 +197,9 @@ public final class MetalDetectorMacroFeature extends SkyblockMacroBase implement
       return false;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfc97f0} ({@code Java_zip_nebula_client_llIIlllIllIIIIllllllllIIIlIIllllIIIIlIllIIIlIlIIIllIIlIlIIIIIlll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/llIIlllIllIIIIllllllllIIIlIIllllIIIIlIllIIIlIlIIIllIIlIlIIIIIlll}
-    * @jniSymbol {@code lIIIlIIIIIIIIllIIlIlllIlIlIlIlIlIIIllIlIlIllIIlIIIllIIIllIllIlII}
-    */
    @Override
-   public native void onSchedulerBreakStart();
+   public void onSchedulerBreakStart() {
+   }
 
    public static final Unit handleDetectorMacro(boolean flag) {
       if (flag) {
@@ -240,7 +230,7 @@ public final class MetalDetectorMacroFeature extends SkyblockMacroBase implement
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (!MetalDetectorMacroTask.INSTANCE.isRunning()) {
          MetalDetectorMacroTask metalDetectorMacroTask = MetalDetectorMacroTask.INSTANCE;
          Object unit = Unit.INSTANCE;
@@ -315,19 +305,7 @@ public final class MetalDetectorMacroFeature extends SkyblockMacroBase implement
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(MetalDetectorMacroFeature.class, "showHud", "getShowHud()Z", 0),
-         new PropertyReference1Impl(MetalDetectorMacroFeature.class, "rotationSpeed", "getRotationSpeed()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(MetalDetectorMacroFeature.class, "stashTools", "getStashTools()Z", 0),
-         new PropertyReference1Impl(MetalDetectorMacroFeature.class, "solverOverlay", "getSolverOverlay()Z", 0),
-         new PropertyReference1Impl(MetalDetectorMacroFeature.class, "showTracer", "getShowTracer()Z", 0),
-         new PropertyReference1Impl(MetalDetectorMacroFeature.class, "announceTreasure", "getAnnounceTreasure()Z", 0),
-         new PropertyReference1Impl(MetalDetectorMacroFeature.class, "showTimeTaken", "getShowTimeTaken()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      Iterable items = DivanScavengedTools.getITEMS();
+Iterable items = DivanScavengedTools.getITEMS();
       Collection list = new ArrayList(CollectionsKt.collectionSizeOrDefault(items, 10));
 
       for (Object item : items) {
@@ -358,16 +336,7 @@ public final class MetalDetectorMacroFeature extends SkyblockMacroBase implement
       label = "-";
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfc97f0}
-    * JNI Export: {@code Java_zip_nebula_client_llIIlllIllIIIIllllllllIIIlIIllllIIIIlIllIIIlIlIIIllIIlIlIIIIIlll__00024obliqa}
-    * Original Class: {@code zip/nebula/client/llIIlllIllIIIIllllllllIIIlIIllllIIIIlIllIIIlIlIIIllIIlIlIIIIIlll}
-    */
-   private static native void $obliqa();
-
-   @Override
+@Override
    public MacroTravelSettings getTravelConfig() {
       return travelController;
    }

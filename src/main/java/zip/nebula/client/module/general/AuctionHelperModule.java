@@ -2,7 +2,6 @@ package zip.nebula.client.module.general;
 
 import androidx.compose.runtime.internal.StabilityInferred;
 import androidx.compose.ui.graphics.ColorKt;
-import dev.obliqa.ObliqaBootstrapGuard;
 import dev.rollczi.litecommands.annotations.argument.Arg;
 import dev.rollczi.litecommands.annotations.command.Command;
 import dev.rollczi.litecommands.annotations.join.Join;
@@ -81,7 +80,7 @@ import zip.nebula.client.ui.compose.facade.ComposeGraphics;
 import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 public final class AuctionHelperModule extends FeatureModule {
    public static final AuctionHelperModule INSTANCE = new AuctionHelperModule();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(AuctionHelperModule.class, "active", "getActive()Z", 0)};
    public static final String ICON_NAME = "gavel";
    public static final long ACCENT_COLOR = ColorKt.Color(4293441610L);
    public static final Role REQUIRED_ROLE = Role.Alpha;
@@ -92,9 +91,8 @@ public final class AuctionHelperModule extends FeatureModule {
    public static volatile boolean connected;
    public static volatile DefaultClientWebSocketSession activeSocketSession;
    public static Job socketJob;
-   public static final List FEATURES = CollectionsKt.listOf(AuctionMacroFeature.INSTANCE);
-   public static final List COMMANDS = CollectionsKt.listOf(AuctionHelperModule.AuctionReportCommand.INSTANCE);
-
+   public static List FEATURES;
+   public static List COMMANDS;
    public long getACCENT_COLOR() {
       return ACCENT_COLOR;
    }
@@ -275,17 +273,12 @@ public final class AuctionHelperModule extends FeatureModule {
       return ICON_NAME;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf96600} ({@code Java_zip_nebula_client_IlIIIIIIIIIIllIIIIlIlllIIIIlIlIlllIIlIIlIIIlIIlIIIIllllIllIlIlll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlIIIIIIIIIIllIIIIlIlllIIIIlIlIlllIIlIIlIIIlIIlIIIIllllIllIlIlll}
-    * @jniSymbol {@code IlIIIIlIlIIIIIIIIIlIIIllIIlIllIllIIllllIIIlllIlIlIlIIlIlIIlllIll}
-    */
-   private final native void connectNovaSocket();
+   private final void connectNovaSocket() {
+   }
 
    @Override
    public List getEventListeners() {
+      ensureListsInitialized();
       return FEATURES;
    }
 
@@ -302,28 +295,13 @@ public final class AuctionHelperModule extends FeatureModule {
 
    @Override
    public List getFeatures() {
+      ensureListsInitialized();
       return COMMANDS;
    }
 
    public AuctionHelperModule() {
       super("General", "Auction Helper", "Live auction flips from Nebula's flip finder, with optional auto-buy.");
    }
-
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(AuctionHelperModule.class, "active", "getActive()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
-   }
-
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xf96600}
-    * JNI Export: {@code Java_zip_nebula_client_IlIIIIIIIIIIllIIIIlIlllIIIIlIlIlllIIlIIlIIIlIIlIIIIllllIllIlIlll__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IlIIIIIIIIIIllIIIIlIlllIIIIlIlIlllIIlIIlIIIlIIlIIIIllllIllIlIlll}
-    */
-   private static native void $obliqa();
 
    private boolean getActive() {
       return (Boolean)activeSetting.getValueDelegate(this, DELEGATED_PROPERTIES[0]);
@@ -1044,5 +1022,16 @@ public final class AuctionHelperModule extends FeatureModule {
             DESCRIPTOR = pluginGeneratedSerialDescriptor;
          }
       }
+   }
+
+   private static volatile boolean listsInitialized = false;
+
+   private static synchronized void ensureListsInitialized() {
+      if (listsInitialized) {
+         return;
+      }
+         FEATURES = CollectionsKt.listOf(AuctionMacroFeature.INSTANCE);
+         COMMANDS = CollectionsKt.listOf(AuctionHelperModule.AuctionReportCommand.INSTANCE);
+      listsInitialized = true;
    }
 }

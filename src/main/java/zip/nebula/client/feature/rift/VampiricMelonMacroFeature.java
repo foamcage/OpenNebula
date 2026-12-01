@@ -6,7 +6,6 @@ import androidx.compose.runtime.internal.ComposableLambdaKt;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -89,7 +88,7 @@ import zip.nebula.client.feature.rift.navigation.RiftWarpDestination;
 import zip.nebula.client.feature.rift.vampire.VampiricMelonHudOverlay;
 public final class VampiricMelonMacroFeature extends SkyblockMacroBase implements FeatureBase {
    public static final VampiricMelonMacroFeature INSTANCE = new VampiricMelonMacroFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(VampiricMelonMacroFeature.class, "showHud", "getShowHud()Z", 0)};
    public static final Role role = Role.Alpha;
    public static final SettingCategory mainCategory = ConfigManager.getOrCreateCategoryWithDefaults(INSTANCE.getParentModule().getConfigManager(), INSTANCE.getMacroName(), null, 2, null);
    public static final KeybindSetting toggleVampiricMelonMacroSetting = FeatureBase.keybindSettingWithDefaults(
@@ -149,15 +148,10 @@ public final class VampiricMelonMacroFeature extends SkyblockMacroBase implement
       return component;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa81e0} ({@code Java_zip_nebula_client_IllIlIlIlIIllIlIIIllllIIlIllIIIIlllllllIIlIIIlIlllIIlIIllIllIlIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIlIlIlIIllIlIIIllllIIlIllIIIIlllllllIIlIIIlIlllIIlIIllIllIlIl}
-    * @jniSymbol {@code llllllllIllIIIIIIIlIIllIIIIIIllIlllIlllIlIllllIllIllIIlIIIIllIlI}
-    */
    @Override
-   public native boolean isBusy();
+   public boolean isBusy() {
+      return false;
+   }
 
 
    private boolean hasLivingEntity(LivingEntity livingEntity2) {
@@ -213,15 +207,9 @@ public final class VampiricMelonMacroFeature extends SkyblockMacroBase implement
    }
 
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa81e0} ({@code Java_zip_nebula_client_IllIlIlIlIIllIlIIIllllIIlIllIIIIlllllllIIlIIIlIlllIIlIIllIllIlIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIlIlIlIIllIlIIIllllIIlIllIIIIlllllllIIlIIIlIlllIIlIIllIllIlIl}
-    * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
    @Override
-   public native void onDisable();
+   public void onDisable() {
+   }
 
 
    private List collectItems() {
@@ -293,15 +281,10 @@ public final class VampiricMelonMacroFeature extends SkyblockMacroBase implement
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa81e0} ({@code Java_zip_nebula_client_IllIlIlIlIIllIlIIIllllIIlIllIIIIlllllllIIlIIIlIlllIIlIIllIllIlIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIlIlIlIIllIlIIIllllIIlIllIIIIlllllllIIlIIIlIlllIIlIIllIllIlIl}
-    * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
    @Override
-   public native boolean onEnable();
+   public boolean onEnable() {
+      return false;
+   }
 
    private boolean computeMelonMacro() {
       return MinecraftAccessor.getPlayer().position().distanceTo(new Vec3(166.0, 75.0, 84.0)) < 5.0;
@@ -324,15 +307,9 @@ public final class VampiricMelonMacroFeature extends SkyblockMacroBase implement
       return false;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa81e0} ({@code Java_zip_nebula_client_IllIlIlIlIIllIlIIIllllIIlIllIIIIlllllllIIlIIIlIlllIIlIIllIllIlIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIlIlIlIIllIlIIIllllIIlIllIIIIlllllllIIlIIIlIlllIIlIIllIllIlIl}
-    * @jniSymbol {@code lIIIlIIIIIIIIllIIlIlllIlIlIlIlIlIIIllIlIlIllIIlIIIllIIIllIllIlII}
-    */
    @Override
-   public native void onSchedulerBreakStart();
+   public void onSchedulerBreakStart() {
+   }
 
    @Override
    public SettingCategory getSettingCategory() {
@@ -404,24 +381,11 @@ public final class VampiricMelonMacroFeature extends SkyblockMacroBase implement
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(VampiricMelonMacroFeature.class, "showHud", "getShowHud()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
-      String[] strs = new String[]{"Thrall", "Fledgling"};
+String[] strs = new String[]{"Thrall", "Fledgling"};
       ACTIVE_ITEMS = CollectionsKt.listOf(strs);
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfa81e0}
-    * JNI Export: {@code Java_zip_nebula_client_IllIlIlIlIIllIlIIIllllIIlIllIIIIlllllllIIlIIIlIlllIIlIIllIllIlIl__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IllIlIlIlIIllIlIIIllllIIlIllIIIIlllllllIIlIIIlIlllIIlIIllIllIlIl}
-    */
-   private static native void $obliqa();
-
-   private void updateMelonMacroDirect() {
+private void updateMelonMacroDirect() {
       if (!this.isMelonMacro()) {
          this.returnOrStop("Not in Stillgore Ch\u00e2teau.");
       } else {
@@ -440,7 +404,7 @@ public final class VampiricMelonMacroFeature extends SkyblockMacroBase implement
    }
 
    @Subscribe
-   private void onLeave(ClientWorldEvent.Leave leave) {
+   public final void onLeave(ClientWorldEvent.Leave leave) {
       if (MacroLifecycleManager.INSTANCE.getActiveMacro() == this) {
          leave.cancel();
       }
@@ -580,7 +544,7 @@ public final class VampiricMelonMacroFeature extends SkyblockMacroBase implement
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (!RiftDropSellerTask.INSTANCE.isRunning()) {
          if (SkyBlockMenuHelper.INSTANCE.isMenuReadySecondary() && macroState == VampiricMelonMacroFeature.MacroState.Farming) {
             if (MobHeadTextureUtil.matchesEntityPrimaryAlt(livingEntity)) {

@@ -24,9 +24,8 @@ import zip.nebula.client.ui.compose.facade.ComposeGraphics;
 public final class MiningQolModule extends FeatureModule {
    public static final MiningQolModule INSTANCE = new MiningQolModule();
    public static final String HARD_HAT = "hard-hat";
-   public static final List ITEMS;
-   public static final List ACTIVE_ITEMS = CollectionsKt.listOf(StructureScannerFeature.INSTANCE);
-
+   public static List ITEMS;
+   public static List ACTIVE_ITEMS;
    public long getMiningQol() {
       return MiningModule.INSTANCE.getTINT_COLOR();
    }
@@ -38,6 +37,7 @@ public final class MiningQolModule extends FeatureModule {
 
    @Override
    public List getEventListeners() {
+      ensureListsInitialized();
       return ITEMS;
    }
 
@@ -58,6 +58,7 @@ public final class MiningQolModule extends FeatureModule {
 
    @Override
    public List getFeatures() {
+      ensureListsInitialized();
       return ACTIVE_ITEMS;
    }
 
@@ -65,18 +66,27 @@ public final class MiningQolModule extends FeatureModule {
       super("Mining", "Mining QoL", "Helpers and solvers for the Crystal Hollows, Glacite Mineshafts and fossil excavation.");
    }
 
-   static {
-      Object[] objs = new Object[]{
-         MiningConsumablesFeature.INSTANCE,
-         JasperDrillExploitFeature.INSTANCE,
-         CorpseEspFeature.INSTANCE,
-         MineshaftPortalHiderFeature.INSTANCE,
-         ThystHiderFeature.INSTANCE,
-         StructureScannerFeature.INSTANCE,
-         MetalDetectorSolver.INSTANCE,
-         AutoForgeFeature.INSTANCE,
-         MetalDetectorMacroTask.INSTANCE
-      };
-      ITEMS = CollectionsKt.listOf(objs);
+
+
+   private static volatile boolean listsInitialized = false;
+
+   private static synchronized void ensureListsInitialized() {
+      if (listsInitialized) {
+         return;
+      }
+         ACTIVE_ITEMS = CollectionsKt.listOf(StructureScannerFeature.INSTANCE);
+         Object[] objs = new Object[]{
+            MiningConsumablesFeature.INSTANCE,
+            JasperDrillExploitFeature.INSTANCE,
+            CorpseEspFeature.INSTANCE,
+            MineshaftPortalHiderFeature.INSTANCE,
+            ThystHiderFeature.INSTANCE,
+            StructureScannerFeature.INSTANCE,
+            MetalDetectorSolver.INSTANCE,
+            AutoForgeFeature.INSTANCE,
+            MetalDetectorMacroTask.INSTANCE
+         };
+         ITEMS = CollectionsKt.listOf(objs);
+      listsInitialized = true;
    }
 }

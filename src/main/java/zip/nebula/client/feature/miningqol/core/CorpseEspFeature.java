@@ -51,7 +51,11 @@ import zip.nebula.client.util.text.NebulaChatLogger;
 
 public final class CorpseEspFeature implements FeatureBase {
    public static final CorpseEspFeature INSTANCE = new CorpseEspFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(CorpseEspFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(CorpseEspFeature.class, "showTracers", "getShowTracers()Z", 0),
+         new PropertyReference1Impl(CorpseEspFeature.class, "sendCoords", "getSendCoords()Z", 0)
+      };
    public static final SettingCategory corpseEspCategory = ConfigManager.getOrCreateCategoryWithDefaults(MiningQolModule.INSTANCE.getConfigManager(), "Corpse ESP", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, false, "Enable Corpse ESP", null, null, null, 28, null);
    public static final ToggleSetting showTracersSetting = FeatureBase.booleanSettingWithDefaults(
@@ -82,7 +86,7 @@ public final class CorpseEspFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.getEnabled() && this.getSendCoords() && MineshaftCorpseDetector.INSTANCE.isReady()) {
          int idx = counter;
          counter = idx + -1;
@@ -114,13 +118,7 @@ public final class CorpseEspFeature implements FeatureBase {
 
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(CorpseEspFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(CorpseEspFeature.class, "showTracers", "getShowTracers()Z", 0),
-         new PropertyReference1Impl(CorpseEspFeature.class, "sendCoords", "getSendCoords()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      Pair[] pairs = new Pair[]{
+Pair[] pairs = new Pair[]{
          TuplesKt.to(FrozenCorpseTier.LAPIS, new Color(30, 200, 255)),
          TuplesKt.to(FrozenCorpseTier.UMBER, new Color(255, 120, 30)),
          TuplesKt.to(FrozenCorpseTier.TUNGSTEN, new Color(120, 120, 120)),
@@ -130,13 +128,13 @@ public final class CorpseEspFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       visitedSet.clear();
       linkedList.clear();
    }
 
    @Subscribe
-   private void onStartAlt(ClientTickEvent.Start start) {
+   public final void onStartAlt(ClientTickEvent.Start start) {
       if (this.getEnabled() && this.getSendCoords() && MineshaftCorpseDetector.INSTANCE.isReady()) {
          Iterable items = MineshaftCorpseDetector.INSTANCE.getItems();
          Collection list = new ArrayList();
@@ -171,7 +169,7 @@ public final class CorpseEspFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (this.getEnabled() && MineshaftCorpseDetector.INSTANCE.isReady()) {
          Iterable items = MineshaftCorpseDetector.INSTANCE.getItems();
 

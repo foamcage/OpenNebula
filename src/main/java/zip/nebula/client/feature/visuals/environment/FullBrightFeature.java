@@ -34,7 +34,7 @@ import zip.nebula.client.module.general.VisualsModule;
 
 public final class FullBrightFeature implements FeatureBase {
    public static final FullBrightFeature INSTANCE = new FullBrightFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(FullBrightFeature.class, "enabled", "getEnabled()Z", 0)};
    public static final SettingCategory fullBrightCategory = ConfigManager.getOrCreateCategoryWithDefaults(VisualsModule.INSTANCE.getConfigManager(), "Full Bright", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Full Bright", "Sets brightness to maximum, making everything fully visible.", null, null, 24, null
@@ -63,10 +63,5 @@ public final class FullBrightFeature implements FeatureBase {
 
 
 
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(FullBrightFeature.class, "enabled", "getEnabled()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
-   }
 
 }

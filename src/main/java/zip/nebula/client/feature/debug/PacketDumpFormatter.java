@@ -85,7 +85,7 @@ public final class PacketDumpFormatter {
    }
 
    @Subscribe
-   private void onSend(PacketEvent.Send send) {
+   public final void onSend(PacketEvent.Send send) {
       this.applyPacket(send.getPacket(), "SEND");
    }
 
@@ -186,7 +186,7 @@ public final class PacketDumpFormatter {
    }
 
    @Subscribe
-   private void onReceive(PacketEvent.Receive receive) {
+   public final void onReceive(PacketEvent.Receive receive) {
       this.applyPacket(receive.getPacket(), "RECV");
    }
 
@@ -317,7 +317,7 @@ public final class PacketDumpFormatter {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (RecordingFeature.INSTANCE.isActive()) {
          Map map;
          label67: {

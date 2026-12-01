@@ -113,7 +113,7 @@ public final class CrimsonReputationMacroFeature extends SkyblockMacroBase imple
 
     public static final CrimsonReputationMacroFeature INSTANCE = new CrimsonReputationMacroFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(CrimsonReputationMacroFeature.class, "fetchQuests", "getFetchQuests()Z", 0), new PropertyReference1Impl(CrimsonReputationMacroFeature.class, "maxFetchCost", "getMaxFetchCost()Ljava/lang/Number;", 0), new PropertyReference1Impl(CrimsonReputationMacroFeature.class, "dojoQuests", "getDojoQuests()Z", 0), new PropertyReference1Impl(CrimsonReputationMacroFeature.class, "rescueMissions", "getRescueMissions()Z", 0), new PropertyReference1Impl(CrimsonReputationMacroFeature.class, "fishingQuests", "getFishingQuests()Z", 0), new PropertyReference1Impl(CrimsonReputationMacroFeature.class, "fishingLoadout", "getFishingLoadout()Ljava/lang/Number;", 0), new PropertyReference1Impl(CrimsonReputationMacroFeature.class, "fishingTimeout", "getFishingTimeout()Ljava/lang/Number;", 0), new PropertyReference1Impl(CrimsonReputationMacroFeature.class, "fightLoadout", "getFightLoadout()Ljava/lang/Number;", 0), new PropertyReference1Impl(CrimsonReputationMacroFeature.class, "fightWeaponSlot", "getFightWeaponSlot()Ljava/lang/Number;", 0), new PropertyReference1Impl(CrimsonReputationMacroFeature.class, "fightCombatType", "getFightCombatType()I", 0), new PropertyReference1Impl(CrimsonReputationMacroFeature.class, "bossQuests", "getBossQuests()Z", 0), new PropertyReference1Impl(CrimsonReputationMacroFeature.class, "dailyBosses", "getDailyBosses()Z", 0), new PropertyReference1Impl(CrimsonReputationMacroFeature.class, "maxBossWait", "getMaxBossWait()Ljava/lang/Number;", 0), new PropertyReference1Impl(CrimsonReputationMacroFeature.class, "npcGifts", "getNpcGifts()Z", 0), new PropertyReference1Impl(CrimsonReputationMacroFeature.class, "maxGiftCost", "getMaxGiftCost()Ljava/lang/Number;", 0), new PropertyReference1Impl(CrimsonReputationMacroFeature.class, "toyHunt", "getToyHunt()Z", 0), new PropertyReference1Impl(CrimsonReputationMacroFeature.class, "toyHuntTimeout", "getToyHuntTimeout()Ljava/lang/Number;", 0), new PropertyReference1Impl(CrimsonReputationMacroFeature.class, "duels", "getDuels()Z", 0), new PropertyReference1Impl(CrimsonReputationMacroFeature.class, "showHud", "getShowHud()Z", 0), new PropertyReference1Impl(CrimsonReputationMacroFeature.class, "hudAlways", "getHudAlways()Z", 0) };
 
     public static final SettingCategory mainCategory = ConfigManager.getOrCreateCategoryWithDefaults(INSTANCE.getParentModule().getConfigManager(), INSTANCE.getMacroName(), null, 2, null);
 
@@ -540,7 +540,7 @@ public final class CrimsonReputationMacroFeature extends SkyblockMacroBase imple
     }
 
     @Subscribe
-    private void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         String str = StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString();
         if (str.length() > 0) {
             NebulaChatLogger.logText("Faction Chat", str);
@@ -1127,7 +1127,7 @@ public final class CrimsonReputationMacroFeature extends SkyblockMacroBase imple
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         Object obj = null;
         LocalPlayer player = MinecraftAccessor.getPlayer();
         if (player != null) {
@@ -1256,9 +1256,7 @@ public final class CrimsonReputationMacroFeature extends SkyblockMacroBase imple
     }
 
     static {
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(CrimsonReputationMacroFeature.class, "fetchQuests", "getFetchQuests()Z", 0), new PropertyReference1Impl(CrimsonReputationMacroFeature.class, "maxFetchCost", "getMaxFetchCost()Ljava/lang/Number;", 0), new PropertyReference1Impl(CrimsonReputationMacroFeature.class, "dojoQuests", "getDojoQuests()Z", 0), new PropertyReference1Impl(CrimsonReputationMacroFeature.class, "rescueMissions", "getRescueMissions()Z", 0), new PropertyReference1Impl(CrimsonReputationMacroFeature.class, "fishingQuests", "getFishingQuests()Z", 0), new PropertyReference1Impl(CrimsonReputationMacroFeature.class, "fishingLoadout", "getFishingLoadout()Ljava/lang/Number;", 0), new PropertyReference1Impl(CrimsonReputationMacroFeature.class, "fishingTimeout", "getFishingTimeout()Ljava/lang/Number;", 0), new PropertyReference1Impl(CrimsonReputationMacroFeature.class, "fightLoadout", "getFightLoadout()Ljava/lang/Number;", 0), new PropertyReference1Impl(CrimsonReputationMacroFeature.class, "fightWeaponSlot", "getFightWeaponSlot()Ljava/lang/Number;", 0), new PropertyReference1Impl(CrimsonReputationMacroFeature.class, "fightCombatType", "getFightCombatType()I", 0), new PropertyReference1Impl(CrimsonReputationMacroFeature.class, "bossQuests", "getBossQuests()Z", 0), new PropertyReference1Impl(CrimsonReputationMacroFeature.class, "dailyBosses", "getDailyBosses()Z", 0), new PropertyReference1Impl(CrimsonReputationMacroFeature.class, "maxBossWait", "getMaxBossWait()Ljava/lang/Number;", 0), new PropertyReference1Impl(CrimsonReputationMacroFeature.class, "npcGifts", "getNpcGifts()Z", 0), new PropertyReference1Impl(CrimsonReputationMacroFeature.class, "maxGiftCost", "getMaxGiftCost()Ljava/lang/Number;", 0), new PropertyReference1Impl(CrimsonReputationMacroFeature.class, "toyHunt", "getToyHunt()Z", 0), new PropertyReference1Impl(CrimsonReputationMacroFeature.class, "toyHuntTimeout", "getToyHuntTimeout()Ljava/lang/Number;", 0), new PropertyReference1Impl(CrimsonReputationMacroFeature.class, "duels", "getDuels()Z", 0), new PropertyReference1Impl(CrimsonReputationMacroFeature.class, "showHud", "getShowHud()Z", 0), new PropertyReference1Impl(CrimsonReputationMacroFeature.class, "hudAlways", "getHudAlways()Z", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-        SettingCategory settingCategory = fightsCategory;
+SettingCategory settingCategory = fightsCategory;
         String[] strs = new String[] { "Melee", "Bow", "Straight Ability", "Flay", "Wither Impact" };
         fightCombatTypeDelegate = SettingCategory.invokeWithDefaultsExtra(settingCategory, 0, "Fight Combat Type", "How that weapon is used. Wither Impact teleports to the target and then spams the ground.", strs, null, null, 48, null);
         String[] strs2 = new String[] { "\u2620 You were killed by", "\u2620 You died" };
@@ -1349,7 +1347,7 @@ public final class CrimsonReputationMacroFeature extends SkyblockMacroBase imple
     }
 
     @Subscribe
-    private void onChanged(BlockUpdateEvent.Changed changed) {
+    public final void onChanged(BlockUpdateEvent.Changed changed) {
         if (factionTask != null) {
             factionTask.onBlockChanged(changed);
         }

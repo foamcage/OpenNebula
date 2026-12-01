@@ -57,7 +57,7 @@ public final class TabListManager {
    @Subscribe(
       priority = Integer.MAX_VALUE
    )
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       resetSinceLastDispatch = true;
       pendingChangeDispatch = pendingChangeDispatch || !currentEntries.isEmpty() || currentHeader != null || currentFooter != null;
       currentEntries = CollectionsKt.emptyList();
@@ -108,7 +108,7 @@ public final class TabListManager {
    @Subscribe(
       priority = Integer.MAX_VALUE
    )
-   private void onPostPacketProcessEvent(PostPacketProcessEvent postPacketProcessEvent) {
+   public final void onPostPacketProcessEvent(PostPacketProcessEvent postPacketProcessEvent) {
       if (entriesDirty) {
          entriesDirty = false;
          List list;
@@ -201,7 +201,7 @@ public final class TabListManager {
    @Subscribe(
       priority = 2147483646
    )
-   private void onPostPacketProcessEventAlt(PostPacketProcessEvent postPacketProcessEvent) {
+   public final void onPostPacketProcessEventAlt(PostPacketProcessEvent postPacketProcessEvent) {
       if (pendingChangeDispatch) {
          pendingChangeDispatch = false;
          Iterable iterable = previousEntries;
@@ -262,7 +262,7 @@ public final class TabListManager {
    }
 
    @Subscribe
-   private void onPost(PacketProcessEvent.Post post) {
+   public final void onPost(PacketProcessEvent.Post post) {
       Packet packet = post.getPacket();
       if (packet instanceof ClientboundPlayerInfoUpdatePacket) {
       Iterable iterable = ((ClientboundPlayerInfoUpdatePacket)packet).actions();

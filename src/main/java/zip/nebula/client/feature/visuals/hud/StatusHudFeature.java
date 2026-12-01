@@ -43,7 +43,19 @@ import zip.nebula.client.ui.hud.core.HudPanelEntry;
 import zip.nebula.client.util.kotlin.ComposeStateUtils;
 public final class StatusHudFeature implements FeatureBase, SettingsOwner {
    public static final StatusHudFeature INSTANCE = new StatusHudFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(StatusHudFeature.class, "showStatusHud", "getShowStatusHud()Z", 0),
+         new PropertyReference1Impl(StatusHudFeature.class, "resetPosition", "getResetPosition()Lkotlin/jvm/functions/Function0;", 0),
+         new PropertyReference1Impl(StatusHudFeature.class, "showBranch", "getShowBranch()Z", 0),
+         new PropertyReference1Impl(StatusHudFeature.class, "showVersion", "getShowVersion()Z", 0),
+         new PropertyReference1Impl(StatusHudFeature.class, "showFps", "getShowFps()Z", 0),
+         new PropertyReference1Impl(StatusHudFeature.class, "showTps", "getShowTps()Z", 0),
+         new PropertyReference1Impl(StatusHudFeature.class, "showDay", "getShowDay()Z", 0),
+         new PropertyReference1Impl(StatusHudFeature.class, "onlyInCrystalHollowsSetting", "getOnlyInCrystalHollowsSetting()Z", 0),
+         new PropertyReference1Impl(StatusHudFeature.class, "showServer", "getShowServer()Z", 0),
+         new PropertyReference1Impl(StatusHudFeature.class, "showPing", "getShowPing()Z", 0),
+         new PropertyReference1Impl(StatusHudFeature.class, "showBanwave", "getShowBanwave()Z", 0)
+      };
    public static final SettingCategory statusHudCategory = ConfigManager.getOrCreateCategoryWithDefaults(VisualsModule.INSTANCE.getConfigManager(), "Status HUD", null, 2, null);
    public static final HudLayout hudLayout = new HudLayout(0.5F, 0.005F, 0.5F);
    public static final HudPanelEntry status = new HudPanelEntry("Status", ((kotlin.jvm.functions.Function0) StatusHudFeature::isReady), hudLayout, StatusHudFeature.StatusHudComposables.INSTANCE.getFunction());
@@ -336,23 +348,6 @@ public final class StatusHudFeature implements FeatureBase, SettingsOwner {
       );
       status.applyEnabled(false);
       return Unit.INSTANCE;
-   }
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(StatusHudFeature.class, "showStatusHud", "getShowStatusHud()Z", 0),
-         new PropertyReference1Impl(StatusHudFeature.class, "resetPosition", "getResetPosition()Lkotlin/jvm/functions/Function0;", 0),
-         new PropertyReference1Impl(StatusHudFeature.class, "showBranch", "getShowBranch()Z", 0),
-         new PropertyReference1Impl(StatusHudFeature.class, "showVersion", "getShowVersion()Z", 0),
-         new PropertyReference1Impl(StatusHudFeature.class, "showFps", "getShowFps()Z", 0),
-         new PropertyReference1Impl(StatusHudFeature.class, "showTps", "getShowTps()Z", 0),
-         new PropertyReference1Impl(StatusHudFeature.class, "showDay", "getShowDay()Z", 0),
-         new PropertyReference1Impl(StatusHudFeature.class, "onlyInCrystalHollowsSetting", "getOnlyInCrystalHollowsSetting()Z", 0),
-         new PropertyReference1Impl(StatusHudFeature.class, "showServer", "getShowServer()Z", 0),
-         new PropertyReference1Impl(StatusHudFeature.class, "showPing", "getShowPing()Z", 0),
-         new PropertyReference1Impl(StatusHudFeature.class, "showBanwave", "getShowBanwave()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
    }
 
    public final boolean isUiStateActive() {

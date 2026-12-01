@@ -43,7 +43,12 @@ import zip.nebula.client.util.player.InputController;
 import zip.nebula.client.util.player.MinecraftAccessor;
 public final class TerminatorClickerFeature implements FeatureBase {
    public static final TerminatorClickerFeature INSTANCE = new TerminatorClickerFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(TerminatorClickerFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(
+            TerminatorClickerFeature.class, "cps", "getCps()Lzip/nebula/client/config/setting/MinMaxValue;", 0
+         )
+      };
    public static final SettingCategory terminatorClickerCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonUtilsModule.INSTANCE.getConfigManager(), "Terminator Clicker", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Terminator Clicker", "Left clicks while holding a Terminator and right click.", null, null, 24, null
@@ -95,22 +100,12 @@ public final class TerminatorClickerFeature implements FeatureBase {
 
 
 
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(TerminatorClickerFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(
-            TerminatorClickerFeature.class, "cps", "getCps()Lzip/nebula/client/config/setting/MinMaxValue;", 0
-         )
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-   }
-
    private boolean getEnabled() {
       return (Boolean)enabledSetting.getValueDelegate(this, DELEGATED_PROPERTIES[0]);
    }
 
    @Subscribe
-   private void onPre(HandleKeybindsEvent.Pre pre) {
+   public final void onPre(HandleKeybindsEvent.Pre pre) {
       if (!this.shouldClickerReady()) {
          entry.reset();
       } else {

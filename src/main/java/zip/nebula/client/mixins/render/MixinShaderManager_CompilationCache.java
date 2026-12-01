@@ -49,7 +49,8 @@ public abstract class MixinShaderManager_CompilationCache {
       }
    }
 
-   public String resolveComposeUiShaderSource(ShaderType shaderType) {
+   @Unique
+   private String resolveComposeUiShaderSource(ShaderType shaderType) {
       return this.getShaderSource(Identifier.fromNamespaceAndPath("nebula", "compose/ui"), shaderType);
    }
 }

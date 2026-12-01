@@ -42,7 +42,7 @@ import zip.nebula.client.feature.FeatureBase;
 import zip.nebula.client.feature.dungeonsolvers.puzzle.M7DragonCoordinates;
 import zip.nebula.client.feature.dungeonsolvers.puzzle.M7DragonDeathTracker;
 import zip.nebula.client.feature.mining.commissions.ForgeSetup;
-import zip.nebula.client.mixins.duck.DragonRenderStateAccess;
+import zip.nebula.client.duck.DragonRenderStateAccess;
 import zip.nebula.client.model.Role;
 import zip.nebula.client.module.dungeons.DungeonUtilsModule;
 import zip.nebula.client.ui.render.world.EntityOutlineEffect;
@@ -58,7 +58,7 @@ public final class M7DragonVisualsFeature implements FeatureBase {
 
     public static final M7DragonVisualsFeature INSTANCE = new M7DragonVisualsFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(M7DragonVisualsFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(M7DragonVisualsFeature.class, "boxes", "getBoxes()Z", 0), new PropertyReference1Impl(M7DragonVisualsFeature.class, "lineWidth", "getLineWidth()Ljava/lang/Number;", 0), new PropertyReference1Impl(M7DragonVisualsFeature.class, "health", "getHealth()Z", 0), new PropertyReference1Impl(M7DragonVisualsFeature.class, "tracer", "getTracer()Z", 0), new PropertyReference1Impl(M7DragonVisualsFeature.class, "lbSpots", "getLbSpots()Z", 0), new PropertyReference1Impl(M7DragonVisualsFeature.class, "recolor", "getRecolor()Z", 0), new PropertyReference1Impl(M7DragonVisualsFeature.class, "suppressHurt", "getSuppressHurt()Z", 0), new PropertyReference1Impl(M7DragonVisualsFeature.class, "glow", "getGlow()Z", 0) };
 
     public static final SettingCategory m7DragonVisualsCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonUtilsModule.INSTANCE.getConfigManager(), "M7 Dragon Visuals", null, 2, null);
 
@@ -89,7 +89,7 @@ public final class M7DragonVisualsFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onEntityRenderStateEvent(EntityRenderStateEvent entityRenderStateEvent) {
+    public final void onEntityRenderStateEvent(EntityRenderStateEvent entityRenderStateEvent) {
         EntityRenderState renderState = entityRenderStateEvent.getRenderState();
         Object enderDragonRenderState = renderState instanceof EnderDragonRenderState ? renderState : null;
         if (renderState instanceof EnderDragonRenderState) {
@@ -173,7 +173,7 @@ public final class M7DragonVisualsFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onRender3DEvent(Render3DEvent render3DEvent) {
+    public final void onRender3DEvent(Render3DEvent render3DEvent) {
         Object obj = null;
         if (this.getEnabled() && DungeonListener.INSTANCE.isHealth()) {
             M7DragonDeathTracker health = DungeonListener.INSTANCE.getHealth();
@@ -265,11 +265,6 @@ public final class M7DragonVisualsFeature implements FeatureBase {
 
     private boolean getTracer() {
         return (Boolean) tracerSetting.getValueDelegate(this, DELEGATED_PROPERTIES[4]);
-    }
-
-    static {
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(M7DragonVisualsFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(M7DragonVisualsFeature.class, "boxes", "getBoxes()Z", 0), new PropertyReference1Impl(M7DragonVisualsFeature.class, "lineWidth", "getLineWidth()Ljava/lang/Number;", 0), new PropertyReference1Impl(M7DragonVisualsFeature.class, "health", "getHealth()Z", 0), new PropertyReference1Impl(M7DragonVisualsFeature.class, "tracer", "getTracer()Z", 0), new PropertyReference1Impl(M7DragonVisualsFeature.class, "lbSpots", "getLbSpots()Z", 0), new PropertyReference1Impl(M7DragonVisualsFeature.class, "recolor", "getRecolor()Z", 0), new PropertyReference1Impl(M7DragonVisualsFeature.class, "suppressHurt", "getSuppressHurt()Z", 0), new PropertyReference1Impl(M7DragonVisualsFeature.class, "glow", "getGlow()Z", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
     }
 
     public final boolean getEnabled() {

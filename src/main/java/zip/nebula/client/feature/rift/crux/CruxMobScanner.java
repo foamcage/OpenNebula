@@ -212,8 +212,6 @@ public final class CruxMobScanner {
       }
    }
 
-   static {
-   }
 
    public final LivingEntity resolveBodyEntity(LivingEntity livingEntity2) {
       if (!(livingEntity2 instanceof ArmorStand)) {

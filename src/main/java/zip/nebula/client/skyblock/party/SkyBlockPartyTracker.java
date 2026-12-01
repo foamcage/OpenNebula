@@ -90,7 +90,7 @@ public final class SkyBlockPartyTracker {
     }
 
     @Subscribe
-    private void onHelloPacketEvent(HelloPacketEvent helloPacketEvent) {
+    public final void onHelloPacketEvent(HelloPacketEvent helloPacketEvent) {
         this.updateSecondaryInstant();
     }
 
@@ -155,13 +155,13 @@ public final class SkyBlockPartyTracker {
     }
 
     @Subscribe
-    private void onPartyInfoPacketEvent(PartyInfoPacketEvent partyInfoPacketEvent) {
+    public final void onPartyInfoPacketEvent(PartyInfoPacketEvent partyInfoPacketEvent) {
         PartyInfoS2CPacket packet = partyInfoPacketEvent.getPacket();
         NebulaRuntime.processCompletionCallbackSecondary(((Runnable) () -> SkyBlockPartyTracker.onPartyInfoS2CPacket(packet)));
     }
 
     @Subscribe
-    private void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         if (SkyBlockProfileTracker.INSTANCE.isActive()) {
             String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
             MatchResult match = KotlinStringUtils.regexFind(JOINED_PARTY_PATTERN, str);
@@ -206,7 +206,7 @@ public final class SkyBlockPartyTracker {
     }
 
     @Subscribe
-    private void onReceiveAlt(ChatEvent.Receive receive) {
+    public final void onReceiveAlt(ChatEvent.Receive receive) {
         if (SkyBlockProfileTracker.INSTANCE.isActive() && active) {
             String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
             Iterable iterable = extraItems;
@@ -232,7 +232,7 @@ public final class SkyBlockPartyTracker {
     }
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         this.updateSecondaryInstant();
     }
 
@@ -287,7 +287,7 @@ public final class SkyBlockPartyTracker {
     }
 
     @Subscribe
-    private void onReceiveExtra(ChatEvent.Receive receive) {
+    public final void onReceiveExtra(ChatEvent.Receive receive) {
         if (SkyBlockProfileTracker.INSTANCE.isActive()) {
             String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
             MatchResult match = KotlinStringUtils.regexFind(LL_PARTYING_PATTERN, str);
@@ -337,7 +337,7 @@ public final class SkyBlockPartyTracker {
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         this.processBlockParty();
         if (secondaryInstant != null) {
             Instant instant2 = secondaryInstant;

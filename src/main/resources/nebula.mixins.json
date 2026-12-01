@@ -1,6 +1,5 @@
 {
     "package": "zip.nebula.client.mixins",
-    "refmap": "nebula.mixins.refmap.json",
     "plugin": "zip.nebula.client.ComposeSkiaPlugin",
     "minVersion": "0.8.7",
     "mixinextras": {

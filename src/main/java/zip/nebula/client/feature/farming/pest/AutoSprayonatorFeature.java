@@ -69,7 +69,7 @@ import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 import zip.nebula.client.feature.farming.FarmingMacroFeature;
 public final class AutoSprayonatorFeature extends SubTaskBase implements FeatureBase {
    public static final AutoSprayonatorFeature INSTANCE = new AutoSprayonatorFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(AutoSprayonatorFeature.class, "buyAmount", "getBuyAmount()Ljava/lang/Number;", 0)};
    public static final SettingCategory execute = FarmingMacroFeature.INSTANCE.getPestsCategory();
    public static final SliderSetting buyAmountSetting = FeatureBase.numberSettingWithDefaults(
       INSTANCE,
@@ -94,7 +94,7 @@ public final class AutoSprayonatorFeature extends SubTaskBase implements Feature
    public static AutoSprayonatorFeature.HoldOption currentHoldOption = AutoSprayonatorFeature.HoldOption.HOLD;
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.isRunning()) {
          switch (currentHoldOption) {
             case HOLD:
@@ -167,7 +167,7 @@ public final class AutoSprayonatorFeature extends SubTaskBase implements Feature
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.stopIfRunning();
    }
 
@@ -204,7 +204,7 @@ public final class AutoSprayonatorFeature extends SubTaskBase implements Feature
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (this.isRunning() && currentHoldOption == AutoSprayonatorFeature.HoldOption.WAIT_CHAT) {
          String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
          if (str.startsWith("SPRAYONATOR! You sprayed Plot")) {
@@ -345,11 +345,6 @@ public final class AutoSprayonatorFeature extends SubTaskBase implements Feature
       this.handleAutoSprayonator("No spray material selected in your Sprayonator.");
    }
 
-   static {
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(AutoSprayonatorFeature.class, "buyAmount", "getBuyAmount()Ljava/lang/Number;", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
-   }
-
    private void handleAutoSprayonatorAlt(AutoSprayonatorFeature.HoldOption holdOption) {
       if (currentHoldOption != holdOption) {
          NebulaChatLogger.logText("Auto Sprayonator", currentHoldOption + " -> " + holdOption);
@@ -364,7 +359,7 @@ public final class AutoSprayonatorFeature extends SubTaskBase implements Feature
    }
 
    @Subscribe
-   private void onStopped(MacroLifecycleEvent.Stopped stopped) {
+   public final void onStopped(MacroLifecycleEvent.Stopped stopped) {
       if (Objects.equals(stopped.getMacro(), FarmingMacroFeature.INSTANCE)) {
          startedAt = Instant.Companion.getDISTANT_PAST();
          enabled = false;

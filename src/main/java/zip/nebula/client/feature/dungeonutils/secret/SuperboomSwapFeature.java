@@ -53,7 +53,7 @@ import zip.nebula.client.feature.dungeonutils.qol.DungeonSwapQueue;
 import zip.nebula.client.feature.dungeonutils.room.DungeonBossPhaseTracker;
 public final class SuperboomSwapFeature implements FeatureBase {
    public static final SuperboomSwapFeature INSTANCE = new SuperboomSwapFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(SuperboomSwapFeature.class, "enabled", "getEnabled()Z", 0)};
    public static final SettingCategory superboomSwapCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonUtilsModule.INSTANCE.getConfigManager(), "Superboom Swap", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Enable Superboom Swap", "Automatically switches to Superboom TNT when clicking a cracked wall.", null, null, 24, null
@@ -143,9 +143,7 @@ public final class SuperboomSwapFeature implements FeatureBase {
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(SuperboomSwapFeature.class, "enabled", "getEnabled()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
-      String[] strs = new String[]{"SUPERBOOM_TNT", "INFINITE_SUPERBOOM_TNT"};
+String[] strs = new String[]{"SUPERBOOM_TNT", "INFINITE_SUPERBOOM_TNT"};
       entries = SetsKt.setOf(strs);
       Set set = SetsKt.createSetBuilder();
       Set set2 = set;
@@ -163,7 +161,7 @@ public final class SuperboomSwapFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
+   public final void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
       if (this.canHandleEntry(startUseItem)) {
          startUseItem.cancel();
          ((zip.nebula.client.mixins.accessor.MinecraftAccessor)MinecraftAccessor.getInstance()).invokeStartAttack();
@@ -199,7 +197,7 @@ public final class SuperboomSwapFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onStartAttack(ClickInteractionEvent.StartAttack startAttack) {
+   public final void onStartAttack(ClickInteractionEvent.StartAttack startAttack) {
       this.canHandleEntry(startAttack);
    }
 

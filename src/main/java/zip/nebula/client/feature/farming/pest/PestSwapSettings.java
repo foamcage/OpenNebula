@@ -18,7 +18,13 @@ import zip.nebula.client.skyblock.wardrobe.WardrobeSwapperTask;
 import zip.nebula.client.feature.farming.FarmingMacroFeature;
 public final class PestSwapSettings {
    public static final PestSwapSettings INSTANCE = new PestSwapSettings();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(PestSwapSettings.class, "pestSetupType", "getPestSetupType()I", 0),
+         new PropertyReference1Impl(PestSwapSettings.class, "pestSetupSlot", "getPestSetupSlot()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(PestSwapSettings.class, "farmingSetupSlot", "getFarmingSetupSlot()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(PestSwapSettings.class, "pestPet", "getPestPet()Ljava/lang/String;", 0),
+         new PropertyReference1Impl(PestSwapSettings.class, "farmingPet", "getFarmingPet()Ljava/lang/String;", 0)
+      };
    public static final SettingCategory execute = FarmingMacroFeature.INSTANCE.getPestsCategory();
    public static final DropdownSetting pestSetupTypeDelegate;
    public static final SliderSetting pestSetupSlotSetting = SettingCategory.invokeWithDefaults(
@@ -115,15 +121,7 @@ public final class PestSwapSettings {
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(PestSwapSettings.class, "pestSetupType", "getPestSetupType()I", 0),
-         new PropertyReference1Impl(PestSwapSettings.class, "pestSetupSlot", "getPestSetupSlot()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(PestSwapSettings.class, "farmingSetupSlot", "getFarmingSetupSlot()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(PestSwapSettings.class, "pestPet", "getPestPet()Ljava/lang/String;", 0),
-         new PropertyReference1Impl(PestSwapSettings.class, "farmingPet", "getFarmingPet()Ljava/lang/String;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      SettingCategory settingCategory = execute;
+SettingCategory settingCategory = execute;
       String[] strs = new String[]{"Disabled", "Wardrobe", "Loadout"};
       pestSetupTypeDelegate = SettingCategory.invokeWithDefaultsExtra(
          settingCategory, 0, "Pest Setup Swap", "Used for full pest cleanup only", strs, ((kotlin.jvm.functions.Function0) PestSwapSettings::isReadyPrimary), null, 32, null

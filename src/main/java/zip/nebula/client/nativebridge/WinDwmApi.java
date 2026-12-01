@@ -8,7 +8,6 @@ import com.sun.jna.platform.win32.WinDef.LRESULT;
 import kotlin.enums.EnumEntries;
 import kotlin.enums.EnumEntriesKt;
 
-@KeepNative
 public interface WinDwmApi extends Library {
    WinDwmApi.Dwmapi Companion = WinDwmApi.Dwmapi.INSTANCE;
 

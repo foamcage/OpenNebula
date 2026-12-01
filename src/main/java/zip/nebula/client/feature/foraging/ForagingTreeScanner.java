@@ -3,7 +3,6 @@ package zip.nebula.client.feature.foraging;
 import androidx.compose.runtime.internal.StabilityInferred;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.github.benmanes.caffeine.cache.Scheduler;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -45,45 +44,22 @@ public final class ForagingTreeScanner {
       return (List)list;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfdce70} ({@code Java_zip_nebula_client_lllllllIIllIIlIIlllIIIIlIllIIllllIlllIIllllIlllIlIllIllllllIIlll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lllllllIIllIIlIIlllIIIIlIllIIllllIlllIIllllIlllIlIllIllllllIIlll}
-    * @jniSymbol {@code IlIllIIllIIlIlIlIlIlIIIIlIllIlllIlllllllIIllIlIIlllIIllllIIlIIIl}
-    */
-   public final native void scanTreesForBlockType(ForagingBlock foragingBlock2);
+   public final void scanTreesForBlockType(ForagingBlock foragingBlock2) {
+   }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfdce70} ({@code Java_zip_nebula_client_lllllllIIllIIlIIlllIIIIlIllIIllllIlllIIllllIlllIlIllIllllllIIlll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lllllllIIllIIlIIlllIIIIlIllIIllllIlllIIllllIlllIlIllIllllllIIlll}
-    * @jniSymbol {@code IIlIlllllIIlIIllllIllIlIIIlllIIlIIllllIIIIIIIlIlIIlIlIlllIlIlllI}
-    */
-   public final native void scanTreesWithFilter(ForagingBlock foragingBlock2, Function1 callback);
+   public final void scanTreesWithFilter(ForagingBlock foragingBlock2, Function1 callback) {
+   }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfdce70} ({@code Java_zip_nebula_client_lllllllIIllIIlIIlllIIIIlIllIIllllIlllIIllllIlllIlIllIllllllIIlll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lllllllIIllIIlIIlllIIIIlIllIIllllIlllIIllllIlllIlIllIllllllIIlll}
-    * @jniSymbol {@code lllIlIIIIllIllIIlIlIlIlIlIIIIlIIIIIIIIIlIlIIlIlllIIIIIIlllIllllI}
-    */
-   private final native String computeTreeCacheKey(ForagingBlock foragingBlock2, byte byteVal, byte[] byteVals);
+   private final String computeTreeCacheKey(ForagingBlock foragingBlock2, byte byteVal, byte[] byteVals) {
+      return "";
+   }
 
    private BlockPos createBlockPos(List list) {
       return new BlockPos(((Number)list.get(0)).intValue(), ((Number)list.get(1)).intValue(), ((Number)list.get(2)).intValue());
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfdce70} ({@code Java_zip_nebula_client_lllllllIIllIIlIIlllIIIIlIllIIllllIlllIIllllIlllIlIllIllllllIIlll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lllllllIIllIIlIIlllIIIIlIllIIllllIlllIIllllIlllIlIllIllllllIIlll}
-    * @jniSymbol {@code lllIIIllllIlIlIIlIllllllIIlllllIIIlIIlIlIIlIIlIlIlIllIlIIlIlIIll}
-    */
-   public final native void invalidateTreeScanCache();
+   public final void invalidateTreeScanCache() {
+   }
 
    private static final Unit resolveForagingBlock(ForagingBlock foragingBlock2, Function1 callback, byte byteVal, byte[] byteVals) {
       if (Objects.equals(foragingBlock, foragingBlock2)) {
@@ -97,8 +73,6 @@ public final class ForagingTreeScanner {
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
       Pair[] pairs = new Pair[]{
          TuplesKt.to(ForagingTreeRegistry.GalateaTrees.INSTANCE.getFIG(), 4779954852333918891L),
          TuplesKt.to(ForagingTreeRegistry.GalateaTrees.INSTANCE.getMANGROVE(), -4567563509048164085L),
@@ -107,16 +81,7 @@ public final class ForagingTreeScanner {
       lookupMap = MapsKt.mapOf(pairs);
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfdce70}
-    * JNI Export: {@code Java_zip_nebula_client_lllllllIIllIIlIIlllIIIIlIllIIllllIlllIIllllIlllIlIllIllllllIIlll__00024obliqa}
-    * Original Class: {@code zip/nebula/client/lllllllIIllIIlIIlllIIIIlIllIIllllIlllIIllllIlllIlIllIllllllIIlll}
-    */
-   private static native void $obliqa();
-
-   public static final class MappedTree {
+public static final class MappedTree {
       public final String blockName;
       public final List blocks;
       public final List groundPositions;

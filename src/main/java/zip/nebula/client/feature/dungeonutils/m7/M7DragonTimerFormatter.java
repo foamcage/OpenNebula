@@ -67,7 +67,7 @@ public final class M7DragonTimerFormatter {
    @Subscribe(
       priority = -1000
    )
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       boolean isHealth = DungeonListener.INSTANCE.isHealth();
       M7DragonTimerFormatter m7DragonTimerFormatter = this;
       List list;

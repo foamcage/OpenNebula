@@ -22,7 +22,7 @@ import net.minecraft.network.chat.TextColor;
 import zip.nebula.client.core.NebulaRuntime;
 import zip.nebula.client.event.ClientEvent;
 import zip.nebula.client.feature.debug.DebugLogStore;
-import zip.nebula.client.mixins.duck.ChatComponentAccess;
+import zip.nebula.client.duck.ChatComponentAccess;
 import zip.nebula.client.ui.font.AnimatedGradientEffect;
 import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 import zip.nebula.client.util.kotlin.KotlinResultUtils;
@@ -298,8 +298,6 @@ public final class NebulaChatLogger {
         return list;
     }
 
-    static {
-    }
 
     public static final void processDisplayComponent(Component component) {
         processDisplayComponentPrimary(ChatComponentBuilder.buildDefault(chatPrefix, null, 1, null).append(component));

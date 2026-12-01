@@ -306,7 +306,7 @@ public final class PestVacuumController extends SubTaskBase {
    }
 
    @Subscribe
-   void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.GARDEN) {
          Sequence sequence = MobHeadTextureUtil.getSequence();
          sequence = SequencesKt.filter(sequence, PestVacuumController.Holder.INSTANCE);
@@ -361,7 +361,7 @@ public final class PestVacuumController extends SubTaskBase {
    }
 
    @Subscribe
-   void onScoreboardUpdateEvent(ScoreboardUpdateEvent scoreboardUpdateEvent) {
+   public final void onScoreboardUpdateEvent(ScoreboardUpdateEvent scoreboardUpdateEvent) {
       if (SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.GARDEN) {
          Iterable primaryItems2 = scoreboardUpdateEvent.getPrimaryItems();
          boolean matched;
@@ -432,7 +432,7 @@ public final class PestVacuumController extends SubTaskBase {
    }
 
    @Subscribe
-   void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
         PestVacuumTasks.onStart(this, start);
     }
 
@@ -667,7 +667,7 @@ public final class PestVacuumController extends SubTaskBase {
    }
 
    @Subscribe
-   void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       if (this.isRunning()) {
          this.processText("World changed.");
       }
@@ -702,7 +702,7 @@ public final class PestVacuumController extends SubTaskBase {
    }
 
    @Subscribe
-   void onEntityRenderStateEvent(EntityRenderStateEvent entityRenderStateEvent) {
+   public final void onEntityRenderStateEvent(EntityRenderStateEvent entityRenderStateEvent) {
       Entity entity = entityRenderStateEvent.getEntity();
       if (entity instanceof ArmorStand) {
          ArmorStand armorStand2 = (entity instanceof ArmorStand ? (ArmorStand)entity : null);
@@ -748,7 +748,7 @@ public final class PestVacuumController extends SubTaskBase {
    }
 
    @Subscribe
-   void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.GARDEN) {
          String text = receive.getMessage().getString();
          if (text.contains("for killing a")) {
@@ -974,7 +974,7 @@ public final class PestVacuumController extends SubTaskBase {
    }
 
    @Subscribe
-   void onReceiveAlt(PacketEvent.Receive receive) {
+   public final void onReceiveAlt(PacketEvent.Receive receive) {
       Packet packet = receive.getPacket();
       if (packet instanceof ClientboundLevelParticlesPacket) {
          ClientboundLevelParticlesPacket clientboundLevelParticlesPacket = (packet instanceof ClientboundLevelParticlesPacket ? (ClientboundLevelParticlesPacket)packet : null);

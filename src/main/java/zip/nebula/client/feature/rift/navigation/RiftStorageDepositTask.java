@@ -201,7 +201,7 @@ public final class RiftStorageDepositTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.isRunning()) {
          switch (depositState) {
             case None:

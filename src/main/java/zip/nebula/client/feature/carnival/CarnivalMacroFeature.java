@@ -1,7 +1,6 @@
 package zip.nebula.client.feature.carnival;
 
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -96,7 +95,12 @@ import zip.nebula.client.util.rotation.human.RotationHandle;
 import zip.nebula.client.util.text.NebulaChatLogger;
 public final class CarnivalMacroFeature extends SkyblockMacroBase implements FeatureBase {
    public static final CarnivalMacroFeature INSTANCE = new CarnivalMacroFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(CarnivalMacroFeature.class, "minigame", "getMinigame()I", 0),
+         new PropertyReference1Impl(CarnivalMacroFeature.class, "rotationSpeed", "getRotationSpeed()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CarnivalMacroFeature.class, "preFire", "getPreFire()Z", 0),
+         new PropertyReference1Impl(CarnivalMacroFeature.class, "preAim", "getPreAim()Z", 0)
+      };
    public static final SettingCategory mainCategory = ConfigManager.getOrCreateCategoryWithDefaults(INSTANCE.getParentModule().getConfigManager(), INSTANCE.getMacroName(), null, 2, null);
    public static final KeybindSetting toggleCarnivalMacroSetting = FeatureBase.keybindSettingWithDefaults(
       INSTANCE, InputController.INSTANCE.getKeyFromCode(-1), "Toggle Carnival Macro", null, ((kotlin.jvm.functions.Function1) boolVal -> CarnivalMacroFeature.onToggleKeyPressed(((java.lang.Boolean) boolVal).booleanValue())), null, null, 52, null
@@ -128,14 +132,14 @@ public final class CarnivalMacroFeature extends SkyblockMacroBase implements Fea
    }
 
    @Subscribe
-   private void onChanged(BlockUpdateEvent.Changed changed) {
+   public final void onChanged(BlockUpdateEvent.Changed changed) {
       if (this.isStartingOrPlaying()) {
          activeMinigame.onBlockUpdate(changed);
       }
    }
 
    @Subscribe
-   private void onPre(PacketProcessEvent.Pre pre) {
+   public final void onPre(PacketProcessEvent.Pre pre) {
       if (this.isStartingOrPlaying()) {
          activeMinigame.onPacketReceive(pre);
       }
@@ -178,20 +182,14 @@ public final class CarnivalMacroFeature extends SkyblockMacroBase implements Fea
    }
 
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfc4550} ({@code Java_zip_nebula_client_lIllIlllIIIllIIlIlIlIIllIlIllIlIlIlIIlIlllIlIIllIlIllIlIIIIIlIlI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIllIlllIIIllIIlIlIlIIllIlIllIlIlIlIIlIlllIlIIllIlIllIlIIIIIlIlI}
-    * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
    @Override
-   public native void onDisable();
+   public void onDisable() {
+   }
 
 
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (currentPhase == CarnivalMacroFeature.MacroPhase.PLAYING) {
          activeMinigame.onRenderWorld(render3DEvent);
       }
@@ -228,7 +226,7 @@ public final class CarnivalMacroFeature extends SkyblockMacroBase implements Fea
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (this.isStartingOrPlaying()) {
          activeMinigame.onChatMessage(receive);
       }
@@ -298,15 +296,10 @@ public final class CarnivalMacroFeature extends SkyblockMacroBase implements Fea
       return toggleCarnivalMacroSetting;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfc4550} ({@code Java_zip_nebula_client_lIllIlllIIIllIIlIlIlIIllIlIllIlIlIlIIlIlllIlIIllIlIllIlIIIIIlIlI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIllIlllIIIllIIlIlIlIIllIlIllIlIlIlIIlIlllIlIIllIlIllIlIIIIIlIlI}
-    * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
    @Override
-   public native boolean onEnable();
+   public boolean onEnable() {
+      return false;
+   }
 
    public final boolean getPreFire() {
       return (Boolean)preFireDelegate.getValueDelegate(this, DELEGATED_PROPERTIES[2]);
@@ -416,16 +409,7 @@ public final class CarnivalMacroFeature extends SkyblockMacroBase implements Fea
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(CarnivalMacroFeature.class, "minigame", "getMinigame()I", 0),
-         new PropertyReference1Impl(CarnivalMacroFeature.class, "rotationSpeed", "getRotationSpeed()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CarnivalMacroFeature.class, "preFire", "getPreFire()Z", 0),
-         new PropertyReference1Impl(CarnivalMacroFeature.class, "preAim", "getPreAim()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      CarnivalMinigame[] carnivalMinigames = new CarnivalMinigame[]{ZombieShootoutGame.INSTANCE, CatchAFishGame.INSTANCE, FruitDiggingGame.INSTANCE};
+CarnivalMinigame[] carnivalMinigames = new CarnivalMinigame[]{ZombieShootoutGame.INSTANCE, CatchAFishGame.INSTANCE, FruitDiggingGame.INSTANCE};
       MINIGAMES = CollectionsKt.listOf(carnivalMinigames);
       FeatureBase featureBase = INSTANCE;
       Iterable iterable = MINIGAMES;
@@ -486,16 +470,7 @@ public final class CarnivalMacroFeature extends SkyblockMacroBase implements Fea
       GAME_START_TIMEOUT = new CooldownTimer(DurationKt.toDuration(10, DurationUnit.SECONDS));
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfc4550}
-    * JNI Export: {@code Java_zip_nebula_client_lIllIlllIIIllIIlIlIlIIllIlIllIlIlIlIIlIlllIlIIllIlIllIlIIIIIlIlI__00024obliqa}
-    * Original Class: {@code zip/nebula/client/lIllIlllIIIllIIlIlIlIIllIlIllIlIlIlIIlIlllIlIIllIlIllIlIIIIIlIlI}
-    */
-   private static native void $obliqa();
-
-   private void resetToWalkingPhase() {
+private void resetToWalkingPhase() {
       activeMinigame.onGameStop();
       NPC_TALK_COOLDOWN.reset();
       currentPhase = CarnivalMacroFeature.MacroPhase.WALKING;
@@ -532,7 +507,7 @@ public final class CarnivalMacroFeature extends SkyblockMacroBase implements Fea
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.resetTransientState();
    }
 
@@ -612,14 +587,14 @@ public final class CarnivalMacroFeature extends SkyblockMacroBase implements Fea
    }
 
    @Subscribe
-   private void onSend(PacketEvent.Send send) {
+   public final void onSend(PacketEvent.Send send) {
       if (this.isStartingOrPlaying()) {
          activeMinigame.onClientTick(send);
       }
    }
 
    @Subscribe
-   private void onEntityTrackEvent(EntityTrackEvent entityTrackEvent) {
+   public final void onEntityTrackEvent(EntityTrackEvent entityTrackEvent) {
       if (this.isStartingOrPlaying()) {
          activeMinigame.onContainerClick(entityTrackEvent);
       }
@@ -653,7 +628,7 @@ public final class CarnivalMacroFeature extends SkyblockMacroBase implements Fea
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       String[] strs = new String[]{activeMinigame.getStartChatTrigger()};
       Integer intVal = SkyBlockMenuHelper.INSTANCE.resolveCount(strs);
       if (intVal != null) {

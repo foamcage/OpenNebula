@@ -35,7 +35,10 @@ import zip.nebula.client.module.misc.MiscModule;
 import zip.nebula.client.feature.economy.bazaar.PriceBasisMode;
 public final class ProfitTrackerFeature implements FeatureBase {
    public static final ProfitTrackerFeature INSTANCE = new ProfitTrackerFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(ProfitTrackerFeature.class, "priceBasisIndex", "getPriceBasisIndex()I", 0),
+         new PropertyReference1Impl(ProfitTrackerFeature.class, "bazaarPriceIndex", "getBazaarPriceIndex()I", 0)
+      };
    public static final SettingCategory profitTrackerCategory = ConfigManager.getOrCreateCategoryWithDefaults(MiscModule.INSTANCE.getConfigManager(), "Profit Tracker", null, 2, null);
    public static final DropdownSetting priceBasisIndexDelegate;
    public static final DropdownSetting bazaarPriceIndexDelegate;
@@ -73,12 +76,7 @@ public final class ProfitTrackerFeature implements FeatureBase {
 
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(ProfitTrackerFeature.class, "priceBasisIndex", "getPriceBasisIndex()I", 0),
-         new PropertyReference1Impl(ProfitTrackerFeature.class, "bazaarPriceIndex", "getBazaarPriceIndex()I", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"Item", "Best Tier", "Top Tier"};
       priceBasisIndexDelegate = FeatureBase.selectorSettingWithDefaults(
          featureBase,

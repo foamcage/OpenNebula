@@ -62,7 +62,7 @@ import zip.nebula.client.util.text.NebulaChatLogger;
 
 public final class JerryHandlerFeature implements FeatureBase {
    public static final JerryHandlerFeature INSTANCE = new JerryHandlerFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(JerryHandlerFeature.class, "enabled", "getEnabled()Z", 0)};
    public static final SettingCategory jerryHandlerCategory = ConfigManager.getOrCreateCategoryWithDefaults(MiscModule.INSTANCE.getConfigManager(), "Jerry Handler", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, true, "Attack Jerries", null, null, null, 28, null);
    public static LivingEntity livingEntity;
@@ -197,7 +197,7 @@ public final class JerryHandlerFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onPauseChanged(MacroLifecycleEvent.PauseChanged pauseChanged) {
+   public final void onPauseChanged(MacroLifecycleEvent.PauseChanged pauseChanged) {
       if (pauseChanged.getPreviousReason() == MacroInterruptType.JERRY) {
          this.updateJerryHandlerDirect();
       }
@@ -206,7 +206,7 @@ public final class JerryHandlerFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       livingEntity = null;
       if (active) {
          this.updateJerryHandlerCached();
@@ -220,19 +220,14 @@ public final class JerryHandlerFeature implements FeatureBase {
 
 
 
-   static {
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(JerryHandlerFeature.class, "enabled", "getEnabled()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
-   }
-
    @Subscribe
-   private void onStopped(MacroLifecycleEvent.Stopped stopped) {
+   public final void onStopped(MacroLifecycleEvent.Stopped stopped) {
       this.updateJerryHandlerDirect();
       livingEntity = null;
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (active) {
          MacroBase macroBase = statusTracker;
          if (macroBase == null || MacroLifecycleManager.INSTANCE.getActiveMacro() != macroBase || macroBase.getPauseReason() != MacroInterruptType.JERRY) {
@@ -254,7 +249,7 @@ public final class JerryHandlerFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onHypixelMobSpawnEvent(HypixelMobSpawnEvent hypixelMobSpawnEvent) {
+   public final void onHypixelMobSpawnEvent(HypixelMobSpawnEvent hypixelMobSpawnEvent) {
       if (this.getEnabled()
          && MacroLifecycleManager.INSTANCE.hasState()
          && hypixelMobSpawnEvent.getMobName().endsWith(" Jerry")) {

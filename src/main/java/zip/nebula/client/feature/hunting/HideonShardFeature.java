@@ -16,7 +16,6 @@ import androidx.compose.runtime.Composer;
 import androidx.compose.runtime.internal.ComposableLambdaKt;
 import androidx.compose.runtime.internal.StabilityInferred;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -149,7 +148,18 @@ import zip.nebula.client.util.world.WorldUtils;
 import zip.nebula.client.util.world.BlockQueryUtil;
 public final class HideonShardFeature extends SkyblockMacroBase implements FeatureBase {
    public static final HideonShardFeature INSTANCE = new HideonShardFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(HideonShardFeature.class, "shardType", "getShardType()I", 0),
+         new PropertyReference1Impl(HideonShardFeature.class, "showHud", "getShowHud()Z", 0),
+         new PropertyReference1Impl(HideonShardFeature.class, "fixShulkerHeight", "getFixShulkerHeight()Z", 0),
+         new PropertyReference1Impl(HideonShardFeature.class, "waitAction", "getWaitAction()I", 0),
+         new PropertyReference1Impl(HideonShardFeature.class, "waitAttempt1", "getWaitAttempt1()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(HideonShardFeature.class, "waitAttempt2", "getWaitAttempt2()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(HideonShardFeature.class, "waitAttempt3", "getWaitAttempt3()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(HideonShardFeature.class, "aimPosition", "getAimPosition()I", 0),
+         new PropertyReference1Impl(HideonShardFeature.class, "minBulletDistFromShulker", "getMinBulletDistFromShulker()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(HideonShardFeature.class, "swapLobbyOnOutOfMana", "getSwapLobbyOnOutOfMana()Z", 0)
+      };
    public static final SettingCategory mainCategory = ConfigManager.getOrCreateCategoryWithDefaults(INSTANCE.getParentModule().getConfigManager(), INSTANCE.getMacroName(), null, 2, null);
    public static final KeybindSetting component = FeatureBase.keybindSettingWithDefaults(
       INSTANCE, InputController.INSTANCE.getKeyFromCode(-1), "Toggle " + INSTANCE.getMacroName(), null, ((kotlin.jvm.functions.Function1) boolVal -> HideonShardFeature.handleHideonShardNow(((java.lang.Boolean) boolVal).booleanValue())), null, null, 52, null
@@ -253,7 +263,7 @@ public final class HideonShardFeature extends SkyblockMacroBase implements Featu
    public static List items = CollectionsKt.emptyList();
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
       if (!HuntingAntiStuck.INSTANCE.canHandleLabel(str, this)) {
          MatchResult match = KotlinStringUtils.regexFind(this.resolvePattern(), str);
@@ -334,15 +344,9 @@ public final class HideonShardFeature extends SkyblockMacroBase implements Featu
       rotationHandle = null;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfd0040} ({@code Java_zip_nebula_client_lllIIIIIllllIllllllIIlIIIIlIIlIIllIIIllIIllIlIIlllIllIllIlIIllII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lllIIIIIllllIllllllIIlIIIIlIIlIIllIIIllIIllIlIIlllIllIllIlIIllII}
-    * @jniSymbol {@code lIIIlIlllIlllIIlIllIlIlllIIlllIIIIllIIIllIlIIlIIlllllIlIllIllIll}
-    */
    @Override
-   public native void resetTransientState();
+   public void resetTransientState() {
+   }
 
    @Override
    public AreaRequirement getOverlayHud() {
@@ -350,7 +354,7 @@ public final class HideonShardFeature extends SkyblockMacroBase implements Featu
    }
 
    @Subscribe
-   private void onEnd(ClientTickEvent.End end) {
+   public final void onEnd(ClientTickEvent.End end) {
       this.updateHideonShardDirect();
    }
 
@@ -385,15 +389,9 @@ public final class HideonShardFeature extends SkyblockMacroBase implements Featu
    }
 
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfd0040} ({@code Java_zip_nebula_client_lllIIIIIllllIllllllIIlIIIIlIIlIIllIIIllIIllIlIIlllIllIllIlIIllII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lllIIIIIllllIllllllIIlIIIIlIIlIIllIIIllIIllIlIIlllIllIllIlIIllII}
-    * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
    @Override
-   public native void onDisable();
+   public void onDisable() {
+   }
 
    public static void handleHideonShardFeature(HideonShardFeature hideonShardFeature, boolean flag, int idx, Object obj) {
       if ((idx & 1) != 0) {
@@ -442,14 +440,8 @@ public final class HideonShardFeature extends SkyblockMacroBase implements Featu
       return Unit.INSTANCE;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfd0040} ({@code Java_zip_nebula_client_lllIIIIIllllIllllllIIlIIIIlIIlIIllIIIllIIllIlIIlllIllIllIlIIllII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lllIIIIIllllIllllllIIlIIIIlIIlIIllIIIllIIllIlIIlllIllIllIlIIllII}
-    * @jniSymbol {@code IIllIIIllllIIlIIIIIIIIlIllllIlIIllIIIIlIIIIIIlllIIIlIllIIllIllIl}
-    */
-   private final native void executeHideonShardNative(String str);
+   private final void executeHideonShardNative(String str) {
+   }
 
    public final String getHideonleaf() {
       return this.getShardType() == 0 ? "Hideonleaf" : "Hideonsun";
@@ -478,28 +470,17 @@ public final class HideonShardFeature extends SkyblockMacroBase implements Featu
       return component;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfd0040} ({@code Java_zip_nebula_client_lllIIIIIllllIllllllIIlIIIIlIIlIIllIIIllIIllIlIIlllIllIllIlIIllII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lllIIIIIllllIllllllIIlIIIIlIIlIIllIIIllIIllIlIIlllIllIllIlIIllII}
-    * @jniSymbol {@code IIIIIIIIlIlllIIIIIlIIlIlIIIIIIIIIlIllIIllIllIllllIlIIIllIlIllIll}
-    */
-   private final native void executeHideonShardNative(Entry entry2, boolean flag);
+   private final void executeHideonShardNative(Entry entry2, boolean flag) {
+   }
 
    public static final void updateHideonShardNow() {
       INSTANCE.handleMacroState(HideonShardFeature.MacroState.SEARCHING);
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfd0040} ({@code Java_zip_nebula_client_lllIIIIIllllIllllllIIlIIIIlIIlIIllIIIllIIllIlIIlllIllIllIlIIllII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lllIIIIIllllIllllllIIlIIIIlIIlIIllIIIllIIllIlIIlllIllIllIlIIllII}
-    * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
    @Override
-   public native boolean onEnable();
+   public boolean onEnable() {
+      return false;
+   }
 
    public static final void updateHideonShardSafe() {
       timeoutTimer.setBaseDuration(DurationKt.toDuration(2, DurationUnit.SECONDS));
@@ -536,15 +517,9 @@ public final class HideonShardFeature extends SkyblockMacroBase implements Featu
    }
 
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfd0040} ({@code Java_zip_nebula_client_lllIIIIIllllIllllllIIlIIIIlIIlIIllIIIllIIllIlIIlllIllIllIlIIllII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lllIIIIIllllIllllllIIlIIIIlIIlIIllIIIllIIllIlIIlllIllIllIlIIllII}
-    * @jniSymbol {@code lIIIlIIIIIIIIllIIlIlllIlIlIlIlIlIIIllIlIlIllIIlIIIllIIIllIllIlII}
-    */
    @Override
-   public native void onSchedulerBreakStart();
+   public void onSchedulerBreakStart() {
+   }
 
    public static final Integer dispatchComposeContent(Function2 block, Object obj, Object obj2) {
       return (Integer)block.invoke(obj, obj2);
@@ -606,22 +581,7 @@ public final class HideonShardFeature extends SkyblockMacroBase implements Featu
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(HideonShardFeature.class, "shardType", "getShardType()I", 0),
-         new PropertyReference1Impl(HideonShardFeature.class, "showHud", "getShowHud()Z", 0),
-         new PropertyReference1Impl(HideonShardFeature.class, "fixShulkerHeight", "getFixShulkerHeight()Z", 0),
-         new PropertyReference1Impl(HideonShardFeature.class, "waitAction", "getWaitAction()I", 0),
-         new PropertyReference1Impl(HideonShardFeature.class, "waitAttempt1", "getWaitAttempt1()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(HideonShardFeature.class, "waitAttempt2", "getWaitAttempt2()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(HideonShardFeature.class, "waitAttempt3", "getWaitAttempt3()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(HideonShardFeature.class, "aimPosition", "getAimPosition()I", 0),
-         new PropertyReference1Impl(HideonShardFeature.class, "minBulletDistFromShulker", "getMinBulletDistFromShulker()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(HideonShardFeature.class, "swapLobbyOnOutOfMana", "getSwapLobbyOnOutOfMana()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"Hideonleaf (Galatea)", "Hideonsun (Torrhus Canyon)"};
       shardTypeDelegate = FeatureBase.selectorSettingWithDefaults(featureBase, 0, "Shard Type", null, strs, null, null, 52, null);
       featureBase = INSTANCE;
@@ -632,16 +592,7 @@ public final class HideonShardFeature extends SkyblockMacroBase implements Featu
       aimPositionDelegate = FeatureBase.selectorSettingWithDefaults(featureBase, 0, "Aim Position", null, strs3, null, null, 52, null);
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfd0040}
-    * JNI Export: {@code Java_zip_nebula_client_lllIIIIIllllIllllllIIlIIIIlIIlIIllIIIllIIllIlIIlllIllIllIlIIllII__00024obliqa}
-    * Original Class: {@code zip/nebula/client/lllIIIIIllllIllllllIIlIIIIlIIlIIllIIIllIIllIlIIlllIllIllIlIIllII}
-    */
-   private static native void $obliqa();
-
-   @Override
+@Override
    public MacroTravelSettings getTravelConfig() {
       return travelController;
    }
@@ -663,7 +614,7 @@ public final class HideonShardFeature extends SkyblockMacroBase implements Featu
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       Entry entry2 = entry;
       if (entry2 != null) {
          AABB bounds = new AABB((BlockPos)entry2.getKey());
@@ -730,7 +681,7 @@ public final class HideonShardFeature extends SkyblockMacroBase implements Featu
    @Subscribe(
       priority = -25
    )
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       boolean flag = false;
       boolean matched = false;
       if (SkyBlockMenuHelper.INSTANCE.getTextAlt() != null) {
@@ -1191,14 +1142,9 @@ public final class HideonShardFeature extends SkyblockMacroBase implements Featu
    }
 
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfd0040} ({@code Java_zip_nebula_client_lllIIIIIllllIllllllIIlIIIIlIIlIIllIIIllIIllIlIIlllIllIllIlIIllII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lllIIIIIllllIllllllIIlIIIIlIIlIIllIIIllIIllIlIIlllIllIllIlIIllII}
-    * @jniSymbol {@code IIIIlllIlIllIllIIllIIlllllIlIllIIlIIllIIllIIIIIllllllllIIlllllIl}
-    */
-   private final native boolean checkHideonShardNative(BlockPos pos);
+   private final boolean checkHideonShardNative(BlockPos pos) {
+      return false;
+   }
 
    
 

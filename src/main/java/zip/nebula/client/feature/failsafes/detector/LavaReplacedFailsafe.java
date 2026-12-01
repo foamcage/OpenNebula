@@ -41,7 +41,7 @@ public final class LavaReplacedFailsafe implements FailsafeDetector {
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         if (active && FishingMacroFeature.INSTANCE.isInCriticalAction()) {
             if (!Objects.equals(targetPos, BlockPos.ZERO) && (counter <= 5 || !Objects.equals(WorldUtils.getLoadedBlockState(targetPos).getBlock(), Blocks.LAVA))) {
                 int idx = counter++;
@@ -74,7 +74,7 @@ public final class LavaReplacedFailsafe implements FailsafeDetector {
     }
 
     @Subscribe
-    private void onChanged(BlockUpdateEvent.Changed changed) {
+    public final void onChanged(BlockUpdateEvent.Changed changed) {
         double value = 0.0;
         if (!active) {
             LocalPlayer player = MinecraftAccessor.getPlayer();

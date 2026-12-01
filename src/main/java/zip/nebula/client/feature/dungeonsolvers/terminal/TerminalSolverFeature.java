@@ -81,7 +81,7 @@ public final class TerminalSolverFeature implements FeatureBase {
 
     public static final TerminalSolverFeature INSTANCE = new TerminalSolverFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(TerminalSolverFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "types", "getTypes()[I", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "display", "getDisplay()I", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "scale", "getScale()Ljava/lang/Number;", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "melodyScale", "getMelodyScale()Ljava/lang/Number;", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "gap", "getGap()Ljava/lang/Number;", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "hideItems", "getHideItems()Z", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "hideCompleted", "getHideCompleted()Z", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "hideTooltips", "getHideTooltips()Z", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "labels", "getLabels()Z", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "solutionColor", "getSolutionColor()Ljava/awt/Color;", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "nextColor", "getNextColor()Ljava/awt/Color;", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "thirdColor", "getThirdColor()Ljava/awt/Color;", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "reverseColor", "getReverseColor()Ljava/awt/Color;", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "pointerColor", "getPointerColor()Ljava/awt/Color;", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "targetColor", "getTargetColor()Ljava/awt/Color;", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "keyboard", "getKeyboard()Z", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "blockWrong", "getBlockWrong()Z", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "middleClicks", "getMiddleClicks()Z", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "leftOnly", "getLeftOnly()Z", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "prediction", "getPrediction()Z", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "timeout", "getTimeout()Ljava/lang/Number;", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "firstDelay", "getFirstDelay()Ljava/lang/Number;", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "tickGate", "getTickGate()Z", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "firstTicks", "getFirstTicks()Ljava/lang/Number;", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "auto", "getAuto()Z", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "autoTypes", "getAutoTypes()[I", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "order", "getOrder()I", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "randomDelay", "getRandomDelay()Z", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "clickDelay", "getClickDelay()Ljava/lang/Number;", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "delayRange", "getDelayRange()Lzip/nebula/client/config/setting/MinMaxValue;", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "melodyDelay", "getMelodyDelay()Ljava/lang/Number;", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "melodyFirstDelay", "getMelodyFirstDelay()Z", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "melodySkip", "getMelodySkip()I", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "melodySkipFirst", "getMelodySkipFirst()Z", 0) };
 
     public static final SettingCategory terminalSolverCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonSolversModule.INSTANCE.getConfigManager(), "Terminal Solver", null, 2, null);
 
@@ -176,7 +176,7 @@ public final class TerminalSolverFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onContainerKeyEvent(ContainerKeyEvent containerKeyEvent) {
+    public final void onContainerKeyEvent(ContainerKeyEvent containerKeyEvent) {
         TerminalStateTracker terminalSession2 = this.getTerminalSession();
         if (terminalSession2 != null) {
             TerminalStateTracker terminalStateTracker = terminalSession2;
@@ -245,7 +245,7 @@ public final class TerminalSolverFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onScreenMouseClickedEvent(ScreenMouseClickedEvent screenMouseClickedEvent) {
+    public final void onScreenMouseClickedEvent(ScreenMouseClickedEvent screenMouseClickedEvent) {
         TerminalStateTracker terminalSession2 = this.getTerminalSession();
         if (terminalSession2 != null) {
             TerminalStateTracker terminalStateTracker = terminalSession2;
@@ -306,7 +306,7 @@ public final class TerminalSolverFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onContainerClickEvent(ContainerClickEvent containerClickEvent) {
+    public final void onContainerClickEvent(ContainerClickEvent containerClickEvent) {
         if (!terminalAutoClicker.isActive()) {
             TerminalStateTracker terminalSession2 = this.getTerminalSession();
             if (terminalSession2 != null) {
@@ -351,7 +351,7 @@ public final class TerminalSolverFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onScreenRenderPreEvent(ScreenRenderPreEvent screenRenderPreEvent) {
+    public final void onScreenRenderPreEvent(ScreenRenderPreEvent screenRenderPreEvent) {
         TerminalStateTracker terminalSession2 = this.getTerminalSession();
         if (terminalSession2 != null) {
             TerminalStateTracker terminalStateTracker = terminalSession2;
@@ -384,7 +384,7 @@ public final class TerminalSolverFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onRenderScreenEvent(RenderScreenEvent renderScreenEvent) {
+    public final void onRenderScreenEvent(RenderScreenEvent renderScreenEvent) {
         TerminalStateTracker terminalSession2 = this.getTerminalSession();
         if (terminalSession2 != null) {
             TerminalStateTracker terminalStateTracker = terminalSession2;
@@ -408,7 +408,7 @@ public final class TerminalSolverFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onInventoryClosed(InventoryEvent.InventoryClosed inventoryClosed) {
+    public final void onInventoryClosed(InventoryEvent.InventoryClosed inventoryClosed) {
         TerminalStateTracker terminalStateTracker = terminalSession;
         if ((terminalStateTracker != null) && (inventoryClosed.getOldInventory().getCount() == terminalStateTracker.getContainerId())) {
             this.updateTerminalSolver();
@@ -424,7 +424,7 @@ public final class TerminalSolverFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onContainerTooltipEvent(ContainerTooltipEvent containerTooltipEvent) {
+    public final void onContainerTooltipEvent(ContainerTooltipEvent containerTooltipEvent) {
         if (this.getTerminalSession() != null && this.getHideTooltips()) {
             containerTooltipEvent.cancel();
         }
@@ -439,7 +439,7 @@ public final class TerminalSolverFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onPost(PacketProcessEvent.Post post) {
+    public final void onPost(PacketProcessEvent.Post post) {
         Integer intVal = null;
         if (pairValue != null) {
             Pair pair = pairValue;
@@ -549,7 +549,7 @@ public final class TerminalSolverFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         this.updateTerminalSolver();
     }
 
@@ -558,9 +558,7 @@ public final class TerminalSolverFeature implements FeatureBase {
     }
 
     static {
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(TerminalSolverFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "types", "getTypes()[I", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "display", "getDisplay()I", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "scale", "getScale()Ljava/lang/Number;", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "melodyScale", "getMelodyScale()Ljava/lang/Number;", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "gap", "getGap()Ljava/lang/Number;", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "hideItems", "getHideItems()Z", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "hideCompleted", "getHideCompleted()Z", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "hideTooltips", "getHideTooltips()Z", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "labels", "getLabels()Z", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "solutionColor", "getSolutionColor()Ljava/awt/Color;", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "nextColor", "getNextColor()Ljava/awt/Color;", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "thirdColor", "getThirdColor()Ljava/awt/Color;", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "reverseColor", "getReverseColor()Ljava/awt/Color;", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "pointerColor", "getPointerColor()Ljava/awt/Color;", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "targetColor", "getTargetColor()Ljava/awt/Color;", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "keyboard", "getKeyboard()Z", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "blockWrong", "getBlockWrong()Z", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "middleClicks", "getMiddleClicks()Z", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "leftOnly", "getLeftOnly()Z", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "prediction", "getPrediction()Z", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "timeout", "getTimeout()Ljava/lang/Number;", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "firstDelay", "getFirstDelay()Ljava/lang/Number;", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "tickGate", "getTickGate()Z", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "firstTicks", "getFirstTicks()Ljava/lang/Number;", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "auto", "getAuto()Z", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "autoTypes", "getAutoTypes()[I", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "order", "getOrder()I", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "randomDelay", "getRandomDelay()Z", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "clickDelay", "getClickDelay()Ljava/lang/Number;", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "delayRange", "getDelayRange()Lzip/nebula/client/config/setting/MinMaxValue;", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "melodyDelay", "getMelodyDelay()Ljava/lang/Number;", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "melodyFirstDelay", "getMelodyFirstDelay()Z", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "melodySkip", "getMelodySkip()I", 0), new PropertyReference1Impl(TerminalSolverFeature.class, "melodySkipFirst", "getMelodySkipFirst()Z", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-        FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
         int idx = 0;
         int[] idxs = new int[6];
         FeatureBase featureBase2 = featureBase;
@@ -639,7 +637,7 @@ public final class TerminalSolverFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onContainerSlotRenderEvent(ContainerSlotRenderEvent containerSlotRenderEvent) {
+    public final void onContainerSlotRenderEvent(ContainerSlotRenderEvent containerSlotRenderEvent) {
         if (this.getHideItems() || this.getHideCompleted()) {
             TerminalStateTracker terminalSession2 = this.getTerminalSession();
             if (terminalSession2 != null) {
@@ -671,7 +669,7 @@ public final class TerminalSolverFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onEnd(ClientTickEvent.End end) {
+    public final void onEnd(ClientTickEvent.End end) {
         TerminalStateTracker terminalSession2 = this.getTerminalSession();
         if (terminalSession2 == null) {
             if (terminalSession != null) {
@@ -769,7 +767,7 @@ public final class TerminalSolverFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onScreenOpenEvent(ScreenOpenEvent screenOpenEvent) {
+    public final void onScreenOpenEvent(ScreenOpenEvent screenOpenEvent) {
         if (screenOpenEvent.getScreen() == null) {
             this.updateTerminalSolver();
         }
@@ -784,7 +782,7 @@ public final class TerminalSolverFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onInventoryUpdated(InventoryEvent.InventoryUpdated inventoryUpdated) {
+    public final void onInventoryUpdated(InventoryEvent.InventoryUpdated inventoryUpdated) {
         if (this.shouldTerminalSolverFallback()) {
             ScreenSyncTracker.NamedEntry inventory = inventoryUpdated.getInventory();
             FloorSevenTerminalType floorSevenTerminalType = FloorSevenTerminalType.Companion.computeFloorSevenTerminalType(inventory.getText());

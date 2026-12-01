@@ -17,7 +17,6 @@ import androidx.compose.runtime.Composer;
 import androidx.compose.runtime.internal.ComposableLambdaKt;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -123,7 +122,7 @@ public final class FossilExcavatorFeature extends SkyblockMacroBase implements F
 
     public static final FossilExcavatorFeature INSTANCE = new FossilExcavatorFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(FossilExcavatorFeature.class, "focusFossils", "getFocusFossils()Z", 0), new PropertyReference1Impl(FossilExcavatorFeature.class, "noDelay", "getNoDelay()Z", 0), new PropertyReference1Impl(FossilExcavatorFeature.class, "showHud", "getShowHud()Z", 0) };
 
     public static final SettingCategory fossilExcavatorCategory = ConfigManager.getOrCreateCategoryWithDefaults(MiningQolModule.INSTANCE.getConfigManager(), "Fossil Excavator", null, 2, null);
 
@@ -186,7 +185,7 @@ public final class FossilExcavatorFeature extends SkyblockMacroBase implements F
     public static final Set ACTIVE_TRACKED_SET;
 
     @Subscribe
-    private void onRenderScreenEvent(RenderScreenEvent renderScreenEvent) {
+    public final void onRenderScreenEvent(RenderScreenEvent renderScreenEvent) {
         renderScreenEvent.getDrawContext().centeredText(MinecraftAccessor.getInstance().font, this.formatText(), renderScreenEvent.getScreen().width / 2, renderScreenEvent.getTopPos() - MinecraftAccessor.getInstance().font.lineHeight - 25, -16711936);
         if (charges != -1 && selectedIndex != -1) {
             renderScreenEvent.getDrawContext().centeredText(MinecraftAccessor.getInstance().font, "Charges: " + charges + " / " + selectedIndex, renderScreenEvent.getScreen().width / 2, renderScreenEvent.getTopPos() - MinecraftAccessor.getInstance().font.lineHeight - 10, -1);
@@ -332,7 +331,7 @@ public final class FossilExcavatorFeature extends SkyblockMacroBase implements F
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         String textAlt = SkyBlockMenuHelper.INSTANCE.getTextAlt();
         if ((textAlt != null) && (textAlt.contains("Fossil Excavator"))) {
             String[] strs = new String[] { "Start Excavator" };
@@ -361,15 +360,9 @@ public final class FossilExcavatorFeature extends SkyblockMacroBase implements F
         return Unit.INSTANCE;
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf98450} ({@code Java_zip_nebula_client_IlIIIIIlIIIIlIIIIlllIIIIIIllIIIlIlllIlIlIlIIIlllIIIllIIlIlIIllll__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IlIIIIIlIIIIlIIIIlllIIIIIIllIIIlIlllIlIlIlIIIlllIIIllIIlIlIIllll}
-     * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
     @Override
-    public native void onDisable();
+    public void onDisable() {
+    }
 
 
 
@@ -525,15 +518,10 @@ public final class FossilExcavatorFeature extends SkyblockMacroBase implements F
         return excavatorMacroSetting;
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf98450} ({@code Java_zip_nebula_client_IlIIIIIlIIIIlIIIIlllIIIIIIllIIIlIlllIlIlIlIIIlllIIIllIIlIlIIllll__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IlIIIIIlIIIIlIIIIlllIIIIIIllIIIlIlllIlIlIlIIIlllIIIllIIlIlIIllll}
-     * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
     @Override
-    public native boolean onEnable();
+    public boolean onEnable() {
+       return false;
+    }
 
     private boolean matchesFossilTile(FossilTile fossilTile, Set set) {
         return !set.contains(fossilTile) && fossilTile.getX() >= 0 && fossilTile.getY() >= 0 && fossilTile.getX() < 9 && fossilTile.getY() < 6;
@@ -637,26 +625,13 @@ public final class FossilExcavatorFeature extends SkyblockMacroBase implements F
     }
 
     static {
-        ObliqaBootstrapGuard.ensureBootstrapped();
-        $obliqa();
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(FossilExcavatorFeature.class, "focusFossils", "getFocusFossils()Z", 0), new PropertyReference1Impl(FossilExcavatorFeature.class, "noDelay", "getNoDelay()Z", 0), new PropertyReference1Impl(FossilExcavatorFeature.class, "showHud", "getShowHud()Z", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-        FossilTile[] fossilTiles = new FossilTile[] { new FossilTile(4, 2), new FossilTile(5, 3), new FossilTile(3, 2), new FossilTile(7, 2), new FossilTile(1, 3), new FossilTile(3, 4), new FossilTile(5, 1), new FossilTile(4, 3) };
+FossilTile[] fossilTiles = new FossilTile[] { new FossilTile(4, 2), new FossilTile(5, 3), new FossilTile(3, 2), new FossilTile(7, 2), new FossilTile(1, 3), new FossilTile(3, 4), new FossilTile(5, 1), new FossilTile(4, 3) };
         TRACKED_SET = SetsKt.setOf(fossilTiles);
         FossilTile[] fossilTiles2 = new FossilTile[] { new FossilTile(4, 2), new FossilTile(5, 4), new FossilTile(3, 3), new FossilTile(5, 2), new FossilTile(3, 1), new FossilTile(7, 3), new FossilTile(1, 2), new FossilTile(3, 4) };
         ACTIVE_TRACKED_SET = SetsKt.setOf(fossilTiles2);
     }
 
-    /**
-     * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * RVA: {@code 0xf98450}
-     * JNI Export: {@code Java_zip_nebula_client_IlIIIIIlIIIIlIIIIlllIIIIIIllIIIlIlllIlIlIlIIIlllIIIllIIlIlIIllll__00024obliqa}
-     * Original Class: {@code zip/nebula/client/IlIIIIIlIIIIlIIIIlllIIIIIIllIIIlIlllIlIlIlIIIlllIIIllIIlIlIIllll}
-     */
-    private static native void $obliqa();
-
-    private void updateFossilExcavatorDirect() {
+private void updateFossilExcavatorDirect() {
         List items = SkyBlockMenuHelper.INSTANCE.getItems();
         if (items != null) {
             List list = items;
@@ -913,7 +888,7 @@ public final class FossilExcavatorFeature extends SkyblockMacroBase implements F
 
 
     @Subscribe
-    private void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         for (String line : StringsKt.lines(NebulaRuntime.parseTextSecondary(receive.getMessage().getString()))) {
             this.handleText(line);
         }

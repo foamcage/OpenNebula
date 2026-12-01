@@ -1,12 +1,12 @@
 package zip.nebula.client;
 
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.io.File;
 import java.io.InputStream;
 import java.net.URL;
 import java.nio.charset.Charset;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicBoolean;
 import kotlin.Lazy;
 import kotlin.LazyKt;
 import kotlin.ResultKt;
@@ -29,77 +29,178 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.server.packs.resources.IoSupplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import zip.nebula.client.command.CommandKeybindManager;
+import zip.nebula.client.command.NebulaCommandRegistry;
 import zip.nebula.client.config.ClientGeneralSettings;
 import zip.nebula.client.core.MacroBase;
 import zip.nebula.client.core.MacroLifecycleManager;
 import zip.nebula.client.core.NebulaRuntime;
+import zip.nebula.client.core.ServerTickTracker;
+import zip.nebula.client.event.ClientEventBus;
 import zip.nebula.client.event.ScreenOpenEvent;
 import zip.nebula.client.identity.IdentityService;
 import zip.nebula.client.identity.UserProfile;
 import zip.nebula.client.model.Role;
 import zip.nebula.client.module.ModuleRegistry;
-import zip.nebula.client.nativebridge.KeepNative;
-import zip.nebula.client.nativebridge.NativeBridge;
+import zip.nebula.client.network.packet.HypixelModApiBridge;
 import zip.nebula.client.network.proxy.ProxyStore;
+import zip.nebula.client.network.telemetry.ServerPingTracker;
+import zip.nebula.client.skyblock.menu.ScreenSyncTracker;
+import zip.nebula.client.skyblock.party.SkyBlockPartyTracker;
+import zip.nebula.client.skyblock.scoreboard.ActionBarStatsParser;
+import zip.nebula.client.skyblock.scoreboard.SkillXpTracker;
+import zip.nebula.client.skyblock.scoreboard.SkyBlockProfileTracker;
+import zip.nebula.client.skyblock.tab.TabListManager;
+import zip.nebula.client.skyblock.tab.TabListStateTracker;
+import zip.nebula.client.ui.compose.runtime.ContainerOverlayRegistry;
+import zip.nebula.client.ui.hud.layout.HudLayoutRegistry;
+import zip.nebula.client.ui.hud.overlay.ScreenTitleManager;
+import zip.nebula.client.ui.hud.overlay.ToastNotificationOverlay;
+import zip.nebula.client.ui.render.world.CapeRuntimeManager;
 import zip.nebula.client.ui.screen.AltMainMenuScreen;
 import zip.nebula.client.ui.screen.ClientGuiScreen;
+import zip.nebula.client.util.entity.HypixelMobTracker;
+import zip.nebula.client.util.inventory.HotbarSwapManager;
+import zip.nebula.client.util.inventory.InventoryTaskManager;
 import zip.nebula.client.util.kotlin.KotlinReflectBridge;
-import zip.nebula.client.util.kotlin.KotlinResultUtils;
 import zip.nebula.client.util.player.MinecraftAccessor;
+import zip.nebula.client.util.player.MouseUngrabController;
+import zip.nebula.client.util.player.MovementController;
+import zip.nebula.client.util.player.ServerPositionTracker;
+import zip.nebula.client.util.render.WorldRenderQueue;
+import zip.nebula.client.util.rotation.core.RotationController;
+import zip.nebula.client.util.world.ServerTickClock;
+
 public final class NebulaClient {
    public static final NebulaClient INSTANCE = new NebulaClient();
    public static final String VERSION;
    public static final String BRANCH;
    public static final String COMMIT_HASH;
    public static volatile boolean devMode;
-   public static final Logger LOGGER = LoggerFactory.getLogger("NebulaClient");
+   public static final Logger LOGGER = LoggerFactory.getLogger("OpenNebula");
    public static final Lazy CONFIG_DIR_LAZY = LazyKt.lazy(((kotlin.jvm.functions.Function0) NebulaClient::resolveConfigDirectory));
-   public static String sessionStatus;
+   public static String sessionStatus = "open-source";
    public static final Lazy USER_PROFILE_LAZY;
    public static final Lazy NATIVE_LOADED_LAZY;
+   private static final AtomicBoolean EARLY_LOADED = new AtomicBoolean(false);
+   private static final AtomicBoolean INITIALIZED = new AtomicBoolean(false);
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-      Object resource = INSTANCE.getClass().getResource("/nebulaclient.json");
-      Charset UTF_8 = Charsets.UTF_8;
-      byte[] byteVals = TextStreamsKt.readBytes(((URL) resource));
-      String str = new String(byteVals, UTF_8);
-      Json json = NebulaRuntime.getJSON();
-      json.getSerializersModule();
-      JsonObject jsonObj = (JsonObject)json.decodeFromString(JsonObject.Companion.serializer(), str);
-      VERSION = JsonElementKt.getJsonPrimitive((JsonElement)KotlinReflectBridge.JsonObject_get(jsonObj, "version")).getContent();
-      BRANCH = JsonElementKt.getJsonPrimitive((JsonElement)KotlinReflectBridge.JsonObject_get(jsonObj, "branch")).getContent();
-      COMMIT_HASH = JsonElementKt.getJsonPrimitive((JsonElement)KotlinReflectBridge.JsonObject_get(jsonObj, "commit")).getContent();
-
+      String ver = "2.5.10";
+      String branch = "open-source";
+      String commit = "open";
       try {
-         resource = KotlinResultUtils.of(Class.forName("zip.nebula.loader.Key").getDeclaredField("key").get(null).toString());
-      } catch (Throwable throwable) {
-         resource = KotlinResultUtils.of(ResultKt.createFailure(throwable));
+         URL resource = INSTANCE.getClass().getResource("/nebulaclient.json");
+         if (resource != null) {
+            Charset utf8 = Charsets.UTF_8;
+            byte[] byteVals = TextStreamsKt.readBytes(resource);
+            String str = new String(byteVals, utf8);
+            Json json = NebulaRuntime.getJSON();
+            json.getSerializersModule();
+            JsonObject jsonObj = (JsonObject) json.decodeFromString(JsonObject.Companion.serializer(), str);
+            ver = JsonElementKt.getJsonPrimitive((JsonElement) KotlinReflectBridge.JsonObject_get(jsonObj, "version")).getContent();
+            branch = JsonElementKt.getJsonPrimitive((JsonElement) KotlinReflectBridge.JsonObject_get(jsonObj, "branch")).getContent();
+            commit = JsonElementKt.getJsonPrimitive((JsonElement) KotlinReflectBridge.JsonObject_get(jsonObj, "commit")).getContent();
+         }
+      } catch (Throwable t) {
+         LOGGER.warn("Could not parse /nebulaclient.json metadata; using defaults", t);
       }
-
-      sessionStatus = (java.lang.String)((KotlinResultUtils.isFailure(resource) ? null : resource));
+      VERSION = ver;
+      BRANCH = branch;
+      COMMIT_HASH = commit;
       USER_PROFILE_LAZY = LazyKt.lazy(((kotlin.jvm.functions.Function0) NebulaClient::loadUserProfileOrFallback));
       NATIVE_LOADED_LAZY = LazyKt.lazy(((kotlin.jvm.functions.Function0) NebulaClient::checkNativeLoaded));
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfb1c60}
-    * JNI Export: {@code Java_zip_nebula_client_NebulaClient__00024obliqa}
-    * Original Class: {@code zip/nebula/client/NebulaClient}
-    */
-   private static native void $obliqa();
+   public final void earlyLoad() {
+      if (!EARLY_LOADED.compareAndSet(false, true)) {
+         return;
+      }
+      LOGGER.info("OpenNebula {} ({}) starting early load...", VERSION, BRANCH);
+      try {
+         File dir = this.getConfigDir();
+         if (dir != null && !dir.exists()) {
+            dir.mkdirs();
+         }
+      } catch (Throwable t) {
+         LOGGER.warn("Failed to create OpenNebula config directory during early load", t);
+      }
+      IdentityService.INSTANCE.startPreloadTasks();
+   }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfb1c60} ({@code Java_zip_nebula_client_NebulaClient__00024obliqa})
-    * Original Class: {@code zip/nebula/client/NebulaClient}
-    */
-   @KeepNative
-   public final native void earlyLoad();
+   public final void initializeClient() {
+      if (!INITIALIZED.compareAndSet(false, true)) {
+         return;
+      }
+      LOGGER.info("Initializing OpenNebula {}...", VERSION);
+
+      Object[] coreListeners = new Object[]{
+         INSTANCE,
+         ServerTickTracker.INSTANCE,
+         CommandKeybindManager.INSTANCE,
+         NebulaCommandRegistry.INSTANCE,
+         HudLayoutRegistry.INSTANCE,
+         ContainerOverlayRegistry.INSTANCE,
+         ScreenTitleManager.INSTANCE,
+         ToastNotificationOverlay.INSTANCE,
+         CapeRuntimeManager.INSTANCE,
+         HypixelModApiBridge.INSTANCE,
+         ServerPingTracker.INSTANCE,
+         ActionBarStatsParser.INSTANCE,
+         SkillXpTracker.INSTANCE,
+         SkyBlockProfileTracker.INSTANCE,
+         TabListManager.INSTANCE,
+         TabListStateTracker.INSTANCE,
+         SkyBlockPartyTracker.INSTANCE,
+         ScreenSyncTracker.INSTANCE,
+         HypixelMobTracker.INSTANCE,
+         HotbarSwapManager.INSTANCE,
+         InventoryTaskManager.INSTANCE,
+         MovementController.INSTANCE,
+         ServerPositionTracker.INSTANCE,
+         MouseUngrabController.INSTANCE,
+         WorldRenderQueue.INSTANCE,
+         RotationController.INSTANCE,
+         ServerTickClock.INSTANCE
+      };
+      for (Object listener : coreListeners) {
+         try {
+            ClientEventBus.processPayloadPrimary(listener);
+         } catch (Throwable t) {
+            LOGGER.warn("Failed to register core event listener {}", listener.getClass().getSimpleName(), t);
+         }
+      }
+
+      try {
+         ModuleRegistry.INSTANCE.initializeAllModules();
+      } catch (Throwable t) {
+         LOGGER.error("Failed to initialize OpenNebula modules", t);
+      }
+
+      try {
+         NebulaCommandRegistry.INSTANCE.initializeCommands();
+      } catch (Throwable t) {
+         LOGGER.error("Failed to initialize OpenNebula commands", t);
+      }
+
+      Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+         try {
+            ModuleRegistry.INSTANCE.registerAllModules();
+         } catch (Throwable t) {
+            LOGGER.warn("Error saving module configs on shutdown", t);
+         }
+         try {
+            ProxyStore.INSTANCE.updateStatePrimary();
+         } catch (Throwable ignored) {
+         }
+         try {
+            IdentityService.INSTANCE.shutdownAuthScope();
+         } catch (Throwable ignored) {
+         }
+      }, "OpenNebula-Shutdown"));
+
+      LOGGER.info("OpenNebula {} initialized successfully.", VERSION);
+   }
 
    public final Logger getLOGGER() {
       return LOGGER;
@@ -115,21 +216,23 @@ public final class NebulaClient {
 
    public final UserProfile getUserProfile() {
       Lazy lazy = USER_PROFILE_LAZY;
-      return (UserProfile)lazy.getValue();
+      return (UserProfile) lazy.getValue();
    }
 
    public final boolean hasRole(Role role) {
-      return NativeBridge.nativeCheckAccessFlag(role.ordinal());
+      if (role == Role.NoPermDev) {
+         return devMode;
+      }
+      return true;
    }
 
    public final File getConfigDir() {
       Lazy lazy = CONFIG_DIR_LAZY;
-      return (File)lazy.getValue();
+      return (File) lazy.getValue();
    }
 
    public final boolean isNativeInitialized() {
-      Lazy lazy = NATIVE_LOADED_LAZY;
-      return (Boolean)lazy.getValue();
+      return true;
    }
 
    public final boolean isDevUser() {
@@ -157,25 +260,11 @@ public final class NebulaClient {
    }
 
    public static final UserProfile loadUserProfileOrFallback() {
-      try {
-         return IdentityService.INSTANCE.getUserProfileBlocking();
-      } catch (Throwable throwable) {
-         LOGGER.error("Failed to fetch user data. Please check your internet connection.");
-         System.exit(1);
-         throw new RuntimeException("System.exit returned normally, while it was supposed to halt JVM.");
-      }
+      return IdentityService.INSTANCE.getUserProfileBlocking();
    }
 
    public static final boolean checkNativeLoaded() {
-
-      Object obj;
-      try {
-         obj = KotlinResultUtils.of(Class.forName("zip.nebula.client.DevEnvEntrypoint"));
-      } catch (Throwable throwable) {
-         obj = KotlinResultUtils.of(ResultKt.createFailure(throwable));
-      }
-
-      return KotlinReflectBridge.Result_isSuccess_impl(obj);
+      return true;
    }
 
    public static final InputStream openIconStream16() {
@@ -198,30 +287,20 @@ public final class NebulaClient {
    }
 
    @Subscribe
-   private final void onScreenOpenEvent(ScreenOpenEvent screenOpenEvent) {
+   public final void onScreenOpenEvent(ScreenOpenEvent screenOpenEvent) {
       if (Objects.equals(screenOpenEvent.getScreen(), ClientGuiScreen.INSTANCE) || screenOpenEvent.getScreen() instanceof PauseScreen) {
          MacroBase activeMacro = MacroLifecycleManager.INSTANCE.getActiveMacro();
          if (activeMacro != null) {
-            MacroBase macroBase = activeMacro;
-            MacroLifecycleManager.INSTANCE.scheduleMacroTransition(macroBase, MacroLifecycleManager.Mode.USER);
+            MacroLifecycleManager.INSTANCE.scheduleMacroTransition(activeMacro, MacroLifecycleManager.Mode.USER);
          }
       }
 
       if ((screenOpenEvent.getScreen() instanceof TitleScreen || screenOpenEvent.getScreen() == null && MinecraftAccessor.getLevel() == null)
-         && !(Boolean)ClientGeneralSettings.INSTANCE.getDisableMainMenu().getValue()) {
+         && !(Boolean) ClientGeneralSettings.INSTANCE.getDisableMainMenu().getValue()) {
          screenOpenEvent.cancel();
          MinecraftAccessor.getInstance().gui.setScreen(AltMainMenuScreen.INSTANCE);
       }
    }
-
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfb1c60} ({@code Java_zip_nebula_client_NebulaClient__00024obliqa})
-    * Original Class: {@code zip/nebula/client/NebulaClient}
-    * @jniSymbol {@code llIlIIIlIIIlIlllIllIIlIIIIIllIlllIIIllIlIllIlIIlIlIIIlIlllIlIIll}
-    */
-   public final native void initializeClient();
 
    public static final InputStream openIconStream256() {
       return INSTANCE.getClass().getResourceAsStream("/assets/nebula/images/icons/branding/nebula256.png");
@@ -243,12 +322,11 @@ public final class NebulaClient {
       public int label;
 
       public final Object invokeCoroutine(Continuation continuation) {
-         return ((NebulaClient.NativeInitCoroutine)this.create(continuation)).invokeSuspend(Unit.INSTANCE);
+         return ((NebulaClient.NativeInitCoroutine) this.create(continuation)).invokeSuspend(Unit.INSTANCE);
       }
 
       @Override
       public final Object invokeSuspend(Object obj) {
-         NativeBridge.getText();
          IntrinsicsKt.getCOROUTINE_SUSPENDED();
          switch (this.label) {
             case 0:
@@ -262,7 +340,7 @@ public final class NebulaClient {
 
       @Override
       public Object invoke(Object obj) {
-         return this.invokeCoroutine((Continuation)obj);
+         return this.invokeCoroutine((Continuation) obj);
       }
 
       public NativeInitCoroutine(Continuation continuation) {
@@ -280,7 +358,6 @@ public final class NebulaClient {
 
       @Override
       public final Object invokeSuspend(Object obj) {
-         NativeBridge.getText();
          IntrinsicsKt.getCOROUTINE_SUSPENDED();
          switch (this.label) {
             case 0:
@@ -294,12 +371,12 @@ public final class NebulaClient {
       }
 
       public final Object invokeCoroutine(Continuation continuation) {
-         return ((NebulaClient.ShutdownHookCoroutine)this.create(continuation)).invokeSuspend(Unit.INSTANCE);
+         return ((NebulaClient.ShutdownHookCoroutine) this.create(continuation)).invokeSuspend(Unit.INSTANCE);
       }
 
       @Override
       public Object invoke(Object obj) {
-         return this.invokeCoroutine((Continuation)obj);
+         return this.invokeCoroutine((Continuation) obj);
       }
 
       public ShutdownHookCoroutine(Continuation continuation) {

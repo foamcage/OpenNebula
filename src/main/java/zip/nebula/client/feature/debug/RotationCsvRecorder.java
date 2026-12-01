@@ -40,7 +40,7 @@ public final class RotationCsvRecorder {
 
 
    @Subscribe
-   private void onRenderTickStartEvent(RenderTickStartEvent renderTickStartEvent) {
+   public final void onRenderTickStartEvent(RenderTickStartEvent renderTickStartEvent) {
       if (enabled && entries.size() < 400000) {
          LocalPlayer player = MinecraftAccessor.getPlayer();
          if (player != null) {
@@ -57,8 +57,6 @@ public final class RotationCsvRecorder {
       }
    }
 
-   static {
-   }
 
    public final boolean isEnabled() {
       return enabled;

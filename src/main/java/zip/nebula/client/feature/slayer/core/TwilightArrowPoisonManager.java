@@ -99,7 +99,7 @@ public final class TwilightArrowPoisonManager extends SlayerConsumableRestocker 
    }
 
    @Subscribe
-   private void onStopped(MacroLifecycleEvent.Stopped stopped) {
+   public final void onStopped(MacroLifecycleEvent.Stopped stopped) {
       sackEmptyUntil = Instant.Companion.getDISTANT_PAST();
       pendingGfsSentAt = null;
       nextGfsAllowedAt = Instant.Companion.getDISTANT_PAST();
@@ -122,7 +122,7 @@ public final class TwilightArrowPoisonManager extends SlayerConsumableRestocker 
    }
 
    @Subscribe
-   private void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
+   public final void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
       String str = StringsKt.trim(NebulaRuntime.parseTextSecondary(inventoryOpened.getInventory().getText())).toString();
 
       expectedMenuOpen = switch (stashStage) {
@@ -136,7 +136,7 @@ public final class TwilightArrowPoisonManager extends SlayerConsumableRestocker 
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (MinecraftAccessor.getPlayer() != null) {
          if (pendingGfsSentAt != null) {
             Instant instant = pendingGfsSentAt;
@@ -172,7 +172,7 @@ public final class TwilightArrowPoisonManager extends SlayerConsumableRestocker 
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       String str = StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString();
       if (pendingGfsSentAt != null && Objects.equals(str, "You have no Twilight Arrow Poison in your Sacks!")) {
          this.markSacksEmpty("No " + this.getBazaarItemId() + " left in your sacks");

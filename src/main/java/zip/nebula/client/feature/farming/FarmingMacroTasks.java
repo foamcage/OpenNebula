@@ -11,7 +11,6 @@ import androidx.compose.runtime.State;
 import androidx.compose.runtime.internal.ComposableLambdaKt;
 import androidx.compose.ui.graphics.painter.Painter;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Arrays;

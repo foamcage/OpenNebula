@@ -36,7 +36,7 @@ import zip.nebula.client.module.general.VisualsModule;
 
 public final class HideEntityFireFeature implements FeatureBase {
    public static final HideEntityFireFeature INSTANCE = new HideEntityFireFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(HideEntityFireFeature.class, "enabled", "getEnabled()Z", 0)};
    public static final SettingCategory hideEntityFireCategory = ConfigManager.getOrCreateCategoryWithDefaults(VisualsModule.INSTANCE.getConfigManager(), "Hide Entity Fire", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Hide Entity Fire", "Hides the flames drawn on burning mobs and players.", null, null, 24, null
@@ -51,7 +51,7 @@ public final class HideEntityFireFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onEntityRenderStateEvent(EntityRenderStateEvent entityRenderStateEvent) {
+   public final void onEntityRenderStateEvent(EntityRenderStateEvent entityRenderStateEvent) {
       if (this.getEnabled()) {
          entityRenderStateEvent.getRenderState().displayFireAnimation = false;
       }
@@ -72,10 +72,5 @@ public final class HideEntityFireFeature implements FeatureBase {
 
 
 
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(HideEntityFireFeature.class, "enabled", "getEnabled()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
-   }
 
 }

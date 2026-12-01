@@ -55,7 +55,10 @@ import zip.nebula.client.feature.dungeonutils.room.DungeonRoomCheckmark;
 import zip.nebula.client.feature.dungeonutils.room.DungeonRoomNameUtil;
 public final class WitherDoorEspFeature implements FeatureBase {
    public static final WitherDoorEspFeature INSTANCE = new WitherDoorEspFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(WitherDoorEspFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(WitherDoorEspFeature.class, "renderType", "getRenderType()I", 0)
+      };
    public static final SettingCategory witherDoorEspCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonUtilsModule.INSTANCE.getConfigManager(), "Wither Door ESP", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, false, "Enable Wither Door ESP", null, null, null, 28, null);
    public static final DropdownSetting renderTypeDelegate;
@@ -145,7 +148,7 @@ public final class WitherDoorEspFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (DungeonBossPhaseTracker.INSTANCE.isActive() && this.getEnabled()) {
          Iterable entriesList = DungeonScannerFeature.INSTANCE.getEntriesList();
 
@@ -206,12 +209,7 @@ public final class WitherDoorEspFeature implements FeatureBase {
 
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(WitherDoorEspFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(WitherDoorEspFeature.class, "renderType", "getRenderType()I", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"Next", "All"};
       renderTypeDelegate = FeatureBase.selectorSettingWithDefaults(featureBase, 0, "Render Type", null, strs, ((kotlin.jvm.functions.Function0) WitherDoorEspFeature::shouldEspReady), null, 36, null);
    }

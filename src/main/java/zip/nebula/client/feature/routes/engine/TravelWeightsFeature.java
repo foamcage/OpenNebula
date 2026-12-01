@@ -35,7 +35,14 @@ import zip.nebula.client.util.pathfinding.engine.ModeWeights;
 
 public final class TravelWeightsFeature implements FeatureBase {
    public static final TravelWeightsFeature INSTANCE = new TravelWeightsFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(TravelWeightsFeature.class, "warning", "getWarning()Lkotlin/Unit;", 0),
+         new PropertyReference1Impl(TravelWeightsFeature.class, "walk", "getWalk()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(TravelWeightsFeature.class, "aotv", "getAotv()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(TravelWeightsFeature.class, "etherwarp", "getEtherwarp()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(TravelWeightsFeature.class, "shortcut", "getShortcut()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(TravelWeightsFeature.class, "fly", "getFly()Ljava/lang/Number;", 0)
+      };
    public static final SettingCategory travelWeightsCategory = ConfigManager.getOrCreateCategoryWithDefaults(PathfindingModule.INSTANCE.getConfigManager(), "Travel Weights", null, 2, null);
    public static final BannerSetting component = FeatureBase.decoratorSettingWithDefaults(
       INSTANCE, "Weights far from 1.0 can make paths take longer to calculate.", null, BannerSetting.BannerLevel.WARNING, null, null, null, 58, null
@@ -147,18 +154,6 @@ public final class TravelWeightsFeature implements FeatureBase {
 
    private Number getWalk() {
       return (Number)walkSetting.getValueDelegate(this, DELEGATED_PROPERTIES[1]);
-   }
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(TravelWeightsFeature.class, "warning", "getWarning()Lkotlin/Unit;", 0),
-         new PropertyReference1Impl(TravelWeightsFeature.class, "walk", "getWalk()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(TravelWeightsFeature.class, "aotv", "getAotv()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(TravelWeightsFeature.class, "etherwarp", "getEtherwarp()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(TravelWeightsFeature.class, "shortcut", "getShortcut()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(TravelWeightsFeature.class, "fly", "getFly()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
    }
 
    private Number getAotv() {

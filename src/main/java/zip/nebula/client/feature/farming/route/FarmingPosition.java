@@ -97,8 +97,6 @@ public final class FarmingPosition {
       this.z = z2;
    }
 
-   static {
-   }
 
 
 

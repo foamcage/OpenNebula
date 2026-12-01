@@ -111,7 +111,7 @@ public final class DungeonBreakerFeature implements FeatureBase {
 
     public static final DungeonBreakerFeature INSTANCE = new DungeonBreakerFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(DungeonBreakerFeature.class, "blockBlacklistedBlocks", "getBlockBlacklistedBlocks()Z", 0), new PropertyReference1Impl(DungeonBreakerFeature.class, "blockWithoutCharges", "getBlockWithoutCharges()Z", 0), new PropertyReference1Impl(DungeonBreakerFeature.class, "dungeonBreakerNuker", "getDungeonBreakerNuker()Z", 0), new PropertyReference1Impl(DungeonBreakerFeature.class, "nukerThroughWalls", "getNukerThroughWalls()Z", 0), new PropertyReference1Impl(DungeonBreakerFeature.class, "nukerBlocksColor", "getNukerBlocksColor()Ljava/awt/Color;", 0) };
 
     public static final SettingCategory dungeonBreakerCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonUtilsModule.INSTANCE.getConfigManager(), "Dungeon Breaker", null, 2, null);
 
@@ -170,7 +170,7 @@ public final class DungeonBreakerFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onPost(HandleKeybindsEvent.Post post) {
+    public final void onPost(HandleKeybindsEvent.Post post) {
         BlockHitResult blockHitResult = null;
         if (DungeonBossPhaseTracker.INSTANCE.isActive() && !pendingQueue.isEmpty()) {
             if (DungeonRouteExecutor.INSTANCE.isExtraActive()) {
@@ -328,7 +328,7 @@ public final class DungeonBreakerFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onPostAlt(PacketProcessEvent.Post post) {
+    public final void onPostAlt(PacketProcessEvent.Post post) {
         if (!secondaryPendingQueue.isEmpty()) {
             Packet packet = post.getPacket();
             switch ((Object) (packet)) {
@@ -437,7 +437,7 @@ public final class DungeonBreakerFeature implements FeatureBase {
 
 
     @Subscribe
-    private void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
+    public final void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
         if (!startUseItem.isCancelled()) {
             if (secondaryActive && DungeonBossPhaseTracker.INSTANCE.isActive() && startUseItem.getHitResult().getType() == Type.BLOCK) {
                 ItemStack selectedItem = MinecraftAccessor.getPlayer().getInventory().getSelectedItem();
@@ -472,7 +472,7 @@ public final class DungeonBreakerFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onSend(PacketEvent.Send send) {
+    public final void onSend(PacketEvent.Send send) {
         Packet packet = send.getPacket();
         if (packet instanceof ServerboundPlayerActionPacket) {
             ServerboundPlayerActionPacket serverboundPlayerActionPacket = (packet instanceof ServerboundPlayerActionPacket ? (ServerboundPlayerActionPacket) packet : null);
@@ -486,9 +486,7 @@ public final class DungeonBreakerFeature implements FeatureBase {
     }
 
     static {
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(DungeonBreakerFeature.class, "blockBlacklistedBlocks", "getBlockBlacklistedBlocks()Z", 0), new PropertyReference1Impl(DungeonBreakerFeature.class, "blockWithoutCharges", "getBlockWithoutCharges()Z", 0), new PropertyReference1Impl(DungeonBreakerFeature.class, "dungeonBreakerNuker", "getDungeonBreakerNuker()Z", 0), new PropertyReference1Impl(DungeonBreakerFeature.class, "nukerThroughWalls", "getNukerThroughWalls()Z", 0), new PropertyReference1Impl(DungeonBreakerFeature.class, "nukerBlocksColor", "getNukerBlocksColor()Ljava/awt/Color;", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-        Block[] blocks = new Block[] { Blocks.BEDROCK, Blocks.STICKY_PISTON, Blocks.PISTON, Blocks.PISTON_HEAD, Blocks.MOVING_PISTON, Blocks.TNT, Blocks.CHEST, Blocks.TRAPPED_CHEST, Blocks.ENDER_CHEST, Blocks.LEVER, Blocks.END_PORTAL, Blocks.END_PORTAL_FRAME, Blocks.COMMAND_BLOCK, Blocks.SKELETON_SKULL, Blocks.SKELETON_WALL_SKULL, Blocks.WITHER_SKELETON_SKULL, Blocks.WITHER_SKELETON_WALL_SKULL, Blocks.PLAYER_HEAD, Blocks.PLAYER_WALL_HEAD, Blocks.ZOMBIE_HEAD, Blocks.ZOMBIE_WALL_HEAD, Blocks.BARRIER, Blocks.STONE_BUTTON, Blocks.OAK_BUTTON, Blocks.SPRUCE_BUTTON, Blocks.BIRCH_BUTTON, Blocks.JUNGLE_BUTTON, Blocks.ACACIA_BUTTON, Blocks.CHERRY_BUTTON, Blocks.DARK_OAK_BUTTON, Blocks.PALE_OAK_BUTTON, Blocks.MANGROVE_BUTTON, Blocks.BAMBOO_BUTTON, Blocks.CRIMSON_BUTTON, Blocks.WARPED_BUTTON };
+Block[] blocks = new Block[] { Blocks.BEDROCK, Blocks.STICKY_PISTON, Blocks.PISTON, Blocks.PISTON_HEAD, Blocks.MOVING_PISTON, Blocks.TNT, Blocks.CHEST, Blocks.TRAPPED_CHEST, Blocks.ENDER_CHEST, Blocks.LEVER, Blocks.END_PORTAL, Blocks.END_PORTAL_FRAME, Blocks.COMMAND_BLOCK, Blocks.SKELETON_SKULL, Blocks.SKELETON_WALL_SKULL, Blocks.WITHER_SKELETON_SKULL, Blocks.WITHER_SKELETON_WALL_SKULL, Blocks.PLAYER_HEAD, Blocks.PLAYER_WALL_HEAD, Blocks.ZOMBIE_HEAD, Blocks.ZOMBIE_WALL_HEAD, Blocks.BARRIER, Blocks.STONE_BUTTON, Blocks.OAK_BUTTON, Blocks.SPRUCE_BUTTON, Blocks.BIRCH_BUTTON, Blocks.JUNGLE_BUTTON, Blocks.ACACIA_BUTTON, Blocks.CHERRY_BUTTON, Blocks.DARK_OAK_BUTTON, Blocks.PALE_OAK_BUTTON, Blocks.MANGROVE_BUTTON, Blocks.BAMBOO_BUTTON, Blocks.CRIMSON_BUTTON, Blocks.WARPED_BUTTON };
         entries = SetsKt.setOf(blocks);
     }
 
@@ -526,7 +524,7 @@ public final class DungeonBreakerFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         pendingQueue.clear();
         secondaryPendingQueue.clear();
         blockPos = null;
@@ -559,7 +557,7 @@ public final class DungeonBreakerFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onStartAttack(ClickInteractionEvent.StartAttack startAttack) {
+    public final void onStartAttack(ClickInteractionEvent.StartAttack startAttack) {
         if (!startAttack.isCancelled()) {
             BlockPos pos = this.resolveBlockPos(startAttack);
             if (pos != null) {
@@ -622,7 +620,7 @@ public final class DungeonBreakerFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onRender3DEvent(Render3DEvent render3DEvent) {
+    public final void onRender3DEvent(Render3DEvent render3DEvent) {
         if (this.getDungeonBreakerNuker() && DungeonBossPhaseTracker.INSTANCE.isActive() && DungeonBossPhaseTracker.INSTANCE.getText() != null) {
             DungeonRoom dungeonRoom = DungeonRoomCatalog.INSTANCE.resolveEntry(MinecraftAccessor.getPlayer().blockPosition());
             if (dungeonRoom != null) {
@@ -648,7 +646,7 @@ public final class DungeonBreakerFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onContinueAttack(ClickInteractionEvent.ContinueAttack continueAttack) {
+    public final void onContinueAttack(ClickInteractionEvent.ContinueAttack continueAttack) {
         if (!continueAttack.isCancelled()) {
             ClickInteractionEvent clickInteractionEvent = continueAttack;
             BlockPos pos = this.resolveBlockPos(continueAttack);
@@ -663,7 +661,7 @@ public final class DungeonBreakerFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onPre(HandleKeybindsEvent.Pre pre) {
+    public final void onPre(HandleKeybindsEvent.Pre pre) {
         if (this.getDungeonBreakerNuker() && !secondaryActive && DungeonBossPhaseTracker.INSTANCE.isActive()) {
             ItemStack selectedItem = MinecraftAccessor.getPlayer().getInventory().getSelectedItem();
             if (!selectedItem.isEmpty() && Objects.equals(SkyBlockItemUtils.resolveText(selectedItem), "DUNGEONBREAKER")) {

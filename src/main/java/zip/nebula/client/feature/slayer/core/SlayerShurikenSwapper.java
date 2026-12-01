@@ -19,7 +19,7 @@ public final class SlayerShurikenSwapper extends SlayerConsumableRestocker {
     public static Integer index;
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         if (MinecraftAccessor.getPlayer() != null && !this.isRunning()) {
             Integer shurikenThrow = ShurikenThrowTask.INSTANCE.getShurikenThrow();
             if (shurikenThrow != null) {

@@ -32,7 +32,23 @@ import zip.nebula.client.model.Role;
 import zip.nebula.client.module.general.VisualsModule;
 
 public final class HandChamsPresetFeature implements FeatureBase {
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(HandChamsPresetFeature.class, "intensity", "getIntensity()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(HandChamsPresetFeature.class, "scale", "getScale()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(HandChamsPresetFeature.class, "starDensity", "getStarDensity()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(HandChamsPresetFeature.class, "innerRim", "getInnerRim()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(HandChamsPresetFeature.class, "effect", "getEffect()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(HandChamsPresetFeature.class, "thickness", "getThickness()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(HandChamsPresetFeature.class, "softness", "getSoftness()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(HandChamsPresetFeature.class, "glowSize", "getGlowSize()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(HandChamsPresetFeature.class, "glowStrength", "getGlowStrength()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(HandChamsPresetFeature.class, "colorFlow", "getColorFlow()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(HandChamsPresetFeature.class, "colorA", "getColorA()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(HandChamsPresetFeature.class, "colorB", "getColorB()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(HandChamsPresetFeature.class, "deepColor", "getDeepColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(HandChamsPresetFeature.class, "outlineColor", "getOutlineColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(HandChamsPresetFeature.class, "outlineColor2", "getOutlineColor2()Ljava/awt/Color;", 0)
+      };
    public final SettingCategory execute;
    public final SliderSetting intensityDelegate;
    public final SliderSetting scaleDelegate;
@@ -208,27 +224,6 @@ public final class HandChamsPresetFeature implements FeatureBase {
       this.deepColorDelegate = FeatureBase.colorSettingWithDefaults(this, color3, "Deep Color", "The darkest color of the fill", null, null, 24, null);
       this.outlineColorDelegate = FeatureBase.colorSettingWithDefaults(this, color4, "Outline Color", null, null, null, 28, null);
       this.outlineColor2Delegate = FeatureBase.colorSettingWithDefaults(this, color5, "Outline Color 2", null, null, null, 28, null);
-   }
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(HandChamsPresetFeature.class, "intensity", "getIntensity()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(HandChamsPresetFeature.class, "scale", "getScale()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(HandChamsPresetFeature.class, "starDensity", "getStarDensity()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(HandChamsPresetFeature.class, "innerRim", "getInnerRim()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(HandChamsPresetFeature.class, "effect", "getEffect()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(HandChamsPresetFeature.class, "thickness", "getThickness()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(HandChamsPresetFeature.class, "softness", "getSoftness()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(HandChamsPresetFeature.class, "glowSize", "getGlowSize()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(HandChamsPresetFeature.class, "glowStrength", "getGlowStrength()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(HandChamsPresetFeature.class, "colorFlow", "getColorFlow()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(HandChamsPresetFeature.class, "colorA", "getColorA()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(HandChamsPresetFeature.class, "colorB", "getColorB()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(HandChamsPresetFeature.class, "deepColor", "getDeepColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(HandChamsPresetFeature.class, "outlineColor", "getOutlineColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(HandChamsPresetFeature.class, "outlineColor2", "getOutlineColor2()Ljava/awt/Color;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
    }
 
 }

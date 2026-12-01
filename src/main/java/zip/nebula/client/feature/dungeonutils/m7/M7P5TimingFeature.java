@@ -38,7 +38,10 @@ import zip.nebula.client.module.dungeons.DungeonUtilsModule;
 import zip.nebula.client.feature.dungeonutils.room.DungeonListener;
 public final class M7P5TimingFeature implements FeatureBase {
    public static final M7P5TimingFeature INSTANCE = new M7P5TimingFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(M7P5TimingFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(M7P5TimingFeature.class, "clock", "getClock()I", 0)
+      };
    public static final SettingCategory m7P5TimingCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonUtilsModule.INSTANCE.getConfigManager(), "M7 P5 Timing", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, false, "Wither King Split HUD", null, null, null, 28, null);
    public static final DropdownSetting clockDelegate;
@@ -95,12 +98,7 @@ public final class M7P5TimingFeature implements FeatureBase {
 
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(M7P5TimingFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(M7P5TimingFeature.class, "clock", "getClock()I", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"Real Time", "Server Time", "Both"};
       clockDelegate = FeatureBase.selectorSettingWithDefaults(featureBase, 2, "HUD Time Display", null, strs, ((kotlin.jvm.functions.Function0) M7P5TimingFeature::shouldTimingReady), null, 36, null);
    }

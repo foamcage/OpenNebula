@@ -60,7 +60,11 @@ import zip.nebula.client.util.player.MinecraftAccessor;
 import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 public final class MiningConsumablesFeature implements FeatureBase {
    public static final MiningConsumablesFeature INSTANCE = new MiningConsumablesFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(MiningConsumablesFeature.class, "enablePie", "getEnablePie()Z", 0),
+         new PropertyReference1Impl(MiningConsumablesFeature.class, "enableFilet", "getEnableFilet()Z", 0),
+         new PropertyReference1Impl(MiningConsumablesFeature.class, "enablePotato", "getEnablePotato()Z", 0)
+      };
    public static final SettingCategory autoConsumablesCategory = ConfigManager.getOrCreateCategoryWithDefaults(MiningQolModule.INSTANCE.getConfigManager(), "Auto Consumables", null, 2, null);
    public static final ToggleSetting enablePieSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, false, "Powder Pie", null, null, null, 28, null);
    public static final ToggleSetting enableFiletSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, false, "Filet O' Fortune", null, null, null, 28, null);
@@ -70,7 +74,7 @@ public final class MiningConsumablesFeature implements FeatureBase {
    public static int selectedIndex = -1;
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (!active
          && !HotbarSwapManager.INSTANCE.isState()
          && MinecraftAccessor.getInstance().gui.screen() == null
@@ -163,7 +167,7 @@ public final class MiningConsumablesFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onPauseChanged(MacroLifecycleEvent.PauseChanged pauseChanged) {
+   public final void onPauseChanged(MacroLifecycleEvent.PauseChanged pauseChanged) {
       if (pauseChanged.getPreviousReason() == MacroInterruptType.CONSUMABLES) {
          active = false;
          selectedIndex = -1;
@@ -217,15 +221,6 @@ public final class MiningConsumablesFeature implements FeatureBase {
 
 
 
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(MiningConsumablesFeature.class, "enablePie", "getEnablePie()Z", 0),
-         new PropertyReference1Impl(MiningConsumablesFeature.class, "enableFilet", "getEnableFilet()Z", 0),
-         new PropertyReference1Impl(MiningConsumablesFeature.class, "enablePotato", "getEnablePotato()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-   }
 
    public static final boolean canEnablePieFeature(MiningConsumablesFeature enablePieFeature) {
       return enablePieFeature.getEnableFilet();

@@ -16,9 +16,8 @@ public final class PestsModule extends FeatureModule {
    public static final String BUG_LABEL = "bug";
    public static final long TIMESTAMP = ColorKt.Color(4290306122L);
    public static final Role REQUIRED_ROLE = Role.Beta;
-   public static final List items;
-   public static final List primaryItems = CollectionsKt.listOf(PestMacroFeature.INSTANCE);
-
+   public static List items;
+   public static List primaryItems;
    @Override
    public Role getRequiredRole() {
       return REQUIRED_ROLE;
@@ -35,6 +34,7 @@ public final class PestsModule extends FeatureModule {
 
    @Override
    public List getEventListeners() {
+      ensureListsInitialized();
       return items;
    }
 
@@ -45,6 +45,7 @@ public final class PestsModule extends FeatureModule {
 
    @Override
    public List getMacros() {
+      ensureListsInitialized();
       return primaryItems;
    }
 
@@ -52,8 +53,17 @@ public final class PestsModule extends FeatureModule {
       super("Farming", "Pests", "Garden pest cleaning macro using your vacuum.");
    }
 
-   static {
-      Object[] objs = new Object[]{PestVacuumController.INSTANCE, LassoPestsFeature.INSTANCE};
-      items = CollectionsKt.listOf(objs);
+
+
+   private static volatile boolean listsInitialized = false;
+
+   private static synchronized void ensureListsInitialized() {
+      if (listsInitialized) {
+         return;
+      }
+         primaryItems = CollectionsKt.listOf(PestMacroFeature.INSTANCE);
+         Object[] objs = new Object[]{PestVacuumController.INSTANCE, LassoPestsFeature.INSTANCE};
+         items = CollectionsKt.listOf(objs);
+      listsInitialized = true;
    }
 }

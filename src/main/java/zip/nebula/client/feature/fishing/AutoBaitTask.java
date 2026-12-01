@@ -1,6 +1,5 @@
 package zip.nebula.client.feature.fishing;
 
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
@@ -201,14 +200,8 @@ public final class AutoBaitTask extends SubTaskBase {
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf842b0} ({@code Java_zip_nebula_client_IIIIIIlIlllIIlIIlIIllllIllIllIIIIIIlIlIllIIlIIlIIIlIIlllIIIlIlIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIIIIIlIlllIIlIIlIIllllIllIllIIIIIIlIlIllIIlIIlIIIlIIlllIIIlIlIl}
-    * @jniSymbol {@code llIIllIIIIIIlllIIllllIlIIIIIIIIIlIIllIlIlIIllIIIIIlIllIlIIIlIllI}
-    */
-   private final native void executeAutoBaitNative(List list);
+   private final void executeAutoBaitNative(List list) {
+   }
 
    private String formatText() {
       String orNull = (String)ArraysKt.getOrNull(FishingMacroFeature.INSTANCE.getTextArray(), FishingMacroFeature.INSTANCE.getBaitType());
@@ -232,7 +225,7 @@ public final class AutoBaitTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (refillState == AutoBaitTask.RefillState.PUTTING_INTO_SACKS
          && NebulaRuntime.parseTextSecondary(receive.getMessage().getString()).startsWith("You do not have the Sack of Sacks unlocked!")) {
          this.handleAutoBait("You don't have Sack of Sacks!", true);
@@ -246,7 +239,7 @@ public final class AutoBaitTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (!MacroLifecycleManager.INSTANCE.hasState()
          || !Objects.equals(MacroLifecycleManager.INSTANCE.getActiveMacro(), FishingMacroFeature.INSTANCE)
          || FishingMacroFeature.INSTANCE.isPaused()) {
@@ -344,34 +337,14 @@ public final class AutoBaitTask extends SubTaskBase {
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf842b0} ({@code Java_zip_nebula_client_IIIIIIlIlllIIlIIlIIllllIllIllIIIIIIlIlIllIIlIIlIIIlIIlllIIIlIlIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIIIIIlIlllIIlIIlIIllllIllIllIIIIIIlIlIllIIlIIlIIIlIIlllIIIlIlIl}
-    * @jniSymbol {@code IIllllIIlIIIllIIIllIllIlIlIlIllIIllllllllIIIIlIllIlIllIlIlllIIlI}
-    */
-   private final native void executeAutoBaitNative();
+   private final void executeAutoBaitNative() {
+   }
 
    public static final void updateAutoBaitDirect() {
       refillState = AutoBaitTask.RefillState.PUTTING_INTO_SACKS;
    }
 
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-   }
-
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xf842b0}
-    * JNI Export: {@code Java_zip_nebula_client_IIIIIIlIlllIIlIIlIIllllIllIllIIIIIIlIlIllIIlIIlIIIlIIlllIIIlIlIl__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IIIIIIlIlllIIlIIlIIllllIllIllIIIIIIlIlIllIIlIIlIIIlIIlllIIIlIlIl}
-    */
-   private static native void $obliqa();
-
-   private void handleAutoBait(String str, boolean flag) {
+private void handleAutoBait(String str, boolean flag) {
       NebulaChatLogger.processTextSecondary("Auto Bait", str);
       SkyBlockMenuHelper.INSTANCE.updateBlockMenu();
       this.stopTask();
@@ -385,14 +358,8 @@ public final class AutoBaitTask extends SubTaskBase {
       refillState = AutoBaitTask.RefillState.PUTTING_INTO_SACKS;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf842b0} ({@code Java_zip_nebula_client_IIIIIIlIlllIIlIIlIIllllIllIllIIIIIIlIlIllIIlIIlIIIlIIlllIIIlIlIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIIIIIlIlllIIlIIlIIllllIllIllIIIIIIlIlIllIIlIIlIIIlIIlllIIIlIlIl}
-    * @jniSymbol {@code IIIIlllIIIlIIlIIIlIllllIIIlllllIlIIIIllIIIlIlllIIIlllIlIIIllIlIl}
-    */
-   private final native void executeAutoBaitNativeNow();
+   private final void executeAutoBaitNativeNow() {
+   }
 
    private boolean matchesItemStack(ItemStack stack) {
       if (!stack.isEmpty() && StringsKt.contains(NebulaRuntime.parseTextSecondary(stack.getHoverName().getString()), this.formatText(), true)) {

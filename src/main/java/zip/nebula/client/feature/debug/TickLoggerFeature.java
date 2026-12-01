@@ -40,7 +40,11 @@ import zip.nebula.client.module.dev.DebugModule;
 
 public final class TickLoggerFeature implements FeatureBase {
    public static final TickLoggerFeature INSTANCE = new TickLoggerFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(TickLoggerFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(TickLoggerFeature.class, "logGame", "getLogGame()Z", 0),
+         new PropertyReference1Impl(TickLoggerFeature.class, "logClient", "getLogClient()Z", 0)
+      };
    public static final SettingCategory tickLoggerCategory = ConfigManager.getOrCreateCategoryWithDefaults(DebugModule.INSTANCE.getConfigManager(), "Tick Logger", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Enable Tick Logger", null, null, ((kotlin.jvm.functions.Function1) boolVal -> TickLoggerFeature.onEnabledPrimary(((java.lang.Boolean) boolVal).booleanValue())), 12, null
@@ -69,7 +73,7 @@ public final class TickLoggerFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.getEnabled() && this.getLogGame()) {
          int idx = tickCounterPrimary++;
          int index = tickCounterPrimary;
@@ -113,17 +117,8 @@ public final class TickLoggerFeature implements FeatureBase {
       return (Boolean)logClientSetting.getValueDelegate(this, DELEGATED_PROPERTIES[2]);
    }
 
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(TickLoggerFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(TickLoggerFeature.class, "logGame", "getLogGame()Z", 0),
-         new PropertyReference1Impl(TickLoggerFeature.class, "logClient", "getLogClient()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-   }
-
    @Subscribe
-   private void onPre(MinecraftTickEvent.Pre pre) {
+   public final void onPre(MinecraftTickEvent.Pre pre) {
       if (this.getEnabled() && this.getLogClient()) {
          int idx = tickCounter++;
          int index = tickCounter;

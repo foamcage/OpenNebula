@@ -5,7 +5,6 @@ import com.sun.jna.platform.win32.WinDef.HWND;
 import com.sun.jna.platform.win32.WinDef.RECT;
 import com.sun.jna.win32.StdCallLibrary;
 
-@KeepNative
 public interface WinUser32Dpi extends StdCallLibrary {
    WinUser32Dpi.User Companion = WinUser32Dpi.User.INSTANCE;
 

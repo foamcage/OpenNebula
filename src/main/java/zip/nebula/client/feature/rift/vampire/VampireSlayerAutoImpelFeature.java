@@ -128,7 +128,17 @@ import net.minecraft.world.phys.HitResult;
 import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 public final class VampireSlayerAutoImpelFeature implements FeatureBase {
    public static final VampireSlayerAutoImpelFeature INSTANCE = new VampireSlayerAutoImpelFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(VampireSlayerAutoImpelFeature.class, "autoImpel", "getAutoImpel()Z", 0),
+         new PropertyReference1Impl(VampireSlayerAutoImpelFeature.class, "impelTypes", "getImpelTypes()[I", 0),
+         new PropertyReference1Impl(VampireSlayerAutoImpelFeature.class, "impelClickButton", "getImpelClickButton()I", 0),
+         new PropertyReference1Impl(VampireSlayerAutoImpelFeature.class, "thirdPersonDuringMania", "getThirdPersonDuringMania()Z", 0),
+         new PropertyReference1Impl(VampireSlayerAutoImpelFeature.class, "autoBreakKillerSpring", "getAutoBreakKillerSpring()Z", 0),
+         new PropertyReference1Impl(VampireSlayerAutoImpelFeature.class, "killerSpringReach", "getKillerSpringReach()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(VampireSlayerAutoImpelFeature.class, "autoEscapeMania", "getAutoEscapeMania()Z", 0),
+         new PropertyReference1Impl(VampireSlayerAutoImpelFeature.class, "encounterEsp", "getEncounterEsp()Z", 0),
+         new PropertyReference1Impl(VampireSlayerAutoImpelFeature.class, "rotationDurationMultiplier", "getRotationDurationMultiplier()Ljava/lang/Number;", 0)
+      };
    public static final SettingCategory vampireSlayerCategory = ConfigManager.getOrCreateCategoryWithDefaults(RiftModule.INSTANCE.getConfigManager(), "Vampire Slayer", null, 2, null);
    public static final ToggleSetting autoImpelSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, false, "Auto Impel", null, null, null, 28, null);
    public static final OrderableMultiSelectSetting impelTypesDelegate;
@@ -344,7 +354,7 @@ public final class VampireSlayerAutoImpelFeature implements FeatureBase {
    }
 
    @Subscribe
-   void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.updateAutoImpelDirect();
    }
 
@@ -363,7 +373,7 @@ public final class VampireSlayerAutoImpelFeature implements FeatureBase {
    }
 
    @Subscribe
-   void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (StringsKt.contains(StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString(), "You failed to complete an impel!", true)
          )
        {
@@ -383,7 +393,7 @@ public final class VampireSlayerAutoImpelFeature implements FeatureBase {
    }
 
    @Subscribe
-   void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if ((this.getEncounterEsp() || BloodfiendSlayerFeature.INSTANCE.isSlayerReady()) && this.isAutoImpelNow()) {
          for (BlockPos pos : ((Iterable<BlockPos>)(ACTIVE_TRACKED_SET))) {
             WorldRender3D.handleWorldRender(WorldRender3D.INSTANCE, render3DEvent, new AABB(pos), GREEN_COLOR, ACTIVE_GREEN_COLOR, 0.0, false, false, 8, null);
@@ -588,7 +598,7 @@ public final class VampireSlayerAutoImpelFeature implements FeatureBase {
    }
 
    @Subscribe
-   void onSecondaryVariant(PlayerInteractionEvent.SecondaryVariant secondaryVariant) {
+   public final void onSecondaryVariant(PlayerInteractionEvent.SecondaryVariant secondaryVariant) {
       this.updateAutoImpelDirect();
    }
 
@@ -669,7 +679,7 @@ public final class VampireSlayerAutoImpelFeature implements FeatureBase {
    @Subscribe(
       priority = -30
    )
-   void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       switch (impelAction) {
          case JUMP:
             if (currentCounter > 0) {
@@ -709,14 +719,14 @@ public final class VampireSlayerAutoImpelFeature implements FeatureBase {
    }
 
    @Subscribe
-   void onEntityAttack(PlayerInteractionEvent.EntityAttack entityAttack) {
+   public final void onEntityAttack(PlayerInteractionEvent.EntityAttack entityAttack) {
       this.updateAutoImpelDirect();
    }
 
    @Subscribe(
       priority = -25
    )
-   void onStartAlt(ClientTickEvent.Start start) {
+   public final void onStartAlt(ClientTickEvent.Start start) {
         VampireSlayerAutoImpelTasks.onStartAlt(this, start);
     }
 
@@ -741,7 +751,7 @@ public final class VampireSlayerAutoImpelFeature implements FeatureBase {
    }
 
    @Subscribe
-   void onInternalVariant(PlayerInteractionEvent.InternalVariant internalVariant) {
+   public final void onInternalVariant(PlayerInteractionEvent.InternalVariant internalVariant) {
       this.updateAutoImpelDirect();
    }
 
@@ -783,7 +793,7 @@ public final class VampireSlayerAutoImpelFeature implements FeatureBase {
 
 
    @Subscribe
-   void onPauseChanged(MacroLifecycleEvent.PauseChanged pauseChanged) {
+   public final void onPauseChanged(MacroLifecycleEvent.PauseChanged pauseChanged) {
       if (pauseChanged.getPreviousReason() == MacroInterruptType.VAMPIRE_IMPEL && pauseChanged.getMacro() == statusTracker) {
          statusTracker = null;
          this.handleAutoImpel(true);
@@ -805,7 +815,7 @@ public final class VampireSlayerAutoImpelFeature implements FeatureBase {
    }
 
    @Subscribe
-   void onPre(PacketProcessEvent.Pre pre) {
+   public final void onPre(PacketProcessEvent.Pre pre) {
       Packet packet = pre.getPacket();
       if (packet instanceof ClientboundSoundPacket) {
          ClientboundSoundPacket clientboundSoundPacket = (packet instanceof ClientboundSoundPacket ? (ClientboundSoundPacket)packet : null);
@@ -844,19 +854,7 @@ public final class VampireSlayerAutoImpelFeature implements FeatureBase {
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(VampireSlayerAutoImpelFeature.class, "autoImpel", "getAutoImpel()Z", 0),
-         new PropertyReference1Impl(VampireSlayerAutoImpelFeature.class, "impelTypes", "getImpelTypes()[I", 0),
-         new PropertyReference1Impl(VampireSlayerAutoImpelFeature.class, "impelClickButton", "getImpelClickButton()I", 0),
-         new PropertyReference1Impl(VampireSlayerAutoImpelFeature.class, "thirdPersonDuringMania", "getThirdPersonDuringMania()Z", 0),
-         new PropertyReference1Impl(VampireSlayerAutoImpelFeature.class, "autoBreakKillerSpring", "getAutoBreakKillerSpring()Z", 0),
-         new PropertyReference1Impl(VampireSlayerAutoImpelFeature.class, "killerSpringReach", "getKillerSpringReach()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(VampireSlayerAutoImpelFeature.class, "autoEscapeMania", "getAutoEscapeMania()Z", 0),
-         new PropertyReference1Impl(VampireSlayerAutoImpelFeature.class, "encounterEsp", "getEncounterEsp()Z", 0),
-         new PropertyReference1Impl(VampireSlayerAutoImpelFeature.class, "rotationDurationMultiplier", "getRotationDurationMultiplier()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       int[] idxs = new int[]{0, 1, 2, 3};
       String[] strs = new String[]{"Click Up", "Click Down", "Sneak", "Jump"};
       impelTypesDelegate = FeatureBase.multiSelectorSettingWithDefaults(
@@ -902,7 +900,7 @@ public final class VampireSlayerAutoImpelFeature implements FeatureBase {
    }
 
    @Subscribe
-   void onChanged(BlockUpdateEvent.Changed changed) {
+   public final void onChanged(BlockUpdateEvent.Changed changed) {
       if (mania) {
          if (livingEntity != null) {
             LivingEntity livingEntity2 = livingEntity;
@@ -952,7 +950,7 @@ public final class VampireSlayerAutoImpelFeature implements FeatureBase {
    }
 
    @Subscribe
-   void onSubTitle(OverlayTitleEvent.SubTitle subTitle) {
+   public final void onSubTitle(OverlayTitleEvent.SubTitle subTitle) {
       if (this.isAutoImpelNow() && impelAction == null && activeImpelAction == null && CooldownTimer.hasElapsedWithDefaults(cooldownTimer, false, 1, null)) {
          VampireSlayerAutoImpelFeature.ImpelAction impelAction2 = this.matchesClickUp(NebulaRuntime.parseTextSecondary(subTitle.getText().getString()));
          if (impelAction2 != null) {
@@ -1011,7 +1009,7 @@ public final class VampireSlayerAutoImpelFeature implements FeatureBase {
    @Subscribe(
       priority = 1
    )
-   void onStartExtra(ClientTickEvent.Start start) {
+   public final void onStartExtra(ClientTickEvent.Start start) {
       cachedActive = false;
       if (this.resolveLivingEntity() != null) {
          cachedActive = this.hasAutoImpelNow(BloodfiendSlayerFeature.INSTANCE.isSlayerReady());

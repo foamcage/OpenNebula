@@ -48,7 +48,7 @@ public final class FailsafeAudioChannel {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (active) {
          count++;
          if (count <= 60) {

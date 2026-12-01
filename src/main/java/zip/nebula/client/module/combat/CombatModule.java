@@ -19,9 +19,8 @@ public final class CombatModule extends FeatureModule {
    public static final String SWORDS_LABEL = "swords";
    public static final long timestamp = ColorKt.Color(4293950024L);
    public static final Role requiredRole = Role.Premium;
-   public static final List items;
-   public static final List ITEMS = CollectionsKt.listOf(CombatDebugCommand.INSTANCE);
-
+   public static List items;
+   public static List ITEMS;
    @Override
    public Role getRequiredRole() {
       return requiredRole;
@@ -38,6 +37,7 @@ public final class CombatModule extends FeatureModule {
 
    @Override
    public List getEventListeners() {
+      ensureListsInitialized();
       return items;
    }
 
@@ -53,6 +53,7 @@ public final class CombatModule extends FeatureModule {
 
    @Override
    public List getFeatures() {
+      ensureListsInitialized();
       return ITEMS;
    }
 
@@ -60,8 +61,17 @@ public final class CombatModule extends FeatureModule {
       super("Combat", "Combat Module", "Mob grinding macro for any weapon type, with zombie, spider, zealot, ghost and wolf presets.");
    }
 
-   static {
-      Object[] objs = new Object[]{FireVeilController.INSTANCE, FlamingFlayController.INSTANCE, AutoHealFeature.INSTANCE, AutoSaltFeature.INSTANCE};
-      items = CollectionsKt.listOf(objs);
+
+
+   private static volatile boolean listsInitialized = false;
+
+   private static synchronized void ensureListsInitialized() {
+      if (listsInitialized) {
+         return;
+      }
+         ITEMS = CollectionsKt.listOf(CombatDebugCommand.INSTANCE);
+         Object[] objs = new Object[]{FireVeilController.INSTANCE, FlamingFlayController.INSTANCE, AutoHealFeature.INSTANCE, AutoSaltFeature.INSTANCE};
+         items = CollectionsKt.listOf(objs);
+      listsInitialized = true;
    }
 }

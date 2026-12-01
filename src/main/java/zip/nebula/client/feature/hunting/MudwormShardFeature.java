@@ -17,7 +17,6 @@ import androidx.compose.runtime.internal.ComposableLambdaKt;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -104,7 +103,13 @@ import zip.nebula.client.util.world.RaycastUtil;
 import zip.nebula.client.util.world.WorldUtils;
 public final class MudwormShardFeature extends SkyblockMacroBase implements FeatureBase {
    public static final MudwormShardFeature INSTANCE = new MudwormShardFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(MudwormShardFeature.class, "shardType", "getShardType()I", 0),
+         new PropertyReference1Impl(MudwormShardFeature.class, "showHud", "getShowHud()Z", 0),
+         new PropertyReference1Impl(MudwormShardFeature.class, "noMudwormsAction", "getNoMudwormsAction()I", 0),
+         new PropertyReference1Impl(MudwormShardFeature.class, "swapLobbyOnOutOfMana", "getSwapLobbyOnOutOfMana()Z", 0),
+         new PropertyReference1Impl(MudwormShardFeature.class, "rotationDurationMultiplier", "getRotationDurationMultiplier()Ljava/lang/Number;", 0)
+      };
    public static final SettingCategory mainCategory = ConfigManager.getOrCreateCategoryWithDefaults(INSTANCE.getParentModule().getConfigManager(), INSTANCE.getMacroName(), null, 2, null);
    public static final KeybindSetting component = FeatureBase.keybindSettingWithDefaults(
       INSTANCE, InputController.INSTANCE.getKeyFromCode(-1), "Toggle " + INSTANCE.getMacroName(), null, ((kotlin.jvm.functions.Function1) boolVal -> MudwormShardFeature.handleMudwormShard(((java.lang.Boolean) boolVal).booleanValue())), null, null, 52, null
@@ -161,7 +166,7 @@ public final class MudwormShardFeature extends SkyblockMacroBase implements Feat
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (SkyBlockMenuHelper.INSTANCE.getTextAlt() != null) {
          SkyBlockMenuHelper.INSTANCE.updateBlockMenu();
       } else if (SkyBlockProfileTracker.INSTANCE.getEntry() == this.resolveLivingEntityFilter()) {
@@ -334,7 +339,7 @@ public final class MudwormShardFeature extends SkyblockMacroBase implements Feat
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
       if (!HuntingAntiStuck.INSTANCE.canHandleLabel(str, this)) {
          MatchResult match = KotlinStringUtils.regexFind(this.resolvePattern(), str);
@@ -363,15 +368,9 @@ public final class MudwormShardFeature extends SkyblockMacroBase implements Feat
       return new Regex("You caught (?:a|x(\\d+)) " + this.getMudworm() + " Shards?!");
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfaa6d0} ({@code Java_zip_nebula_client_IllIllIlIIlIlIIIlllIIIIIlIIIlIllIllIlIIIIIllllIIIIlIIlIIlllIIlII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIllIlIIlIlIIIlllIIIIIlIIIlIllIllIlIIIIIllllIIIIlIIlIIlllIIlII}
-    * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
    @Override
-   public native void onDisable();
+   public void onDisable() {
+   }
 
 
 
@@ -420,15 +419,10 @@ public final class MudwormShardFeature extends SkyblockMacroBase implements Feat
       return component;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfaa6d0} ({@code Java_zip_nebula_client_IllIllIlIIlIlIIIlllIIIIIlIIIlIllIllIlIIIIIllllIIIIlIIlIIlllIIlII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIllIlIIlIlIIIlllIIIIIlIIIlIllIllIlIIIIIllllIIIIlIIlIIlllIIlII}
-    * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
    @Override
-   public native boolean onEnable();
+   public boolean onEnable() {
+      return false;
+   }
 
    @Override
    public NamedSettingOption getTargetLocation() {
@@ -446,15 +440,9 @@ public final class MudwormShardFeature extends SkyblockMacroBase implements Feat
    }
 
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfaa6d0} ({@code Java_zip_nebula_client_IllIllIlIIlIlIIIlllIIIIIlIIIlIllIllIlIIIIIllllIIIIlIIlIIlllIIlII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIllIlIIlIlIIIlllIIIIIlIIIlIllIllIlIIIIIllllIIIIlIIlIIlllIIlII}
-    * @jniSymbol {@code lIIIlIIIIIIIIllIIlIlllIlIlIlIlIlIIIllIlIlIllIIlIIIllIIIllIllIlII}
-    */
    @Override
-   public native void onSchedulerBreakStart();
+   public void onSchedulerBreakStart() {
+   }
 
    public static final void handleBlockPos(BlockPos pos) {
       if (Objects.equals(targetPos, pos) && INSTANCE.resolveRotation(pos) == null) {
@@ -489,17 +477,7 @@ public final class MudwormShardFeature extends SkyblockMacroBase implements Feat
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(MudwormShardFeature.class, "shardType", "getShardType()I", 0),
-         new PropertyReference1Impl(MudwormShardFeature.class, "showHud", "getShowHud()Z", 0),
-         new PropertyReference1Impl(MudwormShardFeature.class, "noMudwormsAction", "getNoMudwormsAction()I", 0),
-         new PropertyReference1Impl(MudwormShardFeature.class, "swapLobbyOnOutOfMana", "getSwapLobbyOnOutOfMana()Z", 0),
-         new PropertyReference1Impl(MudwormShardFeature.class, "rotationDurationMultiplier", "getRotationDurationMultiplier()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"Mudworm (Galatea)", "Dung Beetle (Torrhus Canyon)"};
       shardTypeDelegate = FeatureBase.selectorSettingWithDefaults(featureBase, 0, "Shard Type", null, strs, null, null, 52, null);
       featureBase = INSTANCE;
@@ -515,16 +493,7 @@ public final class MudwormShardFeature extends SkyblockMacroBase implements Feat
       return this.getShardType() == 0 ? "Mudworm" : "Dung Beetle";
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfaa6d0}
-    * JNI Export: {@code Java_zip_nebula_client_IllIllIlIIlIlIIIlllIIIIIlIIIlIllIllIlIIIIIllllIIIIlIIlIIlllIIlII__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IllIllIlIIlIlIIIlllIIIIIlIIIlIllIllIlIIIIIllllIIIIlIIlIIlllIIlII}
-    */
-   private static native void $obliqa();
-
-   @Override
+@Override
    public MacroTravelSettings getTravelConfig() {
       return travelController;
    }

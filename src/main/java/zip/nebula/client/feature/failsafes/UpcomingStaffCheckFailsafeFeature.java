@@ -2,7 +2,6 @@ package zip.nebula.client.feature.failsafes;
 
 import androidx.compose.runtime.internal.StabilityInferred;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.List;
 import kotlin.Unit;
@@ -40,7 +39,7 @@ import zip.nebula.client.util.math.CooldownTimer;
 import zip.nebula.client.feature.failsafes.detector.FailsafeDetector;
 public final class UpcomingStaffCheckFailsafeFeature implements FailsafeDetector, FeatureBase {
    public static final UpcomingStaffCheckFailsafeFeature INSTANCE = new UpcomingStaffCheckFailsafeFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(UpcomingStaffCheckFailsafeFeature.class, "enabled", "getEnabled()Z", 0)};
    public static final String UPCOMING_STAFF_CHECK_LABEL = "Upcoming Staff Check";
    public static final SettingCategory failsafeSetting = ConfigManager.getOrCreateCategoryWithDefaults(
       FailsafesModule.INSTANCE.getConfigManager(), INSTANCE.getFailsafeName() + " Failsafe", null, 2, null
@@ -71,46 +70,26 @@ public final class UpcomingStaffCheckFailsafeFeature implements FailsafeDetector
    public void triggerFailsafe(Object obj) {
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfc0a70} ({@code Java_zip_nebula_client_lIllIIllIIIlIllllIllIIIlIIIIlIllllIlIllllIllIllIIllllllIllIllllI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIllIIllIIIlIllllIllIIIlIIIIlIllllIlIllllIllIllIIllllllIllIllllI}
-    * @jniSymbol {@code IIIIlllIllIIIIIIIllllIllIIIIllIIlIlIIlIllIIIllllIllIIlIlllllIIlI}
-    */
-   public final native boolean isStaffCheckTeleportPacket(ClientboundPlayerPositionPacket clientboundPlayerPositionPacket);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(UpcomingStaffCheckFailsafeFeature.class, "enabled", "getEnabled()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
+   public final boolean isStaffCheckTeleportPacket(ClientboundPlayerPositionPacket clientboundPlayerPositionPacket) {
+      return false;
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfc0a70}
-    * JNI Export: {@code Java_zip_nebula_client_lIllIIllIIIlIllllIllIIIlIIIIlIllllIlIllllIllIllIIllllllIllIllllI__00024obliqa}
-    * Original Class: {@code zip/nebula/client/lIllIIllIIIlIllllIllIIIlIIIIlIllllIlIllllIllIllIIllllllIllIllllI}
-    */
-   private static native void $obliqa();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 }

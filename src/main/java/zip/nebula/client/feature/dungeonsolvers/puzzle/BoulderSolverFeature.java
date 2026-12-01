@@ -75,7 +75,10 @@ import zip.nebula.client.util.world.WorldUtils;
 import net.minecraft.world.phys.HitResult;
 public final class BoulderSolverFeature implements FeatureBase {
    public static final BoulderSolverFeature INSTANCE = new BoulderSolverFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(BoulderSolverFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(BoulderSolverFeature.class, "auto", "getAuto()Z", 0)
+      };
    public static final SettingCategory boulderSolverCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonSolversModule.INSTANCE.getConfigManager(), "Boulder Solver", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Enable Boulder Solver", null, null, ((kotlin.jvm.functions.Function1) boolVal -> BoulderSolverFeature.handleBoulderSolver(((java.lang.Boolean) boolVal).booleanValue())), 12, null
@@ -94,7 +97,7 @@ public final class BoulderSolverFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.getEnabled()
          && DungeonBossPhaseTracker.INSTANCE.isActive()
          && !DungeonBossPhaseTracker.INSTANCE.isSecondaryActive()
@@ -208,12 +211,7 @@ public final class BoulderSolverFeature implements FeatureBase {
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(BoulderSolverFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(BoulderSolverFeature.class, "auto", "getAuto()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      Pair[] pairs = new Pair[8];
+Pair[] pairs = new Pair[8];
       BoulderSolverFeature.Push[] pushs = new BoulderSolverFeature.Push[]{INSTANCE.resolvePush(-6, 0, -8, 0), INSTANCE.resolvePush(-3, -6, -5, -6)};
       pairs[0] = TuplesKt.to("010000010111101001010011100000101110000111", CollectionsKt.listOf(pushs));
       pushs = new BoulderSolverFeature.Push[]{
@@ -309,12 +307,12 @@ public final class BoulderSolverFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.updateBoulderSolver();
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       BoulderSolverFeature.Push push = this.resolvePush();
       if (push != null) {
          BlockPos click = push.getClick();
@@ -363,7 +361,7 @@ public final class BoulderSolverFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onPre(HandleKeybindsEvent.Pre pre) {
+   public final void onPre(HandleKeybindsEvent.Pre pre) {
       if (this.getAuto() && CooldownTimer.hasElapsedWithDefaults(timeoutTimer, false, 1, null) && MinecraftAccessor.getInstance().gui.screen() == null
          )
        {

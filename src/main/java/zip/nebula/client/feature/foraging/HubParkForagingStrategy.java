@@ -4,7 +4,6 @@ import zip.nebula.client.util.pathfinding.settings.PathRotationSettings;
 import zip.nebula.client.util.pathfinding.settings.WalkSettings;
 import androidx.compose.runtime.internal.StabilityInferred;
 import com.github.benmanes.caffeine.cache.Caffeine;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -477,14 +476,9 @@ public final class HubParkForagingStrategy implements ForagingTreeStrategy {
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfb8fb0} ({@code Java_zip_nebula_client_lIIlIllIIIIllIllIlIlIIIIlIIlIlIlllIllIllIlIlIllIlllIIIlIIIIlllIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIIlIllIIIIllIllIlIlIIIIlIIlIlIlllIllIllIlIlIllIlllIIIlIIIIlllIl}
-    * @jniSymbol {@code lllIIIlIlIllIIIlIIlIllIIIIlIlllllIlllIIllllllIIIllIIIIIIIlIllIlI}
-    */
-   private final native boolean checkNativeContext(ForagingTreeCluster foragingTreeCluster, BlockPos pos);
+   private final boolean checkNativeContext(ForagingTreeCluster foragingTreeCluster, BlockPos pos) {
+      return false;
+   }
 
    private boolean canHandleItemSet(Set set) {
       if (SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.HUB) {
@@ -620,21 +614,7 @@ public final class HubParkForagingStrategy implements ForagingTreeStrategy {
       }
    }
 
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-   }
-
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfb8fb0}
-    * JNI Export: {@code Java_zip_nebula_client_lIIlIllIIIIllIllIlIlIIIIlIIlIlIlllIllIllIlIlIllIlllIIIlIIIIlllIl__00024obliqa}
-    * Original Class: {@code zip/nebula/client/lIIlIllIIIIllIllIlIlIIIIlIIlIlIlllIllIllIlIlIllIlllIIIlIIIIlllIl}
-    */
-   private static native void $obliqa();
-
-   public static enum Phase {
+public static enum Phase {
       FINDING,
       WALKING,
       BREAKING;

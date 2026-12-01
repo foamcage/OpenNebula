@@ -99,7 +99,9 @@ import zip.nebula.client.feature.farming.macro.FarmingToolCatalog;
 import zip.nebula.client.feature.farming.macro.SkyblockCropType;
 public final class FarmEditorFeature implements FeatureBase, SettingsOwner {
    public static final FarmEditorFeature INSTANCE = new FarmEditorFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(FarmEditorFeature.class, "openButton", "getOpenButton()Lkotlin/jvm/functions/Function0;", 0)
+      };
    public static final List items;
    public static final List itemsPrimary;
    public static final SettingCategory farmEditor;
@@ -615,7 +617,7 @@ public final class FarmEditorFeature implements FeatureBase, SettingsOwner {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       if (this.isUiState()) {
          this.resetStatePrimary();
       }
@@ -801,7 +803,7 @@ public final class FarmEditorFeature implements FeatureBase, SettingsOwner {
    }
 
    @Subscribe
-   private void onResumed(MacroLifecycleEvent.Resumed resumed) {
+   public final void onResumed(MacroLifecycleEvent.Resumed resumed) {
       if (this.isUiState()) {
          this.resetStatePrimary();
       }
@@ -939,7 +941,7 @@ public final class FarmEditorFeature implements FeatureBase, SettingsOwner {
 
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.isUiState()) {
          this.updateStateExtra();
          this.updateStateCached();
@@ -972,11 +974,7 @@ public final class FarmEditorFeature implements FeatureBase, SettingsOwner {
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(FarmEditorFeature.class, "openButton", "getOpenButton()Lkotlin/jvm/functions/Function0;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      Float[] floatVals = new Float[]{-135.0F, -90.0F, -45.0F, 0.0F, 45.0F, 90.0F, 135.0F, 180.0F};
+Float[] floatVals = new Float[]{-135.0F, -90.0F, -45.0F, 0.0F, 45.0F, 90.0F, 135.0F, 180.0F};
       items = CollectionsKt.listOf(floatVals);
       Iterable entries = SkyblockCropType.getEntries();
       Collection list = new ArrayList(CollectionsKt.collectionSizeOrDefault(entries, 10));
@@ -1220,7 +1218,7 @@ public final class FarmEditorFeature implements FeatureBase, SettingsOwner {
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (this.isUiState() && this.isReadyAux()) {
          FarmSetup farmSetup = this.getFarmSetup();
          if (farmSetup != null) {
@@ -1416,8 +1414,6 @@ public final class FarmEditorFeature implements FeatureBase, SettingsOwner {
          }
       }
 
-      static {
-      }
 
 
    }

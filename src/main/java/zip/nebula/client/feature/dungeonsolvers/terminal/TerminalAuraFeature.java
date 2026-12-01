@@ -66,7 +66,21 @@ import zip.nebula.client.util.render.WorldRender3D;
 import zip.nebula.client.util.world.WorldUtils;
 public final class TerminalAuraFeature implements FeatureBase {
    public static final TerminalAuraFeature INSTANCE = new TerminalAuraFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(TerminalAuraFeature.class, "auraEnabled", "getAuraEnabled()Z", 0),
+         new PropertyReference1Impl(TerminalAuraFeature.class, "auraDistance", "getAuraDistance()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(TerminalAuraFeature.class, "auraDelay", "getAuraDelay()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(TerminalAuraFeature.class, "auraGroundOnly", "getAuraGroundOnly()Z", 0),
+         new PropertyReference1Impl(TerminalAuraFeature.class, "auraIgnoreOccupied", "getAuraIgnoreOccupied()Z", 0),
+         new PropertyReference1Impl(TerminalAuraFeature.class, "auraFov", "getAuraFov()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(TerminalAuraFeature.class, "postLeapDelay", "getPostLeapDelay()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(TerminalAuraFeature.class, "espEnabled", "getEspEnabled()Z", 0),
+         new PropertyReference1Impl(TerminalAuraFeature.class, "sectionOnly", "getSectionOnly()Z", 0),
+         new PropertyReference1Impl(TerminalAuraFeature.class, "espThroughWalls", "getEspThroughWalls()Z", 0),
+         new PropertyReference1Impl(TerminalAuraFeature.class, "activeColor", "getActiveColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(TerminalAuraFeature.class, "inactiveColor", "getInactiveColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(TerminalAuraFeature.class, "occupiedColor", "getOccupiedColor()Ljava/awt/Color;", 0)
+      };
    public static final SettingCategory terminalsCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonSolversModule.INSTANCE.getConfigManager(), "Terminals", null, 2, null);
    public static final ToggleSetting auraEnabledSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, false, "Enable Terminal Aura", null, null, null, 28, null);
    public static final SliderSetting auraDistanceSetting = FeatureBase.numberSettingWithDefaults(
@@ -368,7 +382,7 @@ public final class TerminalAuraFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (!this.shouldComponentNow()) {
          if (!items.isEmpty()) {
             this.updateComponent();
@@ -502,23 +516,7 @@ public final class TerminalAuraFeature implements FeatureBase {
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(TerminalAuraFeature.class, "auraEnabled", "getAuraEnabled()Z", 0),
-         new PropertyReference1Impl(TerminalAuraFeature.class, "auraDistance", "getAuraDistance()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(TerminalAuraFeature.class, "auraDelay", "getAuraDelay()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(TerminalAuraFeature.class, "auraGroundOnly", "getAuraGroundOnly()Z", 0),
-         new PropertyReference1Impl(TerminalAuraFeature.class, "auraIgnoreOccupied", "getAuraIgnoreOccupied()Z", 0),
-         new PropertyReference1Impl(TerminalAuraFeature.class, "auraFov", "getAuraFov()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(TerminalAuraFeature.class, "postLeapDelay", "getPostLeapDelay()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(TerminalAuraFeature.class, "espEnabled", "getEspEnabled()Z", 0),
-         new PropertyReference1Impl(TerminalAuraFeature.class, "sectionOnly", "getSectionOnly()Z", 0),
-         new PropertyReference1Impl(TerminalAuraFeature.class, "espThroughWalls", "getEspThroughWalls()Z", 0),
-         new PropertyReference1Impl(TerminalAuraFeature.class, "activeColor", "getActiveColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(TerminalAuraFeature.class, "inactiveColor", "getInactiveColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(TerminalAuraFeature.class, "occupiedColor", "getOccupiedColor()Ljava/awt/Color;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      BlockPos[] posArr = new BlockPos[]{
+BlockPos[] posArr = new BlockPos[]{
          new BlockPos(110, 113, 73),
          new BlockPos(110, 119, 79),
          new BlockPos(90, 112, 92),
@@ -549,7 +547,7 @@ public final class TerminalAuraFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (this.shouldComponentNow() && this.getEspEnabled()) {
          Iterable iterable = items;
 
@@ -605,7 +603,7 @@ public final class TerminalAuraFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onInventoryClosed(InventoryEvent.InventoryClosed inventoryClosed) {
+   public final void onInventoryClosed(InventoryEvent.InventoryClosed inventoryClosed) {
       if (Objects.equals(inventoryClosed.getOldInventory().getText(), "Spirit Leap")) {
          timeoutTimer.setBaseDuration(DurationKt.toDuration(this.getPostLeapDelay().longValue(), DurationUnit.MILLISECONDS));
          timeoutTimer.reset();
@@ -613,7 +611,7 @@ public final class TerminalAuraFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.updateComponentNow();
    }
 

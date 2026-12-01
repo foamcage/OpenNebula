@@ -699,8 +699,6 @@ public final class WorldRender3D {
         return new Vector4f((float) vec3.x, (float) vec3.y, (float) vec3.z, 1.0F).mul(matrix4f).mul(matrix4f2);
     }
 
-    static {
-    }
 
     public static void handleWorldRenderAlt(WorldRender3D worldRender3D, Render3DEvent render3DEvent, AABB bounds, Color color, double doubleVal, boolean flag, int idx, Object obj) {
         if ((idx & 4) != 0) {

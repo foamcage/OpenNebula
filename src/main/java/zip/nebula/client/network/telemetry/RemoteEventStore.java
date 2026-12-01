@@ -1,6 +1,5 @@
 package zip.nebula.client.network.telemetry;
 
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -24,14 +23,8 @@ public final class RemoteEventStore {
    public static final Object STATE_LOCK = new Object();
    public static RemoteEventsConfig config = new RemoteEventsConfig(0, null, 3, null);
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf8ae50} ({@code Java_zip_nebula_client_IIIllIlllIIIlllIIllllIIIIIIlllllIIllIIlIllIlIlIlIllIIlIIIllIllIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIIllIlllIIIlllIIllllIIIIIIlllllIIllIIlIllIlIlIlIllIIlIIIllIllIl}
-    * @jniSymbol {@code lIlIlIllIllllllIllIllIlIlIlIIIllIllIlIllIllIIlllllIllIIlIIIlIIll}
-    */
-   public final native void saveConfig();
+   public final void saveConfig() {
+   }
 
    // $VF: Could not create synchronized statement, marking monitor enters and exits
    // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
@@ -63,14 +56,8 @@ public final class RemoteEventStore {
       this.saveConfig();
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf8ae50} ({@code Java_zip_nebula_client_IIIllIlllIIIlllIIllllIIIIIIlllllIIllIIlIllIlIlIlIllIIlIIIllIllIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIIllIlllIIIlllIIllllIIIIIIlllllIIllIIlIllIlIlIlIllIIlIIIllIllIl}
-    * @jniSymbol {@code IlIlIlllIIlIllllllllIIIIlIIIllIIIlIIlllllIlIlIIlIIllIIlIIlIIIlII}
-    */
-   public final native void loadConfig();
+   public final void loadConfig() {
+   }
 
    // $VF: Extended synchronized range to monitorexit
    public final List getRules() {
@@ -188,23 +175,13 @@ public final class RemoteEventStore {
       this.updateRule(str, ((kotlin.jvm.functions.Function1) eventBinding -> RemoteEventStore.applyEnabledFlag(flag, (EventBinding) eventBinding)));
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf8ae50} ({@code Java_zip_nebula_client_IIIllIlllIIIlllIIllllIIIIIIlllllIIllIIlIllIlIlIlIllIIlIIIllIllIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIIllIlllIIIlllIIllllIIIIIIlllllIIllIIlIllIlIlIlIllIIlIIIllIllIl}
-    * @jniSymbol {@code lIlllllllIIIlIIllIIIlllIIlIlllIlllllIIIIIlllllIllIlIIlIIIIllllII}
-    */
-   public final native void reloadConfig();
+   public final void reloadConfig() {
+   }
 
    public static final EventBinding applyEnabledFlag(boolean flag, EventBinding eventBinding) {
       return EventBinding.copyWithDefaults(eventBinding, null, flag, null, null, null, 29, null);
    }
 
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-   }
 
    // $VF: Extended synchronized range to monitorexit
    public final void addRule(EventBinding eventBinding) {
@@ -221,14 +198,6 @@ public final class RemoteEventStore {
       this.saveConfig();
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xf8ae50}
-    * JNI Export: {@code Java_zip_nebula_client_IIIllIlllIIIlllIIllllIIIIIIlllllIIllIIlIllIlIlIlIllIIlIIIllIllIl__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IIIllIlllIIIlllIIllllIIIIIIlllllIIllIIlIllIlIlIlIllIIlIIIllIllIl}
-    */
-   private static native void $obliqa();
 
    public static final class SaveConfigTask extends SuspendLambda implements Function1<Object, Object> {
       public int label;

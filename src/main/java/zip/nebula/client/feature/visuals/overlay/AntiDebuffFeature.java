@@ -40,7 +40,12 @@ import zip.nebula.client.module.general.VisualsModule;
 
 public final class AntiDebuffFeature implements FeatureBase {
    public static final AntiDebuffFeature INSTANCE = new AntiDebuffFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(AntiDebuffFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(AntiDebuffFeature.class, "hideOverlays", "getHideOverlays()Z", 0),
+         new PropertyReference1Impl(AntiDebuffFeature.class, "hideFog", "getHideFog()Z", 0),
+         new PropertyReference1Impl(AntiDebuffFeature.class, "warning", "getWarning()Lkotlin/Unit;", 0)
+      };
    public static final SettingCategory antiDebuffCategory = ConfigManager.getOrCreateCategoryWithDefaults(VisualsModule.INSTANCE.getConfigManager(), "Anti Debuff", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Anti Debuff", "Removes blindness, nausea and darkness status effects.", null, null, 24, null
@@ -81,7 +86,7 @@ public final class AntiDebuffFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onAdded(MobEffectUpdateEvent.Added added) {
+   public final void onAdded(MobEffectUpdateEvent.Added added) {
       if (this.getEnabled() && itemSet.contains(added.getEffect().getEffect())) {
          added.cancel();
       }
@@ -112,14 +117,7 @@ public final class AntiDebuffFeature implements FeatureBase {
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(AntiDebuffFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(AntiDebuffFeature.class, "hideOverlays", "getHideOverlays()Z", 0),
-         new PropertyReference1Impl(AntiDebuffFeature.class, "hideFog", "getHideFog()Z", 0),
-         new PropertyReference1Impl(AntiDebuffFeature.class, "warning", "getWarning()Lkotlin/Unit;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      Holder[] holders = new Holder[]{MobEffects.BLINDNESS, MobEffects.NAUSEA, MobEffects.DARKNESS};
+Holder[] holders = new Holder[]{MobEffects.BLINDNESS, MobEffects.NAUSEA, MobEffects.DARKNESS};
       itemSet = SetsKt.setOf(holders);
    }
 

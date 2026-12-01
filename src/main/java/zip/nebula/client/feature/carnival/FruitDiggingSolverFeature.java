@@ -44,7 +44,7 @@ import zip.nebula.client.skyblock.menu.SkyBlockMenuHelper;
 
 public final class FruitDiggingSolverFeature implements FeatureBase {
    public static final FruitDiggingSolverFeature INSTANCE = new FruitDiggingSolverFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(FruitDiggingSolverFeature.class, "enabled", "getEnabled()Z", 0)};
    public static final SettingCategory fruitDiggingSolverCategory = ConfigManager.getOrCreateCategoryWithDefaults(CarnivalModule.INSTANCE.getConfigManager(), "Fruit Digging Solver", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE,
@@ -59,7 +59,7 @@ public final class FruitDiggingSolverFeature implements FeatureBase {
    public static boolean solverActive;
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       boolean flag;
       label20: {
          if (this.getEnabled() && MacroLifecycleManager.INSTANCE.getActiveMacro() != CarnivalMacroFeature.INSTANCE) {
@@ -83,7 +83,7 @@ public final class FruitDiggingSolverFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (solverActive) {
          FruitDiggingGame.INSTANCE.onChatMessage(receive);
       }
@@ -98,14 +98,14 @@ public final class FruitDiggingSolverFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onPre(PacketProcessEvent.Pre pre) {
+   public final void onPre(PacketProcessEvent.Pre pre) {
       if (solverActive) {
          FruitDiggingGame.INSTANCE.onPacketReceive(pre);
       }
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.deactivateSolver();
    }
 
@@ -126,15 +126,10 @@ public final class FruitDiggingSolverFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (solverActive) {
          FruitDiggingGame.INSTANCE.onRenderWorld(render3DEvent);
       }
-   }
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(FruitDiggingSolverFeature.class, "enabled", "getEnabled()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
    }
 
    private void deactivateSolver() {
@@ -146,14 +141,14 @@ public final class FruitDiggingSolverFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onSend(PacketEvent.Send send) {
+   public final void onSend(PacketEvent.Send send) {
       if (solverActive) {
          FruitDiggingGame.INSTANCE.onClientTick(send);
       }
    }
 
    @Subscribe
-   private void onChanged(BlockUpdateEvent.Changed changed) {
+   public final void onChanged(BlockUpdateEvent.Changed changed) {
       if (solverActive) {
          FruitDiggingGame.INSTANCE.onBlockUpdate(changed);
       }

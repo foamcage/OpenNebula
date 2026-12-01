@@ -469,7 +469,7 @@ public final class AutoCrafter extends SubTaskBase {
    }
 
    @Subscribe
-   private void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
+   public final void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
       if (this.isRunning()) {
          String str = NebulaRuntime.parseTextSecondary(inventoryOpened.getInventory().getText());
          switch (AutoCrafter.WhenMappings.CRAFT_STATE_MAPPINGS[state.ordinal()]) {
@@ -584,7 +584,7 @@ public final class AutoCrafter extends SubTaskBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.isRunning()) {
          switch (AutoCrafter.WhenMappings.CRAFT_STATE_MAPPINGS[state.ordinal()]) {
             case 1:
@@ -799,7 +799,7 @@ public final class AutoCrafter extends SubTaskBase {
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (this.isRunning() && supercraftMode) {
          if (state == AutoCrafter.CraftState.SC_WAITING_CRAFT_DONE) {
             String str = StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString();
@@ -1052,7 +1052,7 @@ public final class AutoCrafter extends SubTaskBase {
    }
 
    @Subscribe
-   private void onInventoryClosed(InventoryEvent.InventoryClosed inventoryClosed) {
+   public final void onInventoryClosed(InventoryEvent.InventoryClosed inventoryClosed) {
       if (this.isRunning()) {
          if (state == AutoCrafter.CraftState.CLOSING) {
             this.finishSuccess(completionMessage);

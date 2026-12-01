@@ -84,7 +84,7 @@ public final class PlaytimeStatsTracker {
    public static String secondaryText;
 
    @Subscribe
-   private void onPost(PacketProcessEvent.Post post) {
+   public final void onPost(PacketProcessEvent.Post post) {
       Packet packet = post.getPacket();
       if (packet instanceof ClientboundSetExperiencePacket) {
          ClientboundSetExperiencePacket clientboundSetExperiencePacket = (packet instanceof ClientboundSetExperiencePacket ? (ClientboundSetExperiencePacket)packet : null);
@@ -230,7 +230,7 @@ public final class PlaytimeStatsTracker {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       this.updateTimestamp();
       if (SkyBlockProfileTracker.INSTANCE.isActive()) {
          int idx = count++;
@@ -336,7 +336,7 @@ public final class PlaytimeStatsTracker {
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (SkyBlockProfileTracker.INSTANCE.isActive()) {
          String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
          if (str.startsWith("Switching to profile")) {
@@ -371,7 +371,7 @@ public final class PlaytimeStatsTracker {
    }
 
    @Subscribe
-   private void onTabListUpdateEvent(TabListUpdateEvent tabListUpdateEvent) {
+   public final void onTabListUpdateEvent(TabListUpdateEvent tabListUpdateEvent) {
       if (SkyBlockProfileTracker.INSTANCE.isActive() && tabListUpdateEvent.isState()) {
          String extended_text = SkyBlockProfileTracker.INSTANCE.getEXTENDED_TEXT();
          String str = SkyBlockProfileTracker.INSTANCE.isSecondaryActive() && extended_text.length() > 0 ? extended_text : null;
@@ -433,7 +433,7 @@ public final class PlaytimeStatsTracker {
    }
 
    @Subscribe
-   private void onInventoryClosed(InventoryEvent.InventoryClosed inventoryClosed) {
+   public final void onInventoryClosed(InventoryEvent.InventoryClosed inventoryClosed) {
       if (Objects.equals(NebulaRuntime.parseTextSecondary(inventoryClosed.getOldInventory().getText()), "Detailed /playtime")) {
          text = null;
       }
@@ -573,7 +573,7 @@ public final class PlaytimeStatsTracker {
    }
 
    @Subscribe
-   private void onHelloPacketEvent(HelloPacketEvent helloPacketEvent) {
+   public final void onHelloPacketEvent(HelloPacketEvent helloPacketEvent) {
       ProxyEntry proxyEntry;
       String str;
       label52: {
@@ -760,7 +760,7 @@ public final class PlaytimeStatsTracker {
    }
 
    @Subscribe
-   private void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
+   public final void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
       if (Objects.equals(NebulaRuntime.parseTextSecondary(inventoryOpened.getInventory().getText()), "Detailed /playtime")) {
          if (text != null) {
             String str = text;

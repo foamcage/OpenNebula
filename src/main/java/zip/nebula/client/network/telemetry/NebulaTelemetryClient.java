@@ -2,7 +2,6 @@ package zip.nebula.client.network.telemetry;
 
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.mojang.blaze3d.platform.NativeImage;
-import dev.obliqa.ObliqaBootstrapGuard;
 import io.ktor.client.HttpClient;
 import io.ktor.client.plugins.HttpTimeoutConfig;
 import io.ktor.client.plugins.HttpTimeoutKt;
@@ -98,57 +97,36 @@ public final class NebulaTelemetryClient {
         Screenshot.takeScreenshot(MinecraftAccessor.getInstance().gameRenderer.mainRenderTarget(), 1, ((java.util.function.Consumer) nativeImage -> NebulaTelemetryClient.updateDeferredResult(completableDeferred, (com.mojang.blaze3d.platform.NativeImage) nativeImage)));
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfd24d0} ({@code Java_zip_nebula_client_lllIIIlllIlIllllllIlIIIlIIllIIllIIllllllIIIIIlIlIllIIlIllIlIlIII__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lllIIIlllIlIllllllIlIIIlIIllIIllIIllllllIIIIIlIlIllIIlIllIlIlIII}
-     * @jniSymbol {@code IlIllIIlIllIIlIlllllllIllllllIIlIlIllIllllIllIIlIIIIIlIIIllIIIlI}
-    */
-    public final native MacroBase resolveMacroByName(String str);
+    public final MacroBase resolveMacroByName(String str) {
+       return null;
+    }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfd24d0} ({@code Java_zip_nebula_client_lllIIIlllIlIllllllIlIIIlIIllIIllIIllllllIIIIIlIlIllIIlIllIlIlIII__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lllIIIlllIlIllllllIlIIIlIIllIIllIIllllllIIIIIlIlIllIIlIllIlIlIII}
-     * @jniSymbol {@code IIlIIlIlllIIlllIllIlIlllIIlIIllIIIlIlIIllIIIlIIlIIIIIllIIllllllI}
-    */
-    public final native Map collectMacroStatusMap();
+    public final Map collectMacroStatusMap() {
+       return java.util.Collections.emptyMap();
+    }
 
 
     public static boolean isActive() {
         return active;
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfd24d0} ({@code Java_zip_nebula_client_lllIIIlllIlIllllllIlIIIlIIllIIllIIllllllIIIIIlIlIllIIlIllIlIlIII__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lllIIIlllIlIllllllIlIIIlIIllIIllIIllllllIIIIIlIlIllIIlIllIlIlIII}
-     * @jniSymbol {@code IlllIIllIlIlIllIlIIlIIIIlllIIIIIlIIIlIllllIlIlIIIIllIIlIlIIlIlIl}
-    */
-    private final native Object submitBanReportAsync(String str, String str2, String str3, String str4, SkyBlockProfileTracker.Stage stage, Continuation continuation);
+    private final Object submitBanReportAsync(String str, String str2, String str3, String str4, SkyBlockProfileTracker.Stage stage, Continuation continuation) {
+       return null;
+    }
 
     public final com.github.benmanes.caffeine.cache.Cache getCache() {
         return cache;
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfd24d0} ({@code Java_zip_nebula_client_lllIIIlllIlIllllllIlIIIlIIllIIllIIllllllIIIIIlIlIllIIlIllIlIlIII__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lllIIIlllIlIllllllIlIIIlIIllIIllIIllllllIIIIIlIlIllIIlIllIlIlIII}
-     * @jniSymbol {@code IlIIIllllIIIIIIlIllIllllllllIlllIIlllIIIlIIIIIIIIllIIlllIlIlllll}
-    */
-    private final native void uploadTelemetryAttachment(String str, String str2, ContentType contentType, byte[] byteVals);
+    private final void uploadTelemetryAttachment(String str, String str2, ContentType contentType, byte[] byteVals) {
+    }
 
     public static final Object executeAsync(NebulaTelemetryClient nebulaTelemetryClient, String str, String str2, String str3, String str4, SkyBlockProfileTracker.Stage stage, Continuation continuation) {
         return nebulaTelemetryClient.submitBanReportAsync(str, str2, str3, str4, stage, continuation);
     }
 
     @Subscribe
-    private void onReceive(PacketEvent.Receive receive) {
+    public final void onReceive(PacketEvent.Receive receive) {
         if (receive.getPacket() instanceof ClientboundDisconnectPacket) {
             String str = NebulaRuntime.parseTextSecondary(((ClientboundDisconnectPacket) receive.getPacket()).reason().getString());
             if (str.contains("You are temporarily banned for") && str.contains("Find out more: https://www.hypixel.net/appeal") && str.contains("9d")) {
@@ -194,28 +172,17 @@ public final class NebulaTelemetryClient {
     }
 
     @Subscribe
-    private void onReceived(BanEvent.Received received) {
+    public final void onReceived(BanEvent.Received received) {
         SkyBlockProfileTracker.Stage entry = SkyBlockProfileTracker.INSTANCE.getEntry();
         CoroutineUtils.launch(NebulaRuntime.getCLIENT_SCOPE(), new NebulaTelemetryClient.AsyncTask(received, entry, null));
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfd24d0} ({@code Java_zip_nebula_client_lllIIIlllIlIllllllIlIIIlIIllIIllIIllllllIIIIIlIlIllIIlIllIlIlIII__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lllIIIlllIlIllllllIlIIIlIIllIIllIIllllllIIIIIlIlIllIIlIllIlIlIII}
-     * @jniSymbol {@code lIlIlIIIIIlllIIlIllIIIIlIIIIllllIllllllIIIIIlIlllIlIIIIlIIlIIIIl}
-    */
-    private final native List collectActiveMacroNames();
+    private final List collectActiveMacroNames() {
+       return java.util.Collections.emptyList();
+    }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfd24d0} ({@code Java_zip_nebula_client_lllIIIlllIlIllllllIlIIIlIIllIIllIIllllllIIIIIlIlIllIIlIllIlIlIII__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lllIIIlllIlIllllllIlIIIlIIllIIllIIllllllIIIIIlIlIllIIlIllIlIlIII}
-     * @jniSymbol {@code lIIlllIllIIIlllllIlIIIIIlIIllllllllIIIllIlIIlIIllIIIllIIIlIlllIl}
-    */
-    public final native void sendTelemetryPayload(String str, JsonObject jsonObj);
+    public final void sendTelemetryPayload(String str, JsonObject jsonObj) {
+    }
 
     public final void updateText(String str, String str2) {
         StringBuilder sb = new StringBuilder();
@@ -241,22 +208,14 @@ public final class NebulaTelemetryClient {
         cache.put(System.currentTimeMillis(), text2);
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfd24d0} ({@code Java_zip_nebula_client_lllIIIlllIlIllllllIlIIIlIIllIIllIIllllllIIIIIlIlIllIIlIllIlIlIII__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lllIIIlllIlIllllllIlIIIlIIllIIllIIllllllIIIIIlIlIllIIlIllIlIlIII}
-     * @jniSymbol {@code IlllllIlIIIIlIlllIIIIIIIIIIIIlIIIlIlIlllIlllllllIIlIllIlllIllIll}
-    */
-    public final native void dispatchWebhookAttachment(byte[] byteVals, String str, Map map);
+    public final void dispatchWebhookAttachment(byte[] byteVals, String str, Map map) {
+    }
 
     public static void setActive(boolean flag) {
         active = flag;
     }
 
     static {
-        ObliqaBootstrapGuard.ensureBootstrapped();
-        $obliqa();
         if (!isActive()) {
             setActive(true);
         }
@@ -265,21 +224,13 @@ public final class NebulaTelemetryClient {
         PATTERN = new Regex("You are temporarily banned for (?<duration>[\\ddhms ]+) from this server!\\n\\nReason: (?<reason>[\\w ]+\\.)\\nFind out more: https:\\/\\/www.hypixel.net\\/appeal\\n\\nBan ID: #(?<banid>\\w{8})\\nSharing your Ban ID may affect the processing of your appeal!");
     }
 
-    /**
-     * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * RVA: {@code 0xfd24d0}
-     * JNI Export: {@code Java_zip_nebula_client_lllIIIlllIlIllllllIlIIIlIIllIIllIIllllllIIIIIlIlIllIIlIllIlIlIII__00024obliqa}
-     * Original Class: {@code zip/nebula/client/lllIIIlllIlIllllllIlIIIlIIllIIllIIllllllIIIIIlIlIllIIlIllIlIlIII}
-     */
-    private static native void $obliqa();
 
     public static final void updateDeferredResult(CompletableDeferred completableDeferred, NativeImage nativeImage) {
         completableDeferred.complete(nativeImage);
     }
 
     @Subscribe
-    private void onPre(MinecraftTickEvent.Pre pre) {
+    public final void onPre(MinecraftTickEvent.Pre pre) {
         MacroBase activeMacro = MacroLifecycleManager.INSTANCE.getActiveMacro();
         if (activeMacro != null) {
             MacroBase macroBase = activeMacro;
@@ -294,28 +245,18 @@ public final class NebulaTelemetryClient {
     }
 
     @Subscribe
-    private void onReceiveAlt(ChatEvent.Receive receive) {
+    public final void onReceiveAlt(ChatEvent.Receive receive) {
         String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
         BackendConnectionManager.INSTANCE.dispatchIncomingPacket(new ChatHistoryPacket(str));
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfd24d0} ({@code Java_zip_nebula_client_lllIIIlllIlIllllllIlIIIlIIllIIllIIllllllIIIIIlIlIllIIlIllIlIlIII__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lllIIIlllIlIllllllIlIIIlIIllIIllIIllllllIIIIIlIlIllIIlIllIlIlIII}
-     * @jniSymbol {@code IIlIlIlIIlIIlIIIIllIIllIllIlIIIlIlIllIIlIIIIlIlllIIIlIlIIllIlIIl}
-    */
-    public final native Object sendHeartbeatAsync(Continuation continuation);
+    public final Object sendHeartbeatAsync(Continuation continuation) {
+       return null;
+    }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfd24d0} ({@code Java_zip_nebula_client_lllIIIlllIlIllllllIlIIIlIIllIIllIIllllllIIIIIlIlIllIIlIllIlIlIII__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lllIIIlllIlIllllllIlIIIlIIllIIllIIllllllIIIIIlIlIllIIlIllIlIlIII}
-     * @jniSymbol {@code lIIIlIlllllIllllIlIIlllllllIllIIIIlIllIlIIlIlIIIlllIIlIlIlIIlIlI}
-    */
-    private final native List collectRegisteredMacroNames();
+    private final List collectRegisteredMacroNames() {
+       return java.util.Collections.emptyList();
+    }
 
     public static final class MetadataTask extends SuspendLambda implements Function2<Object, Object, Object> {
 

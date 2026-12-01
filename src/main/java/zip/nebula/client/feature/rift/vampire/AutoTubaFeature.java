@@ -50,7 +50,7 @@ import zip.nebula.client.util.player.MinecraftAccessor;
 
 public final class AutoTubaFeature implements FeatureBase {
    public static final AutoTubaFeature INSTANCE = new AutoTubaFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(AutoTubaFeature.class, "enabled", "getEnabled()Z", 0)};
    public static final SettingCategory autoTubaCategory = ConfigManager.getOrCreateCategoryWithDefaults(RiftModule.INSTANCE.getConfigManager(), "Auto Tuba", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Auto Tuba", "Automatically uses the Tuba item from the hotbar periodically", null, null, 24, null
@@ -63,7 +63,7 @@ public final class AutoTubaFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onPauseChanged(MacroLifecycleEvent.PauseChanged pauseChanged) {
+   public final void onPauseChanged(MacroLifecycleEvent.PauseChanged pauseChanged) {
       if (pauseChanged.getPreviousReason() == MacroInterruptType.TUBA) {
          active = false;
          HotbarSlotStack.INSTANCE.setENABLED(false);
@@ -76,7 +76,7 @@ public final class AutoTubaFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       timeoutTimer.reset();
    }
 
@@ -94,11 +94,6 @@ public final class AutoTubaFeature implements FeatureBase {
 
 
 
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(AutoTubaFeature.class, "enabled", "getEnabled()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
-   }
 
    public static final Unit handleAutoTuba(boolean flag) {
       if (!active) {
@@ -131,7 +126,7 @@ public final class AutoTubaFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.getEnabled() && !active && SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.THE_RIFT && !HotbarSwapManager.INSTANCE.isState()) {
          if (CooldownTimer.hasElapsedWithDefaults(timeoutTimer, false, 1, null)) {
             String[] strs = new String[]{"Tuba"};

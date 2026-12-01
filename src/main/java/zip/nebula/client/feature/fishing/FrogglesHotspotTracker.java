@@ -1,7 +1,6 @@
 package zip.nebula.client.feature.fishing;
 
 import com.mojang.math.Transformation;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.nio.ByteBuffer;
 import java.util.Iterator;
 import java.util.Objects;
@@ -69,7 +68,7 @@ public final class FrogglesHotspotTracker {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.updateFrogglesHotspot();
       radarReading = null;
    }
@@ -121,14 +120,8 @@ public final class FrogglesHotspotTracker {
       return Unit.INSTANCE;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf98a40} ({@code Java_zip_nebula_client_IlIIIIllllIlIIIlIllIlIlllIIIIlIIIllIllIIIIIIIIlIllIIlIlIlllIIIII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlIIIIllllIlIIIlIllIlIlllIIIIlIIIllIllIIIIIIIIlIllIIlIlIlllIIIII}
-    * @jniSymbol {@code lllIIllllllIIllIIlIIlIllIIllllIIIllllIIIIIlllIllIIllIlIlIIlIIllI}
-    */
-   private final native void executeFrogglesHotspotNative(TextDisplay textDisplay, float floatVal, int idx);
+   private final void executeFrogglesHotspotNative(TextDisplay textDisplay, float floatVal, int idx) {
+   }
 
    public final void updateFrogglesHotspot() {
       ANCHOR_POS = null;
@@ -136,21 +129,7 @@ public final class FrogglesHotspotTracker {
       int idx = currentCounter++;
    }
 
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-   }
-
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xf98a40}
-    * JNI Export: {@code Java_zip_nebula_client_IlIIIIllllIlIIIlIllIlIlllIIIIlIIIllIllIIIIIIIIlIllIIlIlIlllIIIII__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IlIIIIllllIlIIIlIllIlIlllIIIIlIIIllIllIIIIIIIIlIllIIlIlIlllIIIII}
-    */
-   private static native void $obliqa();
-
-   private Vec3 resolvePosition(TextDisplay textDisplay, float floatVal) {
+private Vec3 resolvePosition(TextDisplay textDisplay, float floatVal) {
       Transformation transformation;
       label18: {
          RenderState renderState = textDisplay.renderState();
@@ -193,7 +172,7 @@ public final class FrogglesHotspotTracker {
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       Object player = MinecraftAccessor.getPlayer();
       if (player == null) {
          this.updateFrogglesHotspot();

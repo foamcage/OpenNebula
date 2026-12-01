@@ -107,7 +107,7 @@ public final class SkyBlockProfileTracker {
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (active) {
          String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
          if (secondaryActive
@@ -407,7 +407,7 @@ public final class SkyBlockProfileTracker {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       extraActive = false;
       altActive = false;
       fallbackActive = false;
@@ -498,7 +498,7 @@ public final class SkyBlockProfileTracker {
    }
 
    @Subscribe
-   private void onHelloPacketEvent(HelloPacketEvent helloPacketEvent) {
+   public final void onHelloPacketEvent(HelloPacketEvent helloPacketEvent) {
       active = true;
       ProfitTrackerLogger.INSTANCE
          .logProfitPrimary("Hypixel hello, purse reading reset (was " + ProfitTrackerLogger.INSTANCE.formatText(amount) + ", known " + auxActive + ")");
@@ -540,7 +540,7 @@ public final class SkyBlockProfileTracker {
    @Subscribe(
       priority = 100
    )
-   private void onTabListUpdateEvent(TabListUpdateEvent tabListUpdateEvent) {
+   public final void onTabListUpdateEvent(TabListUpdateEvent tabListUpdateEvent) {
       if (tabListUpdateEvent.isState()) {
          this.updateEntry();
       }
@@ -598,7 +598,7 @@ public final class SkyBlockProfileTracker {
    @Subscribe(
       priority = 100
    )
-   private void onScoreboardUpdateEvent(ScoreboardUpdateEvent scoreboardUpdateEvent) {
+   public final void onScoreboardUpdateEvent(ScoreboardUpdateEvent scoreboardUpdateEvent) {
       if (secondaryActive) {
          this.updatePendingText(TabListStateTracker.INSTANCE.getSecondaryItems());
       }
@@ -650,7 +650,7 @@ public final class SkyBlockProfileTracker {
    @Subscribe(
       priority = 100
    )
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (secondaryActive && !extraActive) {
          extraActive = true;
          this.updateBlockProfile();
@@ -659,7 +659,7 @@ public final class SkyBlockProfileTracker {
    }
 
    @Subscribe
-   private void onLocationPacketEvent(LocationPacketEvent locationPacketEvent) {
+   public final void onLocationPacketEvent(LocationPacketEvent locationPacketEvent) {
       TEXT = locationPacketEvent.getPacket().serverName();
       ALT_TEXT = (String)locationPacketEvent.getPacket().serverType().orElse("");
       SECONDARY_TEXT = (String)locationPacketEvent.getPacket().lobbyName().orElse("");

@@ -15,8 +15,6 @@ public final class TestFailsafeCommand {
    public static final TestFailsafeCommand INSTANCE = new TestFailsafeCommand();
 
 
-   static {
-   }
 
 
    @dev.rollczi.litecommands.annotations.execute.Execute

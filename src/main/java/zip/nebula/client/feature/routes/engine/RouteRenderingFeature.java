@@ -47,7 +47,26 @@ import zip.nebula.client.feature.routes.waypoint.RouteWaypoint;
 import zip.nebula.client.feature.routes.waypoint.RouteWaypointTemplates;
 public final class RouteRenderingFeature implements FeatureBase {
    public static final RouteRenderingFeature INSTANCE = new RouteRenderingFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(RouteRenderingFeature.class, "renderWaypoints", "getRenderWaypoints()Z", 0),
+         new PropertyReference1Impl(RouteRenderingFeature.class, "renderLines", "getRenderLines()Z", 0),
+         new PropertyReference1Impl(RouteRenderingFeature.class, "renderLabels", "getRenderLabels()Z", 0),
+         new PropertyReference1Impl(RouteRenderingFeature.class, "renderAnchors", "getRenderAnchors()Z", 0),
+         new PropertyReference1Impl(RouteRenderingFeature.class, "renderTreeCenters", "getRenderTreeCenters()Z", 0),
+         new PropertyReference1Impl(RouteRenderingFeature.class, "walkColor", "getWalkColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(RouteRenderingFeature.class, "aotvColor", "getAotvColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(RouteRenderingFeature.class, "etherwarpColor", "getEtherwarpColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(RouteRenderingFeature.class, "waitTimeColor", "getWaitTimeColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(RouteRenderingFeature.class, "waitForPositionColor", "getWaitForPositionColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(RouteRenderingFeature.class, "itemPlaceColor", "getItemPlaceColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(RouteRenderingFeature.class, "anchorColor", "getAnchorColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(RouteRenderingFeature.class, "anchorSidesThroughWalls", "getAnchorSidesThroughWalls()Z", 0),
+         new PropertyReference1Impl(RouteRenderingFeature.class, "treeCenterColor", "getTreeCenterColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(RouteRenderingFeature.class, "treeCenterSidesThroughWalls", "getTreeCenterSidesThroughWalls()Z", 0),
+         new PropertyReference1Impl(RouteRenderingFeature.class, "edgesWidth", "getEdgesWidth()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(RouteRenderingFeature.class, "lineColor", "getLineColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(RouteRenderingFeature.class, "lineWidth", "getLineWidth()Ljava/lang/Number;", 0)
+      };
    public static final SettingCategory renderingCategory = ConfigManager.getOrCreateCategoryWithDefaults(RoutesModule.INSTANCE.getConfigManager(), "Rendering", null, 2, null);
    public static final ToggleSetting renderWaypointsSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, true, "Render Waypoints", null, null, null, 28, null);
    public static final ToggleSetting renderLinesSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, true, "Render Lines", null, null, null, 28, null);
@@ -183,30 +202,6 @@ public final class RouteRenderingFeature implements FeatureBase {
 
    private Color getWalkColor() {
       return (Color)walkColorSetting.getValueDelegate(this, DELEGATED_PROPERTIES[5]);
-   }
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(RouteRenderingFeature.class, "renderWaypoints", "getRenderWaypoints()Z", 0),
-         new PropertyReference1Impl(RouteRenderingFeature.class, "renderLines", "getRenderLines()Z", 0),
-         new PropertyReference1Impl(RouteRenderingFeature.class, "renderLabels", "getRenderLabels()Z", 0),
-         new PropertyReference1Impl(RouteRenderingFeature.class, "renderAnchors", "getRenderAnchors()Z", 0),
-         new PropertyReference1Impl(RouteRenderingFeature.class, "renderTreeCenters", "getRenderTreeCenters()Z", 0),
-         new PropertyReference1Impl(RouteRenderingFeature.class, "walkColor", "getWalkColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(RouteRenderingFeature.class, "aotvColor", "getAotvColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(RouteRenderingFeature.class, "etherwarpColor", "getEtherwarpColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(RouteRenderingFeature.class, "waitTimeColor", "getWaitTimeColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(RouteRenderingFeature.class, "waitForPositionColor", "getWaitForPositionColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(RouteRenderingFeature.class, "itemPlaceColor", "getItemPlaceColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(RouteRenderingFeature.class, "anchorColor", "getAnchorColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(RouteRenderingFeature.class, "anchorSidesThroughWalls", "getAnchorSidesThroughWalls()Z", 0),
-         new PropertyReference1Impl(RouteRenderingFeature.class, "treeCenterColor", "getTreeCenterColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(RouteRenderingFeature.class, "treeCenterSidesThroughWalls", "getTreeCenterSidesThroughWalls()Z", 0),
-         new PropertyReference1Impl(RouteRenderingFeature.class, "edgesWidth", "getEdgesWidth()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(RouteRenderingFeature.class, "lineColor", "getLineColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(RouteRenderingFeature.class, "lineWidth", "getLineWidth()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
    }
 
    public final RouteBase getRouteData() {
@@ -365,7 +360,7 @@ public final class RouteRenderingFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (routeData != null) {
          RouteBase routeBase = routeData;
          invokeWithDefaults(INSTANCE, render3DEvent, routeBase, false, 2, null);

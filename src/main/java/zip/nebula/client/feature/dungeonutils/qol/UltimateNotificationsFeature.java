@@ -47,7 +47,11 @@ import zip.nebula.client.feature.dungeonutils.room.DungeonBossPhaseTracker;
 import zip.nebula.client.feature.dungeonutils.room.DungeonPlayer;
 public final class UltimateNotificationsFeature implements FeatureBase {
    public static final UltimateNotificationsFeature INSTANCE = new UltimateNotificationsFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(UltimateNotificationsFeature.class, "showNotification", "getShowNotification()Z", 0),
+         new PropertyReference1Impl(UltimateNotificationsFeature.class, "textSize", "getTextSize()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(UltimateNotificationsFeature.class, "autoUseUltimate", "getAutoUseUltimate()Z", 0)
+      };
    public static final SettingCategory ultimateNotificationsCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonUtilsModule.INSTANCE.getConfigManager(), "Ultimate Notifications", null, 2, null);
    public static final ToggleSetting showNotificationSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Tank/Healer Ultimate Notification", null, null, ((kotlin.jvm.functions.Function1) boolVal -> UltimateNotificationsFeature.resolveEnabled(((java.lang.Boolean) boolVal).booleanValue())), 12, null
@@ -89,7 +93,7 @@ public final class UltimateNotificationsFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if ((this.getShowNotification() || this.getAutoUseUltimate()) && DungeonBossPhaseTracker.INSTANCE.isActive() && DungeonBossPhaseTracker.INSTANCE.isSecondaryActive()) {
          DungeonPlayer.ArcherKind archerKind = this.resolveEntry();
          if (archerKind != null) {
@@ -126,13 +130,7 @@ public final class UltimateNotificationsFeature implements FeatureBase {
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(UltimateNotificationsFeature.class, "showNotification", "getShowNotification()Z", 0),
-         new PropertyReference1Impl(UltimateNotificationsFeature.class, "textSize", "getTextSize()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(UltimateNotificationsFeature.class, "autoUseUltimate", "getAutoUseUltimate()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      String[] strs = new String[]{
+String[] strs = new String[]{
          "\u26a0 Maxor is enraged! \u26a0",
          "[BOSS] Sadan: My giants! Unleashed!",
          "[BOSS] Goldor: You have done it, you destroyed the factory...",

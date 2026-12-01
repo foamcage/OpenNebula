@@ -59,7 +59,20 @@ import zip.nebula.client.util.world.WorldUtils;
 
 public final class CustomBlockHighlightFeature implements FeatureBase {
    public static final CustomBlockHighlightFeature INSTANCE = new CustomBlockHighlightFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(CustomBlockHighlightFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(CustomBlockHighlightFeature.class, "fullBox", "getFullBox()Z", 0),
+         new PropertyReference1Impl(CustomBlockHighlightFeature.class, "sidesColor", "getSidesColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(CustomBlockHighlightFeature.class, "sidesThroughWalls", "getSidesThroughWalls()Z", 0),
+         new PropertyReference1Impl(CustomBlockHighlightFeature.class, "edgesColor", "getEdgesColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(CustomBlockHighlightFeature.class, "edgesWidth", "getEdgesWidth()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CustomBlockHighlightFeature.class, "edgesThroughWalls", "getEdgesThroughWalls()Z", 0),
+         new PropertyReference1Impl(CustomBlockHighlightFeature.class, "displayEtherwarp", "getDisplayEtherwarp()Z", 0),
+         new PropertyReference1Impl(CustomBlockHighlightFeature.class, "etherwarpSuccessColor", "getEtherwarpSuccessColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(CustomBlockHighlightFeature.class, "etherwarpFailureColor", "getEtherwarpFailureColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(CustomBlockHighlightFeature.class, "sidesThroughWallsEtherwarp", "getSidesThroughWallsEtherwarp()Z", 0),
+         new PropertyReference1Impl(CustomBlockHighlightFeature.class, "edgesThroughWallsEtherwarp", "getEdgesThroughWallsEtherwarp()Z", 0)
+      };
    public static final SettingCategory customBlockHighlightCategory = ConfigManager.getOrCreateCategoryWithDefaults(VisualsModule.INSTANCE.getConfigManager(), "Custom Block Highlight", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Enable Custom Block Highlight", null, null, null, 28, null
@@ -205,7 +218,7 @@ public final class CustomBlockHighlightFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (this.getDisplayEtherwarp() && this.isReadyPrimary()) {
          this.applyRenderDEventPrimary(render3DEvent);
       } else if (this.getEnabled()) {
@@ -293,24 +306,6 @@ public final class CustomBlockHighlightFeature implements FeatureBase {
 
    private boolean getDisplayEtherwarp() {
       return (Boolean)displayEtherwarpSetting.getValueDelegate(this, DELEGATED_PROPERTIES[7]);
-   }
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(CustomBlockHighlightFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(CustomBlockHighlightFeature.class, "fullBox", "getFullBox()Z", 0),
-         new PropertyReference1Impl(CustomBlockHighlightFeature.class, "sidesColor", "getSidesColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(CustomBlockHighlightFeature.class, "sidesThroughWalls", "getSidesThroughWalls()Z", 0),
-         new PropertyReference1Impl(CustomBlockHighlightFeature.class, "edgesColor", "getEdgesColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(CustomBlockHighlightFeature.class, "edgesWidth", "getEdgesWidth()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CustomBlockHighlightFeature.class, "edgesThroughWalls", "getEdgesThroughWalls()Z", 0),
-         new PropertyReference1Impl(CustomBlockHighlightFeature.class, "displayEtherwarp", "getDisplayEtherwarp()Z", 0),
-         new PropertyReference1Impl(CustomBlockHighlightFeature.class, "etherwarpSuccessColor", "getEtherwarpSuccessColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(CustomBlockHighlightFeature.class, "etherwarpFailureColor", "getEtherwarpFailureColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(CustomBlockHighlightFeature.class, "sidesThroughWallsEtherwarp", "getSidesThroughWallsEtherwarp()Z", 0),
-         new PropertyReference1Impl(CustomBlockHighlightFeature.class, "edgesThroughWallsEtherwarp", "getEdgesThroughWallsEtherwarp()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
    }
 
    public static final boolean isInactiveCached() {

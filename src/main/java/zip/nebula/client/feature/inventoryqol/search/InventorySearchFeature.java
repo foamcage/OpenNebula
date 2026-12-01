@@ -106,7 +106,7 @@ public final class InventorySearchFeature extends ContainerComposeOverlay implem
 
     public static final InventorySearchFeature INSTANCE = new InventorySearchFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(InventorySearchFeature.class, "enabled", "getEnabled()Z", 0) };
 
     public static final SettingCategory inventorySearchCategory = ConfigManager.getOrCreateCategoryWithDefaults(InventoryQolModule.INSTANCE.getConfigManager(), "Inventory Search", null, 2, null);
 
@@ -309,7 +309,7 @@ public final class InventorySearchFeature extends ContainerComposeOverlay implem
     }
 
     @Subscribe
-    private void onContainerKeyEvent(ContainerKeyEvent containerKeyEvent) {
+    public final void onContainerKeyEvent(ContainerKeyEvent containerKeyEvent) {
         if (this.canHandleKeyEvent(containerKeyEvent.getInput()) && this.canHandleAbstractContainerScreen(containerKeyEvent.getScreen())) {
             containerKeyEvent.cancel();
             if (this.isUiState()) {
@@ -398,9 +398,7 @@ public final class InventorySearchFeature extends ContainerComposeOverlay implem
     }
 
     static {
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(InventorySearchFeature.class, "enabled", "getEnabled()Z", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-        ContainerOverlayRegistry.INSTANCE.getOverlays().add(INSTANCE);
+ContainerOverlayRegistry.INSTANCE.getOverlays().add(INSTANCE);
     }
 
     public static final Unit onAnimatable(Animatable animatable, GraphicsLayerScope graphicsLayerScope) {
@@ -412,7 +410,7 @@ public final class InventorySearchFeature extends ContainerComposeOverlay implem
 
 
     @Subscribe
-    private void onScreenOpenEvent(ScreenOpenEvent screenOpenEvent) {
+    public final void onScreenOpenEvent(ScreenOpenEvent screenOpenEvent) {
         this.requestFocusRefresh();
         this.clearFocusState();
         if (!(screenOpenEvent.getScreen() instanceof AbstractContainerScreen)) {

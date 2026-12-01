@@ -77,7 +77,17 @@ import zip.nebula.client.util.text.NebulaChatLogger;
 import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 public final class AutoSellFeature implements FeatureBase {
    public static final AutoSellFeature INSTANCE = new AutoSellFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(AutoSellFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(AutoSellFeature.class, "sellType", "getSellType()[I", 0),
+         new PropertyReference1Impl(AutoSellFeature.class, "tradeItems", "getTradeItems()Ljava/util/List;", 0),
+         new PropertyReference1Impl(AutoSellFeature.class, "sellRunes", "getSellRunes()Z", 0),
+         new PropertyReference1Impl(AutoSellFeature.class, "keepLegendaryRunes", "getKeepLegendaryRunes()Z", 0),
+         new PropertyReference1Impl(AutoSellFeature.class, "maxRarity", "getMaxRarity()I", 0),
+         new PropertyReference1Impl(
+            AutoSellFeature.class, "clickDelay", "getClickDelay()Lzip/nebula/client/config/setting/MinMaxValue;", 0
+         )
+      };
    public static final SettingCategory autoSellCategory = ConfigManager.getOrCreateCategoryWithDefaults(MiscModule.INSTANCE.getConfigManager(), "Auto Sell", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, false, "Enable Auto Sell", null, null, null, 28, null);
    public static final OrderableMultiSelectSetting sellTypeDelegate;
@@ -181,7 +191,7 @@ public final class AutoSellFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       activeCooldownTimer.reset();
       this.updateAutoSellNow();
    }
@@ -220,7 +230,7 @@ public final class AutoSellFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onStarting(MacroLifecycleEvent.Starting starting) {
+   public final void onStarting(MacroLifecycleEvent.Starting starting) {
       if (this.getEnabled() && this.getSellType().length == 0) {
          NebulaChatLogger.processTextPrimary("AutoSell sell type is empty! Configure it in the Misc module.");
          starting.cancel();
@@ -228,7 +238,7 @@ public final class AutoSellFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onPre(MinecraftTickEvent.Pre pre) {
+   public final void onPre(MinecraftTickEvent.Pre pre) {
       if (!this.getEnabled()) {
          if (active) {
             this.updateAutoSellNow();
@@ -324,7 +334,7 @@ public final class AutoSellFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onResumed(MacroLifecycleEvent.Resumed resumed) {
+   public final void onResumed(MacroLifecycleEvent.Resumed resumed) {
       if (!this.getEnabled()) {
          NebulaChatLogger.processTextPrimary(
             "Auto Sell", "Auto Sell is disabled. It is recommended to enable it in the Misc module to automatically sell items when your inventory is full."
@@ -369,14 +379,14 @@ public final class AutoSellFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onStopped(MacroLifecycleEvent.Stopped stopped) {
+   public final void onStopped(MacroLifecycleEvent.Stopped stopped) {
       this.updateAutoSellNow();
    }
 
 
 
    @Subscribe
-   private void onPauseChanged(MacroLifecycleEvent.PauseChanged pauseChanged) {
+   public final void onPauseChanged(MacroLifecycleEvent.PauseChanged pauseChanged) {
       if (pauseChanged.getPreviousReason() == MacroInterruptType.AUTO_SELL) {
          this.updateAutoSellNow();
       }
@@ -389,19 +399,7 @@ public final class AutoSellFeature implements FeatureBase {
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(AutoSellFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(AutoSellFeature.class, "sellType", "getSellType()[I", 0),
-         new PropertyReference1Impl(AutoSellFeature.class, "tradeItems", "getTradeItems()Ljava/util/List;", 0),
-         new PropertyReference1Impl(AutoSellFeature.class, "sellRunes", "getSellRunes()Z", 0),
-         new PropertyReference1Impl(AutoSellFeature.class, "keepLegendaryRunes", "getKeepLegendaryRunes()Z", 0),
-         new PropertyReference1Impl(AutoSellFeature.class, "maxRarity", "getMaxRarity()I", 0),
-         new PropertyReference1Impl(
-            AutoSellFeature.class, "clickDelay", "getClickDelay()Lzip/nebula/client/config/setting/MinMaxValue;", 0
-         )
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       int[] idxs = new int[]{0, 1, 2};
       String[] strs = new String[]{"Bazaar Inventory", "Bazaar Sacks", "Trade menu (Inventory)"};
       sellTypeDelegate = FeatureBase.multiSelectorSettingWithDefaults(

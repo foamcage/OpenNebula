@@ -41,7 +41,16 @@ import zip.nebula.client.module.general.VisualsModule;
 import net.minecraft.world.level.dimension.DimensionType;
 public final class CustomSkyFeature implements FeatureBase {
    public static final CustomSkyFeature INSTANCE = new CustomSkyFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(CustomSkyFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(CustomSkyFeature.class, "overworldSky", "getOverworldSky()I", 0),
+         new PropertyReference1Impl(CustomSkyFeature.class, "endSky", "getEndSky()I", 0),
+         new PropertyReference1Impl(CustomSkyFeature.class, "netherSky", "getNetherSky()I", 0),
+         new PropertyReference1Impl(CustomSkyFeature.class, "sunAndMoon", "getSunAndMoon()I", 0),
+         new PropertyReference1Impl(CustomSkyFeature.class, "quality", "getQuality()I", 0),
+         new PropertyReference1Impl(CustomSkyFeature.class, "brightness", "getBrightness()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CustomSkyFeature.class, "saturation", "getSaturation()Ljava/lang/Number;", 0)
+      };
    public static final SettingCategory customSkyCategory = ConfigManager.getOrCreateCategoryWithDefaults(VisualsModule.INSTANCE.getConfigManager(), "Custom Sky", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Enable Custom Sky", "Replaces the sky with animated shader skies", null, null, 24, null
@@ -276,18 +285,7 @@ public final class CustomSkyFeature implements FeatureBase {
 
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(CustomSkyFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(CustomSkyFeature.class, "overworldSky", "getOverworldSky()I", 0),
-         new PropertyReference1Impl(CustomSkyFeature.class, "endSky", "getEndSky()I", 0),
-         new PropertyReference1Impl(CustomSkyFeature.class, "netherSky", "getNetherSky()I", 0),
-         new PropertyReference1Impl(CustomSkyFeature.class, "sunAndMoon", "getSunAndMoon()I", 0),
-         new PropertyReference1Impl(CustomSkyFeature.class, "quality", "getQuality()I", 0),
-         new PropertyReference1Impl(CustomSkyFeature.class, "brightness", "getBrightness()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CustomSkyFeature.class, "saturation", "getSaturation()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"Vanilla", "Soft Nebula", "Milky Way", "Cosmic Clouds", "Comet"};
       overworldSkyDelegate = FeatureBase.selectorSettingWithDefaults(featureBase, 1, "Overworld Sky", null, strs, ((kotlin.jvm.functions.Function0) CustomSkyFeature::isInactive), null, 36, null);
       featureBase = INSTANCE;

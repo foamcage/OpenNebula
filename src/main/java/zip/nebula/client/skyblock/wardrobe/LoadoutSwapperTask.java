@@ -106,7 +106,7 @@ public final class LoadoutSwapperTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (this.isRunning() && enabled) {
          String str = StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString();
          if (str.startsWith("You equipped")) {
@@ -116,7 +116,7 @@ public final class LoadoutSwapperTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       MatchResult match = null;
       if (this.isRunning() && CooldownTimer.hasElapsedWithDefaults(contextPrimary, false, 1, null)) {
          if (MinecraftAccessor.getInstance().gui.screen() != null) {

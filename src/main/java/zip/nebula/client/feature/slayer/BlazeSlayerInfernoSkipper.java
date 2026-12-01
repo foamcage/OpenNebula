@@ -1,7 +1,6 @@
 package zip.nebula.client.feature.slayer;
 
 import androidx.compose.runtime.internal.StabilityInferred;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -243,14 +242,9 @@ public final class BlazeSlayerInfernoSkipper {
       entityPrimary = null;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfb3360} ({@code Java_zip_nebula_client_lIIIlIIIIlllIIllllIIllIllllIIlIIIllIIlIIIIlIlIIllllllIlIlllIIIlI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIIIlIIIIlllIIllllIIllIllllIIlIIIllIIlIIIIlIlIIllllllIlIlllIIIlI}
-    * @jniSymbol {@code lIlIIllIlllIIllIIIIlllIlIlllIIllIIIIIlllIllIIIlIIlIlIIllIlIllllI}
-    */
-   private final native BlazeSlayerInfernoSkipper.VecHolder evaluateNativeState();
+   private final BlazeSlayerInfernoSkipper.VecHolder evaluateNativeState() {
+      return null;
+   }
 
    private boolean canHandleVecHolder(BlazeSlayerInfernoSkipper.VecHolder vecHolder2) {
       Pair pair = this.computeNativeVec(vecHolder2.getVec(), vecHolder2.getDistance());
@@ -274,14 +268,9 @@ public final class BlazeSlayerInfernoSkipper {
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfb3360} ({@code Java_zip_nebula_client_lIIIlIIIIlllIIllllIIllIllllIIlIIIllIIlIIIIlIlIIllllllIlIlllIIIlI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIIIlIIIIlllIIllllIIllIllllIIlIIIllIIlIIIIlIlIIllllllIlIlllIIIlI}
-    * @jniSymbol {@code llllIIIllllIlllIIIIIlIIllIIIlllIIllIllllIIlIIIllIIIIlIllIIIlIlII}
-    */
-   private final native Pair computeNativeVec(Vec3 vec, double doubleVal);
+   private final Pair computeNativeVec(Vec3 vec, double doubleVal) {
+      return null;
+   }
 
    private void applyVecHolder(BlazeSlayerInfernoSkipper.VecHolder vecHolder2) {
       if (!vecHolder2.isEnabledPrimary()) {
@@ -770,14 +759,9 @@ public final class BlazeSlayerInfernoSkipper {
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfb3360} ({@code Java_zip_nebula_client_lIIIlIIIIlllIIllllIIllIllllIIlIIIllIIlIIIIlIlIIllllllIlIlllIIIlI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIIIlIIIIlllIIllllIIllIllllIIlIIIllIIlIIIIlIlIIllllllIlIlllIIIlI}
-    * @jniSymbol {@code IIllIlIIllIIIllIIlIIIlllllIlIlIIIIIlllIllIIIlIllIlIlIIlIlllIIlII}
-    */
-   private final native String computeNativeVecHolder(BlazeSlayerInfernoSkipper.VecHolder vecHolder2, Blaze blaze);
+   private final String computeNativeVecHolder(BlazeSlayerInfernoSkipper.VecHolder vecHolder2, Blaze blaze) {
+      return "";
+   }
 
    private void updateStatePrimary() {
       Pair[] pairs = new Pair[]{
@@ -1074,24 +1058,13 @@ public final class BlazeSlayerInfernoSkipper {
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
       Double[] doubleVals = new Double[]{0.6, 1.0, 1.3, 1.6};
       items = CollectionsKt.listOf(doubleVals);
       doubleVals = new Double[]{0.5, 1.0, 1.5, 2.0};
       itemsPrimary = CollectionsKt.listOf(doubleVals);
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfb3360}
-    * JNI Export: {@code Java_zip_nebula_client_lIIIlIIIIlllIIllllIIllIllllIIlIIIllIIlIIIIlIlIIllllllIlIlllIIIlI__00024obliqa}
-    * Original Class: {@code zip/nebula/client/lIIIlIIIIlllIIllllIIllIllllIIlIIIllIIlIIIIlIlIIllllllIlIlllIIIlI}
-    */
-   private static native void $obliqa();
-
-   public static final class ConsumerCallback implements Function1 {
+public static final class ConsumerCallback implements Function1 {
       public static final BlazeSlayerInfernoSkipper.ConsumerCallback INSTANCE = new BlazeSlayerInfernoSkipper.ConsumerCallback();
 
       public final Boolean resolveFlagForPayload(Object obj) {

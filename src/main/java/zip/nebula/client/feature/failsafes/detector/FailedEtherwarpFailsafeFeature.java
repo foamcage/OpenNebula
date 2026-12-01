@@ -57,7 +57,7 @@ import zip.nebula.client.util.rotation.core.RotationTimingCalculator;
 import zip.nebula.client.feature.failsafes.FailsafeGeneralFeature;
 public final class FailedEtherwarpFailsafeFeature implements FailsafeDetector, FeatureBase {
    public static final FailedEtherwarpFailsafeFeature INSTANCE = new FailedEtherwarpFailsafeFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(FailedEtherwarpFailsafeFeature.class, "enabled", "getEnabled()Z", 0)};
    public static final String FAILED_ETHERWARP_LABEL = "Failed Etherwarp";
    public static final SettingCategory failsafeSetting = ConfigManager.getOrCreateCategoryWithDefaults(
       FailsafesModule.INSTANCE.getConfigManager(), INSTANCE.getFailsafeName() + " Failsafe", null, 2, null
@@ -71,7 +71,7 @@ public final class FailedEtherwarpFailsafeFeature implements FailsafeDetector, F
    }
 
    @Subscribe
-   private void onEnd(ClientTickEvent.End end) {
+   public final void onEnd(ClientTickEvent.End end) {
       if (MinecraftAccessor.getPlayer() != null && MinecraftAccessor.getLevel() != null && !ZeroPingEtherwarpExecutor.INSTANCE.isRunning()) {
          float averageTps = ServerTickTracker.INSTANCE.getAverageTps();
          if ((!(2.0F <= averageTps) || (!(averageTps <= 16.0F))) && !ServerTickTracker.INSTANCE.isLaggingOverMs(300L) && !(ServerPingTracker.INSTANCE.getDistancePrimary() > 500.0)) {
@@ -181,15 +181,10 @@ public final class FailedEtherwarpFailsafeFeature implements FailsafeDetector, F
 
 
 
-   static {
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(FailedEtherwarpFailsafeFeature.class, "enabled", "getEnabled()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
-   }
-
    // $VF: Could not create synchronized statement, marking monitor enters and exits
    // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
    @Subscribe
-   private void onReceive(PacketEvent.Receive receive) {
+   public final void onReceive(PacketEvent.Receive receive) {
       synchronized (MacroLifecycleManager.INSTANCE){} // $VF: monitorenter 
 
       try {

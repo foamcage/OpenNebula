@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composer;
 import androidx.compose.runtime.internal.ComposableLambdaKt;
 import androidx.compose.runtime.internal.StabilityInferred;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.List;
 import kotlin.Unit;
@@ -45,7 +44,7 @@ import zip.nebula.client.util.player.InputController;
 
 public final class ExampleMacroFeature extends MacroBase implements FeatureBase {
    public static final ExampleMacroFeature INSTANCE = new ExampleMacroFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(ExampleMacroFeature.class, "exampleHud", "getExampleHud()Z", 0)};
    public static final SettingCategory mainCategory = ConfigManager.getOrCreateCategoryWithDefaults(INSTANCE.getParentModule().getConfigManager(), INSTANCE.getMacroName(), null, 2, null);
    public static final KeybindSetting toggleExampleMacroSetting = FeatureBase.keybindSettingWithDefaults(
       INSTANCE, InputController.INSTANCE.getKeyFromCode(-1), "Toggle Example Macro", null, ((kotlin.jvm.functions.Function1) boolVal -> ExampleMacroFeature.onToggleKeyPressed(((java.lang.Boolean) boolVal).booleanValue())), null, null, 52, null
@@ -78,25 +77,14 @@ public final class ExampleMacroFeature extends MacroBase implements FeatureBase 
       return HUD_ELEMENTS;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf9a580} ({@code Java_zip_nebula_client_IlIIlIIlIllllllIIlllIllllIIIIIllllIlIIlIlIlIIlIIIIlIIllllllIIIIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlIIlIIlIllllllIIlllIllllIIIIIllllIlIIlIlIlIIlIIIIlIIllllllIIIIl}
-    * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
    @Override
-   public native boolean onEnable();
+   public boolean onEnable() {
+      return false;
+   }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf9a580} ({@code Java_zip_nebula_client_IlIIlIIlIllllllIIlllIllllIIIIIllllIlIIlIlIlIIlIIIIlIIllllllIIIIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlIIlIIlIllllllIIlllIllllIIIIIllllIlIIlIlIlIIlIIIIlIIllllllIIIIl}
-    * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
    @Override
-   public native void onDisable();
+   public void onDisable() {
+   }
 
 
 
@@ -126,23 +114,7 @@ public final class ExampleMacroFeature extends MacroBase implements FeatureBase 
       return INSTANCE.getExampleHud();
    }
 
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(ExampleMacroFeature.class, "exampleHud", "getExampleHud()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
-   }
-
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xf9a580}
-    * JNI Export: {@code Java_zip_nebula_client_IlIIlIIlIllllllIIlllIllllIIIIIllllIlIIlIlIlIIlIIIIlIIllllllIIIIl__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IlIIlIIlIllllllIIlllIllllIIIIIllllIlIIlIlIlIIlIIIIlIIllllllIIIIl}
-    */
-   private static native void $obliqa();
-
-   public final static class ExampleMacroHudComposable {
+public final static class ExampleMacroHudComposable {
       public static final ExampleMacroFeature.ExampleMacroHudComposable INSTANCE;
       public static Function2 composableContent;
 

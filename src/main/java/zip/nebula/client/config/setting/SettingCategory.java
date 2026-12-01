@@ -1,7 +1,6 @@
 package zip.nebula.client.config.setting;
 
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
@@ -345,14 +344,8 @@ public final class SettingCategory {
       return settingCategory.createNumberAlt(number, number2, str, str2, number3, number4, idx, action, callback);
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf8bd00} ({@code Java_zip_nebula_client_IIIllIllllIIIllllIIlIllIllIlllIllIIlIlIIllIIlIIIllIlIlIIIIIIIIIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIIllIllllIIIllllIIlIllIllIlllIllIIlIlIIllIIlIIIllIlIlIIIIIIIIIl}
-    * @jniSymbol {@code IIlIlllIllIlllIIllllIIlIIllllIlIllIIllIlIIIllIllllIlIIlIIIllllll}
-    */
-   public final native void deserializeSettingsJson(JsonObject jsonObj);
+   public final void deserializeSettingsJson(JsonObject jsonObj) {
+   }
 
    public static final boolean isStateCached() {
       return false;
@@ -500,14 +493,9 @@ public final class SettingCategory {
       return settingCategory.createItems(list2, str, str2, idx, index, action, callback);
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf8bd00} ({@code Java_zip_nebula_client_IIIllIllllIIIllllIIlIllIllIlllIllIIlIlIIllIIlIIIllIlIlIIIIIIIIIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIIllIllllIIIllllIIlIllIllIlllIllIIlIlIIllIIlIIIllIlIlIIIIIIIIIl}
-    * @jniSymbol {@code IIlIIllIIIllIlIIllIIlIlIIIIlIIlIlIIIIlllllIIIIlllIIIIllIlIIIllIl}
-    */
-   public final native JsonObject serializeSettingsJson();
+   public final JsonObject serializeSettingsJson() {
+      return null;
+   }
 
    public final RangeSliderSetting createNumberAlt(
       Number number, Number number2, String str, String str2, Number number3, Number number4, int idx, Function0 action, Function1 callback
@@ -677,21 +665,7 @@ public final class SettingCategory {
       this(configManager2, str, action);
    }
 
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-   }
-
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xf8bd00}
-    * JNI Export: {@code Java_zip_nebula_client_IIIllIllllIIIllllIIlIllIllIlllIllIIlIlIIllIIlIIIllIlIlIIIIIIIIIl__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IIIllIllllIIIllllIIlIllIllIlllIllIIlIlIIllIIlIIIllIlIlIIIIIIIIIl}
-    */
-   private static native void $obliqa();
-
-   public final RouteOptionSetting createRouteSetting(NamedSettingOption namedSettingOption, String str, String str2, KClass kClass, Function0 action, Function1 callback) {
+public final RouteOptionSetting createRouteSetting(NamedSettingOption namedSettingOption, String str, String str2, KClass kClass, Function0 action, Function1 callback) {
       return new RouteOptionSetting(this, namedSettingOption, str, str2, kClass, action, callback);
    }
 

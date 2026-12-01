@@ -37,6 +37,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import zip.nebula.client.event.RenderEvents.Render3DEvent;
 import zip.nebula.client.util.player.MinecraftAccessor;
 import zip.nebula.client.util.render.WorldGeometryBatch;
+import zip.nebula.client.util.render.WorldProjectionCache;
 import zip.nebula.client.util.render.WorldProjectionMatrices;
 
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
@@ -109,7 +110,7 @@ public class MixinLevelRendererWorldGeometry {
          profilerFiller.push("nebula-3d-depth-tested");
 
          try {
-            MixinLevelRendererWorldGeometry.WorldProjectionCache.INSTANCE.captureFrameState();
+            WorldProjectionCache.INSTANCE.captureFrameState();
             new Render3DEvent(new PoseStack(), this.clientClass, this.deltaTracker.getGameTimeDeltaPartialTick(true), this.worldCamera, this.viewFrustum).postEvent();
             this.clientClass.applyTarget(WorldGeometryBatch.Mode.DEPTH_TESTED);
          } finally {
@@ -129,31 +130,11 @@ public class MixinLevelRendererWorldGeometry {
       }
    }
 
-   public void applyWorldGeometryFog(GpuBufferSlice gpuBufferSlice) {
+   @Unique
+   private void applyWorldGeometryFog(GpuBufferSlice gpuBufferSlice) {
       RenderSystem.setShaderFog(gpuBufferSlice);
       if (this.clientClass != null) {
          this.clientClass.applyTarget(WorldGeometryBatch.Mode.THROUGH_WALLS);
-      }
-   }
-
-   public final static class WorldProjectionCache {
-      public static final MixinLevelRendererWorldGeometry.WorldProjectionCache INSTANCE = new MixinLevelRendererWorldGeometry.WorldProjectionCache();
-      public static final Matrix4f viewProjectionMatrix = new Matrix4f();
-      public static final Matrix4f inverseViewProjectionMatrix = new Matrix4f();
-      public static Vec3 cameraPosition = Vec3.ZERO;
-      public static double scaledWidth;
-      public static double scaledHeight;
-      public static boolean isZZeroToOne;
-      public static final Vec3 INVALID_VEC = new Vec3(Double.NaN, Double.NaN, Double.NaN);
-
-      public final void captureFrameState() {
-         RenderTarget renderTarget = MinecraftAccessor.getInstance().gameRenderer.mainRenderTarget();
-         scaledWidth = (double)renderTarget.width / (double)MinecraftAccessor.getInstance().getWindow().getGuiScale();
-         scaledHeight = (double)renderTarget.height / (double)MinecraftAccessor.getInstance().getWindow().getGuiScale();
-         cameraPosition = MinecraftAccessor.getInstance().gameRenderer.mainCamera().position();
-         isZZeroToOne = RenderSystem.getDevice().getDeviceInfo().isZZeroToOne();
-         viewProjectionMatrix.set(WorldProjectionMatrices.INSTANCE.getMATRIX()).mul(WorldProjectionMatrices.INSTANCE.getACTIVE_MATRIX());
-         inverseViewProjectionMatrix.set(viewProjectionMatrix).invert();
       }
    }
 }

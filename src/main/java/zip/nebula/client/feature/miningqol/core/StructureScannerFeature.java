@@ -114,7 +114,13 @@ import net.minecraft.network.chat.HoverEvent;
 )
 public final class StructureScannerFeature implements FeatureBase {
    public static final StructureScannerFeature INSTANCE = new StructureScannerFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(StructureScannerFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(StructureScannerFeature.class, "showWaypoints", "getShowWaypoints()Z", 0),
+         new PropertyReference1Impl(StructureScannerFeature.class, "announceDetections", "getAnnounceDetections()Z", 0),
+         new PropertyReference1Impl(StructureScannerFeature.class, "shareStructures", "getShareStructures()Z", 0),
+         new MutablePropertyReference1Impl(StructureScannerFeature.class, "selectedStructures", "getSelectedStructures()[I", 0)
+      };
    public static final SettingCategory structureScannerCategory = ConfigManager.getOrCreateCategoryWithDefaults(MiningQolModule.INSTANCE.getConfigManager(), "Structure Scanner", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE,
@@ -556,7 +562,7 @@ public final class StructureScannerFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (this.getEnabled() && this.getShowWaypoints() && this.isStructureScanner()) {
          LocalPlayer player = MinecraftAccessor.getPlayer();
          if (player != null) {
@@ -802,14 +808,14 @@ public final class StructureScannerFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.resetStructureScanner();
    }
 
 
 
    @Subscribe
-   private void onChanged(BlockUpdateEvent.Changed changed) {
+   public final void onChanged(BlockUpdateEvent.Changed changed) {
       if (this.shouldStructureScanner() && this.isStructureScanner()) {
          boolean flag = TRACKED_SET.contains(changed.getNewState().getBlock());
          if (TRACKED_SET.contains(changed.getOldState().getBlock()) != flag) {
@@ -836,15 +842,7 @@ public final class StructureScannerFeature implements FeatureBase {
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(StructureScannerFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(StructureScannerFeature.class, "showWaypoints", "getShowWaypoints()Z", 0),
-         new PropertyReference1Impl(StructureScannerFeature.class, "announceDetections", "getAnnounceDetections()Z", 0),
-         new PropertyReference1Impl(StructureScannerFeature.class, "shareStructures", "getShareStructures()Z", 0),
-         new MutablePropertyReference1Impl(StructureScannerFeature.class, "selectedStructures", "getSelectedStructures()[I", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      Object featureBase = INSTANCE;
+Object featureBase = INSTANCE;
       int[] idxs = CollectionsKt.toIntArray(CollectionsKt.toList(CollectionsKt.getIndices(StructureScannerFeature.CrystalStructureType.getEntries())));
       Iterable entries = StructureScannerFeature.CrystalStructureType.getEntries();
       String str = "Choose which structures to detect and display";
@@ -1192,7 +1190,7 @@ public final class StructureScannerFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onUnload(ChunkEvent.Unload unload) {
+   public final void onUnload(ChunkEvent.Unload unload) {
       if (this.shouldStructureScanner() && this.isStructureScanner() && this.canChunkPos(unload.getChunk().getPos())) {
          pendingQueue.add(unload.getChunk());
       }
@@ -1345,12 +1343,12 @@ public final class StructureScannerFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onGetStructuresEvent(GetStructuresEvent getStructuresEvent) {
+   public final void onGetStructuresEvent(GetStructuresEvent getStructuresEvent) {
       NebulaRuntime.processCompletionCallbackSecondary(((Runnable) () -> StructureScannerFeature.handleGetStructuresEvent(getStructuresEvent)));
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (!this.shouldStructureScanner()) {
          if (active || !ACTIVE_ITEMS.isEmpty() || !pendingQueue.isEmpty()) {
             this.resetStructureScanner();

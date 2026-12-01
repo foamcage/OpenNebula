@@ -69,11 +69,11 @@ public class MixinMain {
       ClientBootstrap.processMinecraft(mc, ((Runnable) () -> MixinMain.processOperation(operation, mc)));
    }
 
-   public static void processOperation(Operation operation, Minecraft mc) {
+   private static void processOperation(Operation operation, Minecraft mc) {
       operation.call(mc);
    }
 
-   public static void processOperationPrimary(Operation operation, Minecraft mc) {
+   private static void processOperationPrimary(Operation operation, Minecraft mc) {
       operation.call(mc);
    }
 }

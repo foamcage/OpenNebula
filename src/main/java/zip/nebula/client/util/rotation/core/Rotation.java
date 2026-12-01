@@ -1044,8 +1044,6 @@ public final class Rotation {
       public Companion() {
       }
 
-      static {
-      }
 
       public final float resolveFactorAlt(float floatVal) {
          return Mth.wrapDegrees(floatVal);

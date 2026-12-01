@@ -1,6 +1,5 @@
 package zip.nebula.client.feature.slayer;
 
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
@@ -88,7 +87,7 @@ public final class InfernoGummyBearTask extends SubTaskBase {
     public static InfernoGummyBearTask.Direction secondaryEntry = InfernoGummyBearTask.Direction.SUPPLY;
 
     @Subscribe
-    private void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         String str = StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString();
         if (Objects.equals(str, "You ate a Re-heated Gummy Polar Bear!")) {
             Instant instant2 = System.INSTANCE.now();
@@ -117,15 +116,9 @@ public final class InfernoGummyBearTask extends SubTaskBase {
         }
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf8c630} ({@code Java_zip_nebula_client_IIIllllIIIIIlIIIllIIIlIIllIlIlllIIIIllIlIIlIIIllIIIIlIlIIIllllII__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IIIllllIIIIIlIIIllIIIlIIllIlIlllIIIIllIlIIlIIIllIIIIlIlIIIllllII}
-     * @jniSymbol {@code IllIlIlIllllIIllllllIIllIIIIIlIIIlIlIIlIlllllllllllIIlIIIlIlIlII}
-    */
     @Override
-    public native void startTask(Object obj, Object obj2);
+    public void startTask(Object obj, Object obj2) {
+    }
 
     @Override
     public List getActiveListeners() {
@@ -167,7 +160,7 @@ public final class InfernoGummyBearTask extends SubTaskBase {
     }
 
     @Subscribe
-    private void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
+    public final void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
         if (this.isRunning() && secondaryEntry == InfernoGummyBearTask.Direction.OPEN_EFFECTS && ACTIVE_EFFECTS_PATTERN.matches(inventoryOpened.getInventory().getText())) {
             this.updateGummyBearAlt(InfernoGummyBearTask.Direction.READ_EFFECTS);
             FALLBACK_TIMEOUT_DURATION.reset();
@@ -298,7 +291,7 @@ public final class InfernoGummyBearTask extends SubTaskBase {
     }
 
     @Subscribe(priority = 100)
-    private void onFailsafeAlertEvent(FailsafeAlertEvent failsafeAlertEvent) {
+    public final void onFailsafeAlertEvent(FailsafeAlertEvent failsafeAlertEvent) {
         if (!failsafeAlertEvent.isCancelled() && failsafeAlertEvent.getSeverity() != FailsafeAlertEvent.Severity.Griefing) {
             this.stopIfRunning();
         }
@@ -336,7 +329,7 @@ public final class InfernoGummyBearTask extends SubTaskBase {
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         if (this.isRunning()) {
             switch(secondaryEntry) {
                 case OPEN_EFFECTS:
@@ -378,38 +371,18 @@ public final class InfernoGummyBearTask extends SubTaskBase {
     }
 
     @Subscribe
-    private void onPauseChanged(MacroLifecycleEvent.PauseChanged pauseChanged) {
+    public final void onPauseChanged(MacroLifecycleEvent.PauseChanged pauseChanged) {
         if (pauseChanged.getPreviousReason() == MacroInterruptType.GUMMY_BEAR) {
             this.stopIfRunning();
         }
     }
 
-    static {
-        ObliqaBootstrapGuard.ensureBootstrapped();
-        $obliqa();
-    }
-
-    private boolean shouldTaskReady() {
+private boolean shouldTaskReady() {
         return MinecraftAccessor.getInstance().gui.screen() != null && !(MinecraftAccessor.getInstance().gui.screen() instanceof ChatScreen);
     }
 
-    /**
-     * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * RVA: {@code 0xf8c630}
-     * JNI Export: {@code Java_zip_nebula_client_IIIllllIIIIIlIIIllIIIlIIllIlIlllIIIIllIlIIlIIIllIIIIlIlIIIllllII__00024obliqa}
-     * Original Class: {@code zip/nebula/client/IIIllllIIIIIlIIIllIIIlIIllIlIlllIIIIllIlIIlIIIllIIIIlIlIIIllllII}
-     */
-    private static native void $obliqa();
-
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf8c630} ({@code Java_zip_nebula_client_IIIllllIIIIIlIIIllIIIlIIllIlIlllIIIIllIlIIlIIIllIIIIlIlIIIllllII__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IIIllllIIIIIlIIIllIIIlIIllIlIlllIIIIllIlIIlIIIllIIIIlIlIIIllllII}
-     * @jniSymbol {@code IIlIIIIIllIllIlllllIlIIllllIIIIIllllIlllIIllllIIlIlIIIlIIlIIllll}
-    */
-    public native void executeGummyBearStep(Unit unit, InfernoGummyBearTask.StateSnapshot stateSnapshot);
+public void executeGummyBearStep(Unit unit, InfernoGummyBearTask.StateSnapshot stateSnapshot) {
+}
 
     public static final boolean canHandleInfernoGummy(InfernoGummyBearTask infernoGummyBearTask, ItemStack stack) {
         return infernoGummyBearTask.shouldItemStack(stack);
@@ -433,17 +406,11 @@ public final class InfernoGummyBearTask extends SubTaskBase {
         InventoryTaskManager.invokeWithDefaults(InventoryTaskManager.INSTANCE, new InventoryTaskManager.Contract.ActionEntry(((kotlin.jvm.functions.Function1) (_a0) -> InfernoGummyBearTask.canHandleInfernoGummy((InfernoGummyBearTask) (this), ((ItemStack) _a0)))), secondaryCount, 0, false, ((kotlin.jvm.functions.Function1) boolVal -> InfernoGummyBearTask.resolveEnabledSecondary(((java.lang.Boolean) boolVal).booleanValue())), 12, null);
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf8c630} ({@code Java_zip_nebula_client_IIIllllIIIIIlIIIllIIIlIIllIlIlllIIIIllIlIIlIIIllIIIIlIlIIIllllII__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IIIllllIIIIIlIIIllIIIlIIllIlIlllIIIIllIlIIlIIIllIIIIlIlIIIllllII}
-     * @jniSymbol {@code IIlIlIIlllIIllIIIllIllIlIIIIIlllIllIlIIIIlllllIIlIIlIIlIIllllIlI}
-    */
-    private final native void refreshGummyBearState();
+    private final void refreshGummyBearState() {
+    }
 
     @Subscribe
-    private void onTabListUpdateEvent(TabListUpdateEvent tabListUpdateEvent) {
+    public final void onTabListUpdateEvent(TabListUpdateEvent tabListUpdateEvent) {
         Integer intVal = null;
         Integer intVal2 = null;
         if (tabListUpdateEvent.isSecondaryEnabled()) {
@@ -501,7 +468,7 @@ public final class InfernoGummyBearTask extends SubTaskBase {
     }
 
     @Subscribe
-    private void onStopped(MacroLifecycleEvent.Stopped stopped) {
+    public final void onStopped(MacroLifecycleEvent.Stopped stopped) {
         itemStack = null;
     }
 
@@ -509,14 +476,8 @@ public final class InfernoGummyBearTask extends SubTaskBase {
         this.updateEntry("Couldn't put the " + NebulaRuntime.parseTextSecondary(itemStack.getHoverName().getString()) + " back in hotbar slot " + (secondaryCount + 1));
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf8c630} ({@code Java_zip_nebula_client_IIIllllIIIIIlIIIllIIIlIIllIlIlllIIIIllIlIIlIIIllIIIIlIlIIIllllII__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IIIllllIIIIIlIIIllIIIlIIllIlIlllIIIIllIlIIlIIIllIIIIlIlIIIllllII}
-     * @jniSymbol {@code IIIIlIIIlIIlIIlIIlIIllIllllIIlIIIllIIlIllIIlIIlIlIlIlIllllIIIIIl}
-    */
-    private final native void consumeGummyBear();
+    private final void consumeGummyBear() {
+    }
 
     private void updateSecondaryCount() {
         if (this.shouldItemStack(MinecraftAccessor.getPlayer().getInventory().getItem(secondaryCount))) {

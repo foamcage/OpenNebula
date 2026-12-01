@@ -24,7 +24,7 @@ public abstract class MixinCallbacks {
       }
    }
 
-   public static void processTimestamp(long longVal) {
+   private static void processTimestamp(long longVal) {
       Callbacks.glfwFreeCallbacks(longVal);
    }
 }

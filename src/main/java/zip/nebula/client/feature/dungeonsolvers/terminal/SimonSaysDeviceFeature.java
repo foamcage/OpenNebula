@@ -78,7 +78,22 @@ import zip.nebula.client.util.world.WorldUtils;
 import net.minecraft.world.InteractionResult;
 public final class SimonSaysDeviceFeature implements FeatureBase {
    public static final SimonSaysDeviceFeature INSTANCE = new SimonSaysDeviceFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(SimonSaysDeviceFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(SimonSaysDeviceFeature.class, "auto", "getAuto()Z", 0),
+         new PropertyReference1Impl(SimonSaysDeviceFeature.class, "mode", "getMode()I", 0),
+         new PropertyReference1Impl(SimonSaysDeviceFeature.class, "rotationSpeed", "getRotationSpeed()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(SimonSaysDeviceFeature.class, "autoStart", "getAutoStart()Z", 0),
+         new PropertyReference1Impl(SimonSaysDeviceFeature.class, "startClicks", "getStartClicks()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(SimonSaysDeviceFeature.class, "startDelay", "getStartDelay()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(SimonSaysDeviceFeature.class, "clickDelay", "getClickDelay()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(SimonSaysDeviceFeature.class, "reach", "getReach()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(SimonSaysDeviceFeature.class, "firstColor", "getFirstColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(SimonSaysDeviceFeature.class, "secondColor", "getSecondColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(SimonSaysDeviceFeature.class, "otherColor", "getOtherColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(SimonSaysDeviceFeature.class, "numbers", "getNumbers()Z", 0),
+         new PropertyReference1Impl(SimonSaysDeviceFeature.class, "throughWalls", "getThroughWalls()Z", 0)
+      };
    public static final SettingCategory simonSaysDeviceCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonSolversModule.INSTANCE.getConfigManager(), "Simon Says Device", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Enable Simon Says Solver", null, null, ((kotlin.jvm.functions.Function1) boolVal -> SimonSaysDeviceFeature.handleSaysDevice(((java.lang.Boolean) boolVal).booleanValue())), 12, null
@@ -187,7 +202,7 @@ public final class SimonSaysDeviceFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (!this.shouldSaysDeviceFast()) {
          this.updateSaysDevice();
       } else if (MinecraftAccessor.getLevel().getChunkSource().hasChunk(ANCHOR_POS.getX() >> 4, ANCHOR_POS.getZ() >> 4)) {
@@ -281,7 +296,7 @@ public final class SimonSaysDeviceFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (this.shouldSaysDeviceFast() && !secondaryActive) {
          List list = currentActive ? simonSaysButtonTracker.getItems() : SimonSaysDeviceFeature.SimonSaysSequenceUtil.collectItems(ACTIVE_ITEMS, active);
          int idx = currentActive ? simonSaysButtonTracker.getCounter() : 0;
@@ -373,7 +388,7 @@ public final class SimonSaysDeviceFeature implements FeatureBase {
    @Subscribe(
       priority = Integer.MIN_VALUE
    )
-   private void onSend(PacketEvent.Send send) {
+   public final void onSend(PacketEvent.Send send) {
       if (!send.isCancelled() && MinecraftAccessor.getInstance().isSameThread() && this.shouldSaysDeviceFast() && !secondaryActive) {
          Packet packet = send.getPacket();
          BlockPos pos;
@@ -408,7 +423,7 @@ public final class SimonSaysDeviceFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onPre(HandleKeybindsEvent.Pre pre) {
+   public final void onPre(HandleKeybindsEvent.Pre pre) {
       if (this.shouldSaysDeviceFast() && this.getAuto() && DungeonDeviceDetector.INSTANCE.shouldDeviceDetector() && !secondaryActive && DungeonDeviceDetector.INSTANCE.shouldDeviceDetectorNow()) {
          if (counter > 0 || !primaryActive && this.getAutoStart()) {
             if (!this.hasBlockPos(ANCHOR_POS)) {
@@ -582,29 +597,12 @@ public final class SimonSaysDeviceFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.updateSaysDevice();
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(SimonSaysDeviceFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(SimonSaysDeviceFeature.class, "auto", "getAuto()Z", 0),
-         new PropertyReference1Impl(SimonSaysDeviceFeature.class, "mode", "getMode()I", 0),
-         new PropertyReference1Impl(SimonSaysDeviceFeature.class, "rotationSpeed", "getRotationSpeed()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(SimonSaysDeviceFeature.class, "autoStart", "getAutoStart()Z", 0),
-         new PropertyReference1Impl(SimonSaysDeviceFeature.class, "startClicks", "getStartClicks()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(SimonSaysDeviceFeature.class, "startDelay", "getStartDelay()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(SimonSaysDeviceFeature.class, "clickDelay", "getClickDelay()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(SimonSaysDeviceFeature.class, "reach", "getReach()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(SimonSaysDeviceFeature.class, "firstColor", "getFirstColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(SimonSaysDeviceFeature.class, "secondColor", "getSecondColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(SimonSaysDeviceFeature.class, "otherColor", "getOtherColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(SimonSaysDeviceFeature.class, "numbers", "getNumbers()Z", 0),
-         new PropertyReference1Impl(SimonSaysDeviceFeature.class, "throughWalls", "getThroughWalls()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"Legit", "Silent"};
       modeDelegate = FeatureBase.selectorSettingWithDefaults(
          featureBase, 0, "Auto Mode", null, strs, ((kotlin.jvm.functions.Function0) SimonSaysDeviceFeature::shouldSaysDeviceSafe), ((kotlin.jvm.functions.Function1) number -> SimonSaysDeviceFeature.handleSaysDeviceAlt(((java.lang.Number) number).intValue())), 4, null
@@ -716,7 +714,7 @@ public final class SimonSaysDeviceFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onPost(PacketProcessEvent.Post post) {
+   public final void onPost(PacketProcessEvent.Post post) {
       if (this.shouldSaysDeviceFast()) {
          Packet packet = post.getPacket();
          switch ((Object) (packet)) {

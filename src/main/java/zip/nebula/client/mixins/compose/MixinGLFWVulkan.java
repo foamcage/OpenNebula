@@ -26,7 +26,7 @@ public abstract class MixinGLFWVulkan {
       }
    }
 
-   public static Integer resolveIndex(VkInstance vkInstance, long longVal, VkAllocationCallbacks vkAllocationCallbacks, LongBuffer longBuffer) {
+   private static Integer resolveIndex(VkInstance vkInstance, long longVal, VkAllocationCallbacks vkAllocationCallbacks, LongBuffer longBuffer) {
       return GLFWVulkan.glfwCreateWindowSurface(vkInstance, longVal, vkAllocationCallbacks, longBuffer);
    }
 }

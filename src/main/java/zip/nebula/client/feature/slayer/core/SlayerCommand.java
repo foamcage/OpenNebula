@@ -96,8 +96,6 @@ public final class SlayerCommand {
       return Unit.INSTANCE;
    }
 
-   static {
-   }
 
    public static final CharSequence resolveTextAlt(SlayerBossType slayerBossType) {
       return slayerBossType.name();

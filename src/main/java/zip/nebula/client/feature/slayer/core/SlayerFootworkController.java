@@ -27,7 +27,7 @@ public final class SlayerFootworkController {
    @Subscribe(
       priority = -40
    )
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       WalkPathExecutor.Controls stateValue2 = this.stateValue;
       if (stateValue2 != null != this.primaryEnabled) {
          NebulaChatLogger.logText(this.text, stateValue2 != null ? "Footwork took the keys" : "Footwork released the keys");
@@ -43,7 +43,7 @@ public final class SlayerFootworkController {
    @Subscribe(
       priority = 4096
    )
-   private void onStartAlt(ClientTickEvent.Start start) {
+   public final void onStartAlt(ClientTickEvent.Start start) {
       this.stateValue = null;
       if (this.enabled) {
          MovementController.OverrideClientInput.INSTANCE.clearAllOverrides();
@@ -58,7 +58,7 @@ public final class SlayerFootworkController {
    @Subscribe(
       priority = -40
    )
-   private void onPost(HandleKeybindsEvent.Post post) {
+   public final void onPost(HandleKeybindsEvent.Post post) {
       if (this.enabled) {
          if (this.stateValue != null) {
             this.stateValue.processTarget();

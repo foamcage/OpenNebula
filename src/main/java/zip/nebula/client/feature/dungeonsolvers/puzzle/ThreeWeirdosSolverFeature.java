@@ -86,7 +86,7 @@ public final class ThreeWeirdosSolverFeature implements FeatureBase {
 
     public static final ThreeWeirdosSolverFeature INSTANCE = new ThreeWeirdosSolverFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(ThreeWeirdosSolverFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(ThreeWeirdosSolverFeature.class, "auto", "getAuto()Z", 0) };
 
     public static final SettingCategory threeWeirdosSolverCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonSolversModule.INSTANCE.getConfigManager(), "Three Weirdos Solver", null, 2, null);
 
@@ -133,7 +133,7 @@ public final class ThreeWeirdosSolverFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onRender3DEvent(Render3DEvent render3DEvent) {
+    public final void onRender3DEvent(Render3DEvent render3DEvent) {
         if (this.getEnabled() && DungeonBossPhaseTracker.INSTANCE.isActive() && !active && this.resolveAimState() != null) {
             if (targetPos != null) {
                 BlockPos pos = targetPos;
@@ -213,7 +213,7 @@ public final class ThreeWeirdosSolverFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         this.resetWeirdosSolver();
     }
 
@@ -233,7 +233,7 @@ public final class ThreeWeirdosSolverFeature implements FeatureBase {
 
 
     @Subscribe
-    private void onPre(HandleKeybindsEvent.Pre pre) {
+    public final void onPre(HandleKeybindsEvent.Pre pre) {
         if (this.getEnabled() && DungeonBossPhaseTracker.INSTANCE.isActive() && !active) {
             if (Objects.equals(DungeonScannerFeature.CannotRenameState.INSTANCE.getEntries().get(DungeonPuzzleType.THREE_WEIRDOS), true)) {
                 active = true;
@@ -259,16 +259,14 @@ public final class ThreeWeirdosSolverFeature implements FeatureBase {
     }
 
     static {
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(ThreeWeirdosSolverFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(ThreeWeirdosSolverFeature.class, "auto", "getAuto()Z", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-        Regex[] regexs = new Regex[] { new Regex("The reward is not in my chest!"), new Regex("At least one of them is lying, and the reward is not in \\w+'s chest[.!]?"), new Regex("My chest doesn't have the reward\\. We are all telling the truth[.!]?"), new Regex("My chest has the reward and I'm telling the truth!"), new Regex("The reward isn't in any of our chests[.!]?"), new Regex("Both of them are telling the truth\\. Also, \\w+ has the reward in their chest[.!]?") };
+Regex[] regexs = new Regex[] { new Regex("The reward is not in my chest!"), new Regex("At least one of them is lying, and the reward is not in \\w+'s chest[.!]?"), new Regex("My chest doesn't have the reward\\. We are all telling the truth[.!]?"), new Regex("My chest has the reward and I'm telling the truth!"), new Regex("The reward isn't in any of our chests[.!]?"), new Regex("Both of them are telling the truth\\. Also, \\w+ has the reward in their chest[.!]?") };
         ITEMS = CollectionsKt.listOf(regexs);
         Direction[] directions = new Direction[] { Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST };
         directionArray = directions;
     }
 
     @Subscribe
-    private void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         if (this.getEnabled() && DungeonBossPhaseTracker.INSTANCE.isActive()) {
             String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
             if (MOB_NAMETAG_REGEX.matches(str)) {

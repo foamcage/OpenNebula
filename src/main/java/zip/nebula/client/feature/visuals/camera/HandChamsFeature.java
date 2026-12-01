@@ -36,7 +36,15 @@ import zip.nebula.client.module.general.VisualsModule;
 
 public final class HandChamsFeature implements FeatureBase {
    public static final HandChamsFeature INSTANCE = new HandChamsFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(HandChamsFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(HandChamsFeature.class, "preset", "getPreset()I", 0),
+         new PropertyReference1Impl(HandChamsFeature.class, "patternSpace", "getPatternSpace()I", 0),
+         new PropertyReference1Impl(HandChamsFeature.class, "fillOpacity", "getFillOpacity()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(HandChamsFeature.class, "outlineOpacity", "getOutlineOpacity()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(HandChamsFeature.class, "modelDetail", "getModelDetail()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(HandChamsFeature.class, "speed", "getSpeed()Ljava/lang/Number;", 0)
+      };
    public static final SettingCategory handChamsCategory = ConfigManager.getOrCreateCategoryWithDefaults(VisualsModule.INSTANCE.getConfigManager(), "Hand Chams", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Enable Hand Chams", "Paints your first-person hand and held items with an animated space shader", null, null, 24, null
@@ -196,17 +204,7 @@ public final class HandChamsFeature implements FeatureBase {
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(HandChamsFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(HandChamsFeature.class, "preset", "getPreset()I", 0),
-         new PropertyReference1Impl(HandChamsFeature.class, "patternSpace", "getPatternSpace()I", 0),
-         new PropertyReference1Impl(HandChamsFeature.class, "fillOpacity", "getFillOpacity()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(HandChamsFeature.class, "outlineOpacity", "getOutlineOpacity()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(HandChamsFeature.class, "modelDetail", "getModelDetail()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(HandChamsFeature.class, "speed", "getSpeed()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"Nebula", "Deep Space", "Prism"};
       presetDelegate = FeatureBase.selectorSettingWithDefaults(featureBase, 0, "Preset", null, strs, ((kotlin.jvm.functions.Function0) HandChamsFeature::isInactive), null, 36, null);
       featureBase = INSTANCE;

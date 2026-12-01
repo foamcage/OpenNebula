@@ -3,7 +3,6 @@ package zip.nebula.client.feature.rift;
 import androidx.compose.runtime.Composer;
 import androidx.compose.runtime.internal.ComposableLambdaKt;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -141,7 +140,7 @@ public final class BacteMacroFeature extends SkyblockMacroBase implements Featur
 
     public static final BacteMacroFeature INSTANCE = new BacteMacroFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(BacteMacroFeature.class, "respawnWait", "getRespawnWait()I", 0), new PropertyReference1Impl(BacteMacroFeature.class, "minRiftTime", "getMinRiftTime()Ljava/lang/Number;", 0), new PropertyReference1Impl(BacteMacroFeature.class, "useLeech", "getUseLeech()Z", 0), new PropertyReference1Impl(BacteMacroFeature.class, "rotationSpeed", "getRotationSpeed()Ljava/lang/Number;", 0), new PropertyReference1Impl(BacteMacroFeature.class, "showHud", "getShowHud()Z", 0), new PropertyReference1Impl(BacteMacroFeature.class, "captureToDebugLog", "getCaptureToDebugLog()Z", 0), new PropertyReference1Impl(BacteMacroFeature.class, "resetLearned", "getResetLearned()Lkotlin/jvm/functions/Function0;", 0) };
 
     public static final SettingCategory mainCategory = ConfigManager.getOrCreateCategoryWithDefaults(INSTANCE.getParentModule().getConfigManager(), INSTANCE.getMacroName(), null, 2, null);
 
@@ -727,15 +726,9 @@ public final class BacteMacroFeature extends SkyblockMacroBase implements Featur
     }
 
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfde360} ({@code Java_zip_nebula_client_lllllllIlIIIllIlIIIlIIlIIIlIlIIllIIlIIllIlIIlllIllIlllIIIlIlllll__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lllllllIlIIIllIlIIIlIIlIIIlIlIIllIIlIIllIlIIlllIllIlllIIIlIlllll}
-     * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
     @Override
-    public native void onDisable();
+    public void onDisable() {
+    }
 
 
 
@@ -843,7 +836,7 @@ public final class BacteMacroFeature extends SkyblockMacroBase implements Featur
     }
 
     @Subscribe
-    void onFailsafeTriggerEvent(FailsafeTriggerEvent failsafeTriggerEvent) {
+    public final void onFailsafeTriggerEvent(FailsafeTriggerEvent failsafeTriggerEvent) {
         if (failsafeTriggerEvent.getDetector() == VelocityFailsafeFeature.INSTANCE && BacteArenaOverlayFeature.INSTANCE.isShowOverlay()) {
             Object triggerContext = failsafeTriggerEvent.getTriggerContext();
             if (triggerContext instanceof Map) {
@@ -933,15 +926,10 @@ public final class BacteMacroFeature extends SkyblockMacroBase implements Featur
         return toggleBacteMacroSetting;
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfde360} ({@code Java_zip_nebula_client_lllllllIlIIIllIlIIIlIIlIIIlIlIIllIIlIIllIlIIlllIllIlllIIIlIlllll__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lllllllIlIIIllIlIIIlIIlIIIlIlIIllIIlIIllIlIIlllIllIlllIIIlIlllll}
-     * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
     @Override
-    public native boolean onEnable();
+    public boolean onEnable() {
+       return false;
+    }
 
     void handleBacteMacroSafe(long longVal) {
         this.updateBacteMacro();
@@ -970,7 +958,7 @@ public final class BacteMacroFeature extends SkyblockMacroBase implements Featur
     }
 
     @Subscribe
-    void onPre(HandleKeybindsEvent.Pre pre) {
+    public final void onPre(HandleKeybindsEvent.Pre pre) {
         long lastTimestamp2 = BacteArenaOverlayFeature.INSTANCE.getLastTimestamp();
         if (!this.isBacteMacroNow()) {
             if (BacteFightTracker.INSTANCE.getBossPhase() == BacteFightTracker.BossPhase.BACTE && BacteFightTracker.INSTANCE.getFightState() == BacteFightTracker.FightState.FIGHTING) {
@@ -1006,22 +994,16 @@ public final class BacteMacroFeature extends SkyblockMacroBase implements Featur
         return false;
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfde360} ({@code Java_zip_nebula_client_lllllllIlIIIllIlIIIlIIlIIIlIlIIllIIlIIllIlIIlllIllIlllIIIlIlllll__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lllllllIlIIIllIlIIIlIIlIIIlIlIIllIIlIIllIlIIlllIllIlllIIIlIlllll}
-     * @jniSymbol {@code lIIIlIIIIIIIIllIIlIlllIlIlIlIlIlIIIllIlIlIllIIlIIIllIIIllIllIlII}
-    */
     @Override
-    public native void onSchedulerBreakStart();
+    public void onSchedulerBreakStart() {
+    }
 
     void updateBacteMacroActive() {
         HotbarSlotStack.invokeWithDefaults(HotbarSlotStack.INSTANCE, counter, "bacte-macro", null, 4, null);
     }
 
     @Subscribe(priority = 100)
-    void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         BacteMacroTasks.onStart(this, start);
     }
 
@@ -1146,7 +1128,7 @@ public final class BacteMacroFeature extends SkyblockMacroBase implements Featur
     }
 
     @Subscribe
-    void onRender3DEvent(Render3DEvent render3DEvent) {
+    public final void onRender3DEvent(Render3DEvent render3DEvent) {
         BacteSlimecopterEvader.INSTANCE.setRenderDEvent(render3DEvent);
         Vec3 vec = targetPosition;
         if (this.shouldBacteMacroFallback() && vec != null) {
@@ -1190,16 +1172,12 @@ public final class BacteMacroFeature extends SkyblockMacroBase implements Featur
     }
 
     static {
-        ObliqaBootstrapGuard.ensureBootstrapped();
-        $obliqa();
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(BacteMacroFeature.class, "respawnWait", "getRespawnWait()I", 0), new PropertyReference1Impl(BacteMacroFeature.class, "minRiftTime", "getMinRiftTime()Ljava/lang/Number;", 0), new PropertyReference1Impl(BacteMacroFeature.class, "useLeech", "getUseLeech()Z", 0), new PropertyReference1Impl(BacteMacroFeature.class, "rotationSpeed", "getRotationSpeed()Ljava/lang/Number;", 0), new PropertyReference1Impl(BacteMacroFeature.class, "showHud", "getShowHud()Z", 0), new PropertyReference1Impl(BacteMacroFeature.class, "captureToDebugLog", "getCaptureToDebugLog()Z", 0), new PropertyReference1Impl(BacteMacroFeature.class, "resetLearned", "getResetLearned()Lkotlin/jvm/functions/Function0;", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-        FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
         String[] strs = new String[] { "Wait in the arena", "Swap lobby" };
         respawnWaitDelegate = FeatureBase.selectorSettingWithDefaults(featureBase, 0, "Respawn Wait", "What to do while B respawns after a kill (about 3 minutes): wait in the arena, or swap to another lobby, where B may be ready sooner.", strs, null, null, 48, null);
         Pair[] pairs = new Pair[] { TuplesKt.to(1, 0), TuplesKt.to(1, 1), TuplesKt.to(0, 1), TuplesKt.to(-1, 1), TuplesKt.to(-1, 0), TuplesKt.to(-1, -1), TuplesKt.to(0, -1), TuplesKt.to(1, -1) };
         ITEMS = CollectionsKt.listOf(pairs);
-        Collection eventSubscribers2 = INSTANCE.getEventSubscribers();
+        Collection eventSubscribers2 = INSTANCE.getBaseEventSubscribers();
         Object[] objs = new Object[] { BacteTickClock.INSTANCE, BacteFootworkDriver.INSTANCE, BacteMacroFeature.ColosseumEntryGuard.INSTANCE };
         ACTIVE_ITEMS = CollectionsKt.plus(eventSubscribers2, CollectionsKt.listOf(objs));
     }
@@ -1238,16 +1216,7 @@ public final class BacteMacroFeature extends SkyblockMacroBase implements Featur
         }
     }
 
-    /**
-     * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * RVA: {@code 0xfde360}
-     * JNI Export: {@code Java_zip_nebula_client_lllllllIlIIIllIlIIIlIIlIIIlIlIIllIIlIIllIlIIlllIllIlllIIIlIlllll__00024obliqa}
-     * Original Class: {@code zip/nebula/client/lllllllIlIIIllIlIIIlIIlIIIlIlIIllIIlIIllIlIIlllIllIlllIIIlIlllll}
-     */
-    private static native void $obliqa();
-
-    boolean isBacteMacroNow() {
+boolean isBacteMacroNow() {
         if (activeTargetPosition == null) {
             return false;
         } else {
@@ -1287,7 +1256,7 @@ public final class BacteMacroFeature extends SkyblockMacroBase implements Featur
     }
 
     @Subscribe
-    void onPreAlt(PacketProcessEvent.Pre pre) {
+    public final void onPreAlt(PacketProcessEvent.Pre pre) {
         Packet packet = pre.getPacket();
         if (packet instanceof ClientboundSetEntityMotionPacket) {
             ClientboundSetEntityMotionPacket clientboundSetEntityMotionPacket = (packet instanceof ClientboundSetEntityMotionPacket ? (ClientboundSetEntityMotionPacket) packet : null);
@@ -1330,7 +1299,7 @@ public final class BacteMacroFeature extends SkyblockMacroBase implements Featur
     }
 
     @Subscribe
-    void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         BacteMacroTasks.onReceive(this, receive);
     }
 
@@ -1640,7 +1609,7 @@ public final class BacteMacroFeature extends SkyblockMacroBase implements Featur
         public static final BacteMacroFeature.ColosseumEntryGuard INSTANCE = new BacteMacroFeature.ColosseumEntryGuard();
 
         @Subscribe
-        private void onReceive(ChatEvent.Receive receive) {
+        public final void onReceive(ChatEvent.Receive receive) {
             if (MacroLifecycleManager.INSTANCE.getActiveMacro() == BacteMacroFeature.INSTANCE && BacteMacroFeature.INSTANCE.isTravelling()) {
                 String str = StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString();
                 if (str.startsWith("You do not have enough time")) {

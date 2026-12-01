@@ -1,7 +1,6 @@
 package zip.nebula.client.feature.carnival;
 
 import androidx.compose.runtime.internal.StabilityInferred;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -37,22 +36,15 @@ public final class FruitDiggingSolver {
       return new FruitDiggingSolver.SolverSession(list, idx, doubleVal, flag, callback).solveBestDig(intVal);
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfc0cb0} ({@code Java_zip_nebula_client_lIllIlIIlIlIIlllllIlIIIIlIllIIllIIIIlIIIlIIIIlIIIlIIllllIIIIIlll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIllIlIIlIlIIlllllIlIIIIlIllIIllIIIIlIIIlIIIIlIIIlIIllllIIIIIlll}
-    * @jniSymbol {@code lIlIIllllllIlIIlIIIlIIlIlllIIllIIlIllllllllllIllIIIIIIIlIlIIIlII}
-    */
-   private final native int[] computeFruitOrderRanks(int idx, int index);
+   private final int[] computeFruitOrderRanks(int idx, int index) {
+      return new int[0];
+   }
 
    public static final int[] accessComputeFruitOrderRanks(FruitDiggingSolver fruitDiggingSolver, int idx, int index) {
       return fruitDiggingSolver.computeFruitOrderRanks(idx, index);
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
       int idx = 0;
 
       int[][] idxsArr;
@@ -78,16 +70,7 @@ public final class FruitDiggingSolver {
       NEIGHBORS_7X7 = idxsArr;
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfc0cb0}
-    * JNI Export: {@code Java_zip_nebula_client_lIllIlIIlIlIIlllllIlIIIIlIllIIllIIIIlIIIlIIIIlIIIlIIllllIIIIIlll__00024obliqa}
-    * Original Class: {@code zip/nebula/client/lIllIlIIlIlIIlllllIlIIIIlIllIIllIIIIlIIIlIIIIlIIIlIIllllIIIIIlll}
-    */
-   private static native void $obliqa();
-
-   public static final class SafeCellConstraint extends FruitDiggingSolver.BoardConstraint {
+public static final class SafeCellConstraint extends FruitDiggingSolver.BoardConstraint {
       public SafeCellConstraint(String str, int idx) {
          int[] idxs = new int[]{idx};
          super(str, idxs, null);
@@ -368,29 +351,11 @@ public final class FruitDiggingSolver {
                         }
       }
 
-      /**
-       * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-       * DLL: {@code candidate.native.dll}
-       * Bootstrap RVA: {@code 0xfc1130} ({@code Java_zip_nebula_client_lIllIlIIlIlIIlllllIlIIIIlIllIIllIIIIlIIIlIIIIlIIIlIIllllIIIIIlll_00024IlIIllllIlIllllIlllIllllIIIllIIlIllIllllIlIIIlIlllIlIIIIIlIIlIlI__00024obliqa})
-       * Original Class: {@code zip/nebula/client/lIllIlIIlIlIIlllllIlIIIIlIllIIllIIIIlIIIlIIIIlIIIlIIllllIIIIIlll$IlIIllllIlIllllIlllIllllIIIllIIlIllIllllIlIIIlIlllIlIIIIIlIIlIlI}
-       * @jniSymbol {@code IllIlIIIIlIllllIlIIIlIIllIIIlIllIlIllIIIIIIIllllIlIIIlIlIlIIlllI}
-    */
-      public final native Map sampleCellProbabilities();
-
-      static {
-         ObliqaBootstrapGuard.ensureBootstrapped();
-         $obliqa();
+      public final Map sampleCellProbabilities() {
+         return java.util.Collections.emptyMap();
       }
 
-      /**
-       * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-       * DLL: {@code candidate.native.dll}
-       * RVA: {@code 0xfc1130}
-       * JNI Export: {@code Java_zip_nebula_client_lIllIlIIlIlIIlllllIlIIIIlIllIIllIIIIlIIIlIIIIlIIIlIIllllIIIIIlll_00024IlIIllllIlIllllIlllIllllIIIllIIlIllIllllIlIIIlIlllIlIIIIIlIIlIlI__00024obliqa}
-       * Original Class: {@code zip/nebula/client/lIllIlIIlIlIIlllllIlIIIIlIllIIllIIIIlIIIlIIIIlIIIlIIllllIIIIIlll$IlIIllllIlIllllIlllIllllIIIllIIlIllIllllIlIIIlIlllIlIIIIIlIIlIlI}
-       */
-      private static native void $obliqa();
-   }
+}
 
    public static final class NoFruitInAreaConstraint extends FruitDiggingSolver.BoardConstraint {
       public NoFruitInAreaConstraint(String str, int[] idxs) {
@@ -692,59 +657,29 @@ public final class FruitDiggingSolver {
          this.rolloutScoreBuffer = new double[49];
       }
 
-      /**
-       * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-       * DLL: {@code candidate.native.dll}
-       * Bootstrap RVA: {@code 0xfc1650} ({@code Java_zip_nebula_client_lIllIlIIlIlIIlllllIlIIIIlIllIIllIIIIlIIIlIIIIlIIIlIIllllIIIIIlll_00024llIlIIlllIIIIlllIlIIlIIIIIIIllllIllllIIIIIllIllIlIlIlllIllIllIll__00024obliqa})
-       * Original Class: {@code zip/nebula/client/lIllIlIIlIlIIlllllIlIIIIlIllIIllIIIIlIIIlIIIIlIIIlIIllllIIIIIlll$llIlIIlllIIIIlllIlIIlIIIIIIIllllIllllIIIIIllIllIlIlIlllIllIllIll}
-       * @jniSymbol {@code IlIIIIIIlIIIlIIIIIllIIllllIIllllllIlIIIlIIlIlIIlIllIIIlIIIIlIllI}
-    */
-      private final native List buildConstraints();
+      private final List buildConstraints() {
+         return java.util.Collections.emptyList();
+      }
 
-      /**
-       * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-       * DLL: {@code candidate.native.dll}
-       * Bootstrap RVA: {@code 0xfc1650} ({@code Java_zip_nebula_client_lIllIlIIlIlIIlllllIlIIIIlIllIIllIIIIlIIIlIIIIlIIIlIIllllIIIIIlll_00024llIlIIlllIIIIlllIlIIlIIIIIIIllllIllllIIIIIllIllIlIlIlllIllIllIll__00024obliqa})
-       * Original Class: {@code zip/nebula/client/lIllIlIIlIlIIlllllIlIIIIlIllIIllIIIIlIIIlIIIIlIIIlIIllllIIIIIlll$llIlIIlllIIIIlllIlIIlIIIIIIIllllIllllIIIIIllIllIlIlIlllIllIllIll}
-       * @jniSymbol {@code lIllllllIlIIIllllIlIllIIlIIIIIIIlIIlllIIlIIIIIlIIlIlllllIlIIIIII}
-    */
-      private final native List buildRemainingTilePool();
+      private final List buildRemainingTilePool() {
+         return java.util.Collections.emptyList();
+      }
 
-      /**
-       * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-       * DLL: {@code candidate.native.dll}
-       * Bootstrap RVA: {@code 0xfc1650} ({@code Java_zip_nebula_client_lIllIlIIlIlIIlllllIlIIIIlIllIIllIIIIlIIIlIIIIlIIIlIIllllIIIIIlll_00024llIlIIlllIIIIlllIlIIlIIIIIIIllllIllllIIIIIllIllIlIlIlllIllIllIll__00024obliqa})
-       * Original Class: {@code zip/nebula/client/lIllIlIIlIlIIlllllIlIIIIlIllIIllIIIIlIIIlIIIIlIIIlIIllllIIIIIlll$llIlIIlllIIIIlllIlIIlIIIIIIIllllIllllIIIIIllIllIlIlIlllIllIllIll}
-       * @jniSymbol {@code IIIlIlIlIlIlllIIlllIIIlllIlllllllllIlIIllIlllIllIIlIllIlIllIlIIl}
-    */
-      private final native Map computeCellProbabilities();
+      private final Map computeCellProbabilities() {
+         return java.util.Collections.emptyMap();
+      }
 
-      /**
-       * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-       * DLL: {@code candidate.native.dll}
-       * Bootstrap RVA: {@code 0xfc1650} ({@code Java_zip_nebula_client_lIllIlIIlIlIIlllllIlIIIIlIllIIllIIIIlIIIlIIIIlIIIlIIllllIIIIIlll_00024llIlIIlllIIIIlllIlIIlIIIIIIIllllIllllIIIIIllIllIlIlIlllIllIllIll__00024obliqa})
-       * Original Class: {@code zip/nebula/client/lIllIlIIlIlIIlllllIlIIIIlIllIIllIIIIlIIIlIIIIlIIIlIIllllIIIIIlll$llIlIIlllIIIIlllIlIIlIIIIIIIllllIllllIIIIIllIllIlIlIlllIllIllIll}
-       * @jniSymbol {@code lIIIIllllllllIlllIIIIlIllIllIlIIlllIlIlIIlIIlIIIIllIIIlllIlIIIII}
-    */
-      private final native double estimateBaseDigValue();
+      private final double estimateBaseDigValue() {
+         return 0.0D;
+      }
 
-      /**
-       * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-       * DLL: {@code candidate.native.dll}
-       * Bootstrap RVA: {@code 0xfc1650} ({@code Java_zip_nebula_client_lIllIlIIlIlIIlllllIlIIIIlIllIIllIIIIlIIIlIIIIlIIIlIIllllIIIIIlll_00024llIlIIlllIIIIlllIlIIlIIIIIIIllllIllllIIIIIllIllIlIlIlllIllIllIll__00024obliqa})
-       * Original Class: {@code zip/nebula/client/lIllIlIIlIlIIlllllIlIIIIlIllIIllIIIIlIIIlIIIIlIIIlIIllllIIIIIlll$llIlIIlllIIIIlllIlIIlIIIIIIIllllIllllIIIIIllIllIlIlIlllIllIllIll}
-       * @jniSymbol {@code lllIlIIllllIIIlllIllIllIIIIIIIlllIllIIIlIlllllIIlllllIlIIllIIIlI}
-    */
-      private final native double computeBaseFruitValue(CarnivalFruitType carnivalFruitType);
+      private final double computeBaseFruitValue(CarnivalFruitType carnivalFruitType) {
+         return 0.0D;
+      }
 
-      /**
-       * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-       * DLL: {@code candidate.native.dll}
-       * Bootstrap RVA: {@code 0xfc1650} ({@code Java_zip_nebula_client_lIllIlIIlIlIIlllllIlIIIIlIllIIllIIIIlIIIlIIIIlIIIlIIllllIIIIIlll_00024llIlIIlllIIIIlllIlIIlIIIIIIIllllIllllIIIIIllIllIlIlIlllIllIllIll__00024obliqa})
-       * Original Class: {@code zip/nebula/client/lIllIlIIlIlIIlllllIlIIIIlIllIIllIIIIlIIIlIIIIlIIIlIIllllIIIIIlll$llIlIIlllIIIIlllIlIIlIIIIIIIllllIllllIIIIIllIllIlIlIlllIllIllIll}
-       * @jniSymbol {@code IIIlIlIIIIlIIlIlllIlIIlIIIIIIIlIllIlIlIlIIlIIllIlIIlllIlIIllllII}
-    */
-      private final native double computeMultiplierFruitBonus(CarnivalFruitType carnivalFruitType);
+      private final double computeMultiplierFruitBonus(CarnivalFruitType carnivalFruitType) {
+         return 0.0D;
+      }
 
       private double getCellProbability(int idx, CarnivalFruitType carnivalFruitType) {
          if (this.knownTypes[idx] != null) {
@@ -839,23 +774,13 @@ public final class FruitDiggingSolver {
          return TuplesKt.to(value, value2);
       }
 
-      /**
-       * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-       * DLL: {@code candidate.native.dll}
-       * Bootstrap RVA: {@code 0xfc1650} ({@code Java_zip_nebula_client_lIllIlIIlIlIIlllllIlIIIIlIllIIllIIIIlIIIlIIIIlIIIlIIllllIIIIIlll_00024llIlIIlllIIIIlllIlIIlIIIIIIIllllIllllIIIIIllIllIlIlIlllIllIllIll__00024obliqa})
-       * Original Class: {@code zip/nebula/client/lIllIlIIlIlIIlllllIlIIIIlIllIIllIIIIlIIIlIIIIlIIIlIIllllIIIIIlll$llIlIIlllIIIIlllIlIIlIIIIIIIllllIllllIIIIIllIllIlIlIlllIllIllIll}
-       * @jniSymbol {@code lIllllIIllIIlIlIllIIlIlIIllIIllIlIlIllllIlIlIIIIIlllIIllIllIlIIl}
-    */
-      private final native double computeGlobalAverageFruitValue();
+      private final double computeGlobalAverageFruitValue() {
+         return 0.0D;
+      }
 
-      /**
-       * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-       * DLL: {@code candidate.native.dll}
-       * Bootstrap RVA: {@code 0xfc1650} ({@code Java_zip_nebula_client_lIllIlIIlIlIIlllllIlIIIIlIllIIllIIIIlIIIlIIIIlIIIlIIllllIIIIIlll_00024llIlIIlllIIIIlllIlIIlIIIIIIIllllIllllIIIIIllIllIlIlIlllIllIllIll__00024obliqa})
-       * Original Class: {@code zip/nebula/client/lIllIlIIlIlIIlllllIlIIIIlIllIIllIIIIlIIIlIIIIlIIIlIIllllIIIIIlll$llIlIIlllIIIIlllIlIIlIIIIIIIllllIllllIIIIIllIllIlIlIlllIllIllIll}
-       * @jniSymbol {@code lIIlIIlIIIlllllIllIIIIIlIIlIlIlIIIlllllIIIIllIlIIlIlIIlIlllIIIlI}
-    */
-      private final native double computeHazardPenaltyWeight();
+      private final double computeHazardPenaltyWeight() {
+         return 0.0D;
+      }
 
       private double evaluateCellHeuristic(int idx, double doubleVal) {
          double value = (this.getBombProbability(idx) + this.getRumProbability(idx)) * doubleVal * 1.0;
@@ -879,14 +804,9 @@ public final class FruitDiggingSolver {
          return this.computeExpectedImmediateValue(idx) - value + value2 + value3;
       }
 
-      /**
-       * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-       * DLL: {@code candidate.native.dll}
-       * Bootstrap RVA: {@code 0xfc1650} ({@code Java_zip_nebula_client_lIllIlIIlIlIIlllllIlIIIIlIllIIllIIIIlIIIlIIIIlIIIlIIllllIIIIIlll_00024llIlIIlllIIIIlllIlIIlIIIIIIIllllIllllIIIIIllIllIlIlIlllIllIllIll__00024obliqa})
-       * Original Class: {@code zip/nebula/client/lIllIlIIlIlIIlllllIlIIIIlIllIIllIIIIlIIIlIIIIlIIIlIIllllIIIIIlll$llIlIIlllIIIIlllIlIIlIIIIIIIllllIllllIIIIIllIllIlIlIlllIllIllIll}
-       * @jniSymbol {@code lllIllIIIIlllIlllIIlllllllIIllllIIllIlllIIlIlIlllIIlllIIlIllllII}
-    */
-      private final native double evaluateCellRolloutValue(int idx);
+      private final double evaluateCellRolloutValue(int idx) {
+         return 0.0D;
+      }
 
       private double computeInformationGainBonus(int idx) {
          int[] idxs = FruitDiggingSolver.INSTANCE.getNEIGHBORS_7X7()[idx];
@@ -903,23 +823,13 @@ public final class FruitDiggingSolver {
          return (double)index * 15.0 * (double)this.remainingDigs / (double)15;
       }
 
-      /**
-       * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-       * DLL: {@code candidate.native.dll}
-       * Bootstrap RVA: {@code 0xfc1650} ({@code Java_zip_nebula_client_lIllIlIIlIlIIlllllIlIIIIlIllIIllIIIIlIIIlIIIIlIIIlIIllllIIIIIlll_00024llIlIIlllIIIIlllIlIIlIIIIIIIllllIllllIIIIIllIllIlIlIlllIllIllIll__00024obliqa})
-       * Original Class: {@code zip/nebula/client/lIllIlIIlIlIIlllllIlIIIIlIllIIllIIIIlIIIlIIIIlIIIlIIllllIIIIIlll$llIlIIlllIIIIlllIlIIlIIIIIIIllllIllllIIIIIllIllIlIlIlllIllIllIll}
-       * @jniSymbol {@code lIllIIlIIIlIIIllIIIllIIIIIllllIIllllIIllIllIllllllllIIIIIllIIIlI}
-    */
-      public final native FruitDiggingRecommendation solveBestDig(Integer intVal);
+      public final FruitDiggingRecommendation solveBestDig(Integer intVal) {
+         return null;
+      }
 
-      /**
-       * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-       * DLL: {@code candidate.native.dll}
-       * Bootstrap RVA: {@code 0xfc1650} ({@code Java_zip_nebula_client_lIllIlIIlIlIIlllllIlIIIIlIllIIllIIIIlIIIlIIIIlIIIlIIllllIIIIIlll_00024llIlIIlllIIIIlllIlIIlIIIIIIIllllIllllIIIIIllIllIlIlIlllIllIllIll__00024obliqa})
-       * Original Class: {@code zip/nebula/client/lIllIlIIlIlIIlllllIlIIIIlIllIIllIIIIlIIIlIIIIlIIIlIIllllIIIIIlll$llIlIIlllIIIIlllIlIIlIIIIIIIllllIllllIIIIIllIllIlIlIlllIllIllIll}
-       * @jniSymbol {@code IlIIIIlllllIlIlIIlIlIIIIlIllIIIIIlIlIIlllIlllIlIlIllIlIIIIIlIIll}
-    */
-      private final native FruitDiggingTileType selectDowsingMode(int idx);
+      private final FruitDiggingTileType selectDowsingMode(int idx) {
+         return null;
+      }
 
       private static final double triangularScore(double doubleVal) {
          return 50.0 * doubleVal * (doubleVal + (double)1);
@@ -985,21 +895,7 @@ public final class FruitDiggingSolver {
          return solverSession.computeExpectedImmediateValue(idx);
       }
 
-      static {
-         ObliqaBootstrapGuard.ensureBootstrapped();
-         $obliqa();
-      }
-
-      /**
-       * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-       * DLL: {@code candidate.native.dll}
-       * RVA: {@code 0xfc1650}
-       * JNI Export: {@code Java_zip_nebula_client_lIllIlIIlIlIIlllllIlIIIIlIllIIllIIIIlIIIlIIIIlIIIlIIllllIIIIIlll_00024llIlIIlllIIIIlllIlIIlIIIIIIIllllIllllIIIIIllIllIlIlIlllIllIllIll__00024obliqa}
-       * Original Class: {@code zip/nebula/client/lIllIlIIlIlIIlllllIlIIIIlIllIIllIIIIlIIIlIIIIlIIIlIIllllIIIIIlll$llIlIIlllIIIIlllIlIIlIIIIIIIllllIllllIIIIIllIllIlIlIlllIllIllIll}
-       */
-      private static native void $obliqa();
-
-      public static final class TileTypeGrouping implements Grouping {
+public static final class TileTypeGrouping implements Grouping {
          public final Iterable source;
 
          public TileTypeGrouping(Iterable source2) {

@@ -108,7 +108,7 @@ public final class WorldRenderQueue {
    @Subscribe(
       priority = -10000
    )
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       render3DEvent.setDepthEnabled(false);
       render3DEvent.setFlushed(true);
       render3DEvent.getMatrices().pushPose();

@@ -67,8 +67,6 @@ public enum CarnivalFruitType {
    }
 
 
-   static {
-   }
 
 
 

@@ -37,7 +37,20 @@ import zip.nebula.client.module.general.VisualsModule;
 
 public final class PlayerModelScalingFeature implements FeatureBase {
    public static final PlayerModelScalingFeature INSTANCE = new PlayerModelScalingFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(PlayerModelScalingFeature.class, "scaleOwnPlayer", "getScaleOwnPlayer()Z", 0),
+         new PropertyReference1Impl(PlayerModelScalingFeature.class, "ownPlayerScaleX", "getOwnPlayerScaleX()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(PlayerModelScalingFeature.class, "ownPlayerScaleY", "getOwnPlayerScaleY()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(PlayerModelScalingFeature.class, "ownPlayerScaleZ", "getOwnPlayerScaleZ()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(PlayerModelScalingFeature.class, "scaleOtherPlayers", "getScaleOtherPlayers()Z", 0),
+         new PropertyReference1Impl(PlayerModelScalingFeature.class, "otherPlayerScaleX", "getOtherPlayerScaleX()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(PlayerModelScalingFeature.class, "otherPlayerScaleY", "getOtherPlayerScaleY()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(PlayerModelScalingFeature.class, "otherPlayerScaleZ", "getOtherPlayerScaleZ()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(PlayerModelScalingFeature.class, "scaleMobs", "getScaleMobs()Z", 0),
+         new PropertyReference1Impl(PlayerModelScalingFeature.class, "mobScaleX", "getMobScaleX()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(PlayerModelScalingFeature.class, "mobScaleY", "getMobScaleY()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(PlayerModelScalingFeature.class, "mobScaleZ", "getMobScaleZ()Ljava/lang/Number;", 0)
+      };
    public static final SettingCategory modelScalingCategory = ConfigManager.getOrCreateCategoryWithDefaults(VisualsModule.INSTANCE.getConfigManager(), "Model Scaling", null, 2, null);
    public static final ToggleSetting scaleOwnPlayerSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, false, "Scale Own Player Model", null, null, null, 28, null);
    public static final SliderSetting ownPlayerScaleXSetting = FeatureBase.numberSettingWithDefaults(
@@ -156,24 +169,6 @@ public final class PlayerModelScalingFeature implements FeatureBase {
       return !INSTANCE.getScaleMobs();
    }
 
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(PlayerModelScalingFeature.class, "scaleOwnPlayer", "getScaleOwnPlayer()Z", 0),
-         new PropertyReference1Impl(PlayerModelScalingFeature.class, "ownPlayerScaleX", "getOwnPlayerScaleX()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(PlayerModelScalingFeature.class, "ownPlayerScaleY", "getOwnPlayerScaleY()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(PlayerModelScalingFeature.class, "ownPlayerScaleZ", "getOwnPlayerScaleZ()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(PlayerModelScalingFeature.class, "scaleOtherPlayers", "getScaleOtherPlayers()Z", 0),
-         new PropertyReference1Impl(PlayerModelScalingFeature.class, "otherPlayerScaleX", "getOtherPlayerScaleX()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(PlayerModelScalingFeature.class, "otherPlayerScaleY", "getOtherPlayerScaleY()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(PlayerModelScalingFeature.class, "otherPlayerScaleZ", "getOtherPlayerScaleZ()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(PlayerModelScalingFeature.class, "scaleMobs", "getScaleMobs()Z", 0),
-         new PropertyReference1Impl(PlayerModelScalingFeature.class, "mobScaleX", "getMobScaleX()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(PlayerModelScalingFeature.class, "mobScaleY", "getMobScaleY()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(PlayerModelScalingFeature.class, "mobScaleZ", "getMobScaleZ()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-   }
-
    private Number getOtherPlayerScaleY() {
       return (Number)otherPlayerScaleYSetting.getValueDelegate(this, DELEGATED_PROPERTIES[6]);
    }
@@ -187,7 +182,7 @@ public final class PlayerModelScalingFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onLivingEntityScaleEvent(LivingEntityScaleEvent livingEntityScaleEvent) {
+   public final void onLivingEntityScaleEvent(LivingEntityScaleEvent livingEntityScaleEvent) {
       switch (livingEntityScaleEvent.getNoneOption()) {
          case OWN_PLAYER:
             if (!this.getScaleOwnPlayer()) {

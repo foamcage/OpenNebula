@@ -70,7 +70,7 @@ public final class LassoPestsFeature implements FeatureBase {
 
     public static final LassoPestsFeature INSTANCE = new LassoPestsFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(LassoPestsFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(LassoPestsFeature.class, "timeout", "getTimeout()Ljava/lang/Number;", 0) };
 
     public static final SettingCategory settingCategory = PestMacroFeature.INSTANCE.getSettingCategory();
 
@@ -231,9 +231,7 @@ public final class LassoPestsFeature implements FeatureBase {
     }
 
     static {
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(LassoPestsFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(LassoPestsFeature.class, "timeout", "getTimeout()Ljava/lang/Number;", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-        PestType[] pestTypes = new PestType[] { PestType.Cricket, PestType.Locust, PestType.PrayingMantis };
+PestType[] pestTypes = new PestType[] { PestType.Cricket, PestType.Locust, PestType.PrayingMantis };
         itemSet = SetsKt.setOf(pestTypes);
     }
 

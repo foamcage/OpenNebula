@@ -1,6 +1,5 @@
 package zip.nebula.client.feature.fishing;
 
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.Iterator;
@@ -120,15 +119,9 @@ public final class FishingPoolEscapeTask extends SubTaskBase {
       this.updatePoolEscapeFast();
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf8d1b0} ({@code Java_zip_nebula_client_IIIlllllllIIIllIIIlllIlllIllIlIlIlllIIIIIllIlIIlIlIIIllIlIlIIIII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIIlllllllIIIllIIIlllIlllIllIlIlIlllIIIIIllIlIIlIlIIIllIlIlIIIII}
-    * @jniSymbol {@code IllIlIlIllllIIllllllIIllIIIIIlIIIlIlIIlIlllllllllllIIlIIIlIlIlII}
-    */
    @Override
-   public native void startTask(Object obj, Object obj2);
+   public void startTask(Object obj, Object obj2) {
+   }
 
    private static final void updatePoolEscape() {
       INSTANCE.updatePoolEscapeSafe();
@@ -155,7 +148,7 @@ public final class FishingPoolEscapeTask extends SubTaskBase {
    @Subscribe(
       priority = 1
    )
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.isRunning()) {
          if (escapeState == FishingPoolEscapeTask.EscapeState.FINISHING) {
             this.updatePoolEscapeNow();
@@ -260,14 +253,8 @@ public final class FishingPoolEscapeTask extends SubTaskBase {
       return pos.immutable();
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf8d1b0} ({@code Java_zip_nebula_client_IIIlllllllIIIllIIIlllIlllIllIlIlIlllIIIIIllIlIIlIlIIIllIlIlIIIII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIIlllllllIIIllIIIlllIlllIllIlIlIlllIIIIIllIlIIlIlIIIllIlIlIIIII}
-    * @jniSymbol {@code IlllllllllIIIllIIIIIIlIIIIIIlIIIlllIIIIlIlIllIIIIlllIIllllIIllIl}
-    */
-   public native void executePoolEscapeNative(LivingEntity livingEntity2, Unit unit);
+   public void executePoolEscapeNative(LivingEntity livingEntity2, Unit unit) {
+   }
 
    private boolean hasPoolEscape() {
       boolean flag;
@@ -295,22 +282,8 @@ public final class FishingPoolEscapeTask extends SubTaskBase {
       this.updatePoolEscapeNow();
    }
 
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-   }
-
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xf8d1b0}
-    * JNI Export: {@code Java_zip_nebula_client_IIIlllllllIIIllIIIlllIlllIllIlIlIlllIIIIIllIlIIlIlIIIllIlIlIIIII__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IIIlllllllIIIllIIIlllIlllIllIlIlIlllIIIIIllIlIIlIlIIIllIlIlIIIII}
-    */
-   private static native void $obliqa();
-
-   @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+@Subscribe
+   public final void onReceive(ChatEvent.Receive receive) {
       if (this.isRunning() && escapeState == FishingPoolEscapeTask.EscapeState.WARPING && EtherwarpExecutorTask.INSTANCE.isPendingActive()) {
          String str = StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString();
          if (str.contains("There are blocks in the way!")

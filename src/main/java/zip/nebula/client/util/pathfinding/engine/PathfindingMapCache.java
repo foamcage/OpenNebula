@@ -188,7 +188,7 @@ public final class PathfindingMapCache {
     }
 
     @Subscribe
-    private void onChanged(BlockUpdateEvent.Changed changed) {
+    public final void onChanged(BlockUpdateEvent.Changed changed) {
         concurrentMap.put(changed.getPos().asLong(), Block.getId(changed.getNewState()));
         KotlinReflectBridge.Channel_trySend_JP2dKIU(channel, Unit.INSTANCE);
         if (!this.canClientLevelAlt(changed.getLevel(), changed.getPos(), changed.getOldState(), changed.getNewState())) {
@@ -215,7 +215,7 @@ public final class PathfindingMapCache {
     }
 
     @Subscribe(priority = 10)
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         atomicCounter.incrementAndGet();
         queue.clear();
         activeLastTimestamp++;
@@ -394,7 +394,7 @@ public final class PathfindingMapCache {
     }
 
     @Subscribe
-    private void onUnload(ChunkEvent.Unload unload) {
+    public final void onUnload(ChunkEvent.Unload unload) {
         LevelChunk chunk = unload.getChunk();
         if (strategy == null) {
             strategy = PalettedContainerFactory.create(unload.getLevel().registryAccess()).blockStatesStrategy();
@@ -460,7 +460,7 @@ public final class PathfindingMapCache {
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         SkyBlockProfileTracker.Stage stage = this.resolveLoadTaskCoroutine();
         if (stage != null) {
             SkyBlockProfileTracker.Stage stage2 = stage;

@@ -22,7 +22,7 @@ import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 import zip.nebula.client.feature.combat.DianaMacroFeature;
 public final class DianaFlareManager {
    public static final DianaFlareManager INSTANCE = new DianaFlareManager();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(DianaFlareManager.class, "selectedMobs", "getSelectedMobs()[I", 0)};
    public static final OrderableMultiSelectSetting selectedMobsSetting = SettingCategory.invokeWithDefaultsAlt(
       DianaMacroFeature.INSTANCE.getSettingCategory(),
       new int[0],
@@ -87,11 +87,6 @@ public final class DianaFlareManager {
 
    private int[] getSelectedMobs() {
       return (int[])selectedMobsSetting.getValueDelegate(this, DELEGATED_PROPERTIES[0]);
-   }
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(DianaFlareManager.class, "selectedMobs", "getSelectedMobs()[I", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
    }
 
    public final void updateDianaFlareNow() {

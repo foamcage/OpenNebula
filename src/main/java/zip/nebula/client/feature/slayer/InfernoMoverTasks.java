@@ -1,6 +1,5 @@
 package zip.nebula.client.feature.slayer;
 
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;

@@ -73,7 +73,7 @@ public final class PacketLoggerFeature implements FeatureBase {
 
     public static final PacketLoggerFeature INSTANCE = new PacketLoggerFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(PacketLoggerFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(PacketLoggerFeature.class, "logSentPackets", "getLogSentPackets()Z", 0), new PropertyReference1Impl(PacketLoggerFeature.class, "logReceivedPackets", "getLogReceivedPackets()Z", 0), new PropertyReference1Impl(PacketLoggerFeature.class, "detailedLogging", "getDetailedLogging()Z", 0), new PropertyReference1Impl(PacketLoggerFeature.class, "timeLogger", "getTimeLogger()Z", 0), new PropertyReference1Impl(PacketLoggerFeature.class, "onlyWhileMacroing", "getOnlyWhileMacroing()Z", 0), new PropertyReference1Impl(PacketLoggerFeature.class, "containsFilters", "getContainsFilters()Ljava/util/List;", 0), new PropertyReference1Impl(PacketLoggerFeature.class, "startsWithFilters", "getStartsWithFilters()Ljava/util/List;", 0), new PropertyReference1Impl(PacketLoggerFeature.class, "ignoredContainsFilters", "getIgnoredContainsFilters()Ljava/util/List;", 0) };
 
     public static final SettingCategory packetLoggerCategory = ConfigManager.getOrCreateCategoryWithDefaults(DebugModule.INSTANCE.getConfigManager(), "Packet Logger", null, 2, null);
 
@@ -352,7 +352,7 @@ public final class PacketLoggerFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onReceive(PacketEvent.Receive receive) {
+    public final void onReceive(PacketEvent.Receive receive) {
         if (this.getEnabled() && this.getLogReceivedPackets() && (!this.getOnlyWhileMacroing() || MacroLifecycleManager.INSTANCE.getActiveMacro() != null)) {
             this.applyPayload(receive.getPacket(), "RECV");
         }
@@ -420,11 +420,6 @@ public final class PacketLoggerFeature implements FeatureBase {
 
 
 
-
-    static {
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(PacketLoggerFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(PacketLoggerFeature.class, "logSentPackets", "getLogSentPackets()Z", 0), new PropertyReference1Impl(PacketLoggerFeature.class, "logReceivedPackets", "getLogReceivedPackets()Z", 0), new PropertyReference1Impl(PacketLoggerFeature.class, "detailedLogging", "getDetailedLogging()Z", 0), new PropertyReference1Impl(PacketLoggerFeature.class, "timeLogger", "getTimeLogger()Z", 0), new PropertyReference1Impl(PacketLoggerFeature.class, "onlyWhileMacroing", "getOnlyWhileMacroing()Z", 0), new PropertyReference1Impl(PacketLoggerFeature.class, "containsFilters", "getContainsFilters()Ljava/util/List;", 0), new PropertyReference1Impl(PacketLoggerFeature.class, "startsWithFilters", "getStartsWithFilters()Ljava/util/List;", 0), new PropertyReference1Impl(PacketLoggerFeature.class, "ignoredContainsFilters", "getIgnoredContainsFilters()Ljava/util/List;", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-    }
 
     private String resolveLabelForProperty(Property property) {
         String str;
@@ -577,7 +572,7 @@ public final class PacketLoggerFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onSend(PacketEvent.Send send) {
+    public final void onSend(PacketEvent.Send send) {
         if (this.getEnabled() && this.getLogSentPackets() && (!this.getOnlyWhileMacroing() || MacroLifecycleManager.INSTANCE.getActiveMacro() != null)) {
             this.applyPayload(send.getPacket(), "SEND");
         }

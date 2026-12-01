@@ -79,7 +79,10 @@ import net.minecraft.world.entity.monster.Shulker;
 import net.minecraft.world.entity.monster.hoglin.Hoglin;
 public final class MoongladeMarshTracersFeature implements FeatureBase {
    public static final MoongladeMarshTracersFeature INSTANCE = new MoongladeMarshTracersFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(MoongladeMarshTracersFeature.class, "selectedEntities", "getSelectedEntities()[I", 0),
+         new PropertyReference1Impl(MoongladeMarshTracersFeature.class, "showTracers", "getShowTracers()Z", 0)
+      };
    public static final SettingCategory helpersCategory = ConfigManager.getOrCreateCategoryWithDefaults(HuntingModule.INSTANCE.getConfigManager(), "Helpers", null, 2, null);
    public static final String[] TEXT_ARRAY;
    public static final OrderableMultiSelectSetting selectedEntitiesDelegate;
@@ -88,7 +91,7 @@ public final class MoongladeMarshTracersFeature implements FeatureBase {
    public static final Map ENTRIES_BY_KEY;
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (!this.shouldSelectedEntities()) {
          this.updateSelectedEntities();
       } else {
@@ -107,12 +110,12 @@ public final class MoongladeMarshTracersFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.updateSelectedEntities();
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (this.shouldSelectedEntities()) {
          Iterable iterable = items;
 
@@ -320,12 +323,7 @@ public final class MoongladeMarshTracersFeature implements FeatureBase {
 
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(MoongladeMarshTracersFeature.class, "selectedEntities", "getSelectedEntities()[I", 0),
-         new PropertyReference1Impl(MoongladeMarshTracersFeature.class, "showTracers", "getShowTracers()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      String[] strs = new String[]{
+String[] strs = new String[]{
          "Azure",
          "Verdant",
          "Cod",

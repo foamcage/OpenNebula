@@ -106,8 +106,6 @@ public final class MouseMovementSimulator {
       this.recentSamples = new ArrayDeque();
    }
 
-   static {
-   }
 
    private boolean isTargetSignificantlyDifferent(RotationSample rotationSample, RotationSample rotationSample2) {
       double value = Math.hypot(rotationSample2.getYaw() - rotationSample.getYaw(), rotationSample2.getPitch() - rotationSample.getPitch());

@@ -94,7 +94,7 @@ public final class TownBoardMenuTask extends SubTaskBase {
     public static TownBoardMenuTask.MenuState menuState = TownBoardMenuTask.MenuState.FIND;
 
     @Subscribe
-    private void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
+    public final void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
         if (this.isRunning()) {
             String text = inventoryOpened.getInventory().getText();
             TownBoardMenuTask.MenuState menuState2 = menuState;
@@ -117,7 +117,7 @@ public final class TownBoardMenuTask extends SubTaskBase {
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         if (this.isRunning()) {
             switch(menuState) {
                 case FIND:

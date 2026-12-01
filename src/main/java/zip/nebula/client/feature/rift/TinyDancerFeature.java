@@ -1,7 +1,6 @@
 package zip.nebula.client.feature.rift;
 
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.List;
 import kotlin.ResultKt;
@@ -62,7 +61,10 @@ import zip.nebula.client.util.text.NebulaChatLogger;
 import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 public final class TinyDancerFeature extends MacroBase implements FeatureBase {
    public static final TinyDancerFeature INSTANCE = new TinyDancerFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(TinyDancerFeature.class, "firstPunchDelay", "getFirstPunchDelay()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(TinyDancerFeature.class, "secondPunchDelay", "getSecondPunchDelay()Ljava/lang/Number;", 0)
+      };
    public static final boolean ACTIVE = false;
    public static final SettingCategory mainCategory = ConfigManager.getOrCreateCategoryWithDefaults(INSTANCE.getParentModule().getConfigManager(), INSTANCE.getMacroName(), null, 2, null);
    public static final KeybindSetting toggleTinyDancerSetting = FeatureBase.keybindSettingWithDefaults(
@@ -113,7 +115,7 @@ public final class TinyDancerFeature extends MacroBase implements FeatureBase {
    }
 
    @Subscribe
-   private void onSubTitle(OverlayTitleEvent.SubTitle subTitle) {
+   public final void onSubTitle(OverlayTitleEvent.SubTitle subTitle) {
       this.handleComponent(subTitle.getText());
    }
 
@@ -151,20 +153,14 @@ public final class TinyDancerFeature extends MacroBase implements FeatureBase {
    }
 
    @Subscribe
-   private void onTitle(OverlayTitleEvent.Title title) {
+   public final void onTitle(OverlayTitleEvent.Title title) {
       this.handleComponent(title.getText());
    }
 
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfbecd0} ({@code Java_zip_nebula_client_lIlIllIlIllIlIlIIlllIIIlIIIlIIIlIllIIllIllIllIlIIIIIlIllIIIIlIIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIlIllIlIllIlIlIIlllIIIlIIIlIIIlIllIIllIllIllIlIIIIIlIllIIIIlIIl}
-    * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
    @Override
-   public native void onDisable();
+   public void onDisable() {
+   }
 
 
 
@@ -178,15 +174,10 @@ public final class TinyDancerFeature extends MacroBase implements FeatureBase {
       return toggleTinyDancerSetting;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfbecd0} ({@code Java_zip_nebula_client_lIlIllIlIllIlIlIIlllIIIlIIIlIIIlIllIIllIllIllIlIIIIIlIllIIIIlIIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIlIllIlIllIlIlIIlllIIIlIIIlIIIlIllIIllIllIllIlIIIIIlIllIIIIlIIl}
-    * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
    @Override
-   public native boolean onEnable();
+   public boolean onEnable() {
+      return false;
+   }
 
    public static final Number resolveAmountNow(TinyDancerFeature tinyDancerFeature) {
       return tinyDancerFeature.getFirstPunchDelay();
@@ -223,26 +214,7 @@ public final class TinyDancerFeature extends MacroBase implements FeatureBase {
       super("Tiny Dancer", RiftModule.INSTANCE, null, 0L, 12, null);
    }
 
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(TinyDancerFeature.class, "firstPunchDelay", "getFirstPunchDelay()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(TinyDancerFeature.class, "secondPunchDelay", "getSecondPunchDelay()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-   }
-
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfbecd0}
-    * JNI Export: {@code Java_zip_nebula_client_lIlIllIlIllIlIlIIlllIIIlIIIlIIIlIllIIllIllIllIlIIIIIlIllIIIIlIIl__00024obliqa}
-    * Original Class: {@code zip/nebula/client/lIlIllIlIllIlIlIIlllIIIlIIIlIIIlIllIIllIllIllIlIIIIIlIllIIIIlIIl}
-    */
-   private static native void $obliqa();
-
-   public static final Unit handleTinyDancer(boolean flag) {
+public static final Unit handleTinyDancer(boolean flag) {
       if (flag) {
          MacroLifecycleManager.invokeWithDefaults(MacroLifecycleManager.INSTANCE, INSTANCE, null, 2, null);
       }
@@ -251,7 +223,7 @@ public final class TinyDancerFeature extends MacroBase implements FeatureBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (targetPos != null && !active) {
          this.handleBlockPos(targetPos);
          double value = (double)targetPos.getX() + 0.5 - MinecraftAccessor.getPlayer().getX();
@@ -327,7 +299,7 @@ public final class TinyDancerFeature extends MacroBase implements FeatureBase {
 
 
    @Subscribe
-   private void onPre(PacketProcessEvent.Pre pre) {
+   public final void onPre(PacketProcessEvent.Pre pre) {
       Packet packet = pre.getPacket();
       if (packet instanceof ClientboundBlockUpdatePacket) {
          BlockPos pos = ((ClientboundBlockUpdatePacket)packet).getPos();

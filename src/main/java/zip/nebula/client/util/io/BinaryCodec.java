@@ -77,8 +77,6 @@ public final class BinaryCodec {
       return new String(byteVals, Charsets.UTF_8);
    }
 
-   static {
-   }
 
    public static final void writeShort(ByteArrayOutputStream byteArrayOutputStream, short shortVal) {
       try {

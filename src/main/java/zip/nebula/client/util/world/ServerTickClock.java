@@ -29,7 +29,7 @@ public final class ServerTickClock {
    @Subscribe(
       priority = 5000
    )
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       int idx = ((int)(timestamp++));
    }
 }

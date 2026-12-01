@@ -100,9 +100,8 @@ public final class DungeonUtilsModule extends FeatureModule {
    public static final String DICES_LABEL = "dices";
    public static final long timestamp = ColorKt.Color(4292895836L);
    public static final Role requiredRole = Role.Premium;
-   public static final List items;
-   public static final List secondaryItems;
-
+   public static List items;
+   public static List secondaryItems;
    @Override
    public Role getRequiredRole() {
       return requiredRole;
@@ -126,6 +125,7 @@ public final class DungeonUtilsModule extends FeatureModule {
 
    @Override
    public List getEventListeners() {
+      ensureListsInitialized();
       return items;
    }
 
@@ -145,6 +145,7 @@ public final class DungeonUtilsModule extends FeatureModule {
 
    @Override
    public List getFeatures() {
+      ensureListsInitialized();
       return secondaryItems;
    }
 
@@ -157,70 +158,6 @@ public final class DungeonUtilsModule extends FeatureModule {
       super("Dungeons", "Dungeon Utils", "General dungeon helpers, from clearing and secrets up to the M7 boss fight.");
    }
 
-   static {
-      Object[] objs = new Object[]{
-         DungeonBossPhaseTracker.INSTANCE,
-         DungeonSecretDetector.INSTANCE,
-         DungeonSwapQueue.INSTANCE,
-         DungeonScannerFeature.INSTANCE,
-         DungeonMapCoordinateMapper.INSTANCE,
-         MimicDetectorFeature.INSTANCE,
-         DungeonTabTracker.INSTANCE,
-         BrushFeature.INSTANCE,
-         DungeonBrushSelection.INSTANCE,
-         RoutesFeature.INSTANCE,
-         DungeonRouteEditorManager.INSTANCE,
-         DungeonRouteRecorder.INSTANCE,
-         DungeonRouteExecutor.INSTANCE,
-         DungeonRoomTravelController.INSTANCE,
-         SpiritLeapFeature.INSTANCE,
-         SpiritLeapMenuFeature.INSTANCE,
-         AutoLeapFeature.INSTANCE,
-         WitherDoorEspFeature.INSTANCE,
-         EspFeature.INSTANCE,
-         ScoreCalculationFeature.INSTANCE,
-         SecretAuraFeature.INSTANCE,
-         SecretWaypointsFeature.INSTANCE,
-         DungeonBreakerFeature.INSTANCE,
-         AutoCloseChestFeature.INSTANCE,
-         AutoSellFeature.INSTANCE,
-         AutoRequeueFeature.INSTANCE,
-         CrystalAuraFeature.INSTANCE,
-         ReplaceDioriteFeature.INSTANCE,
-         GyroRadiusFeature.INSTANCE,
-         AutoMageGyroFeature.INSTANCE,
-         FireFreezeTimerFeature.INSTANCE,
-         LividSolverFeature.INSTANCE,
-         UltimateNotificationsFeature.INSTANCE,
-         SuperboomSwapFeature.INSTANCE,
-         BonzoHelperFeature.INSTANCE,
-         BloodCampHelperFeature.INSTANCE,
-         ItemTimersFeature.INSTANCE,
-         DungeonCooldownFeature.INSTANCE,
-         TickTimersFeature.INSTANCE,
-         F7TitlesFeature.INSTANCE,
-         RoomEtherwarpFeature.INSTANCE,
-         DungeonSplitsFeature.INSTANCE,
-         DungeonMapHudFeature.INSTANCE,
-         LastBreathHelperFeature.INSTANCE,
-         RagnarockFeature.INSTANCE,
-         TerminatorClickerFeature.INSTANCE,
-         DungeonListener.INSTANCE,
-         M7DragonSplitsFeature.INSTANCE,
-         M7SpawnTimersFeature.INSTANCE,
-         M7DragonVisualsFeature.INSTANCE,
-         M7DragonReportsFeature.INSTANCE,
-         M7ArrowStackGuideFeature.INSTANCE,
-         M7RelicHelperFeature.INSTANCE,
-         M7VisualCleanupFeature.INSTANCE,
-         M7ArrivalCounterFeature.INSTANCE,
-         M7P5TimingFeature.INSTANCE,
-         M7DragonTimerFormatter.INSTANCE
-      };
-      items = CollectionsKt.listOf(objs);
-      objs = new Object[]{DungeonUtilsCommand.INSTANCE, DungeonUtilsModule.DungeonBrushCommand.INSTANCE, DungeonRoutesCommand.INSTANCE};
-      secondaryItems = CollectionsKt.listOf(objs);
-   }
 
    public long getTimestamp() {
       return timestamp;
@@ -371,5 +308,76 @@ public final class DungeonUtilsModule extends FeatureModule {
          value.removeIf(((java.util.function.Predicate) arg -> DungeonUtilsModule.DungeonBrushCommand.canHandleHandler(captured2, arg)));
          return value.isEmpty();
       }
+   }
+
+   private static volatile boolean listsInitialized = false;
+
+   private static synchronized void ensureListsInitialized() {
+      if (listsInitialized) {
+         return;
+      }
+         Object[] objs = new Object[]{
+            DungeonBossPhaseTracker.INSTANCE,
+            DungeonSecretDetector.INSTANCE,
+            DungeonSwapQueue.INSTANCE,
+            DungeonScannerFeature.INSTANCE,
+            DungeonMapCoordinateMapper.INSTANCE,
+            MimicDetectorFeature.INSTANCE,
+            DungeonTabTracker.INSTANCE,
+            BrushFeature.INSTANCE,
+            DungeonBrushSelection.INSTANCE,
+            RoutesFeature.INSTANCE,
+            DungeonRouteEditorManager.INSTANCE,
+            DungeonRouteRecorder.INSTANCE,
+            DungeonRouteExecutor.INSTANCE,
+            DungeonRoomTravelController.INSTANCE,
+            SpiritLeapFeature.INSTANCE,
+            SpiritLeapMenuFeature.INSTANCE,
+            AutoLeapFeature.INSTANCE,
+            WitherDoorEspFeature.INSTANCE,
+            EspFeature.INSTANCE,
+            ScoreCalculationFeature.INSTANCE,
+            SecretAuraFeature.INSTANCE,
+            SecretWaypointsFeature.INSTANCE,
+            DungeonBreakerFeature.INSTANCE,
+            AutoCloseChestFeature.INSTANCE,
+            AutoSellFeature.INSTANCE,
+            AutoRequeueFeature.INSTANCE,
+            CrystalAuraFeature.INSTANCE,
+            ReplaceDioriteFeature.INSTANCE,
+            GyroRadiusFeature.INSTANCE,
+            AutoMageGyroFeature.INSTANCE,
+            FireFreezeTimerFeature.INSTANCE,
+            LividSolverFeature.INSTANCE,
+            UltimateNotificationsFeature.INSTANCE,
+            SuperboomSwapFeature.INSTANCE,
+            BonzoHelperFeature.INSTANCE,
+            BloodCampHelperFeature.INSTANCE,
+            ItemTimersFeature.INSTANCE,
+            DungeonCooldownFeature.INSTANCE,
+            TickTimersFeature.INSTANCE,
+            F7TitlesFeature.INSTANCE,
+            RoomEtherwarpFeature.INSTANCE,
+            DungeonSplitsFeature.INSTANCE,
+            DungeonMapHudFeature.INSTANCE,
+            LastBreathHelperFeature.INSTANCE,
+            RagnarockFeature.INSTANCE,
+            TerminatorClickerFeature.INSTANCE,
+            DungeonListener.INSTANCE,
+            M7DragonSplitsFeature.INSTANCE,
+            M7SpawnTimersFeature.INSTANCE,
+            M7DragonVisualsFeature.INSTANCE,
+            M7DragonReportsFeature.INSTANCE,
+            M7ArrowStackGuideFeature.INSTANCE,
+            M7RelicHelperFeature.INSTANCE,
+            M7VisualCleanupFeature.INSTANCE,
+            M7ArrivalCounterFeature.INSTANCE,
+            M7P5TimingFeature.INSTANCE,
+            M7DragonTimerFormatter.INSTANCE
+         };
+         items = CollectionsKt.listOf(objs);
+         objs = new Object[]{DungeonUtilsCommand.INSTANCE, DungeonUtilsModule.DungeonBrushCommand.INSTANCE, DungeonRoutesCommand.INSTANCE};
+         secondaryItems = CollectionsKt.listOf(objs);
+      listsInitialized = true;
    }
 }

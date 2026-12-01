@@ -1,6 +1,5 @@
 package zip.nebula.client.feature.farming;
 
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -159,7 +158,7 @@ public final class VisitorMenuParser {
 
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (!lookupMap.isEmpty() && SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.GARDEN) {
          Iterator it = lookupMap.entrySet().iterator();
 
@@ -226,14 +225,9 @@ public final class VisitorMenuParser {
       return lookupMap;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfbac90} ({@code Java_zip_nebula_client_lIIllIllllIIlIlllIIIIIIlIllIllIlIllllIlIIlIlllIlIlllIlIllllIllIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIIllIllllIIlIlllIIIIIIlIllIllIlIllllIlIIlIlllIlIlllIlIllllIllIl}
-    * @jniSymbol {@code IIlllllIIlIIlIIlllIIlIlIIIllIIlIIlIlIIlllIlIIlIIIIIllIlIllIIlIIl}
-    */
-   private final native Object computeNativeItems(List list, List list2, Continuation continuation);
+   private final Object computeNativeItems(List list, List list2, Continuation continuation) {
+      return null;
+   }
 
    private void updateState() {
       boolean flag = false;
@@ -315,7 +309,7 @@ public final class VisitorMenuParser {
    }
 
    @Subscribe
-   private void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
+   public final void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
       if (lookupMap.keySet().contains(inventoryOpened.getInventory().getText())) {
          ItemStack stack = (ItemStack)inventoryOpened.getInventory().getLookupMap().get(29);
          if (stack != null) {
@@ -465,31 +459,15 @@ public final class VisitorMenuParser {
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
       setLabel(null);
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfbac90}
-    * JNI Export: {@code Java_zip_nebula_client_lIIllIllllIIlIlllIIIIIIlIllIllIlIllllIlIIlIlllIlIlllIlIllllIllIl__00024obliqa}
-    * Original Class: {@code zip/nebula/client/lIIllIllllIIlIlllIIIIIIlIllIllIlIllllIlIIlIlllIlIlllIlIllllIllIl}
-    */
-   private static native void $obliqa();
-
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfbac90} ({@code Java_zip_nebula_client_lIIllIllllIIlIlllIIIIIIlIllIllIlIllllIlIIlIlllIlIlllIlIllllIllIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIIllIllllIIlIlllIIIIIIlIllIllIlIllllIlIIlIlllIlIlllIlIllllIllIl}
-    * @jniSymbol {@code IIlIlllllIlIIIlIlIIIlIlIlllllIIIIIIlIIlIllIIIlIIIIIIlIIIIIlIlIIl}
-    */
-   public final native Object computeNativeVisitorRewardModel(VisitorRewardModel visitorRewardModel2, Continuation continuation);
+public final Object computeNativeVisitorRewardModel(VisitorRewardModel visitorRewardModel2, Continuation continuation) {
+   return null;
+}
 
    @Subscribe
-   private void onEnd(ClientTickEvent.End end) {
+   public final void onEnd(ClientTickEvent.End end) {
       if (SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.GARDEN) {
          if (enabledPrimary) {
             enabledPrimary = false;
@@ -501,7 +479,7 @@ public final class VisitorMenuParser {
    }
 
    @Subscribe
-   private void onTabListUpdateEvent(TabListUpdateEvent tabListUpdateEvent) {
+   public final void onTabListUpdateEvent(TabListUpdateEvent tabListUpdateEvent) {
       if (tabListUpdateEvent.isState()) {
          enabledPrimary = true;
       }
@@ -542,7 +520,7 @@ public final class VisitorMenuParser {
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (visitorRewardModel != null) {
          VisitorRewardModel visitorRewardModel2 = visitorRewardModel;
          String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());

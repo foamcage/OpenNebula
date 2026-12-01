@@ -91,7 +91,19 @@ import zip.nebula.client.feature.dungeonutils.route.DungeonRouteStorage;
 import zip.nebula.client.feature.dungeonutils.route.RoutesFeature;
 public final class RoomEtherwarpFeature implements FeatureBase {
    public static final RoomEtherwarpFeature INSTANCE = new RoomEtherwarpFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(
+            RoomEtherwarpFeature.class,
+            "selectorKeybind",
+            "getSelectorKeybind()Lzip/nebula/client/config/setting/Keybind;",
+            0
+         ),
+         new PropertyReference1Impl(RoomEtherwarpFeature.class, "useZpew", "getUseZpew()Z", 0),
+         new PropertyReference1Impl(RoomEtherwarpFeature.class, "targetStartNodes", "getTargetStartNodes()Z", 0),
+         new PropertyReference1Impl(RoomEtherwarpFeature.class, "roomsQueue", "getRoomsQueue()Z", 0),
+         new PropertyReference1Impl(RoomEtherwarpFeature.class, "showQueueProgress", "getShowQueueProgress()Z", 0),
+         new PropertyReference1Impl(RoomEtherwarpFeature.class, "rotationDurationMultiplier", "getRotationDurationMultiplier()Ljava/lang/Number;", 0)
+      };
    public static final SettingCategory roomEtherwarpCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonUtilsModule.INSTANCE.getConfigManager(), "Room Etherwarp", null, 2, null);
    public static final KeybindSetting openRoomSelectorSetting = FeatureBase.keybindSettingWithDefaults(
       INSTANCE,
@@ -204,7 +216,7 @@ public final class RoomEtherwarpFeature implements FeatureBase {
    @Subscribe(
       priority = Integer.MAX_VALUE
    )
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.updateTimestamp();
    }
 
@@ -466,23 +478,6 @@ public final class RoomEtherwarpFeature implements FeatureBase {
 
 
 
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(
-            RoomEtherwarpFeature.class,
-            "selectorKeybind",
-            "getSelectorKeybind()Lzip/nebula/client/config/setting/Keybind;",
-            0
-         ),
-         new PropertyReference1Impl(RoomEtherwarpFeature.class, "useZpew", "getUseZpew()Z", 0),
-         new PropertyReference1Impl(RoomEtherwarpFeature.class, "targetStartNodes", "getTargetStartNodes()Z", 0),
-         new PropertyReference1Impl(RoomEtherwarpFeature.class, "roomsQueue", "getRoomsQueue()Z", 0),
-         new PropertyReference1Impl(RoomEtherwarpFeature.class, "showQueueProgress", "getShowQueueProgress()Z", 0),
-         new PropertyReference1Impl(RoomEtherwarpFeature.class, "rotationDurationMultiplier", "getRotationDurationMultiplier()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-   }
-
    public static final Unit resolveEnabled(boolean flag) {
       if (flag && MinecraftAccessor.getInstance().gui.screen() == null) {
          INSTANCE.updateRoomEtherwarp();
@@ -549,7 +544,7 @@ public final class RoomEtherwarpFeature implements FeatureBase {
    @Subscribe(
       priority = Integer.MAX_VALUE
    )
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.isEntry() && (!this.isEtherwarpReady() || PathfindingEngine.INSTANCE.getWarpSettings() != entry)) {
          this.updateTimestamp();
       }

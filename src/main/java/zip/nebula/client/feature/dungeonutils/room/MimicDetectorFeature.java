@@ -63,7 +63,10 @@ import zip.nebula.client.util.world.WorldUtils;
 import zip.nebula.client.feature.dungeonutils.qol.DungeonRuntimeFlags;
 public final class MimicDetectorFeature implements FeatureBase {
    public static final MimicDetectorFeature INSTANCE = new MimicDetectorFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(MimicDetectorFeature.class, "mimicMessage", "getMimicMessage()Z", 0),
+         new PropertyReference1Impl(MimicDetectorFeature.class, "mimicMessageText", "getMimicMessageText()Ljava/lang/String;", 0)
+      };
    public static final SettingCategory mimicDetectorCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonUtilsModule.INSTANCE.getConfigManager(), "Mimic Detector", null, 2, null);
    public static final ToggleSetting mimicMessageSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, false, "Mimic Message", null, null, null, 28, null);
    public static final TextSetting mimicMessageTextSetting = FeatureBase.textSettingWithDefaults(
@@ -96,7 +99,7 @@ public final class MimicDetectorFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onPre(PacketProcessEvent.Pre pre) {
+   public final void onPre(PacketProcessEvent.Pre pre) {
       if (this.isDetectorReady() && pre.getPacket() instanceof ClientboundBlockUpdatePacket) {
          if (Objects.equals(
                WorldUtils.getLoadedBlockState(((ClientboundBlockUpdatePacket)pre.getPacket()).getPos()).getBlock(), Blocks.TRAPPED_CHEST
@@ -262,14 +265,6 @@ public final class MimicDetectorFeature implements FeatureBase {
 
 
 
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(MimicDetectorFeature.class, "mimicMessage", "getMimicMessage()Z", 0),
-         new PropertyReference1Impl(MimicDetectorFeature.class, "mimicMessageText", "getMimicMessageText()Ljava/lang/String;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-   }
 
    public final void setBlockPos(BlockPos pos) {
       blockPos = pos;

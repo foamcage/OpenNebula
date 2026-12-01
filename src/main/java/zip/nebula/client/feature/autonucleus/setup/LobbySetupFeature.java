@@ -100,7 +100,7 @@ public final class LobbySetupFeature implements FeatureBase, SettingsOwner {
 
     public static final LobbySetupFeature INSTANCE = new LobbySetupFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(LobbySetupFeature.class, "panelKey", "getPanelKey()Lzip/nebula/client/config/setting/Keybind;", 0), new PropertyReference1Impl(LobbySetupFeature.class, "alwaysShow", "getAlwaysShow()Z", 0) };
 
     public static final Color color = new Color(76, 175, 80);
 
@@ -193,7 +193,7 @@ public final class LobbySetupFeature implements FeatureBase, SettingsOwner {
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         count++;
         if (count % 20 == 0) {
             boolean flag = Objects.equals(MacroLifecycleManager.INSTANCE.getActiveMacro(), AutoNucleusFeature.INSTANCE) || TempleSkipController.INSTANCE.isAltActive();
@@ -335,11 +335,6 @@ public final class LobbySetupFeature implements FeatureBase, SettingsOwner {
         return this.getPanelKey().getKey().getType() == type && this.getPanelKey().getKey().getValue() == idx;
     }
 
-    static {
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(LobbySetupFeature.class, "panelKey", "getPanelKey()Lzip/nebula/client/config/setting/Keybind;", 0), new PropertyReference1Impl(LobbySetupFeature.class, "alwaysShow", "getAlwaysShow()Z", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-    }
-
     public final void setCountAlt(int idx) {
         String str = null;
         RouteDraft routeDraft = null;
@@ -422,7 +417,7 @@ public final class LobbySetupFeature implements FeatureBase, SettingsOwner {
     }
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         if (this.getUiState() != null || this.isSecondaryUi()) {
             if (RouteEditorFeature.INSTANCE.hasStateSecondary()) {
                 RouteEditorFeature.INSTANCE.openTarget();
@@ -485,7 +480,7 @@ public final class LobbySetupFeature implements FeatureBase, SettingsOwner {
 
 
     @Subscribe
-    private void onRender3DEvent(Render3DEvent render3DEvent) {
+    public final void onRender3DEvent(Render3DEvent render3DEvent) {
         NucleusRouteValidator uiState2 = this.getUiState();
         if (uiState2 != null) {
             NucleusRouteValidator nucleusRouteValidator = uiState2;

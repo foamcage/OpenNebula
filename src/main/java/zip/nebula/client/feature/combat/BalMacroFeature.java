@@ -14,7 +14,6 @@ import zip.nebula.client.ui.hud.core.MacroHudComponents;
 import androidx.compose.runtime.Composer;
 import androidx.compose.runtime.internal.ComposableLambdaKt;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.List;
 import java.util.Objects;
@@ -65,7 +64,18 @@ import zip.nebula.client.util.text.NebulaChatLogger;
 import zip.nebula.client.feature.combat.bal.BalBossFightTask;
 public final class BalMacroFeature extends SkyblockMacroBase implements FeatureBase {
    public static final BalMacroFeature INSTANCE = new BalMacroFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(BalMacroFeature.class, "shortbowSlot", "getShortbowSlot()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(BalMacroFeature.class, "witherCloak", "getWitherCloak()Z", 0),
+         new PropertyReference1Impl(BalMacroFeature.class, "autoRefillArrows", "getAutoRefillArrows()Z", 0),
+         new PropertyReference1Impl(BalMacroFeature.class, "arrowType", "getArrowType()I", 0),
+         new PropertyReference1Impl(BalMacroFeature.class, "arrowMaterialsFromSacks", "getArrowMaterialsFromSacks()Z", 0),
+         new PropertyReference1Impl(BalMacroFeature.class, "loadout", "getLoadout()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(BalMacroFeature.class, "heatManagement", "getHeatManagement()Z", 0),
+         new PropertyReference1Impl(BalMacroFeature.class, "heatTrigger", "getHeatTrigger()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(BalMacroFeature.class, "heatBottleCount", "getHeatBottleCount()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(BalMacroFeature.class, "showHud", "getShowHud()Z", 0)
+      };
    public static final SettingCategory balMacroCategory = ConfigManager.getOrCreateCategoryWithDefaults(INSTANCE.getParentModule().getConfigManager(), "Bal Macro", null, 2, null);
    public static final SettingCategory heatManagementCategory = ConfigManager.getOrCreateCategoryWithDefaults(INSTANCE.getParentModule().getConfigManager(), "Heat Management", null, 2, null);
    public static final Role role = Role.Alpha;
@@ -197,15 +207,9 @@ public final class BalMacroFeature extends SkyblockMacroBase implements FeatureB
    }
 
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf87360} ({@code Java_zip_nebula_client_IIIIllllIIIIIllIIllllIIIllIIIlllllIIIIIlIIlIllIlIIlIIlIllIIlIllI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIIIllllIIIIIllIIllllIIIllIIIlllllIIIIIlIIlIllIlIIlIIlIllIIlIllI}
-    * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
    @Override
-   public native void onDisable();
+   public void onDisable() {
+   }
 
 
 
@@ -232,15 +236,10 @@ public final class BalMacroFeature extends SkyblockMacroBase implements FeatureB
       return (Number)shortbowSlotSetting.getValueDelegate(this, DELEGATED_PROPERTIES[0]);
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf87360} ({@code Java_zip_nebula_client_IIIIllllIIIIIllIIllllIIIllIIIlllllIIIIIlIIlIllIlIIlIIlIllIIlIllI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIIIllllIIIIIllIIllllIIIllIIIlllllIIIIIlIIlIllIlIIlIIlIllIIlIllI}
-    * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
    @Override
-   public native boolean onEnable();
+   public boolean onEnable() {
+      return false;
+   }
 
 
    public final long getLastTimestamp() {
@@ -299,34 +298,7 @@ public final class BalMacroFeature extends SkyblockMacroBase implements FeatureB
       super("Bal Macro", BalModule.INSTANCE, null, 0L, 12, null);
    }
 
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(BalMacroFeature.class, "shortbowSlot", "getShortbowSlot()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(BalMacroFeature.class, "witherCloak", "getWitherCloak()Z", 0),
-         new PropertyReference1Impl(BalMacroFeature.class, "autoRefillArrows", "getAutoRefillArrows()Z", 0),
-         new PropertyReference1Impl(BalMacroFeature.class, "arrowType", "getArrowType()I", 0),
-         new PropertyReference1Impl(BalMacroFeature.class, "arrowMaterialsFromSacks", "getArrowMaterialsFromSacks()Z", 0),
-         new PropertyReference1Impl(BalMacroFeature.class, "loadout", "getLoadout()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(BalMacroFeature.class, "heatManagement", "getHeatManagement()Z", 0),
-         new PropertyReference1Impl(BalMacroFeature.class, "heatTrigger", "getHeatTrigger()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(BalMacroFeature.class, "heatBottleCount", "getHeatBottleCount()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(BalMacroFeature.class, "showHud", "getShowHud()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-   }
-
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xf87360}
-    * JNI Export: {@code Java_zip_nebula_client_IIIIllllIIIIIllIIllllIIIllIIIlllllIIIIIlIIlIllIlIIlIIlIllIIlIllI__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IIIIllllIIIIIllIIllllIIIllIIIlllllIIIIIlIIlIllIlIIlIIlIllIIlIllI}
-    */
-   private static native void $obliqa();
-
-   private Number getHeatBottleCount() {
+private Number getHeatBottleCount() {
       return (Number)heatBottleCountSetting.getValueDelegate(this, DELEGATED_PROPERTIES[8]);
    }
 
@@ -351,7 +323,7 @@ public final class BalMacroFeature extends SkyblockMacroBase implements FeatureB
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (!BalBossFightTask.INSTANCE.isRunning() && !LoadoutSwapperTask.INSTANCE.isRunning()) {
          int idx = this.getShortbowSlot().intValue() - 1;
          String macroName2 = this.getMacroName();

@@ -61,7 +61,7 @@ public final class SpiritLeapMenuFeature implements FeatureBase {
 
     public static final SpiritLeapMenuFeature INSTANCE = new SpiritLeapMenuFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(SpiritLeapMenuFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(SpiritLeapMenuFeature.class, "scale", "getScale()Ljava/lang/Number;", 0), new PropertyReference1Impl(SpiritLeapMenuFeature.class, "sorting", "getSorting()I", 0), new PropertyReference1Impl(SpiritLeapMenuFeature.class, "fillEmpty", "getFillEmpty()Z", 0), new PropertyReference1Impl(SpiritLeapMenuFeature.class, "showDoorOpener", "getShowDoorOpener()Z", 0), new PropertyReference1Impl(SpiritLeapMenuFeature.class, "mapLeap", "getMapLeap()Z", 0), new PropertyReference1Impl(SpiritLeapMenuFeature.class, "mapLeapAfterBlood", "getMapLeapAfterBlood()Z", 0), new PropertyReference1Impl(SpiritLeapMenuFeature.class, "mapLeapScale", "getMapLeapScale()Ljava/lang/Number;", 0), new PropertyReference1Impl(SpiritLeapMenuFeature.class, "keyboard", "getKeyboard()Z", 0), new PropertyReference1Impl(SpiritLeapMenuFeature.class, "keyMode", "getKeyMode()I", 0) };
 
     public static final SettingCategory spiritLeapMenuCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonUtilsModule.INSTANCE.getConfigManager(), "Spirit Leap Menu", null, 2, null);
 
@@ -102,7 +102,7 @@ public final class SpiritLeapMenuFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onScreenRenderPreEvent(ScreenRenderPreEvent screenRenderPreEvent) {
+    public final void onScreenRenderPreEvent(ScreenRenderPreEvent screenRenderPreEvent) {
         if (this.isMenuReady() && screenRenderPreEvent.getScreen() == MinecraftAccessor.getInstance().gui.screen()) {
             screenRenderPreEvent.cancel();
             if (this.shouldMenuReadySecondary()) {
@@ -231,7 +231,7 @@ public final class SpiritLeapMenuFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onContainerTooltipEvent(ContainerTooltipEvent containerTooltipEvent) {
+    public final void onContainerTooltipEvent(ContainerTooltipEvent containerTooltipEvent) {
         if (this.isMenuReady()) {
             containerTooltipEvent.cancel();
         }
@@ -277,7 +277,7 @@ public final class SpiritLeapMenuFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onScreenOpenEvent(ScreenOpenEvent screenOpenEvent) {
+    public final void onScreenOpenEvent(ScreenOpenEvent screenOpenEvent) {
         SpiritLeapOverlay.INSTANCE.updateChestMenu();
     }
 
@@ -314,7 +314,7 @@ public final class SpiritLeapMenuFeature implements FeatureBase {
 
 
     @Subscribe
-    private void onScreenMouseClickedEvent(ScreenMouseClickedEvent screenMouseClickedEvent) {
+    public final void onScreenMouseClickedEvent(ScreenMouseClickedEvent screenMouseClickedEvent) {
         if (this.isMenuReady() && screenMouseClickedEvent.getScreen() == MinecraftAccessor.getInstance().gui.screen()) {
             screenMouseClickedEvent.cancel();
             Key orCreate = Type.MOUSE.getOrCreate(screenMouseClickedEvent.getClick().button());
@@ -364,15 +364,13 @@ public final class SpiritLeapMenuFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         secondaryEntries.clear();
         SpiritLeapOverlay.INSTANCE.updateChestMenu();
     }
 
     static {
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(SpiritLeapMenuFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(SpiritLeapMenuFeature.class, "scale", "getScale()Ljava/lang/Number;", 0), new PropertyReference1Impl(SpiritLeapMenuFeature.class, "sorting", "getSorting()I", 0), new PropertyReference1Impl(SpiritLeapMenuFeature.class, "fillEmpty", "getFillEmpty()Z", 0), new PropertyReference1Impl(SpiritLeapMenuFeature.class, "showDoorOpener", "getShowDoorOpener()Z", 0), new PropertyReference1Impl(SpiritLeapMenuFeature.class, "mapLeap", "getMapLeap()Z", 0), new PropertyReference1Impl(SpiritLeapMenuFeature.class, "mapLeapAfterBlood", "getMapLeapAfterBlood()Z", 0), new PropertyReference1Impl(SpiritLeapMenuFeature.class, "mapLeapScale", "getMapLeapScale()Ljava/lang/Number;", 0), new PropertyReference1Impl(SpiritLeapMenuFeature.class, "keyboard", "getKeyboard()Z", 0), new PropertyReference1Impl(SpiritLeapMenuFeature.class, "keyMode", "getKeyMode()I", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-        FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
         String[] strs = new String[] { "Class", "Name", "Odin", "Custom", "No Sorting" };
         sortingDelegate = FeatureBase.selectorSettingWithDefaults(featureBase, 0, "Leap Sorting", null, strs, ((kotlin.jvm.functions.Function0) SpiritLeapMenuFeature::shouldMenuReadyAuxiliary), null, 36, null);
         String[] strs2 = new String[] { "Top Left", "Top Right", "Bottom Left", "Bottom Right" };
@@ -503,7 +501,7 @@ public final class SpiritLeapMenuFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onContainerKeyEvent(ContainerKeyEvent containerKeyEvent) {
+    public final void onContainerKeyEvent(ContainerKeyEvent containerKeyEvent) {
         if (this.isMenuReady() && containerKeyEvent.getScreen() == MinecraftAccessor.getInstance().gui.screen()) {
             if (!containerKeyEvent.getInput().isEscape() && !MinecraftAccessor.getInstance().options.keyInventory.matches(containerKeyEvent.getInput())) {
                 containerKeyEvent.cancel();
@@ -516,7 +514,7 @@ public final class SpiritLeapMenuFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onRawKeyEvent(RawKeyEvent rawKeyEvent) {
+    public final void onRawKeyEvent(RawKeyEvent rawKeyEvent) {
         if (rawKeyEvent.getAction() == 2) {
             secondaryEntries.add(rawKeyEvent.getKey());
         } else {

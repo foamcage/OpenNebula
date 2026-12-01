@@ -34,7 +34,7 @@ public final class DungeonBrushSelection {
    }
 
    @Subscribe
-   private void onPickBlock(ClickInteractionEvent.PickBlock pickBlock) {
+   public final void onPickBlock(ClickInteractionEvent.PickBlock pickBlock) {
       if (active && pickBlock.getHitResult().getType() == HitResult.Type.BLOCK) {
          HitResult hitResult = pickBlock.getHitResult();
          if (hitResult instanceof BlockHitResult) {
@@ -55,7 +55,7 @@ public final class DungeonBrushSelection {
    }
 
    @Subscribe
-   private void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
+   public final void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
       if (active && startUseItem.getHitResult().getType() == HitResult.Type.BLOCK) {
          HitResult hitResult = startUseItem.getHitResult();
          if (hitResult instanceof BlockHitResult) {
@@ -81,7 +81,7 @@ public final class DungeonBrushSelection {
    }
 
    @Subscribe
-   private void onStartAttack(ClickInteractionEvent.StartAttack startAttack) {
+   public final void onStartAttack(ClickInteractionEvent.StartAttack startAttack) {
       if (active && startAttack.getHitResult().getType() == HitResult.Type.BLOCK) {
          HitResult hitResult = startAttack.getHitResult();
          if (hitResult instanceof BlockHitResult) {

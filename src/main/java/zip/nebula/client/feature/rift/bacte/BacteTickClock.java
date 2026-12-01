@@ -11,7 +11,7 @@ public final class BacteTickClock {
    @Subscribe(
       priority = 5000
    )
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       int idx = ((int)(clientTickCount++));
    }
 

@@ -1,7 +1,6 @@
 package zip.nebula.client.feature.dojo;
 
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -95,7 +94,7 @@ public final class StaminaChallengeFeature implements FeatureBase {
 
     public static final StaminaChallengeFeature INSTANCE = new StaminaChallengeFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(StaminaChallengeFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(StaminaChallengeFeature.class, "showPlan", "getShowPlan()Z", 0) };
 
     public static final SettingCategory staminaChallengeCategory = ConfigManager.getOrCreateCategoryWithDefaults(DojoModule.INSTANCE.getConfigManager(), "Stamina Challenge", null, 2, null);
 
@@ -208,14 +207,9 @@ public final class StaminaChallengeFeature implements FeatureBase {
         return this.computeWindow(dataHolderFallback, this.resolveDistanceForPlayerSecondary(player, dataHolderFallback.getOption()));
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf8f2b0} ({@code Java_zip_nebula_client_IIlIIlllIIllIllIIlIIlllIlllIlIlIIIIlIlIlllIlllllIIIIlIIlIllllIII__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IIlIIlllIIllIllIIlIIlllIlllIlIlIIIIlIlIlllIlllllIIIIlIIlIllllIII}
-     * @jniSymbol {@code IlIlIlllIIlIllllllllIIIIlIIIllIIIlIIlllllIlIlIIlIIllIIlIIlIIIlII}
-    */
-    final native boolean checkNativePlayer(LocalPlayer player);
+    final boolean checkNativePlayer(LocalPlayer player) {
+       return false;
+    }
 
     double computeDistance(DataHolderFallback dataHolderFallback, int idx, double doubleVal, double doubleVal2) {
         return this.resolveDistanceForCount(dataHolderFallback.getCountPrimary() + idx * this.computeCount(dataHolderFallback, doubleVal, doubleVal2), idx);
@@ -276,7 +270,7 @@ public final class StaminaChallengeFeature implements FeatureBase {
     }
 
     @Subscribe
-    void onRender3DEvent(Render3DEvent render3DEvent) {
+    public final void onRender3DEvent(Render3DEvent render3DEvent) {
         StaminaChallengeTasks.onRender3DEvent(this, render3DEvent);
     }
 
@@ -298,7 +292,7 @@ public final class StaminaChallengeFeature implements FeatureBase {
     }
 
     @Subscribe
-    void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         if (enabled) {
             this.applyLabelPrimary("the world changed");
         }
@@ -499,7 +493,7 @@ public final class StaminaChallengeFeature implements FeatureBase {
     }
 
     @Subscribe
-    void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         String str = StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString();
         if (Objects.equals(str, "Test of Stamina OBJECTIVES")) {
             enabledPrimary = false;
@@ -641,31 +635,18 @@ public final class StaminaChallengeFeature implements FeatureBase {
     }
 
     static {
-        ObliqaBootstrapGuard.ensureBootstrapped();
-        $obliqa();
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(StaminaChallengeFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(StaminaChallengeFeature.class, "showPlan", "getShowPlan()Z", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-        Double[] doubleVals = new Double[] { 0.92, 1.06 };
+Double[] doubleVals = new Double[] { 0.92, 1.06 };
         items = CollectionsKt.listOf(doubleVals);
         String[] strs = new String[] { "CHALLENGE COMPLETED", "CHALLENGE FAILED" };
         itemSet = SetsKt.setOf(strs);
     }
 
-    /**
-     * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * RVA: {@code 0xf8f2b0}
-     * JNI Export: {@code Java_zip_nebula_client_IIlIIlllIIllIllIIlIIlllIlllIlIlIIIIlIlIlllIlllllIIIIlIIlIllllIII__00024obliqa}
-     * Original Class: {@code zip/nebula/client/IIlIIlllIIllIllIIlIIlllIlllIlIlIIIIlIlIlllIlllllIIIIlIIlIllllIII}
-     */
-    private static native void $obliqa();
-
-    public static final CharSequence resolveTextForIntRange(IntRange intRange2, DataHolderFallback dataHolderFallback, int idx) {
+public static final CharSequence resolveTextForIntRange(IntRange intRange2, DataHolderFallback dataHolderFallback, int idx) {
         return KotlinStringUtils.joinToString(intRange2, "", ((kotlin.jvm.functions.Function1) number -> StaminaChallengeFeature.computeText(dataHolderFallback, idx, ((java.lang.Number) number).intValue())));
     }
 
     @Subscribe
-    void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         LocalPlayer player = MinecraftAccessor.getPlayer();
         if (player != null && DojoArenaState.INSTANCE.isEnabled() && DojoArenaState.INSTANCE.getDojoChallengeType() == DojoChallengeType.Stamina) {
             if (!enabledPrimary) {
@@ -726,14 +707,9 @@ public final class StaminaChallengeFeature implements FeatureBase {
         return dataHolderFallback.getOption() == option && INSTANCE.computeCount(dataHolderFallback) != 0 && !dataHolderFallback.isEnabledPrimary();
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf8f2b0} ({@code Java_zip_nebula_client_IIlIIlllIIllIllIIlIIlllIlllIlIlIIIIlIlIlllIlllllIIIIlIIlIllllIII__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IIlIIlllIIllIllIIlIIlllIlllIlIlIIIIlIlIlllIlllllIIIIlIIlIllllIII}
-     * @jniSymbol {@code lIllIIIIIllIIllllllIlIIIllIlIIlllIIlIlIIlIIIIIllllIIlIIIllIllIIl}
-    */
-    final native StaminaChallengeFeature.Pass computeNativePlayer(LocalPlayer player, DataHolderFallback dataHolderFallback, StaminaChallengeFeature.Window window, DataHolderFallback dataHolderFallback2);
+    final StaminaChallengeFeature.Pass computeNativePlayer(LocalPlayer player, DataHolderFallback dataHolderFallback, StaminaChallengeFeature.Window window, DataHolderFallback dataHolderFallback2) {
+       return null;
+    }
 
     void applyDataHolderFallbackSecondary(DataHolderFallback dataHolderFallback) {
         StaminaChallengeTasks.applyDataHolderFallbackSecondary(this, dataHolderFallback);

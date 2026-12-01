@@ -1,7 +1,6 @@
 package zip.nebula.client.feature.mining;
 
 import androidx.compose.runtime.internal.StabilityInferred;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -26,16 +25,11 @@ import zip.nebula.client.feature.mining.hotm.HotmSnapshot;
 public final class HotmUpgradeExecutor {
    public static final HotmUpgradeExecutor INSTANCE = new HotmUpgradeExecutor();
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfd6e30} ({@code Java_zip_nebula_client_lllIllllIIIlIIllllllIIlllIIlIlIIlIIIlIIIlIlIlIIllIIlIlIIlIIlllII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lllIllllIIIlIIllllllIIlllIIlIlIIlIIIlIIIlIlIlIIllIIlIlIIlIIlllII}
-    * @jniSymbol {@code IIllIllIIlIllIllIIIIIlIlIllIIllIIIIIllIIIIIIlIIIIIlIlIllIlIlIlIl}
-    */
-   public final native boolean executeHotmUpgradeBatch(
+   public final boolean executeHotmUpgradeBatch(
       HotmPlan hotmPlan, HotmSnapshot hotmSnapshot, HotmPowderBalances hotmPowderBalances, int idx
-   );
+   ) {
+      return false;
+   }
 
    public static boolean invokeWithDefaults(
       HotmUpgradeExecutor hotmUpgradeExecutor, HotmPlan hotmPlan, HotmSnapshot hotmSnapshot, HotmPowderBalances hotmPowderBalances, int idx, int index, Object obj
@@ -133,16 +127,11 @@ public final class HotmUpgradeExecutor {
       return (Integer)comparable;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfd6e30} ({@code Java_zip_nebula_client_lllIllllIIIlIIllllllIIlllIIlIlIIlIIIlIIIlIlIlIIllIIlIlIIlIIlllII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lllIllllIIIlIIllllllIIlllIIlIlIIlIIIlIIIlIlIlIIllIIlIlIIlIIlllII}
-    * @jniSymbol {@code IllIllIlIIIIIlllIllIIlIIIlIllIlIlIIIIllllllIllIlllllllIIllIllIll}
-    */
-   public final native HotmPerkAction selectNextHotmUpgrade(
+   public final HotmPerkAction selectNextHotmUpgrade(
       HotmPlan hotmPlan, HotmSnapshot hotmSnapshot, HotmPowderBalances hotmPowderBalances
-   );
+   ) {
+      return null;
+   }
 
    public final boolean isMININGSPEEDEnum(HotmPerkId hotmPerkId, HotmSnapshot hotmSnapshot) {
       if (hotmPerkId != HotmPerkId.MINING_SPEED && hotmPerkId != HotmPerkId.CORE_OF_THE_MOUNTAIN) {
@@ -175,23 +164,7 @@ public final class HotmUpgradeExecutor {
       return SequencesKt.map(CollectionsKt.asSequence(hotmPlan.resolveItems(hotmPowderType)), HotmUpgradeExecutor.PerkId.INSTANCE);
    }
 
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-   }
-
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfd6e30}
-    * JNI Export: {@code Java_zip_nebula_client_lllIllllIIIlIIllllllIIlllIIlIlIIlIIIlIIIlIlIlIIllIIlIlIIlIIlllII__00024obliqa}
-    * Original Class: {@code zip/nebula/client/lllIllllIIIlIIllllllIIlllIIlIlIIlIIIlIIIlIlIlIIllIIlIlIIlIIlllII}
-    */
-   private static native void $obliqa();
-
-
-
-   public static final class PerkId extends PropertyReference1Impl {
+public static final class PerkId extends PropertyReference1Impl {
       public static final HotmUpgradeExecutor.PerkId INSTANCE = new HotmUpgradeExecutor.PerkId();
 
       public PerkId() {

@@ -93,7 +93,7 @@ import zip.nebula.client.util.player.MinecraftAccessor;
 import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 public final class LagDetectorFeature implements FeatureBase, SettingsOwner {
    public static final LagDetectorFeature INSTANCE = new LagDetectorFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(LagDetectorFeature.class, "enabled", "getEnabled()Z", 0)};
    public static final SettingCategory lagDetectorCategory = ConfigManager.getOrCreateCategoryWithDefaults(VisualsModule.INSTANCE.getConfigManager(), "Lag Detector", null, 2, null);
    public static final List lagIndicator = CollectionsKt.listOf(
       new HudPanelEntry("Lag Indicator", ((kotlin.jvm.functions.Function0) LagDetectorFeature::isReadyPrimary), ((kotlin.jvm.functions.Function0) LagDetectorFeature::isReady), LagDetectorFeature.LagHudComposables.INSTANCE.getFunction())
@@ -116,7 +116,7 @@ public final class LagDetectorFeature implements FeatureBase, SettingsOwner {
 
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (MinecraftAccessor.getPlayer() != null
          && MinecraftAccessor.getLevel() != null
          && !MinecraftAccessor.getInstance().isLocalServer()
@@ -172,7 +172,7 @@ public final class LagDetectorFeature implements FeatureBase, SettingsOwner {
 
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.updateState();
    }
 
@@ -184,11 +184,6 @@ public final class LagDetectorFeature implements FeatureBase, SettingsOwner {
    @Override
    public List getFeatureSettings() {
       return lagIndicator;
-   }
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(LagDetectorFeature.class, "enabled", "getEnabled()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
    }
 
    public final String getLabel() {

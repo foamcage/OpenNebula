@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import zip.nebula.client.event.ClientEventBus;
 import zip.nebula.client.event.RenderEvents.LivingEntityScaleEvent;
 
-import zip.nebula.client.mixins.duck.EntityModelScaleAccess;
+import zip.nebula.client.duck.EntityModelScaleAccess;
 @Mixin({LivingEntityRenderer.class})
 public abstract class MixinLivingEntityRendererHook {
    @Inject(

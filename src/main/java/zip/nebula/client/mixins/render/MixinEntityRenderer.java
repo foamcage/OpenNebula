@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import zip.nebula.client.event.RenderEvents.EntityRenderStateEvent;
 import zip.nebula.client.ui.shader.EntityOutlineRenderer;
 
-import zip.nebula.client.mixins.duck.DragonRenderStateAccess;
+import zip.nebula.client.duck.DragonRenderStateAccess;
 @Mixin({EntityRenderer.class})
 public abstract class MixinEntityRenderer {
    @Inject(

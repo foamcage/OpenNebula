@@ -122,7 +122,7 @@ public final class FishingFlarePlacerTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString().startsWith("Your flare disappeared because you were too far away!")) {
          activeLastTriggeredAt = Instant.Companion.getDISTANT_PAST();
       }
@@ -142,7 +142,7 @@ public final class FishingFlarePlacerTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.isRunning()) {
          if (!MacroLifecycleManager.INSTANCE.hasState()
             || !Objects.equals(MacroLifecycleManager.INSTANCE.getActiveMacro(), FishingMacroFeature.INSTANCE)

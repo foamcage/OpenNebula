@@ -19,7 +19,7 @@ public final class ServerTickTracker {
    public static Instant lastLagSpikeInstant = Instant.Companion.getDISTANT_PAST();
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.reset();
    }
 
@@ -46,7 +46,7 @@ public final class ServerTickTracker {
    }
 
    @Subscribe
-   private void onReceive(PacketEvent.Receive receive) {
+   public final void onReceive(PacketEvent.Receive receive) {
       Packet packet = receive.getPacket();
       if (packet instanceof ClientboundPingPacket) {
          ClientboundPingPacket clientboundPingPacket = (packet instanceof ClientboundPingPacket ? (ClientboundPingPacket)packet : null);
@@ -65,7 +65,7 @@ public final class ServerTickTracker {
    }
 
    @Subscribe
-   private void onPost(PacketProcessEvent.Post post) {
+   public final void onPost(PacketProcessEvent.Post post) {
       Packet packet = post.getPacket();
       if (packet instanceof ClientboundPingPacket) {
          ClientboundPingPacket clientboundPingPacket = (packet instanceof ClientboundPingPacket ? (ClientboundPingPacket)packet : null);

@@ -7,7 +7,6 @@ import androidx.compose.runtime.internal.ComposableLambdaKt;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -345,7 +344,5 @@ public final class GlaciteCommissionsMacroAsyncTask extends SuspendLambda implem
 
 
 
-            static {
-            }
-        }
+}
     }

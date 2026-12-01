@@ -40,13 +40,13 @@ import zip.nebula.client.module.dungeons.DungeonUtilsModule;
 import zip.nebula.client.feature.dungeonutils.room.DungeonBossPhaseTracker;
 public final class AutoCloseChestFeature implements FeatureBase {
    public static final AutoCloseChestFeature INSTANCE = new AutoCloseChestFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(AutoCloseChestFeature.class, "enabled", "getEnabled()Z", 0)};
    public static final SettingCategory autoCloseChestCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonUtilsModule.INSTANCE.getConfigManager(), "Auto Close Chest", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, false, "Enable Auto Close Chest", null, null, null, 28, null);
 
 
    @Subscribe
-   private void onPre(PacketProcessEvent.Pre pre) {
+   public final void onPre(PacketProcessEvent.Pre pre) {
       if (this.getEnabled() && pre.getPacket() instanceof ClientboundOpenScreenPacket && DungeonBossPhaseTracker.INSTANCE.isActive()) {
          String str = NebulaRuntime.parseTextSecondary(((ClientboundOpenScreenPacket)pre.getPacket()).getTitle().getString());
          String[] strs = new String[]{"Chest", "Large Chest"};
@@ -75,11 +75,6 @@ public final class AutoCloseChestFeature implements FeatureBase {
 
 
 
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(AutoCloseChestFeature.class, "enabled", "getEnabled()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
-   }
 
    private boolean getEnabled() {
       return (Boolean)enabledSetting.getValueDelegate(this, DELEGATED_PROPERTIES[0]);

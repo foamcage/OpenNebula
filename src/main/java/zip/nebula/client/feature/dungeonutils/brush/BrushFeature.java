@@ -64,7 +64,11 @@ import zip.nebula.client.feature.dungeonutils.room.RoomData;
 import zip.nebula.client.feature.dungeonutils.room.RoomTransform;
 public final class BrushFeature implements FeatureBase {
    public static final BrushFeature INSTANCE = new BrushFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(BrushFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(BrushFeature.class, "global", "getGlobal()Z", 0),
+         new PropertyReference1Impl(BrushFeature.class, "updateDelay", "getUpdateDelay()Ljava/lang/Number;", 0)
+      };
    public static final SettingCategory brushCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonUtilsModule.INSTANCE.getConfigManager(), "Brush", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, false, "Enable Brush", null, null, null, 28, null);
    public static final ToggleSetting globalSetting = FeatureBase.booleanSettingWithDefaults(
@@ -388,15 +392,6 @@ public final class BrushFeature implements FeatureBase {
       }
    }
 
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(BrushFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(BrushFeature.class, "global", "getGlobal()Z", 0),
-         new PropertyReference1Impl(BrushFeature.class, "updateDelay", "getUpdateDelay()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-   }
-
    public static final boolean shouldBrushReady() {
       return !INSTANCE.getEnabled();
    }
@@ -424,7 +419,7 @@ public final class BrushFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onReceive(PacketEvent.Receive receive) {
+   public final void onReceive(PacketEvent.Receive receive) {
       if (receive.getPacket() instanceof ClientboundBlockUpdatePacket) {
          if (this.getEnabled() && this.matchesBlockPos(((ClientboundBlockUpdatePacket)receive.getPacket()).getPos())) {
             receive.cancel();

@@ -13,7 +13,6 @@ import androidx.compose.ui.graphics.painter.Painter;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -129,7 +128,10 @@ import zip.nebula.client.util.world.RaycastUtil;
 import zip.nebula.client.util.world.WorldUtils;
 public final class LushlilacFeature extends SkyblockMacroBase implements FeatureBase {
    public static final LushlilacFeature INSTANCE = new LushlilacFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(LushlilacFeature.class, "rotationDurationMultiplier", "getRotationDurationMultiplier()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(LushlilacFeature.class, "showHud", "getShowHud()Z", 0)
+      };
    public static final SettingCategory mainCategory = ConfigManager.getOrCreateCategoryWithDefaults(INSTANCE.getParentModule().getConfigManager(), INSTANCE.getMacroName(), null, 2, null);
    public static final KeybindSetting context = FeatureBase.keybindSettingWithDefaults(
       INSTANCE, InputController.INSTANCE.getKeyFromCode(-1), "Toggle " + INSTANCE.getMacroName(), null, ((kotlin.jvm.functions.Function1) boolVal -> LushlilacFeature.onEnabled(((java.lang.Boolean) boolVal).booleanValue())), null, null, 52, null
@@ -203,7 +205,7 @@ public final class LushlilacFeature extends SkyblockMacroBase implements Feature
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       HuntingAntiStuck.INSTANCE.canHandleLabel(NebulaRuntime.parseTextSecondary(receive.getMessage().getString()), this);
    }
 
@@ -212,15 +214,10 @@ public final class LushlilacFeature extends SkyblockMacroBase implements Feature
       return contextPrimary;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf925d0} ({@code Java_zip_nebula_client_IIlllIllIllIIllllIlIlllIIllIIlIllIIIllIIIIIIllIllllllIlllIlIIIII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIlllIllIllIIllllIlIlllIIllIIlIllIIIllIIIIIIllIllllllIlllIlIIIII}
-    * @jniSymbol {@code lIIIIIlllIIlIIlIlIlIlllIIllllIlIIlIIlIIIIlIIIIlIIlIIllllIlIIlIlI}
-    */
    @Override
-   public native boolean onWarp();
+   public boolean onWarp() {
+      return false;
+   }
 
 
    public static final Unit onLabel(String str) {
@@ -246,15 +243,9 @@ public final class LushlilacFeature extends SkyblockMacroBase implements Feature
       return Unit.INSTANCE;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf925d0} ({@code Java_zip_nebula_client_IIlllIllIllIIllllIlIlllIIllIIlIllIIIllIIIIIIllIllllllIlllIlIIIII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIlllIllIllIIllllIlIlllIIllIIlIllIIIllIIIIIIllIllllllIlllIlIIIII}
-    * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
    @Override
-   public native void onDisable();
+   public void onDisable() {
+   }
 
 
 
@@ -277,53 +268,31 @@ public final class LushlilacFeature extends SkyblockMacroBase implements Feature
       return MinecraftAccessor.getLevel().isLoaded(pos) && WorldUtils.getBlockStateOrCached(pos).is(Blocks.FLOWERING_AZALEA);
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf925d0} ({@code Java_zip_nebula_client_IIlllIllIllIIllllIlIlllIIllIIlIllIIIllIIIIIIllIllllllIlllIlIIIII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIlllIllIllIIllllIlIlllIIllIIlIllIIIllIIIIIIllIllllllIlllIlIIIII}
-    * @jniSymbol {@code lIllIIIIIIllIlIlllllIIllllIlIIlIlIlIIIIIIIIIIlIIIllIIIlIIIlIIlII}
-    */
-   private final native void executeNativeLabel(String str);
+   private final void executeNativeLabel(String str) {
+   }
 
    public static final boolean matchesRemotePlayer(RemotePlayer remotePlayer) {
       return MobHeadTextureUtil.matchesPlayerPrimary(remotePlayer);
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf925d0} ({@code Java_zip_nebula_client_IIlllIllIllIIllllIlIlllIIllIIlIllIIIllIIIIIIllIllllllIlllIlIIIII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIlllIllIllIIllllIlIlllIIllIIlIllIIIllIIIIIIllIllllllIlllIlIIIII}
-    * @jniSymbol {@code lIIlIIIIIIllIlIlIllIllIlIIlllIllllIlllIIIlIIllIIIIIIlIlIIlllllIl}
-    */
    @Override
-   public native boolean onDisconnect();
+   public boolean onDisconnect() {
+      return false;
+   }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf925d0} ({@code Java_zip_nebula_client_IIlllIllIllIIllllIlIlllIIllIIlIllIIIllIIIIIIllIllllllIlllIlIIIII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIlllIllIllIIllllIlIlllIIllIIlIllIIIllIIIIIIllIllllllIlllIlIIIII}
-    * @jniSymbol {@code llIIIIIlIlIllllIIIIIIIllIIIlllllIIlIlIIIlIIlIIIlIIllIIIlIIIlIlIl}
-    */
    @Override
-   public native void onReturned();
+   public void onReturned() {
+   }
 
    @Override
    public KeybindSetting getToggleKeybind() {
       return context;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf925d0} ({@code Java_zip_nebula_client_IIlllIllIllIIllllIlIlllIIllIIlIllIIIllIIIIIIllIllllllIlllIlIIIII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIlllIllIllIIllllIlIlllIIllIIlIllIIIllIIIIIIllIllllllIlllIlIIIII}
-    * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
    @Override
-   public native boolean onEnable();
+   public boolean onEnable() {
+      return false;
+   }
 
    private void applyBlockPos(BlockPos pos, String str) {
       NebulaChatLogger.logText(this.getMacroName(), "Skipping the bush at " + pos + ": " + str);
@@ -354,7 +323,7 @@ public final class LushlilacFeature extends SkyblockMacroBase implements Feature
 
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (SkyBlockMenuHelper.INSTANCE.getTextAlt() != null) {
          SkyBlockMenuHelper.INSTANCE.updateBlockMenu();
       } else if (SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.GALATEA && !this.isPaused()) {
@@ -411,15 +380,9 @@ public final class LushlilacFeature extends SkyblockMacroBase implements Feature
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf925d0} ({@code Java_zip_nebula_client_IIlllIllIllIIllllIlIlllIIllIIlIllIIIllIIIIIIllIllllllIlllIlIIIII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIlllIllIllIIllllIlIlllIIllIIlIllIIIllIIIIIIllIllllllIlllIlIIIII}
-    * @jniSymbol {@code lIIIlIIIIIIIIllIIlIlllIlIlIlIlIlIIIllIlIlIllIIlIIIllIIIllIllIlII}
-    */
    @Override
-   public native void onSchedulerBreakStart();
+   public void onSchedulerBreakStart() {
+   }
 
    public final String getLabel() {
       return blockPos == null ? "Waiting for bushes to regrow" : (PathfindingEngine.INSTANCE.hasPathfindingEngine() ? "Walking to a bush" : "Picking a bush");
@@ -457,52 +420,22 @@ public final class LushlilacFeature extends SkyblockMacroBase implements Feature
       return (Boolean)showHudSetting.getValueDelegate(this, DELEGATED_PROPERTIES[1]);
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf925d0} ({@code Java_zip_nebula_client_IIlllIllIllIIllllIlIlllIIllIIlIllIIIllIIIIIIllIllllllIlllIlIIIII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIlllIllIllIIllllIlIlllIIllIIlIllIIIllIIIIIIllIllllllIlllIlIIIII}
-    * @jniSymbol {@code IllIllIIIIlIlIlIlllIIIlIIIllIIIlIIIIIlIIIlIlIllIIllIlIIIIlIIIlll}
-    */
-   private final native void executeNativeBlockPos(BlockPos pos);
+   private final void executeNativeBlockPos(BlockPos pos) {
+   }
 
    public LushlilacFeature() {
       super("Lushlilac", ForagingModule.INSTANCE, null, 0L, 12, null);
    }
 
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(LushlilacFeature.class, "rotationDurationMultiplier", "getRotationDurationMultiplier()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(LushlilacFeature.class, "showHud", "getShowHud()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-   }
-
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xf925d0}
-    * JNI Export: {@code Java_zip_nebula_client_IIlllIllIllIIllllIlIlllIIllIIlIllIIIllIIIIIIllIllllllIlllIlIIIII__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IIlllIllIllIIllllIlIlllIIllIIlIllIIIllIIIIIIllIllllllIlllIlIIIII}
-    */
-   private static native void $obliqa();
-
-   @Override
+@Override
    public MacroTravelSettings getTravelConfig() {
       return macroTravel;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf925d0} ({@code Java_zip_nebula_client_IIlllIllIllIIllllIlIlllIIllIIlIllIIIllIIIIIIllIllllllIlllIlIIIII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIlllIllIllIIllllIlIlllIIllIIlIllIIIllIIIIIIllIllllllIlllIlIIIII}
-    * @jniSymbol {@code lIlllIlIIlIIllIlIlIllIIIIlIlIllllIllIIlIllIllllllIlIlIllllIlllIl}
-    */
    @Override
-   public native boolean onDeath();
+   public boolean onDeath() {
+      return false;
+   }
 
    private boolean canHandleVec(Vec3 vec) {
       Iterable iterable = RangesKt.until(0, 8);

@@ -93,7 +93,7 @@ public final class VoidgloomSightTracker {
    @Subscribe(
       priority = -40
    )
-   private void onPost(HandleKeybindsEvent.Post post) {
+   public final void onPost(HandleKeybindsEvent.Post post) {
       if (secondaryActive) {
          if (entry != null) {
             entry.processTarget();
@@ -104,7 +104,7 @@ public final class VoidgloomSightTracker {
    @Subscribe(
       priority = 4096
    )
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       altActive = secondaryActive;
       if (secondaryActive) {
          MovementController.OverrideClientInput.INSTANCE.clearAllOverrides();
@@ -146,7 +146,7 @@ public final class VoidgloomSightTracker {
    @Subscribe(
       priority = -40
    )
-   private void onStartAlt(ClientTickEvent.Start start) {
+   public final void onStartAlt(ClientTickEvent.Start start) {
       if (TIMESTAMP != ServerTickClock.INSTANCE.getTimestampAlt()) {
          if (altActive) {
             NebulaChatLogger.logText(VoidgloomSlayerMacroFeature.INSTANCE.getMacroName(), "Footwork released the movement keys, nothing planned");

@@ -1,7 +1,6 @@
 package zip.nebula.client.util.math;
 
 import java.util.Arrays;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
@@ -18,14 +17,9 @@ public final class TrajectoryPolynomialFitter {
    public static final int COUNT;
 
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfcac10} ({@code Java_zip_nebula_client_llIlIIIlIIIIIIlIIlIlIlIlIllIlIlIIIIIIIIIlllllllIIIIIIlllIlIIIIIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/llIlIIIlIIIIIIlIIlIlIlIlIllIlIlIIIIIIIIIlllllllIIIIIIlllIlIIIIIl}
-    * @jniSymbol {@code lIlIllIllIlllllIIIllIIIIIlIlIllIlllIllIIlIllIIllIIllIIIIlIIIlIII}
-    */
-   public final native Vec3 predictLandingPosition();
+   public final Vec3 predictLandingPosition() {
+      return null;
+   }
 
    public final void resetState() {
       this.items.clear();
@@ -55,22 +49,10 @@ public final class TrajectoryPolynomialFitter {
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-
       COUNT = 8;
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfcac10}
-    * JNI Export: {@code Java_zip_nebula_client_llIlIIIlIIIIIIlIIlIlIlIlIllIlIlIIIIIIIIIlllllllIIIIIIlllIlIIIIIl__00024obliqa}
-    * Original Class: {@code zip/nebula/client/llIlIIIlIIIIIIlIIlIlIlIlIllIlIlIIIIIIIIIlllllllIIIIIIlllIlIIIIIl}
-    */
-   private static native void $obliqa();
-
-   public final void applyPosition(Vec3 vec) {
+public final void applyPosition(Vec3 vec) {
       if (!(Math.abs(vec.x) <= Double.MAX_VALUE) || !(Math.abs(vec.y) <= Double.MAX_VALUE) || !(Math.abs(vec.z) <= Double.MAX_VALUE)) {
          String str = "Failed requirement.";
          throw new IllegalArgumentException(str.toString());
@@ -83,14 +65,9 @@ public final class TrajectoryPolynomialFitter {
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfcac10} ({@code Java_zip_nebula_client_llIlIIIlIIIIIIlIIlIlIlIlIllIlIlIIIIIIIIIlllllllIIIIIIlllIlIIIIIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/llIlIIIlIIIIIIlIIlIlIlIlIllIlIlIIIIIIIIIlllllllIIIIIIlllIlIIIIIl}
-    * @jniSymbol {@code lIlIIllIlIllIIlIIIllllIIllIIlIIlllIIllIIllllIIllllIIIllIIIIIIIll}
-    */
-   private final native double computeTrajectoryError(Vec3 vec);
+   private final double computeTrajectoryError(Vec3 vec) {
+      return 0.0D;
+   }
 
    private TrajectoryPolynomialFitter.PolynomialCurve resolveTarget() {
       if (this.items.size() <= this.count) {

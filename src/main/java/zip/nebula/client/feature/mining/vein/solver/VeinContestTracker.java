@@ -48,7 +48,7 @@ public final class VeinContestTracker {
     public static int activeUntilTick;
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         trackedPlayers.clear();
     }
 
@@ -148,7 +148,7 @@ public final class VeinContestTracker {
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         Object level = MinecraftAccessor.getLevel();
         if (level != null) {
             ClientLevel level2 = ((ClientLevel) level);

@@ -18,8 +18,7 @@ public final class KuudraUtilsModule extends FeatureModule {
    public static final String FLAME = "flame";
    public static final long LAST_TIMESTAMP = ColorKt.Color(4294943290L);
    public static final Role role = Role.Alpha;
-   public static final List ITEMS;
-
+   public static List ITEMS;
    @Override
    public Role getRequiredRole() {
       return role;
@@ -36,6 +35,7 @@ public final class KuudraUtilsModule extends FeatureModule {
 
    @Override
    public List getEventListeners() {
+      ensureListsInitialized();
       return ITEMS;
    }
 
@@ -48,8 +48,16 @@ public final class KuudraUtilsModule extends FeatureModule {
       super("Combat", "Kuudra Utils", "Kuudra fight helpers for supplies, custom building sound effects, and the DPS phase.");
    }
 
-   static {
-      FeatureBase[] featureBases = new FeatureBase[]{PearlSwapFeature.INSTANCE, KuudraLegoSoundFeature.INSTANCE, AutoDirectionFeature.INSTANCE, AutoRendFeature.INSTANCE};
-      ITEMS = CollectionsKt.listOf(featureBases);
+
+
+   private static volatile boolean listsInitialized = false;
+
+   private static synchronized void ensureListsInitialized() {
+      if (listsInitialized) {
+         return;
+      }
+         FeatureBase[] featureBases = new FeatureBase[]{PearlSwapFeature.INSTANCE, KuudraLegoSoundFeature.INSTANCE, AutoDirectionFeature.INSTANCE, AutoRendFeature.INSTANCE};
+         ITEMS = CollectionsKt.listOf(featureBases);
+      listsInitialized = true;
    }
 }

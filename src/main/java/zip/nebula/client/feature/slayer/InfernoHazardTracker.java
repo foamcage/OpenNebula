@@ -1,7 +1,6 @@
 package zip.nebula.client.feature.slayer;
 
 import androidx.compose.runtime.internal.StabilityInferred;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -796,14 +795,8 @@ public final class InfernoHazardTracker {
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfc4b40} ({@code Java_zip_nebula_client_lIlllIIIlIlIllIIIIlllIllIIIlllIlIllllIllllIlIllIIIlIIIIIlIIlllII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIlllIIIlIlIllIIIIlllIllIIIlllIlIllllIllllIlIllIIIlIIIIIlIIlllII}
-    * @jniSymbol {@code lIIIIIIllllIIllllIIIIllIIlIIlIlIllIIlllIlIIlIllIIlllIIIIlIlIllII}
-    */
-   private final native void recordIgnitedPitCell(BlockPos pos, long longVal);
+   private final void recordIgnitedPitCell(BlockPos pos, long longVal) {
+   }
 
    private boolean isState(InfernoHazardTracker.PrimaryPositionEntry primaryPositionEntry, BlockPos pos) {
       Iterable iterable = CollectionsKt.plus(CollectionsKt.listOf(TuplesKt.to(0, 0)), secondaryItems);
@@ -1287,8 +1280,6 @@ public final class InfernoHazardTracker {
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
       Pair[] pairs = new Pair[]{TuplesKt.to(1, 0), TuplesKt.to(-1, 0), TuplesKt.to(0, 1), TuplesKt.to(0, -1)};
       items = CollectionsKt.listOf(pairs);
       primaryItems = CollectionsKt.plus(CollectionsKt.listOf(TuplesKt.to(0, 0)), items);
@@ -1296,16 +1287,7 @@ public final class InfernoHazardTracker {
       secondaryItems = CollectionsKt.listOf(pairs);
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfc4b40}
-    * JNI Export: {@code Java_zip_nebula_client_lIlllIIIlIlIllIIIIlllIllIIIlllIlIllllIllllIlIllIIIlIIIIIlIIlllII__00024obliqa}
-    * Original Class: {@code zip/nebula/client/lIlllIIIlIlIllIIIIlllIllIIIlllIlIllllIllllIlIllIIIlIIIIIlIIlllII}
-    */
-   private static native void $obliqa();
-
-   public static final class Holder implements Function1 {
+public static final class Holder implements Function1 {
       public static final InfernoHazardTracker.Holder INSTANCE = new InfernoHazardTracker.Holder();
 
       public final Boolean resolveActive(Object obj) {

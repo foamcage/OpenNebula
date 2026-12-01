@@ -1,8 +1,8 @@
 package zip.nebula.client.module;
 
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.List;
 import kotlin.collections.CollectionsKt;
+import zip.nebula.client.NebulaClient;
 import zip.nebula.client.module.combat.BalModule;
 import zip.nebula.client.module.combat.CombatModule;
 import zip.nebula.client.module.combat.DianaModule;
@@ -47,27 +47,7 @@ public final class ModuleRegistry {
    public static final ModuleRegistry INSTANCE = new ModuleRegistry();
    public static final List REGISTERED_MODULES;
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa6770} ({@code Java_zip_nebula_client_IllIlIIlIIIlllIlIlIllIIIlIIIIIlllIIlIIlIlllIlIIlllIllIlIIlIllIII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIlIIlIIIlllIlIlIllIIIlIIIIIlllIIlIIlIlllIlIIlllIllIlIIlIllIII}
-    * @jniSymbol {@code llIIlIlIIIIIlIIIIllllllllIlIlIllIlIIlllIIIIIIlIlIlllllllIlIllllI}
-    */
-   public final native void registerAllModules();
-
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa6770} ({@code Java_zip_nebula_client_IllIlIIlIIIlllIlIlIllIIIlIIIIIlllIIlIIlIlllIlIIlllIllIlIIlIllIII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIlIIlIIIlllIlIlIllIIIlIIIIIlllIIlIIlIlllIlIIlllIllIlIIlIllIII}
-    * @jniSymbol {@code IIllIlllIIIllllIllIlIIIlllllllIIIIIIIlIlIIIIIIlIIIllIllIIIIlIIlI}
-    */
-   public final native void initializeAllModules();
-
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
       ModuleBase[] moduleBases = new ModuleBase[]{
          QolModule.INSTANCE,
          InventoryQolModule.INSTANCE,
@@ -112,14 +92,36 @@ public final class ModuleRegistry {
       REGISTERED_MODULES = CollectionsKt.listOf(moduleBases);
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfa6770}
-    * JNI Export: {@code Java_zip_nebula_client_IllIlIIlIIIlllIlIlIllIIIlIIIIIlllIIlIIlIlllIlIIlllIllIlIIlIllIII__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IllIlIIlIIIlllIlIlIllIIIlIIIIIlllIIlIIlIlllIlIIlllIllIlIIlIllIII}
-    */
-   private static native void $obliqa();
+   public final void initializeAllModules() {
+      for (Object item : REGISTERED_MODULES) {
+         if (!(item instanceof ModuleBase module)) {
+            continue;
+         }
+         try {
+            module.registerFeatures();
+         } catch (Throwable t) {
+            NebulaClient.LOGGER.error("Failed to register features for module {}", module.getModuleName(), t);
+         }
+         try {
+            module.getConfigManager().loadConfig();
+         } catch (Throwable t) {
+            NebulaClient.LOGGER.warn("Failed to load config for module {}", module.getModuleName(), t);
+         }
+      }
+   }
+
+   public final void registerAllModules() {
+      for (Object item : REGISTERED_MODULES) {
+         if (!(item instanceof ModuleBase module)) {
+            continue;
+         }
+         try {
+            module.getConfigManager().saveConfig();
+         } catch (Throwable t) {
+            NebulaClient.LOGGER.warn("Failed to save config for module {}", module.getModuleName(), t);
+         }
+      }
+   }
 
    public final List getREGISTERED_MODULES() {
       return REGISTERED_MODULES;

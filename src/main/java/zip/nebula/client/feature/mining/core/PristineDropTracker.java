@@ -55,7 +55,7 @@ public final class PristineDropTracker {
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (Objects.equals(MacroLifecycleManager.INSTANCE.getActiveMacro(), MiningMacroFeature.INSTANCE)) {
          if (MiningMacroFeature.INSTANCE.getMiningTarget() == 6) {
             String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());

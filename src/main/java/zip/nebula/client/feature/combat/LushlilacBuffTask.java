@@ -1,6 +1,5 @@
 package zip.nebula.client.feature.combat;
 
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -87,14 +86,9 @@ public final class LushlilacBuffTask extends SubTaskBase {
    public static final CooldownTimer cooldownTimer = new CooldownTimer(KotlinStdlib.durationZero());
    public static LushlilacBuffTask.Direction secondaryEntry = LushlilacBuffTask.Direction.SUPPLY;
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf9ad80} ({@code Java_zip_nebula_client_IlIIlllIIlIIlllIllllIIIIlIIIIIlIIllIIlIIllIIllIlIIlIIllllIIIIlll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlIIlllIIlIIlllIllllIIIIlIIIIIlIIllIIlIIllIIllIlIIlIIllllIIIIlll}
-    * @jniSymbol {@code lIllIIlIIllllllIIIIIlllIIIllIlIIllIIIlllIlIlIlIlIllIllllllIIIIlI}
-    */
-   private final native boolean needsLushlilacRefresh();
+   private final boolean needsLushlilacRefresh() {
+      return false;
+   }
 
    private long resolveInstant() {
       Instant instant2 = instant;
@@ -186,15 +180,9 @@ public final class LushlilacBuffTask extends SubTaskBase {
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf9ad80} ({@code Java_zip_nebula_client_IlIIlllIIlIIlllIllllIIIIlIIIIIlIIllIIlIIllIIllIlIIlIIllllIIIIlll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlIIlllIIlIIlllIllllIIIIlIIIIIlIIllIIlIIllIIllIlIIlIIllllIIIIlll}
-    * @jniSymbol {@code IllIlIlIllllIIllllllIIllIIIIIlIIIlIlIIlIlllllllllllIIlIIIlIlIlII}
-    */
    @Override
-   public native void startTask(Object obj, Object obj2);
+   public void startTask(Object obj, Object obj2) {
+   }
 
    @Override
    public List getActiveListeners() {
@@ -260,7 +248,7 @@ public final class LushlilacBuffTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       String str = StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString();
       if (Objects.equals(str, "You cleared all of your active effects!")) {
          instant = null;
@@ -314,7 +302,7 @@ public final class LushlilacBuffTask extends SubTaskBase {
    @Subscribe(
       priority = 100
    )
-   private void onFailsafeAlertEvent(FailsafeAlertEvent failsafeAlertEvent) {
+   public final void onFailsafeAlertEvent(FailsafeAlertEvent failsafeAlertEvent) {
       if (!failsafeAlertEvent.isCancelled() && failsafeAlertEvent.getSeverity() != FailsafeAlertEvent.Severity.Griefing) {
          this.stopIfRunning();
       }
@@ -327,20 +315,14 @@ public final class LushlilacBuffTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onTabListUpdateEvent(TabListUpdateEvent tabListUpdateEvent) {
+   public final void onTabListUpdateEvent(TabListUpdateEvent tabListUpdateEvent) {
       if (tabListUpdateEvent.isState()) {
          this.needsLushlilacRefresh();
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf9ad80} ({@code Java_zip_nebula_client_IlIIlllIIlIIlllIllllIIIIlIIIIIlIIllIIlIIllIIllIlIIlIIllllIIIIlll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlIIlllIIlIIlllIllllIIIIlIIIIIlIIllIIlIIllIIllIlIIlIIllllIIIIlll}
-    * @jniSymbol {@code llllllllIlllIllllIllIIllIIIIlllIllllIlIIIlIllIllIlIIIIllIlIIIllI}
-    */
-   public native void executeLushlilacPurchase(LushlilacItemType lushlilacItemType2, LushlilacBuffTask.StateSnapshot stateSnapshot);
+   public void executeLushlilacPurchase(LushlilacItemType lushlilacItemType2, LushlilacBuffTask.StateSnapshot stateSnapshot) {
+   }
 
    private void updateSecondaryCount() {
       if (this.shouldItemStack(MinecraftAccessor.getPlayer().getInventory().getItem(secondaryCount))) {
@@ -362,7 +344,7 @@ public final class LushlilacBuffTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.isRunning()) {
          switch (secondaryEntry) {
             case OPEN_EFFECTS:
@@ -493,35 +475,21 @@ public final class LushlilacBuffTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onPauseChanged(MacroLifecycleEvent.PauseChanged pauseChanged) {
+   public final void onPauseChanged(MacroLifecycleEvent.PauseChanged pauseChanged) {
       if (pauseChanged.getPreviousReason() == MacroInterruptType.SALT) {
          this.stopIfRunning();
       }
    }
 
    @Subscribe
-   private void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
+   public final void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
       if (this.isRunning() && secondaryEntry == LushlilacBuffTask.Direction.OPEN_EFFECTS && ACTIVE_EFFECTS_PATTERN.matches(inventoryOpened.getInventory().getText())) {
          this.updateAutoSalt(LushlilacBuffTask.Direction.READ_EFFECTS);
          SECONDARY_TIMEOUT_DURATION.reset();
       }
    }
 
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-   }
-
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xf9ad80}
-    * JNI Export: {@code Java_zip_nebula_client_IlIIlllIIlIIlllIllllIIIIlIIIIIlIIllIIlIIllIIllIlIIlIIllllIIIIlll__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IlIIlllIIlIIlllIllllIIIIlIIIIIlIIllIIlIIllIIllIlIIlIIllllIIIIlll}
-    */
-   private static native void $obliqa();
-
-   private void updateLushlilacItem() {
+private void updateLushlilacItem() {
       if (SkyBlockMenuHelper.invokeWithDefaults(SkyBlockMenuHelper.INSTANCE, lushlilacItemType.getSecondaryText(), false, 2, null) < count) {
          this.updateInstant();
       } else if (KotlinStdlib.durationCompare(cooldownTimer.getElapsedDuration(), ALT_TIMEOUT_DURATION) > 0) {
@@ -547,7 +515,7 @@ public final class LushlilacBuffTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onStopped(MacroLifecycleEvent.Stopped stopped) {
+   public final void onStopped(MacroLifecycleEvent.Stopped stopped) {
       itemStack = null;
    }
 
@@ -670,14 +638,8 @@ public final class LushlilacBuffTask extends SubTaskBase {
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf9ad80} ({@code Java_zip_nebula_client_IlIIlllIIlIIlllIllllIIIIlIIIIIlIIllIIlIIllIIllIlIIlIIllllIIIIlll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlIIlllIIlIIlllIllllIIIIlIIIIIlIIllIIlIIllIIllIlIIlIIllllIIIIlll}
-    * @jniSymbol {@code IllllIIIllllIIllIIllIIlIIllIIIIllIlIIIIIlllIlIlIlIllIIlIlIIIIIlI}
-    */
-   private final native void consumeLushlilacBuff();
+   private final void consumeLushlilacBuff() {
+   }
 
    private void updateBuffTaskExtra() {
       this.updateAutoSalt(LushlilacBuffTask.Direction.RESTORING);

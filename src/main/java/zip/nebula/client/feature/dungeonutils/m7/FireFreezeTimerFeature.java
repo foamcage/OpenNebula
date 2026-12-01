@@ -54,7 +54,11 @@ import zip.nebula.client.feature.dungeonutils.qol.DungeonSwapQueue;
 import zip.nebula.client.feature.dungeonutils.room.DungeonBossPhaseTracker;
 public final class FireFreezeTimerFeature implements FeatureBase {
    public static final FireFreezeTimerFeature INSTANCE = new FireFreezeTimerFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(FireFreezeTimerFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(FireFreezeTimerFeature.class, "autoUse", "getAutoUse()Z", 0),
+         new PropertyReference1Impl(FireFreezeTimerFeature.class, "textSize", "getTextSize()Ljava/lang/Number;", 0)
+      };
    public static final SettingCategory fireFreezeTimerCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonUtilsModule.INSTANCE.getConfigManager(), "Fire Freeze Timer", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Enable Fire Freeze Timer", "Shows when Fire Freeze should be used during the F3 and M3 boss fight.", null, null, 24, null
@@ -133,17 +137,8 @@ public final class FireFreezeTimerFeature implements FeatureBase {
       return (Boolean)autoUseSetting.getValueDelegate(this, DELEGATED_PROPERTIES[1]);
    }
 
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(FireFreezeTimerFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(FireFreezeTimerFeature.class, "autoUse", "getAutoUse()Z", 0),
-         new PropertyReference1Impl(FireFreezeTimerFeature.class, "textSize", "getTextSize()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-   }
-
    @Subscribe
-   private void onRender2DEvent(Render2DEvent render2DEvent) {
+   public final void onRender2DEvent(Render2DEvent render2DEvent) {
       if (!this.getEnabled() || count <= 0) {
          ScreenTitleManager.INSTANCE.removeTitle(this);
       } else if (timeMark == null) {
@@ -172,13 +167,13 @@ public final class FireFreezeTimerFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       int idx = secondaryCount++;
       this.updateTimeMark();
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (count > 0) {
          int idx = count;
          count = idx + -1;
@@ -216,7 +211,7 @@ public final class FireFreezeTimerFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (this.getEnabled() && this.shouldTimerReadySecondary()) {
          if (NebulaRuntime.parseTextSecondary(receive.getMessage().getString()).startsWith("[BOSS] The Professor: Oh? You found my Guardians' one weakness?")) {
             timeMark = KotlinStdlib.valueTimeMarkBox(KotlinStdlib.monotonicMarkNow());

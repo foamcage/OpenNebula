@@ -34,14 +34,14 @@ public final class PlayerPhysicsProfileTracker {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       counter = 20;
    }
 
    @Subscribe(
       priority = 100
    )
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (counter > 0) {
          int idx = counter;
          counter = idx + -1;

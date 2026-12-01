@@ -129,7 +129,7 @@ public final class LootValueTracker {
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       long nowMs = System.currentTimeMillis();
       String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
       expired.processText(str, nowMs);
@@ -274,7 +274,7 @@ public final class LootValueTracker {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       long nowMs = System.currentTimeMillis();
       Screen screen = MinecraftAccessor.getInstance().gui.screen();
       if (screen instanceof AbstractContainerScreen) {
@@ -335,7 +335,7 @@ public final class LootValueTracker {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       ProfitTrackerLogger.INSTANCE.logProfitPrimary("World changed, purse increases blocked for 5000ms");
       LootValueTracker.InventoryBaselineTracker.INSTANCE.applyText("world changed");
       expired.applyTimestamp(System.currentTimeMillis() + 5000L);
@@ -388,7 +388,7 @@ public final class LootValueTracker {
    }
 
    @Subscribe
-   private void onStopped(MacroLifecycleEvent.Stopped stopped) {
+   public final void onStopped(MacroLifecycleEvent.Stopped stopped) {
       ProfitTrackerLogger.INSTANCE.logProfitPrimary("Macro stopped, session profit " + this.resolveNone() + ", unsent analytics " + ProfitTrackerLogger.INSTANCE.formatText(distance));
       this.handleDropped(expectingRNGDrop.resolveItems(System.currentTimeMillis()), "macro stop", stopped.getMacro());
       expired.processTarget();
@@ -603,7 +603,7 @@ public final class LootValueTracker {
    }
 
    @Subscribe
-   private void onPurseUpdateEvent(PurseUpdateEvent purseUpdateEvent) {
+   public final void onPurseUpdateEvent(PurseUpdateEvent purseUpdateEvent) {
       double value2;
       String str;
       ProfitTrackerLogger profitTrackerLogger;
@@ -691,7 +691,7 @@ public final class LootValueTracker {
    }
 
    @Subscribe
-   private void onStarted(MacroLifecycleEvent.Started started) {
+   public final void onStarted(MacroLifecycleEvent.Started started) {
       ProfitTrackerLogger.INSTANCE.logProfitPrimary("Macro timer reset, clearing the item breakdown of " + snapshotStateMap.size() + " item(s)");
       this.resetState();
    }

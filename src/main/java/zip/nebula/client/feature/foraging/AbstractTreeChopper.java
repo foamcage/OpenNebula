@@ -2,7 +2,6 @@ package zip.nebula.client.feature.foraging;
 
 import androidx.compose.runtime.internal.StabilityInferred;
 import com.github.benmanes.caffeine.cache.Caffeine;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -513,14 +512,9 @@ public abstract class AbstractTreeChopper implements ForagingTreeStrategy {
         return false;
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfda840} ({@code Java_zip_nebula_client_llllIIlllIllIIIIlIIIlIlIlIllIIIlllIIllIIIIlIllIllIlIIlIllIlIIllI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/llllIIlllIllIIIIlIIIlIlIlIllIIIlllIIllIIIIlIllIllIlIIlIllIlIIllI}
-     * @jniSymbol {@code lIIllllIIllIIllllIIllllIIlIIIllIlllIlllIIlIIlllllllIlllllIlllIll}
-    */
-    public final native BlockPos findNextLogTarget();
+    public final BlockPos findNextLogTarget() {
+       return null;
+    }
 
     public final Vec3 computeClusterCenter(ForagingTreeScanner.MappedTree mappedTree) {
         Iterable blocks = mappedTree.getBlocks();
@@ -928,23 +922,12 @@ public abstract class AbstractTreeChopper implements ForagingTreeStrategy {
     }
 
     static {
-        ObliqaBootstrapGuard.ensureBootstrapped();
-        $obliqa();
         COMPOSE_STABILITY = 8;
     }
 
 
 
-    /**
-     * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * RVA: {@code 0xfda840}
-     * JNI Export: {@code Java_zip_nebula_client_llllIIlllIllIIIIlIIIlIlIlIllIIIlllIIllIIIIlIllIllIlIIlIllIlIIllI__00024obliqa}
-     * Original Class: {@code zip/nebula/client/llllIIlllIllIIIIlIIIlIlIlIllIIIlllIIllIIIIlIllIllIlIIlIllIlIIllI}
-     */
-    private static native void $obliqa();
-
-    public static final class ArmorStandTypeFilter implements Function1 {
+public static final class ArmorStandTypeFilter implements Function1 {
 
         public static final AbstractTreeChopper.ArmorStandTypeFilter INSTANCE = new AbstractTreeChopper.ArmorStandTypeFilter();
 

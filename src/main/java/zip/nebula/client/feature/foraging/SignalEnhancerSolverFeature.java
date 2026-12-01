@@ -39,7 +39,12 @@ import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 import zip.nebula.client.util.text.NebulaChatLogger;
 public final class SignalEnhancerSolverFeature implements FeatureBase {
    public static final SignalEnhancerSolverFeature INSTANCE = new SignalEnhancerSolverFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(SignalEnhancerSolverFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(
+            SignalEnhancerSolverFeature.class, "clickDelay", "getClickDelay()Lzip/nebula/client/config/setting/MinMaxValue;", 0
+         )
+      };
    public static final SettingCategory execute = ForagingMacroFeature.INSTANCE.getSignalEnhancerSolverCategory();
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE,
@@ -77,7 +82,7 @@ public final class SignalEnhancerSolverFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
+   public final void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
       if (this.getEnabled()
          && !BeaconSolverFeature.INSTANCE.isRunning()
          && Objects.equals(StringsKt.trim(inventoryOpened.getInventory().getText()).toString(), "Upgrade Signal Strength")) {
@@ -124,16 +129,6 @@ public final class SignalEnhancerSolverFeature implements FeatureBase {
 
    private MinMaxValue getClickDelay() {
       return (MinMaxValue)clickDelaySetting.getValueDelegate(this, DELEGATED_PROPERTIES[1]);
-   }
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(SignalEnhancerSolverFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(
-            SignalEnhancerSolverFeature.class, "clickDelay", "getClickDelay()Lzip/nebula/client/config/setting/MinMaxValue;", 0
-         )
-      };
-      DELEGATED_PROPERTIES = kPropertys;
    }
 
    private long getTimestamp() {

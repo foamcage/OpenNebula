@@ -1,7 +1,6 @@
 package zip.nebula.client.feature.combat;
 
 import androidx.compose.runtime.internal.StabilityInferred;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -110,14 +109,8 @@ public final class DianaBurrowParticleTracker {
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfab5b0} ({@code Java_zip_nebula_client_IlllIIlIlllIIlIlIIllIllIIllIIlllIIIlIIIllIIlIIIIllIlIllIllIlIIlI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlllIIlIlllIIlIlIIllIllIIllIIlllIIIlIIIllIIlIIIIllIlIllIllIlIIlI}
-    * @jniSymbol {@code lIllIlIlIllIIIlllIIllIIllllllllIlllIllIIIIlIllIIllIIIllllIlIIlIl}
-    */
-   private final native void executeBurrowParticleNative(List list, IntRange intRange);
+   private final void executeBurrowParticleNative(List list, IntRange intRange) {
+   }
 
    private List collectItems() {
 
@@ -201,17 +194,4 @@ public final class DianaBurrowParticleTracker {
          || ((Vec3)list.get(1)).subtract((Vec3)CollectionsKt.first(list)).cross(vec.subtract((Vec3)CollectionsKt.first(list))).lengthSqr() < 1.0E-6;
    }
 
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-   }
-
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfab5b0}
-    * JNI Export: {@code Java_zip_nebula_client_IlllIIlIlllIIlIlIIllIllIIllIIlllIIIlIIIllIIlIIIIllIlIllIllIlIIlI__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IlllIIlIlllIIlIlIIllIllIIllIIlllIIIlIIIllIIlIIIIllIlIllIllIlIIlI}
-    */
-   private static native void $obliqa();
 }

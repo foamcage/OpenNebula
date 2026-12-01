@@ -65,7 +65,7 @@ public final class AutoLassoFeature implements FeatureBase {
 
     public static final AutoLassoFeature INSTANCE = new AutoLassoFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(AutoLassoFeature.class, "enabled", "getEnabled()Z", 0) };
 
     public static final SettingCategory helpersCategory = ConfigManager.getOrCreateCategoryWithDefaults(HuntingModule.INSTANCE.getConfigManager(), "Helpers", null, 2, null);
 
@@ -82,14 +82,14 @@ public final class AutoLassoFeature implements FeatureBase {
     public static IdleLookHandle component;
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         armorStand = null;
         activeArmorStand = null;
         this.updateAutoLasso();
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         if (!MacroLifecycleManager.INSTANCE.hasState()) {
             if (this.getEnabled()) {
                 boolean flag;
@@ -235,11 +235,6 @@ public final class AutoLassoFeature implements FeatureBase {
 
 
 
-
-    static {
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(AutoLassoFeature.class, "enabled", "getEnabled()Z", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-    }
 
     public static final void updateAutoLassoSafe() {
         component = RotationController.invokeWithDefaults(RotationController.INSTANCE, 2.0F, 0.5, 0.0, null, 0.0, 28, null);

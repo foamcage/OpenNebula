@@ -18,7 +18,6 @@ import androidx.compose.runtime.internal.ComposableLambdaKt;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -127,7 +126,7 @@ public final class FishingHuntingFeature extends SkyblockMacroBase implements Fe
 
     public static final FishingHuntingFeature INSTANCE = new FishingHuntingFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(FishingHuntingFeature.class, "targets", "getTargets()[I", 0), new PropertyReference1Impl(FishingHuntingFeature.class, "minY", "getMinY()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingHuntingFeature.class, "surfaceAtBubbles", "getSurfaceAtBubbles()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingHuntingFeature.class, "aotvToSurface", "getAotvToSurface()Z", 0), new PropertyReference1Impl(FishingHuntingFeature.class, "rotationDurationMultiplier", "getRotationDurationMultiplier()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingHuntingFeature.class, "showHud", "getShowHud()Z", 0), new PropertyReference1Impl(FishingHuntingFeature.class, "warpTo", "getWarpTo()I", 0), new PropertyReference1Impl(FishingHuntingFeature.class, "configuredReturnBackRoute", "getConfiguredReturnBackRoute()Lzip/nebula/client/config/setting/NamedSettingOption;", 0) };
 
     public static final SettingCategory mainCategory = ConfigManager.getOrCreateCategoryWithDefaults(INSTANCE.getParentModule().getConfigManager(), INSTANCE.getMacroName(), null, 2, null);
 
@@ -266,15 +265,9 @@ public final class FishingHuntingFeature extends SkyblockMacroBase implements Fe
         rotationHandle = null;
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfce980} ({@code Java_zip_nebula_client_llIllllIIIllIIIIllllIllIlllIllIIllIIIllIIIIllllIIllIlIllIIlIllll__00024obliqa})
-     * Original Class: {@code zip/nebula/client/llIllllIIIllIIIIllllIllIlllIllIIllIIIllIIIIllllIIllIlIllIIlIllll}
-     * @jniSymbol {@code lIIIlIlllIlllIIlIllIlIlllIIlllIIIIllIIIllIlIIlIIlllllIlIllIllIll}
-    */
     @Override
-    public native void resetTransientState();
+    public void resetTransientState() {
+    }
 
     @Override
     public AreaRequirement getOverlayHud() {
@@ -319,14 +312,8 @@ public final class FishingHuntingFeature extends SkyblockMacroBase implements Fe
         return new BlockPos(RangesKt.random(new IntRange((int) REGION_BOUNDS.minX, (int) REGION_BOUNDS.maxX), Random.Default), RangesKt.random(new IntRange(INSTANCE.getMinY().intValue(), 86), Random.Default), RangesKt.random(new IntRange((int) REGION_BOUNDS.minZ, (int) REGION_BOUNDS.maxZ), Random.Default));
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfce980} ({@code Java_zip_nebula_client_llIllllIIIllIIIIllllIllIlllIllIIllIIIllIIIIllllIIllIlIllIIlIllll__00024obliqa})
-     * Original Class: {@code zip/nebula/client/llIllllIIIllIIIIllllIllIlllIllIIllIIIllIIIIllllIIllIlIllIIlIllll}
-     * @jniSymbol {@code IIIllllllIIllllIIIIllIIllllIIllllIllIlIlIIIIIllIIIllIlIllllIllII}
-    */
-    private final native void executeFishingHuntingNative(LivingEntity livingEntity, boolean flag);
+    private final void executeFishingHuntingNative(LivingEntity livingEntity, boolean flag) {
+    }
 
     private boolean canLivingEntity(LivingEntity livingEntity) {
         double distance = MinecraftAccessor.getPlayer().position().distanceTo(livingEntity.position());
@@ -334,27 +321,15 @@ public final class FishingHuntingFeature extends SkyblockMacroBase implements Fe
     }
 
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfce980} ({@code Java_zip_nebula_client_llIllllIIIllIIIIllllIllIlllIllIIllIIIllIIIIllllIIllIlIllIIlIllll__00024obliqa})
-     * Original Class: {@code zip/nebula/client/llIllllIIIllIIIIllllIllIlllIllIIllIIIllIIIIllllIIllIlIllIIlIllll}
-     * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
     @Override
-    public native void onDisable();
+    public void onDisable() {
+    }
 
 
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfce980} ({@code Java_zip_nebula_client_llIllllIIIllIIIIllllIllIlllIllIIllIIIllIIIIllllIIllIlIllIIlIllll__00024obliqa})
-     * Original Class: {@code zip/nebula/client/llIllllIIIllIIIIllllIllIlllIllIIllIIIllIIIIllllIIllIlIllIIlIllll}
-     * @jniSymbol {@code IlIIlllIllIllIllIIIllllIIlIlIllllIIlllIlIIIlIIlIlIIIIIllIIIIlIII}
-    */
     @Override
-    public native void clearRuntimeState();
+    public void clearRuntimeState() {
+    }
 
     private Number getRotationDurationMultiplier() {
         return (Number) rotationDurationMultiplierSetting.getValueDelegate(this, DELEGATED_PROPERTIES[4]);
@@ -374,30 +349,19 @@ public final class FishingHuntingFeature extends SkyblockMacroBase implements Fe
         return true;
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfce980} ({@code Java_zip_nebula_client_llIllllIIIllIIIIllllIllIlllIllIIllIIIllIIIIllllIIllIlIllIIlIllll__00024obliqa})
-     * Original Class: {@code zip/nebula/client/llIllllIIIllIIIIllllIllIlllIllIIllIIIllIIIIllllIIllIlIllIIlIllll}
-     * @jniSymbol {@code llIIIIIlIlIllllIIIIIIIllIIIlllllIIlIlIIIlIIlIIIlIIllIIIlIIIlIlIl}
-    */
     @Override
-    public native void onReturned();
+    public void onReturned() {
+    }
 
     @Override
     public KeybindSetting getToggleKeybind() {
         return toggle;
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfce980} ({@code Java_zip_nebula_client_llIllllIIIllIIIIllllIllIlllIllIIllIIIllIIIIllllIIllIlIllIIlIllll__00024obliqa})
-     * Original Class: {@code zip/nebula/client/llIllllIIIllIIIIllllIllIlllIllIIllIIIllIIIIllllIIllIlIllIIlIllll}
-     * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
     @Override
-    public native boolean onEnable();
+    public boolean onEnable() {
+       return false;
+    }
 
     private NamedSettingOption getConfiguredReturnBackRoute() {
         return (NamedSettingOption) configuredReturnBackRouteSetting.getValueDelegate(this, DELEGATED_PROPERTIES[7]);
@@ -426,14 +390,9 @@ public final class FishingHuntingFeature extends SkyblockMacroBase implements Fe
         return Unit.INSTANCE;
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfce980} ({@code Java_zip_nebula_client_llIllllIIIllIIIIllllIllIlllIllIIllIIIllIIIIllllIIllIlIllIIlIllll__00024obliqa})
-     * Original Class: {@code zip/nebula/client/llIllllIIIllIIIIllllIllIlllIllIIllIIIllIIIIllllIIllIlIllIIlIllll}
-     * @jniSymbol {@code IlIlIIllIIIIllIlIIllIIIlllIIlIlllIlIlIlllIIIlIIIllIIlIllllllIIll}
-    */
-    private final native LivingEntity computeLivingEntityNative(boolean flag);
+    private final LivingEntity computeLivingEntityNative(boolean flag) {
+       return null;
+    }
 
     @Override
     public void onSchedulerBreakStart() {
@@ -445,7 +404,7 @@ public final class FishingHuntingFeature extends SkyblockMacroBase implements Fe
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         if (SkyBlockMenuHelper.INSTANCE.getTextAlt() != null) {
             SkyBlockMenuHelper.INSTANCE.updateBlockMenu();
         } else if (SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.GALATEA && !this.isPaused()) {
@@ -506,7 +465,7 @@ public final class FishingHuntingFeature extends SkyblockMacroBase implements Fe
     }
 
     @Subscribe
-    private void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
         if (currentActive && str.startsWith("The water prevents you from teleporting!")) {
             NebulaChatLogger.logText(this.getMacroName(), "Too deep to teleport up, swimming up instead");
@@ -625,11 +584,7 @@ public final class FishingHuntingFeature extends SkyblockMacroBase implements Fe
     }
 
     static {
-        ObliqaBootstrapGuard.ensureBootstrapped();
-        $obliqa();
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(FishingHuntingFeature.class, "targets", "getTargets()[I", 0), new PropertyReference1Impl(FishingHuntingFeature.class, "minY", "getMinY()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingHuntingFeature.class, "surfaceAtBubbles", "getSurfaceAtBubbles()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingHuntingFeature.class, "aotvToSurface", "getAotvToSurface()Z", 0), new PropertyReference1Impl(FishingHuntingFeature.class, "rotationDurationMultiplier", "getRotationDurationMultiplier()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingHuntingFeature.class, "showHud", "getShowHud()Z", 0), new PropertyReference1Impl(FishingHuntingFeature.class, "warpTo", "getWarpTo()I", 0), new PropertyReference1Impl(FishingHuntingFeature.class, "configuredReturnBackRoute", "getConfiguredReturnBackRoute()Lzip/nebula/client/config/setting/NamedSettingOption;", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-        String[] strs = new String[] { "Azure", "Verdant", "Cod", "Salmon", "Shellwise", "Spike" };
+String[] strs = new String[] { "Azure", "Verdant", "Cod", "Salmon", "Shellwise", "Spike" };
         TEXT_ARRAY = strs;
         FeatureBase featureBase = INSTANCE;
         int[] idxs = new int[] { 0, 1, 2, 3 };
@@ -683,16 +638,7 @@ public final class FishingHuntingFeature extends SkyblockMacroBase implements Fe
         }
     }
 
-    /**
-     * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * RVA: {@code 0xfce980}
-     * JNI Export: {@code Java_zip_nebula_client_llIllllIIIllIIIIllllIllIlllIllIIllIIIllIIIIllllIIllIlIllIIlIllll__00024obliqa}
-     * Original Class: {@code zip/nebula/client/llIllllIIIllIIIIllllIllIlllIllIIllIIIllIIIIllllIIllIlIllIIlIllll}
-     */
-    private static native void $obliqa();
-
-    private boolean shouldFishingHuntingNow() {
+private boolean shouldFishingHuntingNow() {
         AABB boundingBox = MinecraftAccessor.getPlayer().getBoundingBox();
         int y = BlockPos.containing(MinecraftAccessor.getPlayer().getEyePosition()).getY();
         Iterable iterable = BlockPos.betweenClosed(Mth.floor(boundingBox.minX), y, Mth.floor(boundingBox.minZ), Mth.floor(boundingBox.maxX), y, Mth.floor(boundingBox.maxZ));
@@ -849,14 +795,8 @@ public final class FishingHuntingFeature extends SkyblockMacroBase implements Fe
         return INSTANCE.getShowHud();
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfce980} ({@code Java_zip_nebula_client_llIllllIIIllIIIIllllIllIlllIllIIllIIIllIIIIllllIIllIlIllIIlIllll__00024obliqa})
-     * Original Class: {@code zip/nebula/client/llIllllIIIllIIIIllllIllIlllIllIIllIIIllIIIIllllIIllIlIllIIlIllll}
-     * @jniSymbol {@code llIlIllIIlIllIlIIIlIIIllIlllIIlllIIlIllllIIIlIIIIIllllllIIlIllll}
-    */
-    private final native void executeFishingHuntingNative();
+    private final void executeFishingHuntingNative() {
+    }
 
     private static final void handleLivingEntity(LivingEntity livingEntity) {
         NebulaRuntime.processCompletionCallbackSecondary(((Runnable) () -> FishingHuntingFeature.recordLivingEntity(livingEntity)));

@@ -2,7 +2,6 @@ package zip.nebula.client.feature.foraging;
 
 import androidx.compose.runtime.internal.StabilityInferred;
 import com.github.benmanes.caffeine.cache.Caffeine;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Arrays;

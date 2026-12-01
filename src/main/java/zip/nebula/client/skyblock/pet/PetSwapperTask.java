@@ -85,7 +85,7 @@ public final class PetSwapperTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       int idx = 0;
       int index = 0;
       Object indexed = null;
@@ -266,7 +266,7 @@ public final class PetSwapperTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
+   public final void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
       if (this.isRunning()) {
          primaryEnabled = Objects.equals(inventoryOpened.getInventory().getText(), "Pets") || MATCH_PATTERN.matches(inventoryOpened.getInventory().getText());
          if (primaryEnabled) {
@@ -296,7 +296,7 @@ public final class PetSwapperTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onInventoryClosed(InventoryEvent.InventoryClosed inventoryClosed) {
+   public final void onInventoryClosed(InventoryEvent.InventoryClosed inventoryClosed) {
       primaryEnabled = false;
    }
 

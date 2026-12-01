@@ -120,7 +120,21 @@ import net.minecraft.client.multiplayer.prediction.PredictiveAction;
 import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 public final class IceFillSolverFeature implements FeatureBase {
    public static final IceFillSolverFeature INSTANCE = new IceFillSolverFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(IceFillSolverFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(IceFillSolverFeature.class, "auto", "getAuto()Z", 0),
+         new PropertyReference1Impl(IceFillSolverFeature.class, "mode", "getMode()I", 0),
+         new PropertyReference1Impl(IceFillSolverFeature.class, "aotvMode", "getAotvMode()I", 0),
+         new PropertyReference1Impl(IceFillSolverFeature.class, "waitForConfirmation", "getWaitForConfirmation()Z", 0),
+         new PropertyReference1Impl(IceFillSolverFeature.class, "aotvTickDelay", "getAotvTickDelay()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(IceFillSolverFeature.class, "forbidSprinting", "getForbidSprinting()Z", 0),
+         new PropertyReference1Impl(IceFillSolverFeature.class, "maxTickDistance", "getMaxTickDistance()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(IceFillSolverFeature.class, "pathColor", "getPathColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(IceFillSolverFeature.class, "startColor", "getStartColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(IceFillSolverFeature.class, "endColor", "getEndColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(IceFillSolverFeature.class, "lineWidth", "getLineWidth()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(IceFillSolverFeature.class, "throughWalls", "getThroughWalls()Z", 0)
+      };
    public static final SettingCategory iceFillSolverCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonSolversModule.INSTANCE.getConfigManager(), "Ice Fill Solver", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Enable Ice Fill Solver", null, null, ((kotlin.jvm.functions.Function1) boolVal -> IceFillSolverFeature.handleFillSolverNowAlt(((java.lang.Boolean) boolVal).booleanValue())), 12, null
@@ -165,7 +179,7 @@ public final class IceFillSolverFeature implements FeatureBase {
    public static Pair pairValue;
 
    @Subscribe
-   private void onPost(PacketProcessEvent.Post post) {
+   public final void onPost(PacketProcessEvent.Post post) {
       if (post.getPacket() instanceof ClientboundPlayerPositionPacket) {
          pairValue = null;
          if (iceFillMovementController != null) {
@@ -442,7 +456,7 @@ public final class IceFillSolverFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (aimState != null) {
          DungeonRoom dungeonRoom = aimState;
          if (this.resolveAimState() == dungeonRoom) {
@@ -498,7 +512,7 @@ public final class IceFillSolverFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       DungeonRoom dungeonRoom = this.resolveAimState();
       if (dungeonRoom == null) {
          if (aimState != null) {
@@ -553,7 +567,7 @@ public final class IceFillSolverFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onPre(HandleKeybindsEvent.Pre pre) {
+   public final void onPre(HandleKeybindsEvent.Pre pre) {
       if (this.getAuto()
          && this.getEnabled()
          && MinecraftAccessor.getInstance().gui.screen() == null
@@ -598,23 +612,7 @@ public final class IceFillSolverFeature implements FeatureBase {
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(IceFillSolverFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(IceFillSolverFeature.class, "auto", "getAuto()Z", 0),
-         new PropertyReference1Impl(IceFillSolverFeature.class, "mode", "getMode()I", 0),
-         new PropertyReference1Impl(IceFillSolverFeature.class, "aotvMode", "getAotvMode()I", 0),
-         new PropertyReference1Impl(IceFillSolverFeature.class, "waitForConfirmation", "getWaitForConfirmation()Z", 0),
-         new PropertyReference1Impl(IceFillSolverFeature.class, "aotvTickDelay", "getAotvTickDelay()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(IceFillSolverFeature.class, "forbidSprinting", "getForbidSprinting()Z", 0),
-         new PropertyReference1Impl(IceFillSolverFeature.class, "maxTickDistance", "getMaxTickDistance()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(IceFillSolverFeature.class, "pathColor", "getPathColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(IceFillSolverFeature.class, "startColor", "getStartColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(IceFillSolverFeature.class, "endColor", "getEndColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(IceFillSolverFeature.class, "lineWidth", "getLineWidth()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(IceFillSolverFeature.class, "throughWalls", "getThroughWalls()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"Walking", "AOTV"};
       modeDelegate = FeatureBase.selectorSettingWithDefaults(
          featureBase, 0, "Mode", null, strs, ((kotlin.jvm.functions.Function0) IceFillSolverFeature::shouldFillSolverInternal), ((kotlin.jvm.functions.Function1) number -> IceFillSolverFeature.handleFillSolverNow(((java.lang.Number) number).intValue())), 4, null
@@ -720,7 +718,7 @@ public final class IceFillSolverFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onEnd(ClientTickEvent.End end) {
+   public final void onEnd(ClientTickEvent.End end) {
       if (iceFillMovementController != null) {
          iceFillMovementController.updateFillMovementNext();
       }
@@ -787,7 +785,7 @@ public final class IceFillSolverFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.handleFillSolverDirect(false);
       this.updateFillSolverNow();
    }

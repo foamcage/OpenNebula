@@ -61,8 +61,6 @@ public final class PackedBlockPos {
       }
    }
 
-   static {
-   }
 
 
 }

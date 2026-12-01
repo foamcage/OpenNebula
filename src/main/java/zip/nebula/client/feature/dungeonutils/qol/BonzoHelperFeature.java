@@ -43,7 +43,10 @@ import zip.nebula.client.util.player.MovementController;
 
 public final class BonzoHelperFeature implements FeatureBase {
    public static final BonzoHelperFeature INSTANCE = new BonzoHelperFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(BonzoHelperFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(BonzoHelperFeature.class, "releaseTicks", "getReleaseTicks()Ljava/lang/Number;", 0)
+      };
    public static final SettingCategory bonzoHelperCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonUtilsModule.INSTANCE.getConfigManager(), "Bonzo Helper", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE,
@@ -72,7 +75,7 @@ public final class BonzoHelperFeature implements FeatureBase {
    public static int count;
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.updateCount();
    }
 
@@ -107,7 +110,7 @@ public final class BonzoHelperFeature implements FeatureBase {
    @Subscribe(
       priority = Integer.MIN_VALUE
    )
-   private void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
+   public final void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
       if (!startUseItem.isCancelled() && this.getEnabled()) {
          LocalPlayer player = MinecraftAccessor.getPlayer();
          if (player != null) {
@@ -121,14 +124,6 @@ public final class BonzoHelperFeature implements FeatureBase {
       }
    }
 
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(BonzoHelperFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(BonzoHelperFeature.class, "releaseTicks", "getReleaseTicks()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-   }
-
    private boolean getEnabled() {
       return (Boolean)enabledSetting.getValueDelegate(this, DELEGATED_PROPERTIES[0]);
    }
@@ -136,7 +131,7 @@ public final class BonzoHelperFeature implements FeatureBase {
    @Subscribe(
       priority = Integer.MIN_VALUE
    )
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (count != 0) {
          if (!this.getEnabled()) {
             this.updateCount();
@@ -163,7 +158,7 @@ public final class BonzoHelperFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onEnd(ClientTickEvent.End end) {
+   public final void onEnd(ClientTickEvent.End end) {
       if (count != 0) {
          if (count == 1) {
             this.updateCount();

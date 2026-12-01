@@ -54,7 +54,11 @@ import zip.nebula.client.feature.dungeonutils.map.DungeonScannerFeature;
 import zip.nebula.client.feature.dungeonutils.room.DungeonBossPhaseTracker;
 public final class F7TitlesFeature implements FeatureBase {
    public static final F7TitlesFeature INSTANCE = new F7TitlesFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(F7TitlesFeature.class, "witherTitles", "getWitherTitles()Z", 0),
+         new PropertyReference1Impl(F7TitlesFeature.class, "lightningTimer", "getLightningTimer()Z", 0),
+         new PropertyReference1Impl(F7TitlesFeature.class, "textSize", "getTextSize()Ljava/lang/Number;", 0)
+      };
    public static final SettingCategory f7TitlesCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonUtilsModule.INSTANCE.getConfigManager(), "F7 Titles", null, 2, null);
    public static final ToggleSetting witherTitlesSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Wither Titles", "Alerts for wither stuns, crushes, deaths and enrages on F7/M7.", null, ((kotlin.jvm.functions.Function1) boolVal -> F7TitlesFeature.resolveEnabledSecondary(((java.lang.Boolean) boolVal).booleanValue())), 8, null
@@ -135,7 +139,7 @@ public final class F7TitlesFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onSubTitle(OverlayTitleEvent.SubTitle subTitle) {
+   public final void onSubTitle(OverlayTitleEvent.SubTitle subTitle) {
       if (!subTitle.isCancelled() && this.shouldTitlesReadySecondary() && this.getWitherTitles()) {
          String str = NebulaRuntime.parseTextSecondary(subTitle.getText().getString());
          MatchResult match = MATCH_PATTERN.matchEntire(str);
@@ -165,7 +169,7 @@ public final class F7TitlesFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.updateTitles();
    }
 
@@ -178,7 +182,7 @@ public final class F7TitlesFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onTitle(OverlayTitleEvent.Title title) {
+   public final void onTitle(OverlayTitleEvent.Title title) {
       if (!title.isCancelled() && this.shouldTitlesReadySecondary() && this.getLightningTimer()) {
          Integer altUi = DungeonBossPhaseTracker.INSTANCE.getAltUi();
          int idx = 2;
@@ -257,17 +261,8 @@ public final class F7TitlesFeature implements FeatureBase {
       ScreenTitleManager.INSTANCE.removeTitle(syncLock);
    }
 
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(F7TitlesFeature.class, "witherTitles", "getWitherTitles()Z", 0),
-         new PropertyReference1Impl(F7TitlesFeature.class, "lightningTimer", "getLightningTimer()Z", 0),
-         new PropertyReference1Impl(F7TitlesFeature.class, "textSize", "getTextSize()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-   }
-
    @Subscribe
-   private void onBossBarUpdateEvent(BossBarUpdateEvent bossBarUpdateEvent) {
+   public final void onBossBarUpdateEvent(BossBarUpdateEvent bossBarUpdateEvent) {
       if (this.shouldTitlesReadySecondary() && this.getWitherTitles()) {
          String str = this.resolveText(
             NebulaRuntime.parseTextSecondary(bossBarUpdateEvent.getTitleComponent().getString()),
@@ -297,7 +292,7 @@ public final class F7TitlesFeature implements FeatureBase {
    @Subscribe(
       priority = -1000
    )
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (!this.shouldTitlesReadySecondary()) {
          this.updateTitles();
       } else {
@@ -381,7 +376,7 @@ public final class F7TitlesFeature implements FeatureBase {
    @Subscribe(
       priority = -100
    )
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (this.shouldTitlesReadySecondary() && this.getWitherTitles()) {
          String str = this.resolveText(NebulaRuntime.parseTextSecondary(receive.getMessage().getString()));
          if (str != null) {

@@ -93,8 +93,6 @@ public final class InventorySearchMatcher {
       return StringsKt.trim(str).toString().toLowerCase(Locale.ROOT);
    }
 
-   static {
-   }
 
 
 }

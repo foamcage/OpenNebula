@@ -79,7 +79,7 @@ public final class KeybindSetting extends Setting {
    @Subscribe(
       priority = -50
    )
-   private void onKeyStateEvent(KeyStateEvent keyStateEvent) {
+   public final void onKeyStateEvent(KeyStateEvent keyStateEvent) {
       if (Objects.equals(keyStateEvent.getKey(), ((Keybind)this.getValue()).getKey()) || this.keybindBinding.isEnabled()) {
          Boolean boolVal = this.keybindBinding
             .resolveActive((Keybind)this.getValue(), keyStateEvent.getKey(), keyStateEvent.isState(), KeybindDisplayFormatter.INSTANCE.getCount());
@@ -93,7 +93,7 @@ public final class KeybindSetting extends Setting {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.keybindBinding.isEnabled()
          && (
             MinecraftAccessor.getInstance().gui.screen() != null

@@ -101,7 +101,17 @@ import zip.nebula.client.util.world.WorldUtils;
 import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 public final class CreeperBeamSolverFeature implements FeatureBase {
    public static final CreeperBeamSolverFeature INSTANCE = new CreeperBeamSolverFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(CreeperBeamSolverFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(CreeperBeamSolverFeature.class, "auto", "getAuto()Z", 0),
+         new PropertyReference1Impl(CreeperBeamSolverFeature.class, "autoMode", "getAutoMode()I", 0),
+         new PropertyReference1Impl(CreeperBeamSolverFeature.class, "rotationDurationMultiplier", "getRotationDurationMultiplier()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CreeperBeamSolverFeature.class, "shotDelay", "getShotDelay()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CreeperBeamSolverFeature.class, "retryDelay", "getRetryDelay()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CreeperBeamSolverFeature.class, "connectingLines", "getConnectingLines()Z", 0),
+         new PropertyReference1Impl(CreeperBeamSolverFeature.class, "lineWidth", "getLineWidth()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CreeperBeamSolverFeature.class, "throughWalls", "getThroughWalls()Z", 0)
+      };
    public static final SettingCategory creeperBeamSolverCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonSolversModule.INSTANCE.getConfigManager(), "Creeper Beam Solver", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Enable Creeper Beam Solver", null, null, ((kotlin.jvm.functions.Function1) boolVal -> CreeperBeamSolverFeature.handleBeamSolverNow(((java.lang.Boolean) boolVal).booleanValue())), 12, null
@@ -282,7 +292,7 @@ public final class CreeperBeamSolverFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       DungeonRoom dungeonRoom = this.resolveAimState();
       if (dungeonRoom == null) {
          this.updateBeamSolverNow();
@@ -360,7 +370,7 @@ public final class CreeperBeamSolverFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.handleBeamSolverSafe(false);
       this.updateBeamSolverNow();
    }
@@ -438,19 +448,7 @@ public final class CreeperBeamSolverFeature implements FeatureBase {
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(CreeperBeamSolverFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(CreeperBeamSolverFeature.class, "auto", "getAuto()Z", 0),
-         new PropertyReference1Impl(CreeperBeamSolverFeature.class, "autoMode", "getAutoMode()I", 0),
-         new PropertyReference1Impl(CreeperBeamSolverFeature.class, "rotationDurationMultiplier", "getRotationDurationMultiplier()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CreeperBeamSolverFeature.class, "shotDelay", "getShotDelay()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CreeperBeamSolverFeature.class, "retryDelay", "getRetryDelay()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CreeperBeamSolverFeature.class, "connectingLines", "getConnectingLines()Z", 0),
-         new PropertyReference1Impl(CreeperBeamSolverFeature.class, "lineWidth", "getLineWidth()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CreeperBeamSolverFeature.class, "throughWalls", "getThroughWalls()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"Legit", "Silent"};
       autoModeDelegate = FeatureBase.selectorSettingWithDefaults(
          featureBase, 0, "Auto Mode", null, strs, ((kotlin.jvm.functions.Function0) CreeperBeamSolverFeature::shouldBeamSolverActive), ((kotlin.jvm.functions.Function1) number -> CreeperBeamSolverFeature.handleBeamSolverAlt(((java.lang.Number) number).intValue())), 4, null
@@ -604,7 +602,7 @@ public final class CreeperBeamSolverFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onPre(HandleKeybindsEvent.Pre pre) {
+   public final void onPre(HandleKeybindsEvent.Pre pre) {
       if (aimState != null) {
          DungeonRoom dungeonRoom = aimState;
          if (this.getAuto() && !active && this.resolveAimState() == dungeonRoom) {
@@ -645,7 +643,7 @@ public final class CreeperBeamSolverFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (aimState != null) {
          DungeonRoom dungeonRoom = aimState;
          if (this.resolveAimState() == dungeonRoom) {
@@ -729,7 +727,7 @@ public final class CreeperBeamSolverFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onPost(PacketProcessEvent.Post post) {
+   public final void onPost(PacketProcessEvent.Post post) {
       if (this.resolveAimState() == aimState && aimState != null) {
          RoomTransform roomTransform2;
          label35: {

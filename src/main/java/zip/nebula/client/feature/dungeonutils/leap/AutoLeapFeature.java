@@ -71,7 +71,7 @@ public final class AutoLeapFeature implements FeatureBase {
 
     public static final AutoLeapFeature INSTANCE = new AutoLeapFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(AutoLeapFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(AutoLeapFeature.class, "contexts", "getContexts()[I", 0), new PropertyReference1Impl(AutoLeapFeature.class, "autoP5", "getAutoP5()Z", 0), new PropertyReference1Impl(AutoLeapFeature.class, "autoRelic", "getAutoRelic()Z", 0), new PropertyReference1Impl(AutoLeapFeature.class, "afterBlood", "getAfterBlood()Z", 0), new PropertyReference1Impl(AutoLeapFeature.class, "melody", "getMelody()Z", 0) };
 
     public static final SettingCategory autoLeapCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonUtilsModule.INSTANCE.getConfigManager(), "Auto Leap", null, 2, null);
 
@@ -126,7 +126,7 @@ public final class AutoLeapFeature implements FeatureBase {
 
 
     @Subscribe(priority = 100)
-    private void onStartAttack(ClickInteractionEvent.StartAttack startAttack) {
+    public final void onStartAttack(ClickInteractionEvent.StartAttack startAttack) {
         boolean flag = false;
         if (!startAttack.isCancelled() && this.getEnabled() && DungeonBossPhaseTracker.INSTANCE.isActive() && MinecraftAccessor.getInstance().gui.screen() == null) {
             String str;
@@ -232,7 +232,7 @@ public final class AutoLeapFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         if (DungeonBossPhaseTracker.INSTANCE.isActive()) {
             String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
             if (!DungeonBossPhaseTracker.INSTANCE.isSecondaryActive()) {
@@ -304,7 +304,7 @@ public final class AutoLeapFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         if (DungeonListener.INSTANCE.isHealth() && this.getAutoRelic() && !altActive) {
             LocalPlayer player = MinecraftAccessor.getPlayer();
             if (player != null) {
@@ -331,7 +331,7 @@ public final class AutoLeapFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         this.updateTimestamp();
     }
 
@@ -355,9 +355,7 @@ public final class AutoLeapFeature implements FeatureBase {
     }
 
     static {
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(AutoLeapFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(AutoLeapFeature.class, "contexts", "getContexts()[I", 0), new PropertyReference1Impl(AutoLeapFeature.class, "autoP5", "getAutoP5()Z", 0), new PropertyReference1Impl(AutoLeapFeature.class, "autoRelic", "getAutoRelic()Z", 0), new PropertyReference1Impl(AutoLeapFeature.class, "afterBlood", "getAfterBlood()Z", 0), new PropertyReference1Impl(AutoLeapFeature.class, "melody", "getMelody()Z", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-        FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
         int[] idxs = new int[0];
         Iterable entries2 = DungeonFloorRole.getEntries();
         Object obj = null;
@@ -448,7 +446,7 @@ public final class AutoLeapFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onContinueAttack(ClickInteractionEvent.ContinueAttack continueAttack) {
+    public final void onContinueAttack(ClickInteractionEvent.ContinueAttack continueAttack) {
         if (this.getEnabled() && DungeonBossPhaseTracker.INSTANCE.isActive()) {
             String str;
             Iterable iterable;

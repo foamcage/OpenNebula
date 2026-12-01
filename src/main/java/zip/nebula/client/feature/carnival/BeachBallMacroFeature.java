@@ -1,7 +1,6 @@
 package zip.nebula.client.feature.carnival;
 
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.Collection;
 import java.util.Iterator;
@@ -79,7 +78,7 @@ import zip.nebula.client.util.world.PlayerSpatialUtil;
 import zip.nebula.client.util.world.WorldUtils;
 public final class BeachBallMacroFeature extends MacroBase implements FeatureBase {
    public static final BeachBallMacroFeature INSTANCE = new BeachBallMacroFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(BeachBallMacroFeature.class, "reuse", "getReuse()Z", 0)};
    public static final SettingCategory mainCategory = ConfigManager.getOrCreateCategoryWithDefaults(INSTANCE.getParentModule().getConfigManager(), INSTANCE.getMacroName(), null, 2, null);
    public static final MacroTravelSettings TRAVEL_CONFIG = new MacroTravelSettings(INSTANCE);
    public static final KeybindSetting toggleBeachBallMacroSetting = FeatureBase.keybindSettingWithDefaults(
@@ -102,7 +101,7 @@ public final class BeachBallMacroFeature extends MacroBase implements FeatureBas
    public static final CooldownTimer BALL_TIMEOUT_COOLDOWN = new CooldownTimer(DurationKt.toDuration(5, DurationUnit.SECONDS));
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (InventoryTaskManager.INSTANCE.isRunning()) {
          MovementController.OverrideClientInput.INSTANCE.clearAllOverrides();
          PathfindingEngine.INSTANCE.updatePathfindingEngineNow();
@@ -188,20 +187,14 @@ public final class BeachBallMacroFeature extends MacroBase implements FeatureBas
 
 
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfd51b0} ({@code Java_zip_nebula_client_lllIIllllIIIIIIIIIlIlllIllIIIllIIIIIllllllIIlIllIllIIIIlIlIlIIll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lllIIllllIIIIIIIIIlIlllIllIIIllIIIIIllllllIIlIllIllIIIIlIlIlIIll}
-    * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
    @Override
-   public native void onDisable();
+   public void onDisable() {
+   }
 
 
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (!needsThrowBall) {
          String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
          if (!str.contains(":")) {
@@ -308,15 +301,10 @@ public final class BeachBallMacroFeature extends MacroBase implements FeatureBas
       return toggleBeachBallMacroSetting;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfd51b0} ({@code Java_zip_nebula_client_lllIIllllIIIIIIIIIlIlllIllIIIllIIIIIllllllIIlIllIllIIIIlIlIlIIll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lllIIllllIIIIIIIIIlIlllIllIIIllIIIIIllllllIIlIllIllIIIIlIlIlIIll}
-    * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
    @Override
-   public native boolean onEnable();
+   public boolean onEnable() {
+      return false;
+   }
 
    private void updateBallVerticalMotion(double doubleVal) {
       Double value = lastBallY;
@@ -334,7 +322,7 @@ public final class BeachBallMacroFeature extends MacroBase implements FeatureBas
 
 
    @Subscribe
-   private void onActionBarTitle(OverlayTitleEvent.ActionBarTitle actionBarTitle) {
+   public final void onActionBarTitle(OverlayTitleEvent.ActionBarTitle actionBarTitle) {
       if (!needsThrowBall && CooldownTimer.hasElapsedWithDefaults(BALL_TIMEOUT_COOLDOWN, false, 1, null)) {
          MatchResult match = KotlinStringUtils.regexFind(BOUNCES_REGEX, NebulaRuntime.parseTextSecondary(actionBarTitle.getText().getString()));
          if (match != null) {
@@ -379,24 +367,11 @@ public final class BeachBallMacroFeature extends MacroBase implements FeatureBas
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(BeachBallMacroFeature.class, "reuse", "getReuse()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
-      String[] strs = new String[]{"BOUNCY_BEACH_BALL", "GIANT_BOUNCY_BEACH_BALL"};
+String[] strs = new String[]{"BOUNCY_BEACH_BALL", "GIANT_BOUNCY_BEACH_BALL"};
       EVENT_LISTENERS = CollectionsKt.listOf(strs);
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfd51b0}
-    * JNI Export: {@code Java_zip_nebula_client_lllIIllllIIIIIIIIIlIlllIllIIIllIIIIIllllllIIlIllIllIIIIlIlIlIIll__00024obliqa}
-    * Original Class: {@code zip/nebula/client/lllIIllllIIIIIIIIIlIlllIllIIIllIIIIIllllllIIlIllIllIIIIlIlIlIIll}
-    */
-   private static native void $obliqa();
-
-   @Override
+@Override
    public MacroTravelSettings getTravelConfig() {
       return TRAVEL_CONFIG;
    }

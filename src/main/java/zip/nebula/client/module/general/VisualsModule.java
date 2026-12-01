@@ -37,8 +37,7 @@ import zip.nebula.client.module.FeatureModule;
 public final class VisualsModule extends FeatureModule {
    public static final VisualsModule INSTANCE = new VisualsModule();
    public static final String PALETTE = "palette";
-   public static final List items;
-
+   public static List items;
    @Override
    public String getIconName() {
       return PALETTE;
@@ -46,6 +45,7 @@ public final class VisualsModule extends FeatureModule {
 
    @Override
    public List getEventListeners() {
+      ensureListsInitialized();
       return items;
    }
 
@@ -59,38 +59,46 @@ public final class VisualsModule extends FeatureModule {
       super("General", "Visuals", "Client-side visual tweaks, camera tools, ESP and HUD widgets.");
    }
 
-   static {
-      FeatureBase[] featureBases = new FeatureBase[]{
-         StatusHudFeature.INSTANCE,
-         CustomScoreboardFeature.INSTANCE,
-         CustomChatFeature.INSTANCE,
-         LagDetectorFeature.INSTANCE,
-         MusicHudFeature.INSTANCE,
-         InventoryPreviewFeature.INSTANCE,
-         CustomGifHudFeature.INSTANCE,
-         CrosshairIndicatorFeature.INSTANCE,
-         CustomBlockHighlightFeature.INSTANCE,
-         EtherwarpOverlayFeature.INSTANCE,
-         FreeCamFeature.INSTANCE,
-         FreeLookFeature.INSTANCE,
-         CameraPerspectiveFeature.INSTANCE,
-         AntiDebuffFeature.INSTANCE,
-         HideStatusEffectsFeature.INSTANCE,
-         FullBrightFeature.INSTANCE,
-         DisableWeatherFeature.INSTANCE,
-         HideParticlesFeature.INSTANCE,
-         HideDamageTextFeature.INSTANCE,
-         HideEntityFireFeature.INSTANCE,
-         ItemAnimationsFeature.INSTANCE,
-         HandChamsFeature.INSTANCE,
-         MotionBlurFeature.INSTANCE,
-         CustomSkyFeature.INSTANCE,
-         CustomWeatherFeature.INSTANCE,
-         PlayerModelScalingFeature.INSTANCE,
-         CustomEspFeature.INSTANCE,
-         NickProtectFeature.INSTANCE,
-         ProfileIdProtectFeature.INSTANCE
-      };
-      items = CollectionsKt.listOf(featureBases);
+
+
+   private static volatile boolean listsInitialized = false;
+
+   private static synchronized void ensureListsInitialized() {
+      if (listsInitialized) {
+         return;
+      }
+         FeatureBase[] featureBases = new FeatureBase[]{
+            StatusHudFeature.INSTANCE,
+            CustomScoreboardFeature.INSTANCE,
+            CustomChatFeature.INSTANCE,
+            LagDetectorFeature.INSTANCE,
+            MusicHudFeature.INSTANCE,
+            InventoryPreviewFeature.INSTANCE,
+            CustomGifHudFeature.INSTANCE,
+            CrosshairIndicatorFeature.INSTANCE,
+            CustomBlockHighlightFeature.INSTANCE,
+            EtherwarpOverlayFeature.INSTANCE,
+            FreeCamFeature.INSTANCE,
+            FreeLookFeature.INSTANCE,
+            CameraPerspectiveFeature.INSTANCE,
+            AntiDebuffFeature.INSTANCE,
+            HideStatusEffectsFeature.INSTANCE,
+            FullBrightFeature.INSTANCE,
+            DisableWeatherFeature.INSTANCE,
+            HideParticlesFeature.INSTANCE,
+            HideDamageTextFeature.INSTANCE,
+            HideEntityFireFeature.INSTANCE,
+            ItemAnimationsFeature.INSTANCE,
+            HandChamsFeature.INSTANCE,
+            MotionBlurFeature.INSTANCE,
+            CustomSkyFeature.INSTANCE,
+            CustomWeatherFeature.INSTANCE,
+            PlayerModelScalingFeature.INSTANCE,
+            CustomEspFeature.INSTANCE,
+            NickProtectFeature.INSTANCE,
+            ProfileIdProtectFeature.INSTANCE
+         };
+         items = CollectionsKt.listOf(featureBases);
+      listsInitialized = true;
    }
 }

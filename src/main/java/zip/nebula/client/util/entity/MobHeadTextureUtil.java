@@ -425,8 +425,6 @@ public final class MobHeadTextureUtil {
       return CollectionsKt.listOfNotNull(strs);
    }
 
-   static {
-   }
 
    public static final boolean matchesEntityPrimary(Entity entity) {
       return entity instanceof LivingEntity && ((LivingEntity)entity).getHealth() == 1.0F && resolveDistanceForEntityPrimary((LivingEntity)entity) > 1.0;

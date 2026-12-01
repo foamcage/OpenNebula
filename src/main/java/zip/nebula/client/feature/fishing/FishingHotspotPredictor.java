@@ -1,7 +1,6 @@
 package zip.nebula.client.feature.fishing;
 
 import androidx.compose.runtime.internal.StabilityInferred;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -51,25 +50,14 @@ public final class FishingHotspotPredictor {
       currentActive = flag;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfd93c0} ({@code Java_zip_nebula_client_llllIIIlIlIllllIlIIIIlIllllIlIIlIllIlIIIIllIIIIllllIlIIllIIlIlIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/llllIIIlIlIllllIlIIIIlIllllIlIIlIllIlIIIIllIIIIllllIlIIllIIlIlIl}
-    * @jniSymbol {@code llIIIlIIIlIIlIIIIlIlIIllIlIlIIlIlIIIllIllIlllIIIlIlllllIlIIIIlII}
-    */
-   private final native void executeHotspotPredictorNative(
+   private final void executeHotspotPredictorNative(
       PredictedHotspotOverlay.RadarSignalPacket radarSignalPacket, boolean flag, byte byteVal, byte[] byteVals
-   );
+   ) {
+   }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfd93c0} ({@code Java_zip_nebula_client_llllIIIlIlIllllIlIIIIlIllllIlIIlIllIlIIIIllIIIIllllIlIIllIIlIlIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/llllIIIlIlIllllIlIIIIlIllllIlIIlIllIlIIIIllIIIIllllIlIIllIIlIlIl}
-    * @jniSymbol {@code IlIlIlIllIIIlIlIlIlllIlIIlIlIIIIIIIIIlIllIIlIIlllllIlIIllIlIIIll}
-    */
-   public final native FishingHotspotPredictor.PredictionResult computePredictionResultNative(PredictedHotspotOverlay.RadarSignalPacket radarSignalPacket);
+   public final FishingHotspotPredictor.PredictionResult computePredictionResultNative(PredictedHotspotOverlay.RadarSignalPacket radarSignalPacket) {
+      return null;
+   }
 
    private static final Unit handleRadarSignalPacket(PredictedHotspotOverlay.RadarSignalPacket radarSignalPacket, boolean flag, byte byteVal, byte[] byteVals) {
       INSTANCE.executeHotspotPredictorNative(radarSignalPacket, flag, byteVal, byteVals);
@@ -77,28 +65,12 @@ public final class FishingHotspotPredictor {
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
       setCurrentActive(false);
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfd93c0}
-    * JNI Export: {@code Java_zip_nebula_client_llllIIIlIlIllllIlIIIIlIllllIlIIlIllIlIIIIllIIIIllllIlIIllIIlIlIl__00024obliqa}
-    * Original Class: {@code zip/nebula/client/llllIIIlIlIllllIlIIIIlIllllIlIIlIllIlIIIIllIIIIllllIlIIllIIlIlIl}
-    */
-   private static native void $obliqa();
-
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfd93c0} ({@code Java_zip_nebula_client_llllIIIlIlIllllIlIIIIlIllllIlIIlIllIlIIIIllIIIIllllIlIIllIIlIlIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/llllIIIlIlIllllIlIIIIlIllllIlIIlIllIlIIIIllIIIIllllIlIIllIIlIlIl}
-    * @jniSymbol {@code lIIllIlIIIlIIIlllIIlIIlIIllIllIllIlIlIlIIlIlllIIIlIIIIlllIIllIIl}
-    */
-   private final native BlockPos computeBlockPosNative(FishingHotspotSample fishingHotspotSample, Vec3 vec);
+private final BlockPos computeBlockPosNative(FishingHotspotSample fishingHotspotSample, Vec3 vec) {
+   return null;
+}
 
    private static final boolean canLocalPlayer(LocalPlayer player, Player player2) {
       return !Objects.equals(player2, player);

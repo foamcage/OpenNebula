@@ -53,7 +53,10 @@ import zip.nebula.client.util.rotation.core.Rotation;
 import zip.nebula.client.util.world.RaycastUtil;
 public final class HelpersFeature implements FeatureBase {
    public static final HelpersFeature INSTANCE = new HelpersFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(HelpersFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(HelpersFeature.class, "color", "getColor()Ljava/awt/Color;", 0)
+      };
    public static final SettingCategory helpersCategory = ConfigManager.getOrCreateCategoryWithDefaults(HuntingModule.INSTANCE.getConfigManager(), "Helpers", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, true, "Critter Capsule Prediction", null, null, null, 28, null
@@ -63,7 +66,7 @@ public final class HelpersFeature implements FeatureBase {
    );
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       LocalPlayer player = MinecraftAccessor.getPlayer();
       if (player != null) {
          LocalPlayer player2 = player;
@@ -156,14 +159,6 @@ public final class HelpersFeature implements FeatureBase {
 
 
 
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(HelpersFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(HelpersFeature.class, "color", "getColor()Ljava/awt/Color;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-   }
 
    private boolean getEnabled() {
       return (Boolean)enabledSetting.getValueDelegate(this, DELEGATED_PROPERTIES[0]);

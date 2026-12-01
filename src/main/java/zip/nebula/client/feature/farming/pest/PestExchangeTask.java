@@ -63,7 +63,7 @@ public final class PestExchangeTask extends SubTaskBase {
 
     public static final PestExchangeTask INSTANCE = new PestExchangeTask();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(PestExchangeTask.class, "enabled", "getEnabled()Z", 0) };
 
     public static final ToggleSetting enabledSetting = SettingCategory.invokeWithDefaults(FarmingMacroFeature.INSTANCE.getPestsCategory(), true, "Pest Exchange", "Empties the Vacuum Bag at Phillip after every pest cleanup while the Pesthunter Bonus is inactive", ((kotlin.jvm.functions.Function0) PestExchangeTask::isReadySecondary), null, 16, null);
 
@@ -113,7 +113,7 @@ public final class PestExchangeTask extends SubTaskBase {
     }
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         this.stopIfRunning();
     }
 
@@ -150,7 +150,7 @@ public final class PestExchangeTask extends SubTaskBase {
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         if (this.isRunning()) {
             label72: {
                 if (!LagDetectorFeature.INSTANCE.isUiState() && !ServerTickTracker.INSTANCE.isLaggingOverMs(200L)) {
@@ -217,7 +217,7 @@ public final class PestExchangeTask extends SubTaskBase {
     }
 
     @Subscribe
-    private void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
+    public final void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
         if (this.isRunning() && (pesthunter == PestExchangeTask.CallOption.CLICK || pesthunter == PestExchangeTask.CallOption.CALL) && Objects.equals(inventoryOpened.getInventory().getText(), "Pesthunter")) {
             this.handlePestExchange(PestExchangeTask.CallOption.MENU);
             contextPrimary.reset();
@@ -255,7 +255,7 @@ public final class PestExchangeTask extends SubTaskBase {
     }
 
     @Subscribe
-    private void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         if (this.isRunning()) {
             String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
             if (pesthunter == PestExchangeTask.CallOption.CALL && Objects.equals(str, "You have not added this Contact to your Abiphone!")) {
@@ -294,11 +294,6 @@ public final class PestExchangeTask extends SubTaskBase {
         if (INSTANCE.isRunning()) {
             INSTANCE.handlePestExchange(PestExchangeTask.CallOption.CLICK);
         }
-    }
-
-    static {
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(PestExchangeTask.class, "enabled", "getEnabled()Z", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
     }
 
     public static final void updateStateAux() {

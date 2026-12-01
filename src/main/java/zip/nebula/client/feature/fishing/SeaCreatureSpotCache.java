@@ -1,7 +1,6 @@
 package zip.nebula.client.feature.fishing;
 
 import com.github.benmanes.caffeine.cache.Caffeine;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -35,14 +34,9 @@ public final class SeaCreatureSpotCache {
 
     public static final com.github.benmanes.caffeine.cache.Cache activeLookupCache = Caffeine.newBuilder().expireAfterWrite(1L, TimeUnit.SECONDS).build();
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf8a360} ({@code Java_zip_nebula_client_IIIllIlIlIIlIllIllIllIlIlIIlIIIlIlIIlIlIIlllllIlIlIIIIllIIIIIlll__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IIIllIlIlIIlIllIllIllIlIlIIlIIIlIlIIlIlIIlllllIlIlIIIIllIIIIIlll}
-     * @jniSymbol {@code lllIIlIIlIlIlIIIIIIllIIIlIIlIlIlIlIlIlIlIIllIlIlIIIIIllIIlIlIllI}
-    */
-    private final native List collectItemsNative(List list);
+    private final List collectItemsNative(List list) {
+       return java.util.Collections.emptyList();
+    }
 
     public final List getItems() {
         Iterable keys = activeLookupCache.asMap().keySet();
@@ -54,21 +48,7 @@ public final class SeaCreatureSpotCache {
         return (List) list;
     }
 
-    static {
-        ObliqaBootstrapGuard.ensureBootstrapped();
-        $obliqa();
-    }
-
-    /**
-     * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * RVA: {@code 0xf8a360}
-     * JNI Export: {@code Java_zip_nebula_client_IIIllIlIlIIlIllIllIllIlIlIIlIIIlIlIIlIlIIlllllIlIlIIIIllIIIIIlll__00024obliqa}
-     * Original Class: {@code zip/nebula/client/IIIllIlIlIIlIllIllIllIlIlIIlIIIlIlIIlIlIIlllllIlIlIIIIllIIIIIlll}
-     */
-    private static native void $obliqa();
-
-    public final boolean isSpotCache() {
+public final boolean isSpotCache() {
         if (SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.CRIMSON_ISLE && activeLookupCache.estimatedSize() >= 16L) {
             Iterable keys = activeLookupCache.asMap().keySet();
             boolean flag;
@@ -94,7 +74,7 @@ public final class SeaCreatureSpotCache {
     }
 
     @Subscribe
-    private void onReceive(PacketEvent.Receive receive) {
+    public final void onReceive(PacketEvent.Receive receive) {
         LocalPlayer player = MinecraftAccessor.getPlayer();
         if (player != null) {
             LocalPlayer player2 = player;
@@ -229,7 +209,7 @@ public final class SeaCreatureSpotCache {
     }
 
     @Subscribe
-    private void onRender3DEvent(Render3DEvent render3DEvent) {
+    public final void onRender3DEvent(Render3DEvent render3DEvent) {
         if (MinecraftAccessor.getPlayer() != null && MinecraftAccessor.getLevel() != null && FishingMacroFeature.INSTANCE.getHighlightThunderRings()) {
             ConcurrentMap concurrentMap = activeLookupCache.asMap();
             if (!concurrentMap.isEmpty()) {

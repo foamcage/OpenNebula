@@ -111,12 +111,12 @@ public final class HealingManager {
     }
 
     @Subscribe
-    private void onStopped(MacroLifecycleEvent.Stopped stopped) {
+    public final void onStopped(MacroLifecycleEvent.Stopped stopped) {
         this.clearState();
     }
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         if (count != null) {
             int idx = count.intValue();
             HotbarSlotStack.INSTANCE.processCount(idx, "healing");
@@ -311,7 +311,7 @@ public final class HealingManager {
     }
 
     @Subscribe
-    private void onPost(HandleKeybindsEvent.Post post) {
+    public final void onPost(HandleKeybindsEvent.Post post) {
         if (secondaryActive) {
             secondaryActive = false;
             this.updateHealer("click not processed");
@@ -380,7 +380,7 @@ public final class HealingManager {
     }
 
     @Subscribe
-    private void onSend(PacketEvent.Send send) {
+    public final void onSend(PacketEvent.Send send) {
         boolean flag = false;
         Packet packet = send.getPacket();
         if (packet instanceof ServerboundUseItemPacket) {
@@ -494,7 +494,7 @@ public final class HealingManager {
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         Object obj = null;
         HotbarShield hotbarShield = null;
         this.updateFallbackActive();
@@ -568,7 +568,7 @@ public final class HealingManager {
     }
 
     @Subscribe(priority = Integer.MAX_VALUE)
-    private void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
+    public final void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
         if (count != null) {
             if (!secondaryActive) {
                 startUseItem.cancel();

@@ -1,7 +1,6 @@
 package zip.nebula.client.feature.fishing;
 
 import com.github.benmanes.caffeine.cache.Caffeine;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -122,7 +121,7 @@ public final class PredictedHotspotOverlay {
     }
 
     @Subscribe
-    private void onRender3DEvent(Render3DEvent render3DEvent) {
+    public final void onRender3DEvent(Render3DEvent render3DEvent) {
         if (MinecraftAccessor.getPlayer() != null && MinecraftAccessor.getLevel() != null && FishingMacroFeature.INSTANCE.getHighlightHotspotRings()) {
             if (hotspotMarker != null) {
                 PredictedHotspotOverlay.HotspotMarker hotspotMarker2 = hotspotMarker;
@@ -188,7 +187,7 @@ public final class PredictedHotspotOverlay {
     }
 
     @Subscribe
-    private void onReceive(PacketEvent.Receive receive) {
+    public final void onReceive(PacketEvent.Receive receive) {
         Packet packet = receive.getPacket();
         if (packet instanceof ClientboundLevelParticlesPacket) {
             ClientboundLevelParticlesPacket clientboundLevelParticlesPacket = (packet instanceof ClientboundLevelParticlesPacket ? (ClientboundLevelParticlesPacket) packet : null);
@@ -207,14 +206,8 @@ public final class PredictedHotspotOverlay {
         }
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfb95c0} ({@code Java_zip_nebula_client_lIIlIlllIlllllIIllIIllllllIIlIlllIIIIlIllIIlIlIIlIlllIlIlIIIlllI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lIIlIlllIlllllIIllIIllllllIIlIlllIIIIlIllIIlIlIIlIlllIlIlIIIlllI}
-     * @jniSymbol {@code lIlIlIlllIIlIIIIllllIllIllIlIlIIlllIlIIIIlIllIlllllIIlIllIIIIlII}
-    */
-    private final native void executePredictedHotspotNative(Vec3 vec);
+    private final void executePredictedHotspotNative(Vec3 vec) {
+    }
 
     private boolean canClientboundLevelParticlesPacket(ClientboundLevelParticlesPacket clientboundLevelParticlesPacket) {
         return !(!Objects.equals(clientboundLevelParticlesPacket.getParticle().getType(), ParticleTypes.CLOUD) && !Objects.equals(clientboundLevelParticlesPacket.getParticle().getType(), ParticleTypes.LARGE_SMOKE)) && (clientboundLevelParticlesPacket.getCount() == 5 && clientboundLevelParticlesPacket.getMaxSpeed() == 0.1F && clientboundLevelParticlesPacket.getXDist() == 0.5F && clientboundLevelParticlesPacket.getYDist() == 0.5F && clientboundLevelParticlesPacket.getZDist() == 0.5F);
@@ -233,17 +226,12 @@ public final class PredictedHotspotOverlay {
         targetPosition = null;
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfb95c0} ({@code Java_zip_nebula_client_lIIlIlllIlllllIIllIIllllllIIlIlllIIIIlIllIIlIlIIlIlllIlIlIIIlllI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lIIlIlllIlllllIIllIIllllllIIlIlllIIIIlIllIIlIlIIlIlllIlIlIIIlllI}
-     * @jniSymbol {@code lllIIIlIlIlllllllllIlllIllIllIIllIlIIllIIlIIIlIlIllIIIlllllIlllI}
-    */
-    private final native Vec3 computePositionNative();
+    private final Vec3 computePositionNative() {
+       return null;
+    }
 
     @Subscribe
-    private void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
+    public final void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
         LocalPlayer player = MinecraftAccessor.getPlayer();
         if (player != null) {
             Inventory inventory = player.getInventory();
@@ -277,7 +265,7 @@ public final class PredictedHotspotOverlay {
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         int idx = 0;
         Instant instant = System.INSTANCE.now();
         if (particleFilter.getCount() > 0 && KotlinStdlib.durationInWholeMillis(KotlinStdlib.instantMinus(instant, lastTriggeredAt)) > 1000L) {
@@ -331,28 +319,8 @@ public final class PredictedHotspotOverlay {
         }
     }
 
-    static {
-        ObliqaBootstrapGuard.ensureBootstrapped();
-        $obliqa();
-    }
-
-    /**
-     * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * RVA: {@code 0xfb95c0}
-     * JNI Export: {@code Java_zip_nebula_client_lIIlIlllIlllllIIllIIllllllIIlIlllIIIIlIllIIlIlIIlIlllIlIlIIIlllI__00024obliqa}
-     * Original Class: {@code zip/nebula/client/lIIlIlllIlllllIIllIIllllllIIlIlllIIIIlIllIIlIlIIlIlllIlIlIIIlllI}
-     */
-    private static native void $obliqa();
-
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfb95c0} ({@code Java_zip_nebula_client_lIIlIlllIlllllIIllIIllllllIIlIlllIIIIlIllIIlIlIIlIlllIlIlIIIlllI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lIIlIlllIlllllIIllIIllllllIIlIlllIIIIlIllIIlIlIIlIlllIlIlIIIlllI}
-     * @jniSymbol {@code IIIIIlIIlIIIIllllIIlIlIllIlllIlIIlIllllIlIlIIIIlIIIlIlIIlllIIllI}
-    */
-    private final native void executePredictedHotspotNativeNow(Vec3 vec);
+private final void executePredictedHotspotNativeNow(Vec3 vec) {
+}
 
     public static final Vec3 resolvePosition(ArmorStand armorStand) {
         return armorStand.position();
@@ -435,7 +403,7 @@ public final class PredictedHotspotOverlay {
     }
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         this.updatePredictedHotspot();
         items = CollectionsKt.emptyList();
         lookupCache.invalidateAll();

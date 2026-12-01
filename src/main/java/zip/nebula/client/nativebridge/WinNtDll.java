@@ -3,12 +3,10 @@ package zip.nebula.client.nativebridge;
 import com.sun.jna.Library;
 import com.sun.jna.Native;
 import com.sun.jna.ptr.IntByReference;
-import dev.obliqa.ObliqaBootstrapGuard;
 import kotlin.Lazy;
 import kotlin.LazyKt;
 import kotlin.Pair;
 
-@KeepNative
 public interface WinNtDll extends Library {
    WinNtDll.Ntdll Companion = WinNtDll.Ntdll.INSTANCE;
 
@@ -24,31 +22,13 @@ public interface WinNtDll extends Library {
          return (Pair)lazy.getValue();
       }
 
-      /**
-       * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-       * DLL: {@code candidate.native.dll}
-       * Bootstrap RVA: {@code 0xfb1a30} ({@code Java_zip_nebula_client_MyNtDll_00024IlllllllllIlIIlIlIlIlIIllIIIlIlIlIIlIIIIIlllIIIllllIlIIlIIlIlIIl__00024obliqa})
-       * Original Class: {@code zip/nebula/client/MyNtDll$IlllllllllIlIIlIlIlIlIIllIIIlIlIlIIlIIIIIlllIIIllllIlIIlIIlIlIIl}
-       * @jniSymbol {@code IIIllIIlIllIIlIlIIlIllIlIllIIIIIIlllIIllIIllllIllIlllIIIlIIlllIl}
-    */
-      private final native Pair queryNtVersionNumbers();
+      private final Pair queryNtVersionNumbers() {
+         return null;
+      }
 
       public static final Pair resolvePair() {
          return INSTANCE.queryNtVersionNumbers();
       }
 
-      static {
-         ObliqaBootstrapGuard.ensureBootstrapped();
-         $obliqa();
-      }
-
-      /**
-       * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-       * DLL: {@code candidate.native.dll}
-       * RVA: {@code 0xfb1a30}
-       * JNI Export: {@code Java_zip_nebula_client_MyNtDll_00024IlllllllllIlIIlIlIlIlIIllIIIlIlIlIIlIIIIIlllIIIllllIlIIlIIlIlIIl__00024obliqa}
-       * Original Class: {@code zip/nebula/client/MyNtDll$IlllllllllIlIIlIlIlIlIIllIIIlIlIlIIlIIIIIlllIIIllllIlIIlIIlIlIIl}
-       */
-      private static native void $obliqa();
-   }
+}
 }

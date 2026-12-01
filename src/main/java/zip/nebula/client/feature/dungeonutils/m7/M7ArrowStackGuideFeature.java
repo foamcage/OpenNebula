@@ -74,7 +74,16 @@ import zip.nebula.client.feature.dungeonutils.room.DungeonListener;
 import zip.nebula.client.feature.dungeonutils.room.DungeonPlayer;
 public final class M7ArrowStackGuideFeature implements FeatureBase {
    public static final M7ArrowStackGuideFeature INSTANCE = new M7ArrowStackGuideFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(M7ArrowStackGuideFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(M7ArrowStackGuideFeature.class, "prediction", "getPrediction()I", 0),
+         new PropertyReference1Impl(M7ArrowStackGuideFeature.class, "pingCompensation", "getPingCompensation()Z", 0),
+         new PropertyReference1Impl(M7ArrowStackGuideFeature.class, "restrictClasses", "getRestrictClasses()Z", 0),
+         new PropertyReference1Impl(M7ArrowStackGuideFeature.class, "hud", "getHud()Z", 0),
+         new PropertyReference1Impl(M7ArrowStackGuideFeature.class, "tracer", "getTracer()Z", 0),
+         new PropertyReference1Impl(M7ArrowStackGuideFeature.class, "markerColor", "getMarkerColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(M7ArrowStackGuideFeature.class, "markerSize", "getMarkerSize()Ljava/lang/Number;", 0)
+      };
    public static final SettingCategory m7ArrowStackGuideCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonUtilsModule.INSTANCE.getConfigManager(), "M7 Arrow Stack Guide", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, false, "Enable Arrow Stack Guide", null, null, null, 28, null);
    public static final DropdownSetting predictionDelegate;
@@ -105,7 +114,7 @@ public final class M7ArrowStackGuideFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       position = null;
       this.updateUiState("");
       if (this.getEnabled() && DungeonListener.INSTANCE.isHealth()) {
@@ -280,7 +289,7 @@ public final class M7ArrowStackGuideFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (this.getEnabled() && DungeonListener.INSTANCE.isHealth()) {
          if (position != null) {
             Vec3 vec = position;
@@ -339,18 +348,7 @@ public final class M7ArrowStackGuideFeature implements FeatureBase {
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(M7ArrowStackGuideFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(M7ArrowStackGuideFeature.class, "prediction", "getPrediction()I", 0),
-         new PropertyReference1Impl(M7ArrowStackGuideFeature.class, "pingCompensation", "getPingCompensation()Z", 0),
-         new PropertyReference1Impl(M7ArrowStackGuideFeature.class, "restrictClasses", "getRestrictClasses()Z", 0),
-         new PropertyReference1Impl(M7ArrowStackGuideFeature.class, "hud", "getHud()Z", 0),
-         new PropertyReference1Impl(M7ArrowStackGuideFeature.class, "tracer", "getTracer()Z", 0),
-         new PropertyReference1Impl(M7ArrowStackGuideFeature.class, "markerColor", "getMarkerColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(M7ArrowStackGuideFeature.class, "markerSize", "getMarkerSize()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"Moving Dragon", "Fixed Stack Position"};
       predictionDelegate = FeatureBase.selectorSettingWithDefaults(featureBase, 0, "Aim Method", null, strs, ((kotlin.jvm.functions.Function0) M7ArrowStackGuideFeature::shouldGuideReadyAlt), null, 36, null);
    }
@@ -380,7 +378,7 @@ public final class M7ArrowStackGuideFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.updatePosition();
    }
 

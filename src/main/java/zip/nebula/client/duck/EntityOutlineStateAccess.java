@@ -1,4 +1,4 @@
-package zip.nebula.client.mixins.duck;
+package zip.nebula.client.duck;
 
 import org.jspecify.annotations.Nullable;
 import zip.nebula.client.ui.render.world.EntityOutlineStyle;

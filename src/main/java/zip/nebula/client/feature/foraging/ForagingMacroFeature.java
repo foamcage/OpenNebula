@@ -14,7 +14,6 @@ import androidx.compose.ui.graphics.painter.Painter;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -140,7 +139,7 @@ public final class ForagingMacroFeature extends SkyblockMacroBase implements Fea
 
     public static final ForagingMacroFeature INSTANCE = new ForagingMacroFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(ForagingMacroFeature.class, "showHud", "getShowHud()Z", 0), new PropertyReference1Impl(ForagingMacroFeature.class, "showSweepOverlay", "getShowSweepOverlay()Z", 0), new PropertyReference1Impl(ForagingMacroFeature.class, "treeSelector", "getTreeSelector()I", 0), new PropertyReference1Impl(ForagingMacroFeature.class, "rotationDurationMultiplier", "getRotationDurationMultiplier()Ljava/lang/Number;", 0), new PropertyReference1Impl(ForagingMacroFeature.class, "instaMineBlocks", "getInstaMineBlocks()Z", 0), new MutablePropertyReference1Impl(ForagingMacroFeature.class, "useEtherwarpToTopBranches", "getUseEtherwarpToTopBranches()Z", 0), new PropertyReference1Impl(ForagingMacroFeature.class, "etherwarpRotationDurationMultiplier", "getEtherwarpRotationDurationMultiplier()Ljava/lang/Number;", 0), new PropertyReference1Impl(ForagingMacroFeature.class, "maxFigTreeSize", "getMaxFigTreeSize()I", 0), new PropertyReference1Impl(ForagingMacroFeature.class, "maxHelixTreeSize", "getMaxHelixTreeSize()I", 0), new PropertyReference1Impl(ForagingMacroFeature.class, "figAxeThrowThreshold", "getFigAxeThrowThreshold()Ljava/lang/Number;", 0), new PropertyReference1Impl(ForagingMacroFeature.class, "figTreeTimeout", "getFigTreeTimeout()Ljava/lang/Number;", 0), new PropertyReference1Impl(ForagingMacroFeature.class, "mangroveTreeTimeout", "getMangroveTreeTimeout()Ljava/lang/Number;", 0), new PropertyReference1Impl(ForagingMacroFeature.class, "helixTreeTimeout", "getHelixTreeTimeout()Ljava/lang/Number;", 0), new PropertyReference1Impl(ForagingMacroFeature.class, "approachingTreeTimeout", "getApproachingTreeTimeout()Ljava/lang/Number;", 0), new PropertyReference1Impl(ForagingMacroFeature.class, "routeMode", "getRouteMode()Z", 0), new PropertyReference1Impl(ForagingMacroFeature.class, "configuredRoute", "getConfiguredRoute()Lzip/nebula/client/config/setting/NamedSettingOption;", 0), new PropertyReference1Impl(ForagingMacroFeature.class, "skipWaypointsWithoutTreeCenter", "getSkipWaypointsWithoutTreeCenter()Z", 0), new PropertyReference1Impl(ForagingMacroFeature.class, "jungleWarpUnlocked", "getJungleWarpUnlocked()Z", 0), new PropertyReference1Impl(ForagingMacroFeature.class, "configuredReturnBackRoute", "getConfiguredReturnBackRoute()Lzip/nebula/client/config/setting/NamedSettingOption;", 0) };
 
     public static final SettingCategory generalCategory = ConfigManager.getOrCreateCategoryWithDefaults(INSTANCE.getParentModule().getConfigManager(), "General", null, 2, null);
 
@@ -243,7 +242,7 @@ public final class ForagingMacroFeature extends SkyblockMacroBase implements Fea
     public static List itemsPrimary;
 
     @Subscribe
-    private void onReceive(PacketEvent.Receive receive) {
+    public final void onReceive(PacketEvent.Receive receive) {
         Packet packet = receive.getPacket();
         if (packet instanceof ClientboundSoundPacket) {
             ClientboundSoundPacket clientboundSoundPacket = (packet instanceof ClientboundSoundPacket ? (ClientboundSoundPacket) packet : null);
@@ -308,7 +307,7 @@ public final class ForagingMacroFeature extends SkyblockMacroBase implements Fea
     }
 
     @Subscribe
-    private void onRender3DEvent(Render3DEvent render3DEvent) {
+    public final void onRender3DEvent(Render3DEvent render3DEvent) {
         if (foragingTreeStrategy != null) {
             foragingTreeStrategy.renderTreeOverlay(render3DEvent);
         }
@@ -493,7 +492,7 @@ public final class ForagingMacroFeature extends SkyblockMacroBase implements Fea
     }
 
     @Subscribe
-    private void onPre(PacketProcessEvent.Pre pre) {
+    public final void onPre(PacketProcessEvent.Pre pre) {
         Packet packet = pre.getPacket();
         if (packet instanceof ClientboundBlockUpdatePacket) {
             ClientboundBlockUpdatePacket clientboundBlockUpdatePacket = (packet instanceof ClientboundBlockUpdatePacket ? (ClientboundBlockUpdatePacket) packet : null);
@@ -539,15 +538,9 @@ public final class ForagingMacroFeature extends SkyblockMacroBase implements Fea
     }
 
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf8eb40} ({@code Java_zip_nebula_client_IIlIIlIlllllllIIIIIIIlIIlllllllIlllllllIlIllIllIlIlIlIlllIlIIlIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IIlIIlIlllllllIIIIIIIlIIlllllllIlllllllIlIllIllIlIlIlIlllIlIIlIl}
-     * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
     @Override
-    public native void onDisable();
+    public void onDisable() {
+    }
 
 
 
@@ -719,15 +712,10 @@ public final class ForagingMacroFeature extends SkyblockMacroBase implements Fea
         };
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf8eb40} ({@code Java_zip_nebula_client_IIlIIlIlllllllIIIIIIIlIIlllllllIlllllllIlIllIllIlIlIlIlllIlIIlIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IIlIIlIlllllllIIIIIIIlIIlllllllIlllllllIlIllIllIlIlIlIlllIlIIlIl}
-     * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
     @Override
-    public native boolean onEnable();
+    public boolean onEnable() {
+       return false;
+    }
 
     public static final void updateStatePrimary() {
         ForagingTreeStrategy foragingTreeStrategy2 = foragingTreeStrategy;
@@ -814,15 +802,9 @@ public final class ForagingMacroFeature extends SkyblockMacroBase implements Fea
         }
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf8eb40} ({@code Java_zip_nebula_client_IIlIIlIlllllllIIIIIIIlIIlllllllIlllllllIlIllIllIlIlIlIlllIlIIlIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IIlIIlIlllllllIIIIIIIlIIlllllllIlllllllIlIllIllIlIlIlIlllIlIIlIl}
-     * @jniSymbol {@code lIIIlIIIIIIIIllIIlIlllIlIlIlIlIlIIIllIlIlIllIIlIIIllIIIllIllIlII}
-    */
     @Override
-    public native void onSchedulerBreakStart();
+    public void onSchedulerBreakStart() {
+    }
 
     public static final Unit onItems(List list, Set set) {
         Iterable iterable = list;
@@ -989,11 +971,7 @@ public final class ForagingMacroFeature extends SkyblockMacroBase implements Fea
     }
 
     static {
-        ObliqaBootstrapGuard.ensureBootstrapped();
-        $obliqa();
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(ForagingMacroFeature.class, "showHud", "getShowHud()Z", 0), new PropertyReference1Impl(ForagingMacroFeature.class, "showSweepOverlay", "getShowSweepOverlay()Z", 0), new PropertyReference1Impl(ForagingMacroFeature.class, "treeSelector", "getTreeSelector()I", 0), new PropertyReference1Impl(ForagingMacroFeature.class, "rotationDurationMultiplier", "getRotationDurationMultiplier()Ljava/lang/Number;", 0), new PropertyReference1Impl(ForagingMacroFeature.class, "instaMineBlocks", "getInstaMineBlocks()Z", 0), new MutablePropertyReference1Impl(ForagingMacroFeature.class, "useEtherwarpToTopBranches", "getUseEtherwarpToTopBranches()Z", 0), new PropertyReference1Impl(ForagingMacroFeature.class, "etherwarpRotationDurationMultiplier", "getEtherwarpRotationDurationMultiplier()Ljava/lang/Number;", 0), new PropertyReference1Impl(ForagingMacroFeature.class, "maxFigTreeSize", "getMaxFigTreeSize()I", 0), new PropertyReference1Impl(ForagingMacroFeature.class, "maxHelixTreeSize", "getMaxHelixTreeSize()I", 0), new PropertyReference1Impl(ForagingMacroFeature.class, "figAxeThrowThreshold", "getFigAxeThrowThreshold()Ljava/lang/Number;", 0), new PropertyReference1Impl(ForagingMacroFeature.class, "figTreeTimeout", "getFigTreeTimeout()Ljava/lang/Number;", 0), new PropertyReference1Impl(ForagingMacroFeature.class, "mangroveTreeTimeout", "getMangroveTreeTimeout()Ljava/lang/Number;", 0), new PropertyReference1Impl(ForagingMacroFeature.class, "helixTreeTimeout", "getHelixTreeTimeout()Ljava/lang/Number;", 0), new PropertyReference1Impl(ForagingMacroFeature.class, "approachingTreeTimeout", "getApproachingTreeTimeout()Ljava/lang/Number;", 0), new PropertyReference1Impl(ForagingMacroFeature.class, "routeMode", "getRouteMode()Z", 0), new PropertyReference1Impl(ForagingMacroFeature.class, "configuredRoute", "getConfiguredRoute()Lzip/nebula/client/config/setting/NamedSettingOption;", 0), new PropertyReference1Impl(ForagingMacroFeature.class, "skipWaypointsWithoutTreeCenter", "getSkipWaypointsWithoutTreeCenter()Z", 0), new PropertyReference1Impl(ForagingMacroFeature.class, "jungleWarpUnlocked", "getJungleWarpUnlocked()Z", 0), new PropertyReference1Impl(ForagingMacroFeature.class, "configuredReturnBackRoute", "getConfiguredReturnBackRoute()Lzip/nebula/client/config/setting/NamedSettingOption;", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-        SettingCategory settingCategory = treeSelectionCategory;
+SettingCategory settingCategory = treeSelectionCategory;
         String[] strs = new String[] { "Hub (Oak)", "The Park (Birch)", "The Park (Spruce)", "The Park (Dark Oak)", "The Park (Acacia)", "The Park (Jungle)", "Galatea (Fig)", "Galatea (Mangrove)", "Torrhus Canyon (Helix)" };
         treeSelectorDelegate = SettingCategory.invokeWithDefaultsExtra(settingCategory, 0, "Tree Type", "Choose which island and wood type the macro should farm.", strs, null, null, 48, null);
         settingCategory = figTreesCategory;
@@ -1021,7 +999,7 @@ public final class ForagingMacroFeature extends SkyblockMacroBase implements Fea
     }
 
     @Subscribe
-    private void onReceiveAlt(PacketEvent.Receive receive) {
+    public final void onReceiveAlt(PacketEvent.Receive receive) {
         Packet packet = receive.getPacket();
         if (packet instanceof ClientboundLevelParticlesPacket) {
             ClientboundLevelParticlesPacket clientboundLevelParticlesPacket = (packet instanceof ClientboundLevelParticlesPacket ? (ClientboundLevelParticlesPacket) packet : null);
@@ -1034,17 +1012,8 @@ public final class ForagingMacroFeature extends SkyblockMacroBase implements Fea
         }
     }
 
-    /**
-     * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * RVA: {@code 0xf8eb40}
-     * JNI Export: {@code Java_zip_nebula_client_IIlIIlIlllllllIIIIIIIlIIlllllllIlllllllIlIllIllIlIlIlIlllIlIIlIl__00024obliqa}
-     * Original Class: {@code zip/nebula/client/IIlIIlIlllllllIIIIIIIlIIlllllllIlllllllIlIllIllIlIlIlIlllIlIIlIl}
-     */
-    private static native void $obliqa();
-
-    @Subscribe
-    private void onReceiveExtra(ChatEvent.Receive receive) {
+@Subscribe
+    public final void onReceiveExtra(ChatEvent.Receive receive) {
         String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
         if (str.toLowerCase(Locale.ROOT).startsWith("not enough soulflow")) {
             NebulaChatLogger.processTextSecondary(this.getMacroName(), "Not enough Soulflow! Disabling the macro...");
@@ -1239,7 +1208,7 @@ public final class ForagingMacroFeature extends SkyblockMacroBase implements Fea
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         if (enabledPrimary) {
             if (SkyBlockProfileTracker.INSTANCE.isAltActive()) {
                 if (this.isReadyActive() && ForagingTreeScanner.INSTANCE.getItems().isEmpty()) {
@@ -1412,7 +1381,7 @@ public final class ForagingMacroFeature extends SkyblockMacroBase implements Fea
         }
 
         @Subscribe
-        private void onStart(ClientTickEvent.Start start) {
+        public final void onStart(ClientTickEvent.Start start) {
             if (this.function != null) {
                 Function0 function2 = this.function;
                 if (SkyBlockProfileTracker.INSTANCE.isAltActive() && SkyBlockProfileTracker.INSTANCE.isFallbackActive() && PathfindingMapCache.INSTANCE.isActive() && (Boolean) ForagingMacroFeature.INSTANCE.getOverlayHud().getPredicate().invoke()) {
@@ -1647,7 +1616,7 @@ public final class ForagingMacroFeature extends SkyblockMacroBase implements Fea
                }
 
                @Subscribe
-               private void onReceive(ChatEvent.Receive receive) {
+               public final void onReceive(ChatEvent.Receive receive) {
                   String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
                   if (str.contains("rewards gained!")) {
                      MacroBase activeMacro = MacroLifecycleManager.INSTANCE.getActiveMacro();
@@ -1748,7 +1717,7 @@ public final class ForagingMacroFeature extends SkyblockMacroBase implements Fea
                }
 
                @Subscribe
-               private void onStart(ClientTickEvent.Start start) {
+               public final void onStart(ClientTickEvent.Start start) {
                   if (!this.isReady()) {
                      enabled = false;
                   } else if (!enabled) {
@@ -1763,7 +1732,7 @@ public final class ForagingMacroFeature extends SkyblockMacroBase implements Fea
                }
 
                @Subscribe
-               private void onTabListUpdateEvent(TabListUpdateEvent tabListUpdateEvent) {
+               public final void onTabListUpdateEvent(TabListUpdateEvent tabListUpdateEvent) {
                   if (this.isReady()) {
                      Iterable items2 = tabListUpdateEvent.getItems();
 

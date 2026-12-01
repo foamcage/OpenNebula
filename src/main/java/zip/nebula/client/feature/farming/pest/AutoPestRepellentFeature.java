@@ -71,7 +71,7 @@ import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 import zip.nebula.client.feature.farming.FarmingMacroFeature;
 public final class AutoPestRepellentFeature extends SubTaskBase implements FeatureBase {
    public static final AutoPestRepellentFeature INSTANCE = new AutoPestRepellentFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(AutoPestRepellentFeature.class, "buyMax", "getBuyMax()Z", 0)};
    public static final SettingCategory execute = FarmingMacroFeature.INSTANCE.getPestsCategory();
    public static final ToggleSetting buyMaxSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE,
@@ -96,7 +96,7 @@ public final class AutoPestRepellentFeature extends SubTaskBase implements Featu
    public static AutoPestRepellentFeature.HoldOption currentHoldOption = AutoPestRepellentFeature.HoldOption.HOLD;
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.stopIfRunning();
    }
 
@@ -238,7 +238,7 @@ public final class AutoPestRepellentFeature extends SubTaskBase implements Featu
 
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.isRunning()) {
          switch (currentHoldOption) {
             case HOLD:
@@ -381,11 +381,6 @@ public final class AutoPestRepellentFeature extends SubTaskBase implements Featu
       return (Boolean)buyMaxSetting.getValueDelegate(this, DELEGATED_PROPERTIES[0]);
    }
 
-   static {
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(AutoPestRepellentFeature.class, "buyMax", "getBuyMax()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
-   }
-
    private boolean isReadyPrimary() {
       return FarmingMacroFeature.INSTANCE.getPestSpawns() == 2;
    }
@@ -470,7 +465,7 @@ public final class AutoPestRepellentFeature extends SubTaskBase implements Featu
    }
 
    @Subscribe
-   private void onStopped(MacroLifecycleEvent.Stopped stopped) {
+   public final void onStopped(MacroLifecycleEvent.Stopped stopped) {
       if (Objects.equals(stopped.getMacro(), FarmingMacroFeature.INSTANCE)) {
          startedAt = Instant.Companion.getDISTANT_PAST();
          enabled = false;
@@ -491,7 +486,7 @@ public final class AutoPestRepellentFeature extends SubTaskBase implements Featu
    }
 
    @Subscribe
-   private void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
+   public final void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
       if (this.isRunning() && currentHoldOption == AutoPestRepellentFeature.HoldOption.OPEN_MENU) {
          this.handleAutoRepellentAlt(AutoPestRepellentFeature.HoldOption.CLICK_MENU);
          context.reset();
@@ -499,7 +494,7 @@ public final class AutoPestRepellentFeature extends SubTaskBase implements Featu
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (this.isRunning()) {
          String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
          if (currentHoldOption == AutoPestRepellentFeature.HoldOption.WAIT_CHAT

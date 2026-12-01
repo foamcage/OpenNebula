@@ -4,7 +4,6 @@ import zip.nebula.client.util.pathfinding.settings.WalkSettings;
 import androidx.compose.runtime.MutableState;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.time.Duration;
 import java.util.ArrayList;

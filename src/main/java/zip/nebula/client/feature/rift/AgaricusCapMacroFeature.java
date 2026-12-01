@@ -5,7 +5,6 @@ import androidx.compose.runtime.internal.ComposableLambdaKt;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -101,7 +100,7 @@ import zip.nebula.client.feature.rift.navigation.RiftReturnAction;
 import zip.nebula.client.feature.rift.navigation.RiftWarpDestination;
 public final class AgaricusCapMacroFeature extends SkyblockMacroBase implements FeatureBase {
    public static final AgaricusCapMacroFeature INSTANCE = new AgaricusCapMacroFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(AgaricusCapMacroFeature.class, "showHud", "getShowHud()Z", 0)};
    public static final SettingCategory mainCategory = ConfigManager.getOrCreateCategoryWithDefaults(INSTANCE.getParentModule().getConfigManager(), INSTANCE.getMacroName(), null, 2, null);
    public static final KeybindSetting toggleAgaricusCapSetting = FeatureBase.keybindSettingWithDefaults(
       INSTANCE, InputController.INSTANCE.getKeyFromCode(-1), "Toggle Agaricus Cap", null, ((kotlin.jvm.functions.Function1) boolVal -> AgaricusCapMacroFeature.handleCapMacro(((java.lang.Boolean) boolVal).booleanValue())), null, null, 52, null
@@ -142,7 +141,7 @@ public final class AgaricusCapMacroFeature extends SkyblockMacroBase implements 
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       switch (macroState) {
          case Start:
             this.updateCapMacro();
@@ -176,7 +175,7 @@ public final class AgaricusCapMacroFeature extends SkyblockMacroBase implements 
    }
 
    @Subscribe
-   private void onStartAttack(ClickInteractionEvent.StartAttack startAttack) {
+   public final void onStartAttack(ClickInteractionEvent.StartAttack startAttack) {
       HitResult hitResult = startAttack.getHitResult();
       if (hitResult instanceof BlockHitResult) {
          BlockHitResult blockHitResult = (hitResult instanceof BlockHitResult ? (BlockHitResult)hitResult : null);
@@ -244,7 +243,7 @@ public final class AgaricusCapMacroFeature extends SkyblockMacroBase implements 
    }
 
    @Subscribe
-   private void onReceive(PacketEvent.Receive receive) {
+   public final void onReceive(PacketEvent.Receive receive) {
       Packet packet = receive.getPacket();
       if (packet instanceof ClientboundSetEntityMotionPacket) {
          ClientboundSetEntityMotionPacket clientboundSetEntityMotionPacket = (packet instanceof ClientboundSetEntityMotionPacket ? (ClientboundSetEntityMotionPacket)packet : null);
@@ -263,15 +262,9 @@ public final class AgaricusCapMacroFeature extends SkyblockMacroBase implements 
    }
 
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa8ad0} ({@code Java_zip_nebula_client_IllIlIlIllllIIlIIlIlllIlllIIIIlllllIllllIlIIlIIllIIllIllIllIIIII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIlIlIllllIIlIIlIlllIlllIIIIlllllIllllIlIIlIIllIIllIllIllIIIII}
-    * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
    @Override
-   public native void onDisable();
+   public void onDisable() {
+   }
 
    private void updateCapMacroNow() {
       if (targetPos != null && WorldUtils.getBlockStateOrCached(targetPos).getBlock() instanceof MushroomBlock) {
@@ -339,15 +332,10 @@ public final class AgaricusCapMacroFeature extends SkyblockMacroBase implements 
       return toggleAgaricusCapSetting;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa8ad0} ({@code Java_zip_nebula_client_IllIlIlIllllIIlIIlIlllIlllIIIIlllllIllllIlIIlIIllIIllIllIllIIIII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIlIlIllllIIlIIlIlllIlllIIIIlllllIllllIlIIlIIllIIllIllIllIIIII}
-    * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
    @Override
-   public native boolean onEnable();
+   public boolean onEnable() {
+      return false;
+   }
 
    private void updateCapMacroSafe() {
       if (targetPos == null) {
@@ -391,15 +379,9 @@ public final class AgaricusCapMacroFeature extends SkyblockMacroBase implements 
    }
 
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa8ad0} ({@code Java_zip_nebula_client_IllIlIlIllllIIlIIlIlllIlllIIIIlllllIllllIlIIlIIllIIllIllIllIIIII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIlIlIllllIIlIIlIlllIlllIIIIlllllIllllIlIIlIIllIIllIllIllIIIII}
-    * @jniSymbol {@code lIIIlIIIIIIIIllIIlIlllIlIlIlIlIlIIIllIlIlIllIIlIIIllIIIllIllIlII}
-    */
    @Override
-   public native void onSchedulerBreakStart();
+   public void onSchedulerBreakStart() {
+   }
 
    @Override
    public SettingCategory getSettingCategory() {
@@ -493,11 +475,7 @@ public final class AgaricusCapMacroFeature extends SkyblockMacroBase implements 
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(AgaricusCapMacroFeature.class, "showHud", "getShowHud()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
-      AABB[] boundsArr = new AABB[]{
+AABB[] boundsArr = new AABB[]{
          new AABB(-124.0, 68.0, -193.0, -10.0, 74.0, -121.0),
          new AABB(-94.0, 68.0, -121.0, -26.0, 74.0, -42.0),
          new AABB(-110.0, 68.0, -121.0, -95.0, 74.0, -95.0)
@@ -505,17 +483,8 @@ public final class AgaricusCapMacroFeature extends SkyblockMacroBase implements 
       ACTIVE_ITEMS = CollectionsKt.listOf(boundsArr);
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfa8ad0}
-    * JNI Export: {@code Java_zip_nebula_client_IllIlIlIllllIIlIIlIlllIlllIIIIlllllIllllIlIIlIIllIIllIllIllIIIII__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IllIlIlIllllIIlIIlIlllIlllIIIIlllllIllllIlIIlIIllIIllIllIllIIIII}
-    */
-   private static native void $obliqa();
-
-   @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+@Subscribe
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       LocalPlayer player = MinecraftAccessor.getPlayer();
       if (player != null) {
          LocalPlayer player2 = player;
@@ -609,7 +578,7 @@ public final class AgaricusCapMacroFeature extends SkyblockMacroBase implements 
    }
 
    @Subscribe
-   private void onEntityTrackEvent(EntityTrackEvent entityTrackEvent) {
+   public final void onEntityTrackEvent(EntityTrackEvent entityTrackEvent) {
       Entity entity = entityTrackEvent.getEntity();
       if (entity instanceof ItemEntity) {
          ItemEntity itemEntity = (entity instanceof ItemEntity ? (ItemEntity)entity : null);

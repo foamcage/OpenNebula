@@ -36,9 +36,8 @@ public final class FishingModule extends FeatureModule {
    public static final String FISH = "fish";
    public static final long LAST_TIMESTAMP = ColorKt.Color(4282032360L);
    public static final Role role = Role.Premium;
-   public static final List ITEMS;
-   public static final List ACTIVE_ITEMS = CollectionsKt.listOf(FishingTrashCommand.INSTANCE);
-
+   public static List ITEMS;
+   public static List ACTIVE_ITEMS;
    @Override
    public Role getRequiredRole() {
       return role;
@@ -64,6 +63,7 @@ public final class FishingModule extends FeatureModule {
 
    @Override
    public List getEventListeners() {
+      ensureListsInitialized();
       return ITEMS;
    }
 
@@ -79,6 +79,7 @@ public final class FishingModule extends FeatureModule {
 
    @Override
    public List getFeatures() {
+      ensureListsInitialized();
       return ACTIVE_ITEMS;
    }
 
@@ -86,29 +87,38 @@ public final class FishingModule extends FeatureModule {
       super("Skills", "Fishing", "A feature-rich fishing macro with support for hotspots, wormholes, trophies, worms and more.");
    }
 
-   static {
-      Object[] objs = new Object[]{
-         FishingSpawnTracker.INSTANCE,
-         SeaCreatureCombatManager.INSTANCE,
-         BayouEntityMonitor.INSTANCE,
-         FishingPoolEscapeTask.INSTANCE,
-         PredictedHotspotOverlay.INSTANCE,
-         FrogglesHotspotTracker.INSTANCE,
-         SeaCreatureSpotCache.INSTANCE,
-         WaterSubmergeRecoveryTask.INSTANCE,
-         SouthReachesRecoveryTask.INSTANCE,
-         AutoBaitTask.INSTANCE,
-         AutoRainTask.INSTANCE,
-         AutoLotusEaterTask.INSTANCE,
-         FishingFlarePlacerTask.INSTANCE,
-         FishingTrashDropTask.INSTANCE,
-         FishingCatchParser.INSTANCE,
-         LavaReplacedFailsafe.INSTANCE,
-         FailedRodCastFailsafe.INSTANCE,
-         FishingBobberOverlayRenderer.INSTANCE,
-         SeaCreatureOverlayRenderer.INSTANCE,
-         FishingWaterChunkScanner.INSTANCE
-      };
-      ITEMS = CollectionsKt.listOf(objs);
+
+
+   private static volatile boolean listsInitialized = false;
+
+   private static synchronized void ensureListsInitialized() {
+      if (listsInitialized) {
+         return;
+      }
+         ACTIVE_ITEMS = CollectionsKt.listOf(FishingTrashCommand.INSTANCE);
+         Object[] objs = new Object[]{
+            FishingSpawnTracker.INSTANCE,
+            SeaCreatureCombatManager.INSTANCE,
+            BayouEntityMonitor.INSTANCE,
+            FishingPoolEscapeTask.INSTANCE,
+            PredictedHotspotOverlay.INSTANCE,
+            FrogglesHotspotTracker.INSTANCE,
+            SeaCreatureSpotCache.INSTANCE,
+            WaterSubmergeRecoveryTask.INSTANCE,
+            SouthReachesRecoveryTask.INSTANCE,
+            AutoBaitTask.INSTANCE,
+            AutoRainTask.INSTANCE,
+            AutoLotusEaterTask.INSTANCE,
+            FishingFlarePlacerTask.INSTANCE,
+            FishingTrashDropTask.INSTANCE,
+            FishingCatchParser.INSTANCE,
+            LavaReplacedFailsafe.INSTANCE,
+            FailedRodCastFailsafe.INSTANCE,
+            FishingBobberOverlayRenderer.INSTANCE,
+            SeaCreatureOverlayRenderer.INSTANCE,
+            FishingWaterChunkScanner.INSTANCE
+         };
+         ITEMS = CollectionsKt.listOf(objs);
+      listsInitialized = true;
    }
 }

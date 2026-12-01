@@ -47,7 +47,7 @@ public final class ServerPingTracker {
    @Subscribe(
       priority = Integer.MAX_VALUE
    )
-   private void onReceive(PacketEvent.Receive receive) {
+   public final void onReceive(PacketEvent.Receive receive) {
       if (enabled && timestamp > 0L && receive.getPacket() instanceof ClientboundAwardStatsPacket) {
          distance = (double)Math.abs(System.nanoTime() - timestamp) / 1000000.0;
          pingSamples.add(distance);
@@ -67,7 +67,7 @@ public final class ServerPingTracker {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.processTarget();
    }
 
@@ -76,7 +76,7 @@ public final class ServerPingTracker {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (!enabled) {
          count++;
          if (count >= 20) {

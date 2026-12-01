@@ -1,7 +1,6 @@
 package zip.nebula.client.feature.foraging;
 
 import androidx.compose.runtime.internal.StabilityInferred;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -518,8 +517,6 @@ public final class ForagingAxeManager {
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
       setENABLED(true);
       Comparator axeSweepComparator = ((java.util.Comparator) (_cmpA1, _cmpB1) -> {
          ForagingAxeManager.HitPlan _c1_hitPlan = (ForagingAxeManager.HitPlan)_cmpB1;
@@ -532,16 +529,7 @@ public final class ForagingAxeManager {
       ENTRY_COMPARATOR = new ForagingAxeManager.PrimaryEntryComparator(axeSweepComparator);
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfaddc0}
-    * JNI Export: {@code Java_zip_nebula_client_IlllIllIIIIIlllIlIllllIlIllIlIllIIIIlIlllIlIlIIlIIIllllIlIIIlIlI__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IlllIllIIIIIlllIlIllllIlIllIlIllIIIIlIlllIlIlIIlIIIllllIlIIIlIlI}
-    */
-   private static native void $obliqa();
-
-   private boolean isPosition(Vec3 vec, Vec3 vec2, BlockPos pos, double doubleVal) {
+private boolean isPosition(Vec3 vec, Vec3 vec2, BlockPos pos, double doubleVal) {
       BlockHitResult blockHitResult = RaycastUtil.raycastBlockByRotationDefault(
          RaycastUtil.INSTANCE, vec, Rotation.COMPANION.resolveRotationSecondary(vec2, vec), doubleVal, false, false, false, false, null, 240, null
       );
@@ -628,14 +616,9 @@ public final class ForagingAxeManager {
       return list;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfaddc0} ({@code Java_zip_nebula_client_IlllIllIIIIIlllIlIllllIlIllIlIllIIIIlIlllIlIlIIlIIIllllIlIIIlIlI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlllIllIIIIIlllIlIllllIlIllIlIllIIIIlIlllIlIlIIlIIIllllIlIIIlIlI}
-    * @jniSymbol {@code IIlIIlIlIIIIIIlIlllllIIlIIllIllllIIlIlIllIlIIllllIIllllIIIllIllI}
-    */
-   private final native NamedSettingOption resolveForagingTravelRoute(String str, String str2);
+   private final NamedSettingOption resolveForagingTravelRoute(String str, String str2) {
+      return null;
+   }
 
    public static final double resolveDistanceAlt(BlockPos pos) {
       return 0.0;

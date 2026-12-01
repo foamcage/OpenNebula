@@ -1,6 +1,5 @@
 package zip.nebula.client.feature.dojo;
 
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
@@ -139,7 +138,7 @@ public final class ControlScoreTickTracker {
     }
 
     @Subscribe
-    private void onScoreboardUpdateEvent(ScoreboardUpdateEvent scoreboardUpdateEvent) {
+    public final void onScoreboardUpdateEvent(ScoreboardUpdateEvent scoreboardUpdateEvent) {
         if (ControlSkeletonTracker.INSTANCE.isEnabled()) {
             Iterator it = scoreboardUpdateEvent.getItems().iterator();
             MatchResult match;
@@ -293,21 +292,15 @@ public final class ControlScoreTickTracker {
         }
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfa99e0} ({@code Java_zip_nebula_client_IllIlIllllIIlllIIllIllllllIIIllllIIlIIllIIllIIIIlIIIlIllIlllIllI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IllIlIllllIIlllIIllIllllllIIIllllIIlIIllIIllIIIIlIIIlIllIlllIllI}
-     * @jniSymbol {@code lIlIIlllIIlIlIIlIllllIlIlIlIlIlIllIIIIIIlllIIIlllIlllIIIIllllllI}
-    */
-    private final native void runNativeAction();
+    private final void runNativeAction() {
+    }
 
     public final void setEnabled(boolean flag) {
         enabled = flag;
     }
 
     @Subscribe
-    private void onEnd(ClientTickEvent.End end) {
+    public final void onEnd(ClientTickEvent.End end) {
         if (ControlSkeletonTracker.INSTANCE.isEnabled() && ControlSkeletonTracker.INSTANCE.getWitherSkeleton() != null) {
             double distance2 = ControlSkeletonTracker.INSTANCE.getDistance();
             queue.addLast(new ControlScoreTickTracker.DistanceHolder(distance2, MinecraftAccessor.getPlayer().getYRot(), MinecraftAccessor.getPlayer().getXRot(), MinecraftAccessor.getPlayer().getEyePosition()));
@@ -361,8 +354,6 @@ public final class ControlScoreTickTracker {
     }
 
     static {
-        ObliqaBootstrapGuard.ensureBootstrapped();
-        $obliqa();
         if (getCountFallback() == 0) {
             setCountFallback(8);
         }
@@ -381,16 +372,7 @@ public final class ControlScoreTickTracker {
         timestamp = Long.MIN_VALUE;
     }
 
-    /**
-     * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * RVA: {@code 0xfa99e0}
-     * JNI Export: {@code Java_zip_nebula_client_IllIlIllllIIlllIIllIllllllIIIllllIIlIIllIIllIIIIlIIIlIllIlllIllI__00024obliqa}
-     * Original Class: {@code zip/nebula/client/IllIlIllllIIlllIIllIllllllIIIllllIIlIIllIIllIIIIlIIIlIllIlllIllI}
-     */
-    private static native void $obliqa();
-
-    private void applyDistance(double doubleVal) {
+private void applyDistance(double doubleVal) {
         Long elapsedMs = ControlSkeletonTracker.INSTANCE.getElapsedMs();
         if (elapsedMs != null) {
             long val = elapsedMs.longValue();

@@ -131,7 +131,7 @@ public final class BeaconMenuOpener {
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         if (enabled) {
             switch(currentAimOption) {
                 case AIM:
@@ -340,12 +340,12 @@ public final class BeaconMenuOpener {
     }
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         this.updateStateExtra();
     }
 
     @Subscribe
-    private void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
+    public final void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
         if (enabled) {
             if (Objects.equals(StringsKt.trim(inventoryOpened.getInventory().getText()).toString(), tuneFrequency)) {
                 this.handleBeaconOpener();

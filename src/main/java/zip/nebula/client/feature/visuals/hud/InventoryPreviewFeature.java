@@ -62,7 +62,16 @@ import zip.nebula.client.util.kotlin.ComposeStateUtils;
 import zip.nebula.client.util.player.MinecraftAccessor;
 public final class InventoryPreviewFeature implements FeatureBase, SettingsOwner {
    public static final InventoryPreviewFeature INSTANCE = new InventoryPreviewFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(InventoryPreviewFeature.class, "showInventory", "getShowInventory()Z", 0),
+         new PropertyReference1Impl(InventoryPreviewFeature.class, "showHotbar", "getShowHotbar()Z", 0),
+         new PropertyReference1Impl(InventoryPreviewFeature.class, "showCharacter", "getShowCharacter()Z", 0),
+         new PropertyReference1Impl(InventoryPreviewFeature.class, "followYaw", "getFollowYaw()Z", 0),
+         new PropertyReference1Impl(InventoryPreviewFeature.class, "backgroundOpacity", "getBackgroundOpacity()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(InventoryPreviewFeature.class, "itemsOpacity", "getItemsOpacity()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(InventoryPreviewFeature.class, "borderPadding", "getBorderPadding()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(InventoryPreviewFeature.class, "itemPadding", "getItemPadding()Ljava/lang/Number;", 0)
+      };
    public static final SettingCategory inventoryPreviewCategory = ConfigManager.getOrCreateCategoryWithDefaults(VisualsModule.INSTANCE.getConfigManager(), "Inventory Preview", null, 2, null);
    public static final List inventoryPreview = CollectionsKt.listOf(
       new HudPanelEntry("Inventory Preview", ((kotlin.jvm.functions.Function0) InventoryPreviewFeature::isReady), ((kotlin.jvm.functions.Function0) InventoryPreviewFeature::isInactiveExtra), InventoryPreviewFeature.InventoryHudComposables.INSTANCE.getFunction())
@@ -183,7 +192,7 @@ public final class InventoryPreviewFeature implements FeatureBase, SettingsOwner
    }
 
    @Subscribe
-   private void onPost(MinecraftTickEvent.Post post) {
+   public final void onPost(MinecraftTickEvent.Post post) {
       if (this.getShowInventory()) {
          this.setUiState(MinecraftAccessor.getInstance().gui.screen() instanceof AbstractContainerScreen);
          if (!this.isUiState()) {
@@ -305,18 +314,7 @@ public final class InventoryPreviewFeature implements FeatureBase, SettingsOwner
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(InventoryPreviewFeature.class, "showInventory", "getShowInventory()Z", 0),
-         new PropertyReference1Impl(InventoryPreviewFeature.class, "showHotbar", "getShowHotbar()Z", 0),
-         new PropertyReference1Impl(InventoryPreviewFeature.class, "showCharacter", "getShowCharacter()Z", 0),
-         new PropertyReference1Impl(InventoryPreviewFeature.class, "followYaw", "getFollowYaw()Z", 0),
-         new PropertyReference1Impl(InventoryPreviewFeature.class, "backgroundOpacity", "getBackgroundOpacity()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(InventoryPreviewFeature.class, "itemsOpacity", "getItemsOpacity()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(InventoryPreviewFeature.class, "borderPadding", "getBorderPadding()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(InventoryPreviewFeature.class, "itemPadding", "getItemPadding()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      int idx = 0;
+int idx = 0;
 
       ItemStack[] stacks;
       for (stacks = new ItemStack[36]; idx < 36; idx++) {

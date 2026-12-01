@@ -28,8 +28,7 @@ public final class AutoNucleusModule extends FeatureModule {
    public static final AutoNucleusModule INSTANCE = new AutoNucleusModule();
    public static final String GEM_LABEL = "gem";
    public static final Role requiredRole = Role.Alpha;
-   public static final List ITEMS = CollectionsKt.listOf(AutoNucleusModule.AutoNucleusCommand.INSTANCE);
-
+   public static List ITEMS;
    @Override
    public Role getRequiredRole() {
       return requiredRole;
@@ -62,6 +61,7 @@ public final class AutoNucleusModule extends FeatureModule {
 
    @Override
    public List getFeatures() {
+      ensureListsInitialized();
       return ITEMS;
    }
 
@@ -154,5 +154,15 @@ public final class AutoNucleusModule extends FeatureModule {
       public final void executeImport() {
          AutoNucleusShareCodec.INSTANCE.updateShareCodecSecondary();
       }
+   }
+
+   private static volatile boolean listsInitialized = false;
+
+   private static synchronized void ensureListsInitialized() {
+      if (listsInitialized) {
+         return;
+      }
+         ITEMS = CollectionsKt.listOf(AutoNucleusModule.AutoNucleusCommand.INSTANCE);
+      listsInitialized = true;
    }
 }

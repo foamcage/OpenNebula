@@ -1,6 +1,5 @@
 package zip.nebula.client.feature.slayer;
 
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.Base64;
@@ -252,14 +251,9 @@ public final class InfernoPillarTracker {
       return armorStand.isRemoved();
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfc5070} ({@code Java_zip_nebula_client_lIlllIlIllIlllIlIllIlllllllIlIllIllIllllIlIIIllIIIIlIIlIIlllIlll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIlllIlIllIlllIlIllIlllllllIlIllIllIllllIlIIIllIIIIlIIlIIlllIlll}
-    * @jniSymbol {@code IlllIIlllIIIlIllllIlllIIllIlIIIIlIlIIIllIlIllIIlIlllIllIIIllIllI}
-    */
-   private final native InfernoPillarTracker.EntitySnapshot parsePillarArmorStand(ArmorStand armorStand);
+   private final InfernoPillarTracker.EntitySnapshot parsePillarArmorStand(ArmorStand armorStand) {
+      return null;
+   }
 
    public final InfernoPillarTracker.EntitySnapshot getEntriesMap() {
       Iterable values = entriesMap.values();
@@ -366,21 +360,7 @@ public final class InfernoPillarTracker {
       return (Boolean)callback.invoke(obj);
    }
 
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-   }
-
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfc5070}
-    * JNI Export: {@code Java_zip_nebula_client_lIlllIlIllIlllIlIllIlllllllIlIllIllIllllIlIIIllIIIIlIIlIIlllIlll__00024obliqa}
-    * Original Class: {@code zip/nebula/client/lIlllIlIllIlllIlIllIlllllllIlIllIllIllllIlIIIllIIIIlIIlIIlllIlll}
-    */
-   private static native void $obliqa();
-
-   private void clearState() {
+private void clearState() {
       entriesMap.clear();
       entriesList.clear();
       entry = InfernoBossController.NoneKind.NONE;
@@ -390,7 +370,7 @@ public final class InfernoPillarTracker {
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       String str = StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString();
       if (str.contains("exploding fire pillar")) {
          NebulaChatLogger.logText("Inferno Pillar", "Exploded: " + str);
@@ -485,7 +465,7 @@ public final class InfernoPillarTracker {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (MinecraftAccessor.getPlayer() != null && SlayerQuestTracker.INSTANCE.getRevenantHorror() == SlayerBossType.InfernoDemonlord) {
          if (InfernoBossController.INSTANCE.getEntryAlt() != entry) {
             entry = InfernoBossController.INSTANCE.getEntryAlt();

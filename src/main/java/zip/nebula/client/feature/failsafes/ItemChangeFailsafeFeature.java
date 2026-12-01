@@ -1,7 +1,6 @@
 package zip.nebula.client.feature.failsafes;
 
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.List;
 import java.util.Objects;
@@ -77,7 +76,7 @@ import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 import zip.nebula.client.feature.failsafes.detector.FailsafeDetector;
 public final class ItemChangeFailsafeFeature implements FailsafeDetector, FeatureBase {
    public static final ItemChangeFailsafeFeature INSTANCE = new ItemChangeFailsafeFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(ItemChangeFailsafeFeature.class, "enabled", "getEnabled()Z", 0)};
    public static final String ITEM_CHANGE_LABEL = "Item Change";
    public static final SettingCategory failsafeSetting = ConfigManager.getOrCreateCategoryWithDefaults(
       FailsafesModule.INSTANCE.getConfigManager(), INSTANCE.getFailsafeName() + " Failsafe", null, 2, null
@@ -94,7 +93,7 @@ public final class ItemChangeFailsafeFeature implements FailsafeDetector, Featur
    }
 
    @Subscribe
-   private void onReceive(PacketEvent.Receive receive) {
+   public final void onReceive(PacketEvent.Receive receive) {
       if (receive.getPacket() instanceof ClientboundLoginPacket) {
          TIMEOUT_DURATION.reset();
          this.resetDetector();
@@ -106,7 +105,7 @@ public final class ItemChangeFailsafeFeature implements FailsafeDetector, Featur
    // $VF: Could not create synchronized statement, marking monitor enters and exits
    // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
    @Subscribe
-   private void onSend(PacketEvent.Send send) {
+   public final void onSend(PacketEvent.Send send) {
       synchronized (MacroLifecycleManager.INSTANCE){} // $VF: monitorenter 
 
       try {
@@ -158,7 +157,7 @@ public final class ItemChangeFailsafeFeature implements FailsafeDetector, Featur
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       TIMEOUT_DURATION.reset();
       this.resetDetector();
    }
@@ -168,14 +167,8 @@ public final class ItemChangeFailsafeFeature implements FailsafeDetector, Featur
       return (Boolean)enabledSetting.getValueDelegate(this, DELEGATED_PROPERTIES[0]);
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfbe720} ({@code Java_zip_nebula_client_lIlIllIIIIIllIIlIIIIIlIlIIllIIIIlllIIIllIIlIlIIIIIIlIlllIIlIlllI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIlIllIIIIIllIIlIIIIIlIlIIllIIIIlllIIIllIIlIlIIIIIIlIlllIIlIlllI}
-    * @jniSymbol {@code IIlIlllIIlIlIllIIllIIIIlIlllIllIIIlllIIlllIIIIlIlIIIIIIlIlIllIlI}
-    */
-   private final native void onServerHeldSlotPacket(ClientboundSetHeldSlotPacket clientboundSetHeldSlotPacket);
+   private final void onServerHeldSlotPacket(ClientboundSetHeldSlotPacket clientboundSetHeldSlotPacket) {
+   }
 
    public static final void setActiveJob(Job job) {
       activeJob = job;
@@ -212,13 +205,6 @@ public final class ItemChangeFailsafeFeature implements FailsafeDetector, Featur
          active = false;
          HotbarSlotStack.INSTANCE.setENABLED(false);
       }
-   }
-
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(ItemChangeFailsafeFeature.class, "enabled", "getEnabled()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
    }
 
    private void onClientboundContainerSetSlotPacket(ClientboundContainerSetSlotPacket clientboundContainerSetSlotPacket) {
@@ -263,19 +249,10 @@ public final class ItemChangeFailsafeFeature implements FailsafeDetector, Featur
       }
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfbe720}
-    * JNI Export: {@code Java_zip_nebula_client_lIlIllIIIIIllIIlIIIIIlIlIIllIIIIlllIIIllIIlIlIIIIIIlIlllIIlIlllI__00024obliqa}
-    * Original Class: {@code zip/nebula/client/lIlIllIIIIIllIIlIIIIIlIlIIllIIIIlllIIIllIIlIlIIIIIIlIlllIIlIlllI}
-    */
-   private static native void $obliqa();
-
-   // $VF: Could not create synchronized statement, marking monitor enters and exits
+// $VF: Could not create synchronized statement, marking monitor enters and exits
    // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
    @Subscribe
-   private void onReceiveAlt(PacketEvent.Receive receive) {
+   public final void onReceiveAlt(PacketEvent.Receive receive) {
       synchronized (MacroLifecycleManager.INSTANCE){} // $VF: monitorenter 
 
       try {

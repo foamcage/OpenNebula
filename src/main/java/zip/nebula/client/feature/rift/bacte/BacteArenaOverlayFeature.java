@@ -58,7 +58,7 @@ import zip.nebula.client.util.text.NebulaChatLogger;
 import zip.nebula.client.feature.rift.navigation.RiftZone;
 public final class BacteArenaOverlayFeature implements FeatureBase {
    public static final BacteArenaOverlayFeature INSTANCE = new BacteArenaOverlayFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(BacteArenaOverlayFeature.class, "showOverlay", "getShowOverlay()Z", 0)};
    public static final SettingCategory bacteMacroCategory = ConfigManager.getOrCreateCategoryWithDefaults(RiftModule.INSTANCE.getConfigManager(), "Bacte Macro", null, 2, null);
    public static final Role role = Role.NoPermDev;
    public static final ToggleSetting showOverlaySetting = FeatureBase.booleanSettingWithDefaults(
@@ -93,7 +93,7 @@ public final class BacteArenaOverlayFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onPre(PacketProcessEvent.Pre pre) {
+   public final void onPre(PacketProcessEvent.Pre pre) {
       Packet packet = pre.getPacket();
       if (packet instanceof ClientboundHurtAnimationPacket) {
          ClientboundHurtAnimationPacket clientboundHurtAnimationPacket = (packet instanceof ClientboundHurtAnimationPacket ? (ClientboundHurtAnimationPacket)packet : null);
@@ -104,7 +104,7 @@ public final class BacteArenaOverlayFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (this.isShowOverlay()) {
          String str = StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString();
          BacteFightTracker.INSTANCE.handleChatMessage(str, lastTimestamp);
@@ -114,7 +114,7 @@ public final class BacteArenaOverlayFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (this.getShowOverlay() && this.isShowOverlay()) {
          float tickDelta = render3DEvent.getTickDelta();
          WorldRender3D.handleWorldRenderAlt(
@@ -277,7 +277,7 @@ public final class BacteArenaOverlayFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.updateShowOverlay();
       active = false;
    }
@@ -291,7 +291,7 @@ public final class BacteArenaOverlayFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onChanged(BlockUpdateEvent.Changed changed) {
+   public final void onChanged(BlockUpdateEvent.Changed changed) {
       if (this.isShowOverlay()) {
          BacteTelegraphTracker.INSTANCE.handleBlockPos(changed.getPos(), changed.getOldState(), changed.getNewState(), lastTimestamp);
       }
@@ -302,7 +302,7 @@ public final class BacteArenaOverlayFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onTitle(OverlayTitleEvent.Title title) {
+   public final void onTitle(OverlayTitleEvent.Title title) {
       if (this.isShowOverlay()) {
          BacteBlasterTracker.INSTANCE.setEnabled(NebulaRuntime.parseTextSecondary(title.getText().getString()));
       }
@@ -340,9 +340,7 @@ public final class BacteArenaOverlayFeature implements FeatureBase {
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(BacteArenaOverlayFeature.class, "showOverlay", "getShowOverlay()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
-      Color[] colors = new Color[]{new Color(245, 220, 60), new Color(245, 150, 40), new Color(235, 60, 50), new Color(150, 20, 20)};
+Color[] colors = new Color[]{new Color(245, 220, 60), new Color(245, 150, 40), new Color(235, 60, 50), new Color(150, 20, 20)};
       ITEMS = CollectionsKt.listOf(colors);
    }
 
@@ -359,7 +357,7 @@ public final class BacteArenaOverlayFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onSubTitle(OverlayTitleEvent.SubTitle subTitle) {
+   public final void onSubTitle(OverlayTitleEvent.SubTitle subTitle) {
       if (this.isShowOverlay()) {
          BacteTelegraphTracker.INSTANCE.handleText(NebulaRuntime.parseTextSecondary(subTitle.getText().getString()), lastTimestamp);
          BacteBlasterTracker.INSTANCE.setText(NebulaChatLogger.formatText(subTitle.getText()));
@@ -370,7 +368,7 @@ public final class BacteArenaOverlayFeature implements FeatureBase {
    @Subscribe(
       priority = 4500
    )
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       long val = lastTimestamp;
       lastTimestamp = val + 1L;
       boolean isShowOverlay = this.isShowOverlay();

@@ -43,7 +43,7 @@ import zip.nebula.client.util.text.NebulaChatLogger;
 
 public final class AutoAuctionHouseOpenerFeature implements FeatureBase {
    public static final AutoAuctionHouseOpenerFeature INSTANCE = new AutoAuctionHouseOpenerFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(AutoAuctionHouseOpenerFeature.class, "enabled", "getEnabled()Z", 0)};
    public static final SettingCategory autoAuctionHouseOpenerCategory = ConfigManager.getOrCreateCategoryWithDefaults(QolModule.INSTANCE.getConfigManager(), "Auto Auction House Opener", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Auto AH Opener", "Auto reopen ah when you purchase an expired/sold item from the auction house.", null, null, 24, null
@@ -51,7 +51,7 @@ public final class AutoAuctionHouseOpenerFeature implements FeatureBase {
    public static String TEXT = "";
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (this.getEnabled() && MinecraftAccessor.getPlayer() != null && TEXT.length() != 0) {
          String str = StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString();
          if (str.contains("There was an error with the auction house!")
@@ -68,7 +68,7 @@ public final class AutoAuctionHouseOpenerFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
+   public final void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
       String str = NebulaRuntime.parseTextSecondary(inventoryOpened.getInventory().getText());
       CharSequence text = str;
       String[] strs = new String[]{"BIN Auction View", "Confirm Purchase"};
@@ -101,11 +101,6 @@ public final class AutoAuctionHouseOpenerFeature implements FeatureBase {
 
    public final boolean getEnabled() {
       return (Boolean)enabledSetting.getValueDelegate(this, DELEGATED_PROPERTIES[0]);
-   }
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(AutoAuctionHouseOpenerFeature.class, "enabled", "getEnabled()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
    }
 
 }

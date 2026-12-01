@@ -1,6 +1,5 @@
 package zip.nebula.client.feature.slayer;
 
-import dev.obliqa.ObliqaBootstrapGuard;
 import kotlin.jvm.internal.DefaultConstructorMarker;
 
 public final class SlayerCombatProfile {
@@ -104,33 +103,17 @@ public final class SlayerCombatProfile {
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
       double[] doubleVals = new double[]{10.0, 25.0, 60.0, 120.0, 150.0};
       VAMPIRE_PROFILE = new SlayerCombatProfile(false, false, false, false, false, false, false, false, doubleVals);
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xf8a1d0}
-    * JNI Export: {@code Java_zip_nebula_client_IIIlIlIlIlIIlllllllIIIlIlIIIIIIllIllIlllIIIllIIllllIIllIllIllIll__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IIIlIlIlIlIIlllllllIIIlIlIIIIIIllIllIlllIIIllIIllllIIllIllIllIll}
-    */
-   private static native void $obliqa();
-
-   public final boolean isAllowWaterAvoidance() {
+public final boolean isAllowWaterAvoidance() {
       return this.allowWaterAvoidance;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf8a1d0} ({@code Java_zip_nebula_client_IIIlIlIlIlIIlllllllIIIlIlIIIIIIllIllIlllIIIllIIllllIIllIllIllIll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIIlIlIlIlIIlllllllIIIlIlIIIIIIllIllIlllIIIllIIllllIIllIllIllIll}
-    * @jniSymbol {@code lIIllIllIllIIIIlllIIllIIIlllIIIIIllIIIIIlIIllIlIIllIIIlIIIIlIIII}
-    */
-   public final native double evaluateNativeThreshold(int idx, double doubleVal);
+   public final double evaluateNativeThreshold(int idx, double doubleVal) {
+      return 0.0D;
+   }
 
    public final boolean isAllowJumpAttack() {
       return this.allowJumpAttack;

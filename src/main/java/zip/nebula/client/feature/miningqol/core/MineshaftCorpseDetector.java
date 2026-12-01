@@ -193,7 +193,7 @@ public final class MineshaftCorpseDetector {
     }
 
     @Subscribe
-    private void onTabListUpdateEvent(TabListUpdateEvent tabListUpdateEvent) {
+    public final void onTabListUpdateEvent(TabListUpdateEvent tabListUpdateEvent) {
         if (this.isReady() && this.isReadySecondary() && tabListUpdateEvent.isState()) {
             Iterable strippedLines = TabListManager.INSTANCE.getStrippedLines();
             Collection list = new ArrayList(CollectionsKt.collectionSizeOrDefault(strippedLines, 10));
@@ -378,7 +378,7 @@ public final class MineshaftCorpseDetector {
     }
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         if (worldChangeEvent.getWorld() != null) {
             elapsedMsFallback = System.currentTimeMillis() + 4500L;
         }
@@ -418,7 +418,7 @@ public final class MineshaftCorpseDetector {
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         long val = timestamp;
         timestamp = val + 1L;
         boolean isSecondaryActive = SkyBlockProfileTracker.INSTANCE.isSecondaryActive();
@@ -570,7 +570,7 @@ public final class MineshaftCorpseDetector {
     }
 
     @Subscribe
-    private void onPre(PacketProcessEvent.Pre pre) {
+    public final void onPre(PacketProcessEvent.Pre pre) {
         if (this.isReady() && this.isReadySecondary()) {
             Packet packet = pre.getPacket();
             if (packet instanceof ClientboundBundlePacket) {
@@ -721,7 +721,7 @@ public final class MineshaftCorpseDetector {
     }
 
     @Subscribe
-    private void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         String str = null;
         String text = null;
         FrozenCorpseTier frozenCorpseTier2 = null;
@@ -900,7 +900,7 @@ public final class MineshaftCorpseDetector {
     }
 
     @Subscribe
-    private void onSend(PacketEvent.Send send) {
+    public final void onSend(PacketEvent.Send send) {
         Packet packet = send.getPacket();
         if (packet instanceof ServerboundInteractPacket) {
             ServerboundInteractPacket serverboundInteractPacket = (packet instanceof ServerboundInteractPacket ? (ServerboundInteractPacket) packet : null);

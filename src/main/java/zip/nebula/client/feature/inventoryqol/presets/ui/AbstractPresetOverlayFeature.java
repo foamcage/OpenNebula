@@ -112,7 +112,7 @@ import zip.nebula.client.feature.inventoryqol.wardrobe.WardrobeSlotStatus;
 public abstract class AbstractPresetOverlayFeature extends ContainerComposeOverlay implements FeatureBase {
 
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(AbstractPresetOverlayFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(AbstractPresetOverlayFeature.class, "closeAfterEquip", "getCloseAfterEquip()Z", 0), new PropertyReference1Impl(AbstractPresetOverlayFeature.class, "vanillaKey", "getVanillaKey()Lzip/nebula/client/config/setting/Keybind;", 0) };
 
     public final SettingCategory execute;
 
@@ -607,7 +607,7 @@ public abstract class AbstractPresetOverlayFeature extends ContainerComposeOverl
     }
 
     @Subscribe
-    private void onContainerKeyEvent(ContainerKeyEvent containerKeyEvent) {
+    public final void onContainerKeyEvent(ContainerKeyEvent containerKeyEvent) {
         if (this.isRecachingPages() && this.isVisibleForScreen(containerKeyEvent.getScreen()) && this.canHandleKeyEvent(containerKeyEvent.getInput())) {
             containerKeyEvent.cancel();
         }
@@ -651,7 +651,7 @@ public abstract class AbstractPresetOverlayFeature extends ContainerComposeOverl
     }
 
     @Subscribe
-    private void onPost(MinecraftTickEvent.Post post) {
+    public final void onPost(MinecraftTickEvent.Post post) {
         int idx = this.tickCounter++;
         Screen screen2 = MinecraftAccessor.getInstance().gui.screen();
         if (screen2 != null && this.canHandleScreen(screen2)) {
@@ -779,7 +779,7 @@ public abstract class AbstractPresetOverlayFeature extends ContainerComposeOverl
     }
 
     @Subscribe
-    private void onPostAlt(PacketProcessEvent.Post post) {
+    public final void onPostAlt(PacketProcessEvent.Post post) {
         Packet packet = post.getPacket();
         if (this.enabled && (packet instanceof ClientboundContainerSetContentPacket || packet instanceof ClientboundContainerSetSlotPacket)) {
             this.updateStatePrimary();
@@ -787,7 +787,7 @@ public abstract class AbstractPresetOverlayFeature extends ContainerComposeOverl
     }
 
     @Subscribe
-    private void onRawKeyEvent(RawKeyEvent rawKeyEvent) {
+    public final void onRawKeyEvent(RawKeyEvent rawKeyEvent) {
         if (rawKeyEvent.getAction() == 2) {
             this.seenSet.add(rawKeyEvent.getKey());
         } else {
@@ -1004,7 +1004,7 @@ public abstract class AbstractPresetOverlayFeature extends ContainerComposeOverl
     }
 
     @Subscribe
-    private void onScreenOpenEvent(ScreenOpenEvent screenOpenEvent) {
+    public final void onScreenOpenEvent(ScreenOpenEvent screenOpenEvent) {
         Screen screen2;
         Integer intVal;
         label48: {
@@ -1179,15 +1179,10 @@ public abstract class AbstractPresetOverlayFeature extends ContainerComposeOverl
         ShutdownHookManager.INSTANCE.registerCloseHook(new AbstractPresetOverlayFeature.AsyncTask(this, null));
     }
 
-    static {
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(AbstractPresetOverlayFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(AbstractPresetOverlayFeature.class, "closeAfterEquip", "getCloseAfterEquip()Z", 0), new PropertyReference1Impl(AbstractPresetOverlayFeature.class, "vanillaKey", "getVanillaKey()Lzip/nebula/client/config/setting/Keybind;", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-    }
-
     public abstract Boolean canEquipPresetEntry(AbstractPresetOverlayFeature.ItemsHolder itemsHolder2);
 
     @Subscribe
-    private void onPre(PacketProcessEvent.Pre pre) {
+    public final void onPre(PacketProcessEvent.Pre pre) {
         int countPrimary2 = this.countPrimary;
         if (countPrimary2 >= 0) {
             if (System.currentTimeMillis() - this.lastTimestampMs > 2000L) {

@@ -33,7 +33,6 @@ import androidx.compose.ui.semantics.Role;
 import androidx.compose.ui.text.TextStyle;
 import androidx.compose.ui.text.style.TextOverflow;
 import androidx.compose.ui.unit.TextUnitKt;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;

@@ -17,8 +17,7 @@ public final class MuseumModule extends FeatureModule {
    public static final String LANDMARK = "landmark";
    public static final long TINT_COLOR = ColorKt.Color(4292392554L);
    public static final Role role = Role.Premium;
-   public static final List items;
-
+   public static List items;
    @Override
    public Role getRequiredRole() {
       return role;
@@ -31,6 +30,7 @@ public final class MuseumModule extends FeatureModule {
 
    @Override
    public List getEventListeners() {
+      ensureListsInitialized();
       return items;
    }
 
@@ -48,12 +48,19 @@ public final class MuseumModule extends FeatureModule {
       super("General", "Museum Module", "Fills your museum with missing items bought from the AH, with category and price limits.");
    }
 
-   static {
-      SubTaskBase[] subTaskBases = new SubTaskBase[]{AuctionBuyerTask.INSTANCE, AuctionValidatorTask.INSTANCE};
-      items = CollectionsKt.listOf(subTaskBases);
-   }
 
    public long getTINT_COLOR() {
       return TINT_COLOR;
+   }
+
+   private static volatile boolean listsInitialized = false;
+
+   private static synchronized void ensureListsInitialized() {
+      if (listsInitialized) {
+         return;
+      }
+         SubTaskBase[] subTaskBases = new SubTaskBase[]{AuctionBuyerTask.INSTANCE, AuctionValidatorTask.INSTANCE};
+         items = CollectionsKt.listOf(subTaskBases);
+      listsInitialized = true;
    }
 }

@@ -19,8 +19,7 @@ public final class DianaModule extends FeatureModule {
    public static final String SHOVEL = "shovel";
    public static final long LAST_TIMESTAMP = ColorKt.Color(4293444935L);
    public static final Role role = Role.Premium;
-   public static final List ITEMS;
-
+   public static List ITEMS;
    @Override
    public Role getRequiredRole() {
       return role;
@@ -37,6 +36,7 @@ public final class DianaModule extends FeatureModule {
 
    @Override
    public List getEventListeners() {
+      ensureListsInitialized();
       return ITEMS;
    }
 
@@ -54,8 +54,16 @@ public final class DianaModule extends FeatureModule {
       super("Combat", "Diana", "Mythological Ritual macro with burrow prediction, setup swapping, and mob-specific combat mechanics support.");
    }
 
-   static {
-      Object[] objs = new Object[]{DianaEchoPredictor.INSTANCE, DianaEventListener.INSTANCE, DianaPowerOrbManager.INSTANCE, DianaFlareManager.INSTANCE, DianaUtilityItemManager.INSTANCE};
-      ITEMS = CollectionsKt.listOf(objs);
+
+
+   private static volatile boolean listsInitialized = false;
+
+   private static synchronized void ensureListsInitialized() {
+      if (listsInitialized) {
+         return;
+      }
+         Object[] objs = new Object[]{DianaEchoPredictor.INSTANCE, DianaEventListener.INSTANCE, DianaPowerOrbManager.INSTANCE, DianaFlareManager.INSTANCE, DianaUtilityItemManager.INSTANCE};
+         ITEMS = CollectionsKt.listOf(objs);
+      listsInitialized = true;
    }
 }

@@ -1,7 +1,6 @@
 package zip.nebula.client.feature.mining;
 
 import androidx.compose.runtime.internal.StabilityInferred;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -78,16 +77,10 @@ public final class VeinTargetSelector {
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfd3fe0} ({@code Java_zip_nebula_client_lllIIlIlIlIllIIlIlIlIIIlIIIllIlIlIIIllIlIIIIllIllIlIIIIIllIIIlIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lllIIlIlIlIllIIlIlIlIIIlIIIllIlIlIIIllIlIIIIllIllIlIIIIIllIIIlIl}
-    * @jniSymbol {@code llIIIllIIIlIIIlIllllIllIIllIllllllIllIlIlIlIlllIIIlIlllllllIlIlI}
-    */
-   public final native void populateVeinCandidates(
+   public final void populateVeinCandidates(
       BlockPos pos, MiningBlock miningBlock, Function1 callback, List list
-   );
+   ) {
+   }
 
    public final List resolveItems(boolean flag, Function0 action, Function1 callback) {
       if (flag && this.isState()) {
@@ -154,21 +147,7 @@ public final class VeinTargetSelector {
       return Objects.equals(callback.invoke(pos), miningBlock) && !veinTargetSelector.isBlockPos(pos, callback);
    }
 
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-   }
-
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfd3fe0}
-    * JNI Export: {@code Java_zip_nebula_client_lllIIlIlIlIllIIlIlIlIIIlIIIllIlIlIIIllIlIIIIllIllIlIIIIIllIIIlIl__00024obliqa}
-    * Original Class: {@code zip/nebula/client/lllIIlIlIlIllIIlIlIlIIIlIIIllIlIlIIIllIlIIIIllIllIlIIIIIllIIIlIl}
-    */
-   private static native void $obliqa();
-
-   public static final class Evaluation {
+public static final class Evaluation {
       public final int neighborCount;
       public final double expectedExtraBlocks;
       public final boolean fullyUtilized;

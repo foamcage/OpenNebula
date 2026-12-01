@@ -4,10 +4,10 @@ import androidx.compose.runtime.Composer;
 import androidx.compose.runtime.RecomposeScopeImplKt;
 import androidx.compose.runtime.ScopeUpdateScope;
 import com.mojang.realmsclient.RealmsMainScreen;
-import com.terraformersmc.modmenu.gui.ModsScreen;
 import kotlin.Unit;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.options.AccessibilityOptionsScreen;
 import net.minecraft.client.gui.screens.options.LanguageSelectScreen;
@@ -72,7 +72,12 @@ public final class AltMainMenuScreen extends ComposeScreen {
    }
 
    private void openModsScreen() {
-      this.minecraft.gui.setScreen(new ModsScreen(this));
+      try {
+         Class<?> modsScreenClass = Class.forName("com.terraformersmc.modmenu.gui.ModsScreen");
+         Screen screen = (Screen) modsScreenClass.getConstructor(Screen.class).newInstance(this);
+         this.minecraft.gui.setScreen(screen);
+      } catch (Throwable ignored) {
+      }
    }
 
    private void openSingleplayerScreen() {

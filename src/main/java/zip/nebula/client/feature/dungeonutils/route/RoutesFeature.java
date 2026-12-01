@@ -61,7 +61,27 @@ import zip.nebula.client.feature.dungeonutils.room.RoomTransform;
 import zip.nebula.client.feature.dungeonutils.secret.EtherwarpDungeonNode;
 public final class RoutesFeature implements FeatureBase {
    public static final RoutesFeature INSTANCE = new RoutesFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(RoutesFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(RoutesFeature.class, "actionDelay", "getActionDelay()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(RoutesFeature.class, "rotationDurationMultiplier", "getRotationDurationMultiplier()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(RoutesFeature.class, "zpew", "getZpew()Z", 0),
+         new PropertyReference1Impl(RoutesFeature.class, "zpewNoRotate", "getZpewNoRotate()Z", 0),
+         new PropertyReference1Impl(RoutesFeature.class, "legitDungeonBreaker", "getLegitDungeonBreaker()Z", 0),
+         new PropertyReference1Impl(RoutesFeature.class, "requireStartNode", "getRequireStartNode()Z", 0),
+         new PropertyReference1Impl(
+            RoutesFeature.class,
+            "distractKeybind",
+            "getDistractKeybind()Lzip/nebula/client/config/setting/Keybind;",
+            0
+         ),
+         new PropertyReference1Impl(RoutesFeature.class, "nodesColor", "getNodesColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(RoutesFeature.class, "nodesColorPulse", "getNodesColorPulse()Z", 0),
+         new PropertyReference1Impl(RoutesFeature.class, "highlightStartNodes", "getHighlightStartNodes()Z", 0),
+         new PropertyReference1Impl(RoutesFeature.class, "startNodesColor", "getStartNodesColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(RoutesFeature.class, "highlightEndNodes", "getHighlightEndNodes()Z", 0),
+         new PropertyReference1Impl(RoutesFeature.class, "endNodesColor", "getEndNodesColor()Ljava/awt/Color;", 0)
+      };
    public static final SettingCategory routesCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonUtilsModule.INSTANCE.getConfigManager(), "Routes", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, false, "Enable Routes", null, null, null, 28, null);
    public static final SliderSetting actionDelaySetting = FeatureBase.numberSettingWithDefaults(
@@ -193,7 +213,7 @@ public final class RoutesFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       entriesMap.clear();
    }
 
@@ -217,7 +237,7 @@ public final class RoutesFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (this.getEnabled() && SkyBlockProfileTracker.INSTANCE.isSecondaryActive()) {
          if (!DungeonBossPhaseTracker.INSTANCE.isActive()) {
             this.updateEntry(render3DEvent);
@@ -372,29 +392,7 @@ public final class RoutesFeature implements FeatureBase {
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(RoutesFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(RoutesFeature.class, "actionDelay", "getActionDelay()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(RoutesFeature.class, "rotationDurationMultiplier", "getRotationDurationMultiplier()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(RoutesFeature.class, "zpew", "getZpew()Z", 0),
-         new PropertyReference1Impl(RoutesFeature.class, "zpewNoRotate", "getZpewNoRotate()Z", 0),
-         new PropertyReference1Impl(RoutesFeature.class, "legitDungeonBreaker", "getLegitDungeonBreaker()Z", 0),
-         new PropertyReference1Impl(RoutesFeature.class, "requireStartNode", "getRequireStartNode()Z", 0),
-         new PropertyReference1Impl(
-            RoutesFeature.class,
-            "distractKeybind",
-            "getDistractKeybind()Lzip/nebula/client/config/setting/Keybind;",
-            0
-         ),
-         new PropertyReference1Impl(RoutesFeature.class, "nodesColor", "getNodesColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(RoutesFeature.class, "nodesColorPulse", "getNodesColorPulse()Z", 0),
-         new PropertyReference1Impl(RoutesFeature.class, "highlightStartNodes", "getHighlightStartNodes()Z", 0),
-         new PropertyReference1Impl(RoutesFeature.class, "startNodesColor", "getStartNodesColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(RoutesFeature.class, "highlightEndNodes", "getHighlightEndNodes()Z", 0),
-         new PropertyReference1Impl(RoutesFeature.class, "endNodesColor", "getEndNodesColor()Ljava/awt/Color;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      Key keyFromCode = InputController.INSTANCE.getKeyFromCode(-1);
+Key keyFromCode = InputController.INSTANCE.getKeyFromCode(-1);
       distractKeybindSetting = FeatureBase.keybindSettingWithDefaults(
          INSTANCE, keyFromCode, "Distract Keybind", null, ((kotlin.jvm.functions.Function1) boolVal -> RoutesFeature.resolveEnabled(((java.lang.Boolean) boolVal).booleanValue())), ((kotlin.jvm.functions.Function0) RoutesFeature::shouldRoutesReadyLatest), null, 36, null
       );

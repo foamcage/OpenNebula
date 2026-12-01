@@ -117,7 +117,13 @@ import zip.nebula.client.util.text.NebulaChatLogger;
 import zip.nebula.client.feature.inventoryqol.presets.PetCacheStorage;
 public final class PetsFeature extends ContainerComposeOverlay implements FeatureBase {
    public static final PetsFeature INSTANCE = new PetsFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(PetsFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(PetsFeature.class, "notify", "getNotify()Z", 0),
+         new PropertyReference1Impl(
+            PetsFeature.class, "vanillaKey", "getVanillaKey()Lzip/nebula/client/config/setting/Keybind;", 0
+         )
+      };
    public static final SettingCategory petsCategory = ConfigManager.getOrCreateCategoryWithDefaults(InventoryQolModule.INSTANCE.getConfigManager(), "Pets", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE,
@@ -312,7 +318,7 @@ public final class PetsFeature extends ContainerComposeOverlay implements Featur
    }
 
    @Subscribe
-   void onPost(PacketProcessEvent.Post post) {
+   public final void onPost(PacketProcessEvent.Post post) {
       Packet packet = post.getPacket();
       if (enabled && (packet instanceof ClientboundContainerSetContentPacket || packet instanceof ClientboundContainerSetSlotPacket)) {
          this.updateStateAux();
@@ -443,7 +449,7 @@ public final class PetsFeature extends ContainerComposeOverlay implements Featur
    }
 
    @Subscribe
-   void onPostAlt(MinecraftTickEvent.Post post) {
+   public final void onPostAlt(MinecraftTickEvent.Post post) {
       int idx = count;
       count = idx + 1;
       Screen screen2 = MinecraftAccessor.getInstance().gui.screen();
@@ -837,14 +843,14 @@ public final class PetsFeature extends ContainerComposeOverlay implements Featur
    }
 
    @Subscribe
-   void onContainerKeyEvent(ContainerKeyEvent containerKeyEvent) {
+   public final void onContainerKeyEvent(ContainerKeyEvent containerKeyEvent) {
       if (this.isUiStatePending() && this.isVisibleForScreen(containerKeyEvent.getScreen()) && this.canHandleKeyEvent(containerKeyEvent.getInput())) {
          containerKeyEvent.cancel();
       }
    }
 
    @Subscribe
-   void onScreenOpenEvent(ScreenOpenEvent screenOpenEvent) {
+   public final void onScreenOpenEvent(ScreenOpenEvent screenOpenEvent) {
       Screen screen2 = screenOpenEvent.getScreen();
       if (screen2 != null && !this.canHandleScreen(screen2)) {
          this.updateStateNext();
@@ -1139,7 +1145,7 @@ public final class PetsFeature extends ContainerComposeOverlay implements Featur
    }
 
    @Subscribe
-   void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
       MatchResult match = KotlinStringUtils.regexFind(MATCH_PATTERN, str);
       if (match != null) {
@@ -1198,7 +1204,7 @@ public final class PetsFeature extends ContainerComposeOverlay implements Featur
    }
 
    @Subscribe
-   void onRawKeyEvent(RawKeyEvent rawKeyEvent) {
+   public final void onRawKeyEvent(RawKeyEvent rawKeyEvent) {
       if (rawKeyEvent.getAction() == 2) {
          seenSet.add(rawKeyEvent.getKey());
       } else {
@@ -1330,7 +1336,7 @@ public final class PetsFeature extends ContainerComposeOverlay implements Featur
 
 
    @Subscribe
-   void onPre(PacketProcessEvent.Pre pre) {
+   public final void onPre(PacketProcessEvent.Pre pre) {
       int idx = countSecondary;
       if (idx >= 0) {
          if (System.currentTimeMillis() - lastTimestampMs > 2000L) {
@@ -1385,15 +1391,7 @@ public final class PetsFeature extends ContainerComposeOverlay implements Featur
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(PetsFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(PetsFeature.class, "notify", "getNotify()Z", 0),
-         new PropertyReference1Impl(
-            PetsFeature.class, "vanillaKey", "getVanillaKey()Lzip/nebula/client/config/setting/Keybind;", 0
-         )
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      ContainerOverlayRegistry.INSTANCE.getOverlays().add(INSTANCE);
+ContainerOverlayRegistry.INSTANCE.getOverlays().add(INSTANCE);
       ShutdownHookManager.INSTANCE.registerCloseHook(new PetsFeature.AsyncTask(null));
       Integer[] intVals = new Integer[]{8, 46, 51};
       itemsPrimary = CollectionsKt.listOf(intVals);

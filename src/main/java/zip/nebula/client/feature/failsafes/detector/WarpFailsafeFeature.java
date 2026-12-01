@@ -58,7 +58,7 @@ import zip.nebula.client.feature.failsafes.RotationFailsafeFeature;
 import zip.nebula.client.feature.failsafes.TeleportFailsafeFeature;
 public final class WarpFailsafeFeature implements FailsafeDetector, FeatureBase {
    public static final WarpFailsafeFeature INSTANCE = new WarpFailsafeFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(WarpFailsafeFeature.class, "enabled", "getEnabled()Z", 0)};
    public static final String WARP_LABEL = "Warp";
    public static final SettingCategory failsafeSetting = ConfigManager.getOrCreateCategoryWithDefaults(
       FailsafesModule.INSTANCE.getConfigManager(), INSTANCE.getFailsafeName() + " Failsafe", null, 2, null
@@ -71,7 +71,7 @@ public final class WarpFailsafeFeature implements FailsafeDetector, FeatureBase 
    public static ClientLevel clientLevel;
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       String text = receive.getMessage().getString();
       if (text.startsWith("Warping...")
          || text.startsWith("Sending to server")) {
@@ -87,7 +87,7 @@ public final class WarpFailsafeFeature implements FailsafeDetector, FeatureBase 
    }
 
    @Subscribe
-   private void onSend(PacketEvent.Send send) {
+   public final void onSend(PacketEvent.Send send) {
       Packet packet = send.getPacket();
       if (packet instanceof ServerboundChatCommandPacket) {
          String str = (packet instanceof ServerboundChatCommandPacket ? (ServerboundChatCommandPacket)packet : null).command();
@@ -107,7 +107,7 @@ public final class WarpFailsafeFeature implements FailsafeDetector, FeatureBase 
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       MacroBase activeMacro = MacroLifecycleManager.INSTANCE.getActiveMacro();
       if (!(activeMacro != null) || (!activeMacro.isPausedOrTravelling())) {
          if (MinecraftAccessor.getPlayer().isHandsBusy()
@@ -157,7 +157,7 @@ public final class WarpFailsafeFeature implements FailsafeDetector, FeatureBase 
    @Subscribe(
       priority = 100
    )
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       if (worldChangeEvent.getWorld() != null) {
          if (worldChangeEvent.getWorld() != clientLevel) {
             clientLevel = worldChangeEvent.getWorld();
@@ -190,9 +190,7 @@ public final class WarpFailsafeFeature implements FailsafeDetector, FeatureBase 
 
 
    static {
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(WarpFailsafeFeature.class, "enabled", "getEnabled()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
-      String[] strs = new String[]{"warp", "spawn", "is", "play", "hub", "lobby"};
+String[] strs = new String[]{"warp", "spawn", "is", "play", "hub", "lobby"};
       entries = SetsKt.setOf(strs);
    }
 

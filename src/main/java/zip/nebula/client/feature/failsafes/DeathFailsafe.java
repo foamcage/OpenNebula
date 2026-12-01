@@ -1,7 +1,6 @@
 package zip.nebula.client.feature.failsafes;
 
 import androidx.compose.runtime.internal.StabilityInferred;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -103,7 +102,7 @@ public final class DeathFailsafe implements FailsafeDetector {
 
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       String str = StringsKt.trim(receive.getMessage().getString()).toString();
       if (str.startsWith("\u2620 You ")) {
          this.updateDeathFailsafe();
@@ -255,23 +254,11 @@ public final class DeathFailsafe implements FailsafeDetector {
          this.dispatchNamedEvent(id, MapsKt.build(mapBuilder));
       }
 
-      /**
-       * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-       * DLL: {@code candidate.native.dll}
-       * Bootstrap RVA: {@code 0xfa9240} ({@code Java_zip_nebula_client_IllIlIlIllllIIllllllIIllIIIIIlIIIlIlIIlIlllllllllllIIlIIIlIlIlII__00024obliqa})
-       * Original Class: {@code zip/nebula/client/IllIlIlIllllIIllllllIIllIIIIIlIIIlIlIIlIlllllllllllIIlIIIlIlIlII}
-       * @jniSymbol {@code IIllIlIIlIlIlIllIlIlIIllIlllIlIIIIIlIlIIllIIlIllIIIllllIlIlllIII}
-       */
-      public final native void dispatchNamedEvent(String str, Map map);
+      public final void dispatchNamedEvent(String str, Map map) {
+      }
 
-      /**
-       * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-       * DLL: {@code candidate.native.dll}
-       * Bootstrap RVA: {@code 0xfa9240} ({@code Java_zip_nebula_client_IllIlIlIllllIIllllllIIllIIIIIlIIIlIlIIlIlllllllllllIIlIIIlIlIlII__00024obliqa})
-       * Original Class: {@code zip/nebula/client/IllIlIlIllllIIllllllIIllIIIIIlIIIlIlIIlIlllllllllllIIlIIIlIlIlII}
-       * @jniSymbol {@code llllIllIlIlllIIlIllllIIlIIlIllIlIIIIIIIllIllIIIlllIIIlIIlllIIlll}
-       */
-      public final native void dispatchJsonEvent(String str, JsonObject jsonObj);
+      public final void dispatchJsonEvent(String str, JsonObject jsonObj) {
+      }
 
       private Map resolveAccountName(String str, Map map) {
          Map mapBuilder = MapsKt.createMapBuilder();
@@ -307,20 +294,7 @@ public final class DeathFailsafe implements FailsafeDetector {
          return map;
       }
 
-      static {
-         ObliqaBootstrapGuard.ensureBootstrapped();
-         $obliqa();
-      }
-
-      /**
-       * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-       * DLL: {@code candidate.native.dll}
-       * RVA: {@code 0xfa9240}
-       * JNI Export: {@code Java_zip_nebula_client_IllIlIlIllllIIllllllIIllIIIIIlIIIlIlIIlIlllllllllllIIlIIIlIlIlII__00024obliqa}
-       * Original Class: {@code zip/nebula/client/IllIlIlIllllIIllllllIIllIIIIIlIIIlIlIIlIlllllllllllIIlIIIlIlIlII}
-       */
-      private static native void $obliqa();
-   }
+}
 
    public final static class FailsafeEventDefinitions {
       public static final DeathFailsafe.FailsafeEventDefinitions INSTANCE = new DeathFailsafe.FailsafeEventDefinitions();

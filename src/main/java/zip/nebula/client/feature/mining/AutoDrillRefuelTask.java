@@ -1,6 +1,5 @@
 package zip.nebula.client.feature.mining;
 
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.Iterator;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -133,15 +132,9 @@ public final class AutoDrillRefuelTask extends SubTaskBase {
       contextPrimary.reset();
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf93990} ({@code Java_zip_nebula_client_IIllllIIIIlIIlIlllIIIIIlIllIIIlIlllIIIIllllIlIllllIlIIIIlIIIlIIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIllllIIIIlIIlIlllIIIIIlIllIIIlIlllIIIIllllIlIllllIlIIIIlIIIlIIl}
-    * @jniSymbol {@code IllIlIlIllllIIllllllIIllIIIIIlIIIlIlIIlIlllllllllllIIlIIIlIlIlII}
-    */
    @Override
-   public native void startTask(Object obj, Object obj2);
+   public void startTask(Object obj, Object obj2) {
+   }
 
    private void handleAutoRefuel() {
       NebulaChatLogger.logText("Auto Refuel", "Picking up refueled drill");
@@ -158,7 +151,7 @@ public final class AutoDrillRefuelTask extends SubTaskBase {
    @Subscribe(
       priority = 100
    )
-   private void onFailsafeAlertEvent(FailsafeAlertEvent failsafeAlertEvent) {
+   public final void onFailsafeAlertEvent(FailsafeAlertEvent failsafeAlertEvent) {
       if (!failsafeAlertEvent.isCancelled() && failsafeAlertEvent.getSeverity() != FailsafeAlertEvent.Severity.Griefing) {
          this.stopIfRunning();
       }
@@ -245,7 +238,7 @@ public final class AutoDrillRefuelTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (this.isRunning()) {
          if (NebulaRuntime.parseTextSecondary(receive.getMessage().getString()).contains("You have not added this Contact to your Abiphone!")) {
             this.handleAutoRefuel("Jotraeline not in Abiphone contacts!");
@@ -275,7 +268,7 @@ public final class AutoDrillRefuelTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onInventoryClosed(InventoryEvent.InventoryClosed inventoryClosed) {
+   public final void onInventoryClosed(InventoryEvent.InventoryClosed inventoryClosed) {
       if (this.isRunning() && !enabled && !enabledPrimary) {
          if (!inventoryClosed.isReopenSameInv()) {
             this.handleAutoRefuel("GUI closed unexpectedly.");
@@ -298,7 +291,7 @@ public final class AutoDrillRefuelTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onReceiveAlt(PacketEvent.Receive receive) {
+   public final void onReceiveAlt(PacketEvent.Receive receive) {
       Packet packet = receive.getPacket();
       if (packet instanceof ClientboundSystemChatPacket) {
          ClientboundSystemChatPacket clientboundSystemChatPacket = (packet instanceof ClientboundSystemChatPacket ? (ClientboundSystemChatPacket)packet : null);
@@ -309,23 +302,12 @@ public final class AutoDrillRefuelTask extends SubTaskBase {
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
       String[] strs = new String[]{"VOLTA", "OIL_BARREL", "GOBLIN_EGG", "BIOFUEL"};
       labelArray = strs;
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xf93990}
-    * JNI Export: {@code Java_zip_nebula_client_IIllllIIIIlIIlIlllIIIIIlIllIIIlIlllIIIIllllIlIllllIlIIIIlIIIlIIl__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IIllllIIIIlIIlIlllIIIIIlIllIIIlIlllIIIIllllIlIllllIlIIIIlIIIlIIl}
-    */
-   private static native void $obliqa();
-
-   @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+@Subscribe
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.isRunning()) {
          if (!enabled) {
             if (enabledPrimary) {
@@ -352,14 +334,8 @@ public final class AutoDrillRefuelTask extends SubTaskBase {
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf93990} ({@code Java_zip_nebula_client_IIllllIIIIlIIlIlllIIIIIlIllIIIlIlllIIIIllllIlIllllIlIIIIlIIIlIIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIllllIIIIlIIlIlllIIIIIlIllIIIlIlllIIIIllllIlIllllIlIIIIlIIIlIIl}
-    * @jniSymbol {@code IllIlllIlIlIllIIIlllIIIIlllIlllIIlllIlIIlIIIIlIllIlIIllIlllllllI}
-    */
-   public native void executeNativeUnit(Unit unit, AutoDrillRefuelTask.Settings settings2);
+   public void executeNativeUnit(Unit unit, AutoDrillRefuelTask.Settings settings2) {
+   }
 
    public final boolean canHandleCount(int idx) {
       if (this.isRunning()) {
@@ -542,7 +518,7 @@ public final class AutoDrillRefuelTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
+   public final void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
       if (this.isRunning() && enabledPrimary) {
          enabledPrimary = false;
          context.reset();

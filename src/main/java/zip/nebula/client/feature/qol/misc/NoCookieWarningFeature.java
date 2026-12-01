@@ -49,7 +49,10 @@ import zip.nebula.client.ui.hud.overlay.ToastNotificationManager;
 
 public final class NoCookieWarningFeature implements FeatureBase {
    public static final NoCookieWarningFeature INSTANCE = new NoCookieWarningFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(NoCookieWarningFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(NoCookieWarningFeature.class, "coinsThreshold", "getCoinsThreshold()Ljava/lang/Number;", 0)
+      };
    public static final SettingCategory noCookieWarningCategory = ConfigManager.getOrCreateCategoryWithDefaults(QolModule.INSTANCE.getConfigManager(), "No Cookie Warning", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, true, "No Cookie Warning", null, null, null, 28, null);
    public static final SliderSetting coinsThresholdSetting = FeatureBase.numberSettingWithDefaults(
@@ -68,7 +71,7 @@ public final class NoCookieWarningFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onResumed(MacroLifecycleEvent.Resumed resumed) {
+   public final void onResumed(MacroLifecycleEvent.Resumed resumed) {
       if (this.getEnabled()
          && (entries.contains(SkyBlockProfileTracker.INSTANCE.getEntry()) || CollectionsKt.contains(this.resolveLazyValue(), MacroLifecycleManager.INSTANCE.getActiveMacro()))) {
          if (!SkyBlockProfileTracker.INSTANCE.isExtendedActive() && SkyBlockProfileTracker.INSTANCE.getAmount() >= this.getCoinsThreshold().doubleValue()) {
@@ -79,7 +82,7 @@ public final class NoCookieWarningFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onStopped(MacroLifecycleEvent.Stopped stopped) {
+   public final void onStopped(MacroLifecycleEvent.Stopped stopped) {
       ToastNotificationManager.INSTANCE.dismissToast("no-cookie-warning");
    }
 
@@ -108,12 +111,7 @@ public final class NoCookieWarningFeature implements FeatureBase {
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(NoCookieWarningFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(NoCookieWarningFeature.class, "coinsThreshold", "getCoinsThreshold()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      SkyBlockProfileTracker.Stage[] stages = new SkyBlockProfileTracker.Stage[]{
+SkyBlockProfileTracker.Stage[] stages = new SkyBlockProfileTracker.Stage[]{
          SkyBlockProfileTracker.Stage.SPIDERS_DEN,
          SkyBlockProfileTracker.Stage.THE_END,
          SkyBlockProfileTracker.Stage.CRIMSON_ISLE,

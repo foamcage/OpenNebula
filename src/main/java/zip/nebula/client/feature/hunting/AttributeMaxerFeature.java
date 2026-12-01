@@ -7,7 +7,6 @@ import androidx.compose.runtime.State;
 import androidx.compose.runtime.internal.ComposableLambdaKt;
 import androidx.compose.runtime.internal.StabilityInferred;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -100,7 +99,13 @@ import zip.nebula.client.util.text.NebulaChatLogger;
 import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 public final class AttributeMaxerFeature extends SkyblockMacroBase implements FeatureBase {
    public static final AttributeMaxerFeature INSTANCE = new AttributeMaxerFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(AttributeMaxerFeature.class, "selectedCategories", "getSelectedCategories()I", 0),
+         new PropertyReference1Impl(AttributeMaxerFeature.class, "maxPrice", "getMaxPrice()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(AttributeMaxerFeature.class, "completionMaxer", "getCompletionMaxer()Z", 0),
+         new PropertyReference1Impl(AttributeMaxerFeature.class, "syphonBatchSize", "getSyphonBatchSize()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(AttributeMaxerFeature.class, "showHud", "getShowHud()Z", 0)
+      };
    public static final SettingCategory mainCategory = ConfigManager.getOrCreateCategoryWithDefaults(INSTANCE.getParentModule().getConfigManager(), INSTANCE.getMacroName(), null, 2, null);
    public static final KeybindSetting component = FeatureBase.keybindSettingWithDefaults(
       INSTANCE, InputController.INSTANCE.getKeyFromCode(-1), "Toggle " + INSTANCE.getMacroName(), null, ((kotlin.jvm.functions.Function1) boolVal -> AttributeMaxerFeature.handleAttributeMaxer(((java.lang.Boolean) boolVal).booleanValue())), null, null, 52, null
@@ -323,7 +328,7 @@ public final class AttributeMaxerFeature extends SkyblockMacroBase implements Fe
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (macroState == AttributeMaxerFeature.MacroState.STARTUP_SYPHON || macroState == AttributeMaxerFeature.MacroState.SYPHONING) {
          String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
          if (str.startsWith("You don't have any Shards to Syphon!")) {
@@ -422,15 +427,9 @@ public final class AttributeMaxerFeature extends SkyblockMacroBase implements Fe
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf91920} ({@code Java_zip_nebula_client_IIllIllllIIlllIllIllIlllIlIlIIIlIIIIlllllllllIIIlIlIIlllIlIlIlll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIllIllllIIlllIllIllIlllIlIlIIIlIIIIlllllllllIIIlIlIIlllIlIlIlll}
-    * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
    @Override
-   public native void onDisable();
+   public void onDisable() {
+   }
 
 
 
@@ -452,15 +451,10 @@ public final class AttributeMaxerFeature extends SkyblockMacroBase implements Fe
       return component;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf91920} ({@code Java_zip_nebula_client_IIllIllllIIlllIllIllIlllIlIlIIIlIIIIlllllllllIIIlIlIIlllIlIlIlll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIllIllllIIlllIllIllIlllIlIlIIIlIIIIlllllllllIIIlIlIIlllIlIlIlll}
-    * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
    @Override
-   public native boolean onEnable();
+   public boolean onEnable() {
+      return false;
+   }
 
    public final String getText() {
       return switch (macroState) {
@@ -508,15 +502,9 @@ public final class AttributeMaxerFeature extends SkyblockMacroBase implements Fe
    }
 
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf91920} ({@code Java_zip_nebula_client_IIllIllllIIlllIllIllIlllIlIlIIIlIIIIlllllllllIIIlIlIIlllIlIlIlll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIllIllllIIlllIllIllIlllIlIlIIIlIIIIlllllllllIIIlIlIIlllIlIlIlll}
-    * @jniSymbol {@code lIIIlIIIIIIIIllIIlIlllIlIlIlIlIlIIIllIlIlIllIIlIIIllIIIllIllIlII}
-    */
    @Override
-   public native void onSchedulerBreakStart();
+   public void onSchedulerBreakStart() {
+   }
 
    @Override
    public SettingCategory getSettingCategory() {
@@ -543,31 +531,12 @@ public final class AttributeMaxerFeature extends SkyblockMacroBase implements Fe
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(AttributeMaxerFeature.class, "selectedCategories", "getSelectedCategories()I", 0),
-         new PropertyReference1Impl(AttributeMaxerFeature.class, "maxPrice", "getMaxPrice()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(AttributeMaxerFeature.class, "completionMaxer", "getCompletionMaxer()Z", 0),
-         new PropertyReference1Impl(AttributeMaxerFeature.class, "syphonBatchSize", "getSyphonBatchSize()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(AttributeMaxerFeature.class, "showHud", "getShowHud()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      String[] strs = new String[]{"All", "Combat", "Fishing", "Farming", "Foraging", "Mining", "Taming", "Enchanting", "Hunting", "Global"};
+String[] strs = new String[]{"All", "Combat", "Fishing", "Farming", "Foraging", "Mining", "Taming", "Enchanting", "Hunting", "Global"};
       TEXT_ARRAY = strs;
       selectedCategoriesDelegate = FeatureBase.selectorSettingWithDefaults(INSTANCE, 0, "Category", "The category of attributes to max", TEXT_ARRAY, null, null, 48, null);
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xf91920}
-    * JNI Export: {@code Java_zip_nebula_client_IIllIllllIIlllIllIllIlllIlIlIIIlIIIIlllllllllIIIlIlIIlllIlIlIlll__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IIllIllllIIlllIllIllIlllIlIlIIIlIIIIlllllllllIIIlIlIIlllIlIlIlll}
-    */
-   private static native void $obliqa();
-
-   public final AttributeMaxerFeature.ShardItem getShardItem() {
+public final AttributeMaxerFeature.ShardItem getShardItem() {
       State state = mutableState;
       return (AttributeMaxerFeature.ShardItem)state.getValue();
    }
@@ -646,7 +615,7 @@ public final class AttributeMaxerFeature extends SkyblockMacroBase implements Fe
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (CooldownTimer.hasElapsedWithDefaults(timeoutTimer, false, 1, null)) {
          switch (macroState) {
             case STARTUP_SYPHON:
@@ -961,13 +930,7 @@ public final class AttributeMaxerFeature extends SkyblockMacroBase implements Fe
          }
       }
 
-      static {
-      }
-
-
-
-   
-      public ShardItem(String str, Integer intVal) {
+public ShardItem(String str, Integer intVal) {
          this((String) null, str, (Integer) null, intVal, 5, (kotlin.jvm.internal.DefaultConstructorMarker) null);
       }
 }

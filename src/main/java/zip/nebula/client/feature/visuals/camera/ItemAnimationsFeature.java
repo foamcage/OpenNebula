@@ -39,7 +39,29 @@ import zip.nebula.client.module.general.VisualsModule;
 
 public final class ItemAnimationsFeature implements FeatureBase {
    public static final ItemAnimationsFeature INSTANCE = new ItemAnimationsFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(ItemAnimationsFeature.class, "enabledScaling", "getEnabledScaling()Z", 0),
+         new PropertyReference1Impl(ItemAnimationsFeature.class, "itemScaleX", "getItemScaleX()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(ItemAnimationsFeature.class, "itemScaleY", "getItemScaleY()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(ItemAnimationsFeature.class, "itemScaleZ", "getItemScaleZ()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(ItemAnimationsFeature.class, "enabledPositioning", "getEnabledPositioning()Z", 0),
+         new PropertyReference1Impl(ItemAnimationsFeature.class, "itemPositionX", "getItemPositionX()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(ItemAnimationsFeature.class, "itemPositionY", "getItemPositionY()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(ItemAnimationsFeature.class, "itemPositionZ", "getItemPositionZ()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(ItemAnimationsFeature.class, "enabledRotation", "getEnabledRotation()Z", 0),
+         new PropertyReference1Impl(ItemAnimationsFeature.class, "itemYawRotation", "getItemYawRotation()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(ItemAnimationsFeature.class, "itemPitchRotation", "getItemPitchRotation()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(ItemAnimationsFeature.class, "itemRollRotation", "getItemRollRotation()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(ItemAnimationsFeature.class, "enableSwingModifier", "getEnableSwingModifier()Z", 0),
+         new PropertyReference1Impl(ItemAnimationsFeature.class, "disableEquipAnimation", "getDisableEquipAnimation()Z", 0),
+         new PropertyReference1Impl(ItemAnimationsFeature.class, "disableSwingAnimation", "getDisableSwingAnimation()Z", 0),
+         new PropertyReference1Impl(ItemAnimationsFeature.class, "swingX", "getSwingX()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(ItemAnimationsFeature.class, "swingY", "getSwingY()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(ItemAnimationsFeature.class, "swingZ", "getSwingZ()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(ItemAnimationsFeature.class, "ignoreMiningEffects", "getIgnoreMiningEffects()Z", 0),
+         new PropertyReference1Impl(ItemAnimationsFeature.class, "disableSwingAnimationBobbing", "getDisableSwingAnimationBobbing()Z", 0),
+         new PropertyReference1Impl(ItemAnimationsFeature.class, "itemAnimationSpeed", "getItemAnimationSpeed()Ljava/lang/Number;", 0)
+      };
    public static final SettingCategory itemAnimationsCategory = ConfigManager.getOrCreateCategoryWithDefaults(VisualsModule.INSTANCE.getConfigManager(), "Item Animations", null, 2, null);
    public static final ToggleSetting enabledScalingSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Enable Item Scaling", "Negative values mirror the held item on given axis", null, null, 24, null
@@ -347,33 +369,6 @@ public final class ItemAnimationsFeature implements FeatureBase {
 
    private boolean getDisableEquipAnimation() {
       return (Boolean)disableEquipAnimationSetting.getValueDelegate(this, DELEGATED_PROPERTIES[13]);
-   }
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(ItemAnimationsFeature.class, "enabledScaling", "getEnabledScaling()Z", 0),
-         new PropertyReference1Impl(ItemAnimationsFeature.class, "itemScaleX", "getItemScaleX()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(ItemAnimationsFeature.class, "itemScaleY", "getItemScaleY()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(ItemAnimationsFeature.class, "itemScaleZ", "getItemScaleZ()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(ItemAnimationsFeature.class, "enabledPositioning", "getEnabledPositioning()Z", 0),
-         new PropertyReference1Impl(ItemAnimationsFeature.class, "itemPositionX", "getItemPositionX()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(ItemAnimationsFeature.class, "itemPositionY", "getItemPositionY()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(ItemAnimationsFeature.class, "itemPositionZ", "getItemPositionZ()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(ItemAnimationsFeature.class, "enabledRotation", "getEnabledRotation()Z", 0),
-         new PropertyReference1Impl(ItemAnimationsFeature.class, "itemYawRotation", "getItemYawRotation()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(ItemAnimationsFeature.class, "itemPitchRotation", "getItemPitchRotation()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(ItemAnimationsFeature.class, "itemRollRotation", "getItemRollRotation()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(ItemAnimationsFeature.class, "enableSwingModifier", "getEnableSwingModifier()Z", 0),
-         new PropertyReference1Impl(ItemAnimationsFeature.class, "disableEquipAnimation", "getDisableEquipAnimation()Z", 0),
-         new PropertyReference1Impl(ItemAnimationsFeature.class, "disableSwingAnimation", "getDisableSwingAnimation()Z", 0),
-         new PropertyReference1Impl(ItemAnimationsFeature.class, "swingX", "getSwingX()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(ItemAnimationsFeature.class, "swingY", "getSwingY()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(ItemAnimationsFeature.class, "swingZ", "getSwingZ()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(ItemAnimationsFeature.class, "ignoreMiningEffects", "getIgnoreMiningEffects()Z", 0),
-         new PropertyReference1Impl(ItemAnimationsFeature.class, "disableSwingAnimationBobbing", "getDisableSwingAnimationBobbing()Z", 0),
-         new PropertyReference1Impl(ItemAnimationsFeature.class, "itemAnimationSpeed", "getItemAnimationSpeed()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
    }
 
    private Number getItemScaleX() {

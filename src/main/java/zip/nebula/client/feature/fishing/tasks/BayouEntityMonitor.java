@@ -31,7 +31,7 @@ public final class BayouEntityMonitor {
    public static final List ITEMS;
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (FishingMacroFeature.INSTANCE.getGalateaEntityHider() && SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.GALATEA && MinecraftAccessor.getLevel() != null) {
          AABB bounds = REGION_BOUNDS;
          Sequence sequence = MobHeadTextureUtil.resolveSequenceForBounds(bounds);
@@ -47,7 +47,7 @@ public final class BayouEntityMonitor {
    }
 
    @Subscribe
-   private void onReceive(PacketEvent.Receive receive) {
+   public final void onReceive(PacketEvent.Receive receive) {
       if (FishingMacroFeature.INSTANCE.getGalateaEntityHider() && SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.GALATEA) {
          Packet packet = receive.getPacket();
          if (packet instanceof ClientboundAddEntityPacket) {

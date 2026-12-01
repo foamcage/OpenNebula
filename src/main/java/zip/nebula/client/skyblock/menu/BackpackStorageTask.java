@@ -154,7 +154,7 @@ public final class BackpackStorageTask extends SubTaskBase {
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         if (this.isRunning()) {
             switch(primaryNestedState) {
                 case CLOSING:
@@ -343,14 +343,14 @@ public final class BackpackStorageTask extends SubTaskBase {
     }
 
     @Subscribe
-    private void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
+    public final void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
         if (this.isRunning() && primaryNestedState == BackpackStorageTask.Mode.OPENING) {
             activeBackpackTitle = inventoryOpened.getInventory().getText();
         }
     }
 
     @Subscribe
-    private void onInventoryUpdated(InventoryEvent.InventoryUpdated inventoryUpdated) {
+    public final void onInventoryUpdated(InventoryEvent.InventoryUpdated inventoryUpdated) {
         this.processNamedEntry(inventoryUpdated.getInventory());
     }
 
@@ -543,7 +543,7 @@ public final class BackpackStorageTask extends SubTaskBase {
     }
 
     @Subscribe
-    private void onInventoryClosed(InventoryEvent.InventoryClosed inventoryClosed) {
+    public final void onInventoryClosed(InventoryEvent.InventoryClosed inventoryClosed) {
         this.processNamedEntry(inventoryClosed.getOldInventory());
     }
 

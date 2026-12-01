@@ -68,7 +68,7 @@ public final class VeinMapPersistence {
    }
 
    @Subscribe
-   private void onLoad(ChunkEvent.Load load) {
+   public final void onLoad(ChunkEvent.Load load) {
       ChunkPos pos = load.getChunk().getPos();
       this.orderedSet.remove(PackedMiningPos.INSTANCE.packChunkCoords(pos.x(), pos.z()));
       if (Objects.equals(this.levelChunk != null ? this.levelChunk.getPos() : null, pos)) {
@@ -187,7 +187,7 @@ public final class VeinMapPersistence {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.updateStateFallback();
       this.resetState();
    }
@@ -266,7 +266,7 @@ public final class VeinMapPersistence {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.contextPrimary == null) {
          this.updateState();
       }
@@ -292,7 +292,7 @@ public final class VeinMapPersistence {
    }
 
    @Subscribe
-   private void onChanged(BlockUpdateEvent.Changed changed) {
+   public final void onChanged(BlockUpdateEvent.Changed changed) {
       BlockPos pos;
       long val;
       OreKind oreKind;
@@ -398,7 +398,7 @@ public final class VeinMapPersistence {
    }
 
    @Subscribe
-   private void onUnload(ChunkEvent.Unload unload) {
+   public final void onUnload(ChunkEvent.Unload unload) {
       this.orderedSet.add(PackedMiningPos.INSTANCE.packChunkCoords(unload.getChunk().getPos().x(), unload.getChunk().getPos().z()));
    }
 

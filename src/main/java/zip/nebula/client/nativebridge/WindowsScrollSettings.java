@@ -6,7 +6,6 @@ import com.sun.jna.win32.StdCallLibrary;
 import kotlin.Lazy;
 import kotlin.LazyKt;
 
-@KeepNative
 public interface WindowsScrollSettings extends StdCallLibrary {
    WindowsScrollSettings.User Companion = WindowsScrollSettings.User.INSTANCE;
 

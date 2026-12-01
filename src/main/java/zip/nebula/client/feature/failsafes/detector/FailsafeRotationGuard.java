@@ -30,7 +30,7 @@ public final class FailsafeRotationGuard {
    @Subscribe(
       priority = 1000
    )
-   private void onPre(MinecraftTickEvent.Pre pre) {
+   public final void onPre(MinecraftTickEvent.Pre pre) {
       if (FailsafeReactionEngine.INSTANCE.isActive()) {
          secondaryRotation = null;
       }
@@ -48,7 +48,7 @@ public final class FailsafeRotationGuard {
    }
 
    @Subscribe
-   private void onRenderTickStartEvent(RenderTickStartEvent renderTickStartEvent) {
+   public final void onRenderTickStartEvent(RenderTickStartEvent renderTickStartEvent) {
       if (FailsafeReactionEngine.INSTANCE.isActive()) {
          secondaryRotation = null;
       }

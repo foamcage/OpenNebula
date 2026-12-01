@@ -104,7 +104,7 @@ public final class ActionBarStatsParser {
     }
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         this.processTarget();
     }
 
@@ -113,7 +113,7 @@ public final class ActionBarStatsParser {
     }
 
     @Subscribe
-    private void onReceive(PacketEvent.Receive receive) {
+    public final void onReceive(PacketEvent.Receive receive) {
         Integer intVal = null;
         Integer intVal2 = null;
         Packet packet = receive.getPacket();
@@ -365,7 +365,7 @@ public final class ActionBarStatsParser {
     }
 
     @Subscribe
-    private void onPlayerInfoPacketEvent(PlayerInfoPacketEvent playerInfoPacketEvent) {
+    public final void onPlayerInfoPacketEvent(PlayerInfoPacketEvent playerInfoPacketEvent) {
         PlayerInfoS2CPacket packet = playerInfoPacketEvent.getPacket();
         boolean flag = packet.packageRank() != PackageRank.NONE || packet.playerRank() != PlayerRank.NORMAL || packet.monthlyPackageRank() != MonthlyPackageRank.NONE;
         nestedState = flag ? ActionBarStatsParser.Mode.RANKED : ActionBarStatsParser.Mode.NON;

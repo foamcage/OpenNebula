@@ -119,7 +119,7 @@ public final class MinigameDuelOverlay {
    }
 
    @Subscribe
-   private void onHudRenderEvent(HudRenderEvent hudRenderEvent) {
+   public final void onHudRenderEvent(HudRenderEvent hudRenderEvent) {
       if (this.isOverlayActive()) {
          ComposeGuiBridge.valueWithDefaults(
             hudRenderEvent.getGraphics(),

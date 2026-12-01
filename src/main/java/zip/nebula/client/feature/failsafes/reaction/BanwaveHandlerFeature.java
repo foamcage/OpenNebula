@@ -74,7 +74,12 @@ import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 import zip.nebula.client.feature.failsafes.detector.FailsafeTriggerState;
 public final class BanwaveHandlerFeature implements FeatureBase {
    public static final BanwaveHandlerFeature INSTANCE = new BanwaveHandlerFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(BanwaveHandlerFeature.class, "action", "getAction()I", 0),
+         new PropertyReference1Impl(BanwaveHandlerFeature.class, "temporaryDisconnectTime", "getTemporaryDisconnectTime()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(BanwaveHandlerFeature.class, "randomAddedTime", "getRandomAddedTime()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(BanwaveHandlerFeature.class, "sendNotification", "getSendNotification()Z", 0)
+      };
    public static final SettingCategory banwaveHandlerCategory = ConfigManager.getOrCreateCategoryWithDefaults(MiscModule.INSTANCE.getConfigManager(), "Banwave Handler", null, 2, null);
    public static final DropdownSetting actionDelegate;
    public static final SliderSetting temporaryDisconnectTimeSetting = FeatureBase.numberSettingWithDefaults(
@@ -97,7 +102,7 @@ public final class BanwaveHandlerFeature implements FeatureBase {
    public static final MutableState activeMutableState = ComposeStateUtils.mutableStateOf(null);
 
    @Subscribe
-   private void onStopped(MacroLifecycleEvent.Stopped stopped) {
+   public final void onStopped(MacroLifecycleEvent.Stopped stopped) {
       lastTriggeredAt = Instant.Companion.getDISTANT_PAST();
       if (Objects.equals(session != null ? session.getMacro() : null, stopped.getMacro())) {
          this.updateActionNow();
@@ -109,7 +114,7 @@ public final class BanwaveHandlerFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onBanwaveEvent(BanwaveEvent banwaveEvent) {
+   public final void onBanwaveEvent(BanwaveEvent banwaveEvent) {
       NebulaRuntime.processCompletionCallbackSecondary(((Runnable) BanwaveHandlerFeature::updateActionSafe));
    }
 
@@ -174,7 +179,7 @@ public final class BanwaveHandlerFeature implements FeatureBase {
    @Subscribe(
       priority = -1000
    )
-   private void onFailsafeTriggerEvent(FailsafeTriggerEvent failsafeTriggerEvent) {
+   public final void onFailsafeTriggerEvent(FailsafeTriggerEvent failsafeTriggerEvent) {
       NebulaRuntime.processCompletionCallbackSecondary(((Runnable) () -> BanwaveHandlerFeature.handleComponent(failsafeTriggerEvent)));
    }
 
@@ -367,14 +372,7 @@ public final class BanwaveHandlerFeature implements FeatureBase {
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(BanwaveHandlerFeature.class, "action", "getAction()I", 0),
-         new PropertyReference1Impl(BanwaveHandlerFeature.class, "temporaryDisconnectTime", "getTemporaryDisconnectTime()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(BanwaveHandlerFeature.class, "randomAddedTime", "getRandomAddedTime()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(BanwaveHandlerFeature.class, "sendNotification", "getSendNotification()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"Disabled", "Pause & Disconnect temporarily", "Stop & Disconnect"};
       actionDelegate = FeatureBase.selectorSettingWithDefaults(featureBase, 0, "Banwave Action", null, strs, null, null, 52, null);
       CooldownTimer cooldownTimer2 = new CooldownTimer(DurationKt.toDuration(75, DurationUnit.MINUTES));
@@ -417,7 +415,7 @@ public final class BanwaveHandlerFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onPre(MinecraftTickEvent.Pre pre) {
+   public final void onPre(MinecraftTickEvent.Pre pre) {
       if (this.resolveBreakPhase() != BanwaveHandlerFeature.BreakPhase.Idle) {
          if (this.getAction() != 0 && this.hasAction()) {
             switch (this.resolveBreakPhase()) {
@@ -468,7 +466,7 @@ public final class BanwaveHandlerFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onResumed(MacroLifecycleEvent.Resumed resumed) {
+   public final void onResumed(MacroLifecycleEvent.Resumed resumed) {
       if (!CooldownTimer.hasElapsedWithDefaults(cooldownTimer, false, 1, null)) {
          TickScheduler.COMPANION.getPostTickScheduler().scheduleDelayed(15, ((kotlin.jvm.functions.Function0) BanwaveHandlerFeature::updateBanwave));
       }
@@ -489,7 +487,7 @@ public final class BanwaveHandlerFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onScreenOpenEvent(ScreenOpenEvent screenOpenEvent) {
+   public final void onScreenOpenEvent(ScreenOpenEvent screenOpenEvent) {
       if (this.getBreakState() != null && screenOpenEvent.getScreen() instanceof DisconnectedScreen) {
          screenOpenEvent.cancel();
          MinecraftAccessor.getInstance().gui.setScreen(BanwaveBreakScreen.INSTANCE);

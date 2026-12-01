@@ -46,12 +46,12 @@ import zip.nebula.client.util.inventory.HotbarSwapManager;
 import zip.nebula.client.util.player.MinecraftAccessor;
 public final class DaggerSwapperFeature implements FeatureBase {
    public static final DaggerSwapperFeature INSTANCE = new DaggerSwapperFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(DaggerSwapperFeature.class, "enabled", "getEnabled()Z", 0)};
    public static final SettingCategory daggerSwapperCategory = ConfigManager.getOrCreateCategoryWithDefaults(QolModule.INSTANCE.getConfigManager(), "Dagger Swapper", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, false, "Enable Dagger Swapper", null, null, null, 28, null);
 
    @Subscribe
-   private void onStartAttack(ClickInteractionEvent.StartAttack startAttack) {
+   public final void onStartAttack(ClickInteractionEvent.StartAttack startAttack) {
       if (this.getEnabled()) {
          if (SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.CRIMSON_ISLE) {
             if (MacroLifecycleManager.INSTANCE.getActiveMacro() == null) {
@@ -120,10 +120,5 @@ public final class DaggerSwapperFeature implements FeatureBase {
 
 
 
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(DaggerSwapperFeature.class, "enabled", "getEnabled()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
-   }
 
 }

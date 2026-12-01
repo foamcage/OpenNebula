@@ -528,7 +528,7 @@ public final class RotationController extends SubTaskBase {
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         if (FailsafeReactionEngine.INSTANCE.isActive()) {
             this.processTarget();
         } else {
@@ -628,7 +628,7 @@ public final class RotationController extends SubTaskBase {
     }
 
     @Subscribe
-    private void onPre(PacketProcessEvent.Pre pre) {
+    public final void onPre(PacketProcessEvent.Pre pre) {
         if (FailsafeReactionEngine.INSTANCE.isActive()) {
             this.processTarget();
         } else if (MinecraftAccessor.getPlayer() != null && MinecraftAccessor.getLevel() != null) {
@@ -751,8 +751,6 @@ public final class RotationController extends SubTaskBase {
         }
     }
 
-    static {
-    }
 
     private void processTargetSecondary() {
         alternateEnabled = true;
@@ -787,7 +785,7 @@ public final class RotationController extends SubTaskBase {
     }
 
     @Subscribe
-    private void onEnd(ClientTickEvent.End end) {
+    public final void onEnd(ClientTickEvent.End end) {
         if (primaryRotationHandle != null) {
             count += -1;
             if (count <= 0) {
@@ -921,7 +919,7 @@ public final class RotationController extends SubTaskBase {
     }
 
     @Subscribe
-    private void onClientCameraTickEvent(ClientCameraTickEvent clientCameraTickEvent) {
+    public final void onClientCameraTickEvent(ClientCameraTickEvent clientCameraTickEvent) {
         if (FailsafeReactionEngine.INSTANCE.isActive()) {
             this.processTarget();
         } else {

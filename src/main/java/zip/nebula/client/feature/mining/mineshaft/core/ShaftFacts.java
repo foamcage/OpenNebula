@@ -433,8 +433,6 @@ public final class ShaftFacts {
       );
    }
 
-   static {
-   }
 
    @Override
    public boolean equals(Object other) {

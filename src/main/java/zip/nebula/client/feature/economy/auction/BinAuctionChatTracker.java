@@ -33,7 +33,7 @@ public final class BinAuctionChatTracker {
    public static Set reportedAuctionIds = new LinkedHashSet();
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (receive.getMessage().getString().startsWith("BIN Auction started for")) {
          if (lastListedItem == null) {
             return;
@@ -59,7 +59,7 @@ public final class BinAuctionChatTracker {
    }
 
    @Subscribe
-   private void onInventoryUpdated(InventoryEvent.InventoryUpdated inventoryUpdated) {
+   public final void onInventoryUpdated(InventoryEvent.InventoryUpdated inventoryUpdated) {
       ScreenSyncTracker.NamedEntry inventory = inventoryUpdated.getInventory();
       if (inventory.isEnabled()) {
          this.scanManageAuctionsScreen(inventory);
@@ -124,7 +124,7 @@ public final class BinAuctionChatTracker {
    }
 
    @Subscribe
-   private void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
+   public final void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
       ScreenSyncTracker.NamedEntry inventory = inventoryOpened.getInventory();
       reportedAuctionIds = new LinkedHashSet();
       if (Objects.equals(inventory.getText(), "Create BIN Auction")) {

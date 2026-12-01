@@ -25,9 +25,8 @@ public final class FarmingModule extends FeatureModule {
    public static final String WHEAT = "wheat";
    public static final long TINT_COLOR = ColorKt.Color(4285517658L);
    public static final Role role = Role.Beta;
-   public static final List items;
-   public static final List itemsPrimary = CollectionsKt.listOf(FarmingCommandHandler.INSTANCE);
-
+   public static List items;
+   public static List itemsPrimary;
    public long getTINT_COLOR() {
       return TINT_COLOR;
    }
@@ -44,6 +43,7 @@ public final class FarmingModule extends FeatureModule {
 
    @Override
    public List getEventListeners() {
+      ensureListsInitialized();
       return items;
    }
 
@@ -59,6 +59,7 @@ public final class FarmingModule extends FeatureModule {
 
    @Override
    public List getFeatures() {
+      ensureListsInitialized();
       return itemsPrimary;
    }
 
@@ -66,19 +67,28 @@ public final class FarmingModule extends FeatureModule {
       super("Farming", "Farming", "Farming macro for every crop and any farm design, with pest cleaning and visitor serving.");
    }
 
-   static {
-      Object[] objs = new Object[]{
-         FarmingRouteStore.INSTANCE,
-         BlocksPerSecondTracker.INSTANCE,
-         PestSwapSettings.INSTANCE,
-         PestExchangeTask.INSTANCE,
-         AutoSprayonatorFeature.INSTANCE,
-         AutoPestRepellentFeature.INSTANCE,
-         JacobSContestFeature.INSTANCE,
-         CropFeverTracker.INSTANCE,
-         AutoPestTrapsFeature.INSTANCE,
-         FarmEditorFeature.INSTANCE
-      };
-      items = CollectionsKt.listOf(objs);
+
+
+   private static volatile boolean listsInitialized = false;
+
+   private static synchronized void ensureListsInitialized() {
+      if (listsInitialized) {
+         return;
+      }
+         itemsPrimary = CollectionsKt.listOf(FarmingCommandHandler.INSTANCE);
+         Object[] objs = new Object[]{
+            FarmingRouteStore.INSTANCE,
+            BlocksPerSecondTracker.INSTANCE,
+            PestSwapSettings.INSTANCE,
+            PestExchangeTask.INSTANCE,
+            AutoSprayonatorFeature.INSTANCE,
+            AutoPestRepellentFeature.INSTANCE,
+            JacobSContestFeature.INSTANCE,
+            CropFeverTracker.INSTANCE,
+            AutoPestTrapsFeature.INSTANCE,
+            FarmEditorFeature.INSTANCE
+         };
+         items = CollectionsKt.listOf(objs);
+      listsInitialized = true;
    }
 }

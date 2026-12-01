@@ -140,7 +140,12 @@ import zip.nebula.client.util.world.WorldUtils;
 import net.minecraft.world.entity.Display;
 public final class RescueCaptureFeature implements FeatureBase {
    public static final RescueCaptureFeature INSTANCE = new RescueCaptureFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(RescueCaptureFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(
+            RescueCaptureFeature.class, "mark", "getMark()Lzip/nebula/client/config/setting/Keybind;", 0
+         )
+      };
    public static final SettingCategory rescueCaptureCategory = ConfigManager.getOrCreateCategoryWithDefaults(DebugModule.INSTANCE.getConfigManager(), "Rescue Capture", null, 2, null);
    public static final Role role = Role.NoPermDev;
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
@@ -287,7 +292,7 @@ public final class RescueCaptureFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onTitle(OverlayTitleEvent.Title title) {
+   public final void onTitle(OverlayTitleEvent.Title title) {
       if (bufferedWriter != null) {
          this.applyLabelPrimary("title", NebulaChatLogger.formatText(title.getText()));
       }
@@ -547,7 +552,7 @@ public final class RescueCaptureFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onChanged(BlockUpdateEvent.Changed changed) {
+   public final void onChanged(BlockUpdateEvent.Changed changed) {
       LocalPlayer player = MinecraftAccessor.getPlayer();
       if (player != null) {
          LocalPlayer player2 = player;
@@ -565,7 +570,7 @@ public final class RescueCaptureFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onEnd(ClientTickEvent.End end) {
+   public final void onEnd(ClientTickEvent.End end) {
       if (!this.getEnabled()) {
          this.updateStateFallback();
       } else {
@@ -617,7 +622,7 @@ public final class RescueCaptureFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onScoreboardUpdateEvent(ScoreboardUpdateEvent scoreboardUpdateEvent) {
+   public final void onScoreboardUpdateEvent(ScoreboardUpdateEvent scoreboardUpdateEvent) {
       if (bufferedWriter != null) {
          this.updateState();
       }
@@ -629,7 +634,7 @@ public final class RescueCaptureFeature implements FeatureBase {
    @Subscribe(
       priority = 6000
    )
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       int idx = ((int)(timestamp++));
    }
 
@@ -899,7 +904,7 @@ public final class RescueCaptureFeature implements FeatureBase {
    @Subscribe(
       priority = 6000
    )
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (this.getEnabled()) {
          String str = StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString();
          if (bufferedWriter == null && SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.CRIMSON_ISLE) {
@@ -935,7 +940,7 @@ public final class RescueCaptureFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       if (bufferedWriter != null) {
          this.applyLabelPrimary("world", worldChangeEvent.getWorld() == null ? "disconnected" : "changed");
          cacheMap.clear();
@@ -957,14 +962,14 @@ public final class RescueCaptureFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onActionBarTitle(OverlayTitleEvent.ActionBarTitle actionBarTitle) {
+   public final void onActionBarTitle(OverlayTitleEvent.ActionBarTitle actionBarTitle) {
       if (bufferedWriter != null) {
          this.applyLabel("actionbar", NebulaChatLogger.formatText(actionBarTitle.getText()));
       }
    }
 
    @Subscribe
-   private void onSoundPlayEvent(SoundPlayEvent soundPlayEvent) {
+   public final void onSoundPlayEvent(SoundPlayEvent soundPlayEvent) {
       LocalPlayer player = MinecraftAccessor.getPlayer();
       if (player != null) {
          LocalPlayer player2 = player;
@@ -988,21 +993,14 @@ public final class RescueCaptureFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onChatSend(ChatEvent.ChatSend chatSend) {
+   public final void onChatSend(ChatEvent.ChatSend chatSend) {
       if (bufferedWriter != null) {
          this.applyLabelPrimary("command", chatSend.getMessage());
       }
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(RescueCaptureFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(
-            RescueCaptureFeature.class, "mark", "getMark()Lzip/nebula/client/config/setting/Keybind;", 0
-         )
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      String[] strs = new String[]{"Bastion", "Cathedral"};
+String[] strs = new String[]{"Bastion", "Cathedral"};
       items = CollectionsKt.listOf(strs);
       String[] strs2 = new String[]{"[NPC] Rescue Recruiter:", "[NPC] Undercover Agent:"};
       itemsPrimary = CollectionsKt.listOf(strs2);
@@ -1011,7 +1009,7 @@ public final class RescueCaptureFeature implements FeatureBase {
    @Subscribe(
       priority = Integer.MIN_VALUE
    )
-   private void onSend(PacketEvent.Send send) {
+   public final void onSend(PacketEvent.Send send) {
       if (bufferedWriter != null) {
          LocalPlayer player = MinecraftAccessor.getPlayer();
          if (player != null) {
@@ -1088,14 +1086,14 @@ public final class RescueCaptureFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
+   public final void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
       if (bufferedWriter != null) {
          this.applyLabelPrimary("menu", "'" + inventoryOpened.getInventory().getText() + "' slots=" + inventoryOpened.getInventory().getPrimaryCount());
       }
    }
 
    @Subscribe
-   private void onPre(PacketProcessEvent.Pre pre) {
+   public final void onPre(PacketProcessEvent.Pre pre) {
       if (bufferedWriter != null) {
          LocalPlayer player = MinecraftAccessor.getPlayer();
          if (player != null) {
@@ -1154,7 +1152,7 @@ public final class RescueCaptureFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onSubTitle(OverlayTitleEvent.SubTitle subTitle) {
+   public final void onSubTitle(OverlayTitleEvent.SubTitle subTitle) {
       if (bufferedWriter != null) {
          this.applyLabelPrimary("subtitle", NebulaChatLogger.formatText(subTitle.getText()));
       }

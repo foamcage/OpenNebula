@@ -1,7 +1,6 @@
 package zip.nebula.client.feature.misc;
 
 import androidx.compose.runtime.internal.StabilityInferred;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -73,14 +72,9 @@ public abstract class FairySoulStep {
       public Companion() {
       }
 
-      /**
-       * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-       * DLL: {@code candidate.native.dll}
-       * Bootstrap RVA: {@code 0xfb0420} ({@code Java_zip_nebula_client_IllllllIIIlIlIIIIIIIlllIlIIIlIIlIllllllIIlIIIIlIIlIllIIlllIllIlI_00024IIlIIlllIllllIIlIIIlIlIlIIIlIIIlIIIIIlIlIlIIlIllllllllllIIIIlIlI__00024obliqa})
-       * Original Class: {@code zip/nebula/client/IllllllIIIlIlIIIIIIIlllIlIIIlIIlIllllllIIlIIIIlIIlIllIIlllIllIlI$IIlIIlllIllllIIlIIIlIlIlIIIlIIIlIIIIIlIlIlIIlIllllllllllIIIIlIlI}
-       * @jniSymbol {@code IlllIllIlIlIIIIlIllIlIlIIllllIIlIlIIIIIIlIIIIIIIIIllIIlllIllIIlI}
-    */
-      public final native FairySoulStep createFromConfig(FairySoulWaypoint fairySoulWaypoint, FairySoulNodeCatalog fairySoulNodeCatalog);
+      public final FairySoulStep createFromConfig(FairySoulWaypoint fairySoulWaypoint, FairySoulNodeCatalog fairySoulNodeCatalog) {
+         return null;
+      }
 
       private Vec3 readVec3(JsonObject jsonObj, String str) {
          Iterable jsonArray = JsonElementKt.getJsonArray((JsonElement)MapsKt.getValue(jsonObj, str));
@@ -124,20 +118,7 @@ public abstract class FairySoulStep {
          this();
       }
 
-      static {
-         ObliqaBootstrapGuard.ensureBootstrapped();
-         $obliqa();
-      }
-
-      /**
-       * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-       * DLL: {@code candidate.native.dll}
-       * RVA: {@code 0xfb0420}
-       * JNI Export: {@code Java_zip_nebula_client_IllllllIIIlIlIIIIIIIlllIlIIIlIIlIllllllIIlIIIIlIIlIllIIlllIllIlI_00024IIlIIlllIllllIIlIIIlIlIlIIIlIIIlIIIIIlIlIlIIlIllllllllllIIIIlIlI__00024obliqa}
-       * Original Class: {@code zip/nebula/client/IllllllIIIlIlIIIIIIIlllIlIIIlIIlIllllllIIlIIIIlIIlIllIIlllIllIlI$IIlIIlllIllllIIlIIIlIlIlIIIlIIIlIIIIIlIlIlIIlIllllllllllIIIIlIlI}
-       */
-      private static native void $obliqa();
-   }
+}
 
    public static enum StepStatus {
       RUNNING,

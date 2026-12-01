@@ -352,7 +352,7 @@ public final class AuctionBuyerTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (this.isRunning()) {
          String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
          if (PATTERN.containsMatchIn(str)) {
@@ -484,7 +484,7 @@ public final class AuctionBuyerTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.isRunning() && CooldownTimer.hasElapsedWithDefaults(context, false, 1, null)) {
          switch (noneOption) {
             case NONE:

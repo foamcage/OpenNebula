@@ -508,7 +508,7 @@ public final class PowderLockPicker extends SubTaskBase {
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         Object direction = null;
         if (this.isRunning()) {
             if (targetChestPos != null) {
@@ -713,7 +713,7 @@ public final class PowderLockPicker extends SubTaskBase {
     }
 
     @Subscribe
-    private void onReceive(PacketEvent.Receive receive) {
+    public final void onReceive(PacketEvent.Receive receive) {
         Packet packet = receive.getPacket();
         if (packet instanceof ClientboundLevelParticlesPacket) {
             ClientboundLevelParticlesPacket clientboundLevelParticlesPacket = (packet instanceof ClientboundLevelParticlesPacket ? (ClientboundLevelParticlesPacket) packet : null);

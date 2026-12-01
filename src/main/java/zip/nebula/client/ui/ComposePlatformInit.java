@@ -9,7 +9,6 @@ import androidx.compose.ui.unit.Density;
 import kotlin.Deprecated;
 import kotlin.ReplaceWith;
 import kotlin.jvm.JvmStatic;
-import zip.nebula.client.nativebridge.KeepNative;
 import zip.nebula.client.ui.compose.runtime.NebulaGraphicsContext;
 import zip.nebula.client.ui.font.FontFamilyLoader;
 import zip.nebula.client.ui.font.NebulaPlatformText;
@@ -46,13 +45,11 @@ public final class ComposePlatformInit {
     }
 
     @JvmStatic
-    @KeepNative
     public static final GraphicsLayer createGraphicsLayer() {
         return layerSurface.createGraphicsLayer();
     }
 
     @JvmStatic
-    @KeepNative
     public static final void setLightingInfo(Object obj, long longVal, Density density, long longVal2) {
         long val = INSTANCE.resolvePlatformInit(longVal);
         long val2 = INSTANCE.resolvePlatformInitNow(longVal2);

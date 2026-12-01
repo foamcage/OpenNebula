@@ -1,7 +1,6 @@
 package zip.nebula.client.feature.slayer;
 
 import com.github.benmanes.caffeine.cache.Caffeine;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.Iterator;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
@@ -38,14 +37,8 @@ public final class SlayerSpawnSoundWatcher {
       secondaryEntryCache.invalidateAll();
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfbbda0} ({@code Java_zip_nebula_client_lIlIIlIIIlIlIllIIIIllIIIIlIIIIlIlIIlIIIlllIIIIIlIIIlIllIIIIIIlIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIlIIlIIIlIlIllIIIIllIIIIlIIIIlIlIIlIIIlllIIIIIlIIIlIllIIIIIIlIl}
-    * @jniSymbol {@code lIIIllIIllIIIlIllllllIllIlIlIllIIlIIlIIlIIIlIllIIIlIllllIllllIlI}
-    */
-   private final native void handleBossSpawnSound(String str, float floatVal, float floatVal2, Vec3 vec);
+   private final void handleBossSpawnSound(String str, float floatVal, float floatVal2, Vec3 vec) {
+   }
 
    private boolean canHandlePosition(Vec3 vec, int idx) {
       Sequence sequence = MobHeadTextureUtil.resolveSequenceForBounds(WorldUtils.cubeAround(vec, 5.0));
@@ -66,28 +59,8 @@ public final class SlayerSpawnSoundWatcher {
       return flag;
    }
 
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-   }
-
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfbbda0}
-    * JNI Export: {@code Java_zip_nebula_client_lIlIIlIIIlIlIllIIIIllIIIIlIIIIlIlIIlIIIlllIIIIIlIIIlIllIIIIIIlIl__00024obliqa}
-    * Original Class: {@code zip/nebula/client/lIlIIlIIIlIlIllIIIIllIIIIlIIIIlIlIIlIIIlllIIIIIlIIIlIllIIIIIIlIl}
-    */
-   private static native void $obliqa();
-
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfbbda0} ({@code Java_zip_nebula_client_lIlIIlIIIlIlIllIIIIllIIIIlIIIIlIlIIlIIIlllIIIIIlIIIlIllIIIIIIlIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIlIIlIIIlIlIllIIIIllIIIIlIIIIlIlIIlIIIlllIIIIIlIIIlIllIIIIIIlIl}
-    * @jniSymbol {@code IIlIIIlIlllIIllIlIIllllIIIIIlllIIIIllllllIIIIlIlllIIlIllIIIIIllI}
-    */
-   private final native void handleMinibossSpawnSound(String str, float floatVal, float floatVal2, Vec3 vec);
+private final void handleMinibossSpawnSound(String str, float floatVal, float floatVal2, Vec3 vec) {
+}
 
    @Subscribe
    public final void onPre(PacketProcessEvent.Pre pre) {

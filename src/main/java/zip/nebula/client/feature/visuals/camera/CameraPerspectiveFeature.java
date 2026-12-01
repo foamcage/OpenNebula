@@ -40,7 +40,22 @@ import zip.nebula.client.util.player.MinecraftAccessor;
 
 public final class CameraPerspectiveFeature implements FeatureBase {
    public static final CameraPerspectiveFeature INSTANCE = new CameraPerspectiveFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(
+            CameraPerspectiveFeature.class,
+            "perspectiveKeybind",
+            "getPerspectiveKeybind()Lzip/nebula/client/config/setting/Keybind;",
+            0
+         ),
+         new PropertyReference1Impl(CameraPerspectiveFeature.class, "keybindMode", "getKeybindMode()I", 0),
+         new PropertyReference1Impl(CameraPerspectiveFeature.class, "perspective", "getPerspective()I", 0),
+         new PropertyReference1Impl(CameraPerspectiveFeature.class, "noFrontView", "getNoFrontView()Z", 0),
+         new PropertyReference1Impl(CameraPerspectiveFeature.class, "customDistance", "getCustomDistance()Z", 0),
+         new PropertyReference1Impl(CameraPerspectiveFeature.class, "distance", "getDistance()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CameraPerspectiveFeature.class, "scrollZoom", "getScrollZoom()Z", 0),
+         new PropertyReference1Impl(CameraPerspectiveFeature.class, "clipThroughBlocks", "getClipThroughBlocks()Z", 0),
+         new PropertyReference1Impl(CameraPerspectiveFeature.class, "thirdPersonCrosshair", "getThirdPersonCrosshair()Z", 0)
+      };
    public static final SettingCategory cameraCategory = ConfigManager.getOrCreateCategoryWithDefaults(VisualsModule.INSTANCE.getConfigManager(), "Camera", null, 2, null);
    public static final KeybindSetting perspectiveKeybindSetting = FeatureBase.keybindSettingWithDefaults(
       INSTANCE,
@@ -174,7 +189,7 @@ public final class CameraPerspectiveFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (!this.getScrollZoom() || MinecraftAccessor.getInstance().options.getCameraType().isFirstPerson()) {
          distance = 0.0;
       }
@@ -231,24 +246,7 @@ public final class CameraPerspectiveFeature implements FeatureBase {
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(
-            CameraPerspectiveFeature.class,
-            "perspectiveKeybind",
-            "getPerspectiveKeybind()Lzip/nebula/client/config/setting/Keybind;",
-            0
-         ),
-         new PropertyReference1Impl(CameraPerspectiveFeature.class, "keybindMode", "getKeybindMode()I", 0),
-         new PropertyReference1Impl(CameraPerspectiveFeature.class, "perspective", "getPerspective()I", 0),
-         new PropertyReference1Impl(CameraPerspectiveFeature.class, "noFrontView", "getNoFrontView()Z", 0),
-         new PropertyReference1Impl(CameraPerspectiveFeature.class, "customDistance", "getCustomDistance()Z", 0),
-         new PropertyReference1Impl(CameraPerspectiveFeature.class, "distance", "getDistance()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CameraPerspectiveFeature.class, "scrollZoom", "getScrollZoom()Z", 0),
-         new PropertyReference1Impl(CameraPerspectiveFeature.class, "clipThroughBlocks", "getClipThroughBlocks()Z", 0),
-         new PropertyReference1Impl(CameraPerspectiveFeature.class, "thirdPersonCrosshair", "getThirdPersonCrosshair()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"Toggle", "Hold"};
       keybindModeDelegate = FeatureBase.selectorSettingWithDefaults(featureBase, 1, "Keybind Mode", null, strs, null, null, 52, null);
       featureBase = INSTANCE;

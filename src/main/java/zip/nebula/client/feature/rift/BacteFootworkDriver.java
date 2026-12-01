@@ -3,7 +3,6 @@ package zip.nebula.client.feature.rift;
 import androidx.compose.runtime.Composer;
 import androidx.compose.runtime.internal.ComposableLambdaKt;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -198,7 +197,7 @@ public final class BacteFootworkDriver {
       @Subscribe(
          priority = 4096
       )
-      private void onStart(ClientTickEvent.Start start) {
+      public final void onStart(ClientTickEvent.Start start) {
          component = null;
          if (active) {
             MovementController.OverrideClientInput.INSTANCE.clearAllOverrides();
@@ -209,7 +208,7 @@ public final class BacteFootworkDriver {
       @Subscribe(
          priority = -40
       )
-      private void onPost(HandleKeybindsEvent.Post post) {
+      public final void onPost(HandleKeybindsEvent.Post post) {
          if (active) {
             if (component != null) {
                component.processTarget();
@@ -234,7 +233,7 @@ public final class BacteFootworkDriver {
       @Subscribe(
          priority = -40
       )
-      private void onStartAlt(ClientTickEvent.Start start) {
+      public final void onStartAlt(ClientTickEvent.Start start) {
          WalkPathExecutor.Controls controls = component;
          if (controls != null != currentActive) {
             NebulaChatLogger.logText(BacteMacroFeature.INSTANCE.getMacroName(), controls != null ? "Footwork took the keys" : "Footwork released the keys");

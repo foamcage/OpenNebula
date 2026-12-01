@@ -25,7 +25,6 @@ import androidx.compose.runtime.Composer;
 import androidx.compose.runtime.internal.ComposableLambdaKt;
 import androidx.compose.runtime.internal.StabilityInferred;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -143,7 +142,23 @@ import zip.nebula.client.util.world.WorldUtils;
 import zip.nebula.client.util.world.BlockQueryUtil;
 public final class PeltHunterFeature extends SkyblockMacroBase implements FeatureBase {
    public static final PeltHunterFeature INSTANCE = new PeltHunterFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(PeltHunterFeature.class, "showHud", "getShowHud()Z", 0),
+         new PropertyReference1Impl(PeltHunterFeature.class, "rangeWeaponsinfo", "getRangeWeaponsinfo()Lkotlin/Unit;", 0),
+         new PropertyReference1Impl(PeltHunterFeature.class, "weaponType", "getWeaponType()I", 0),
+         new PropertyReference1Impl(PeltHunterFeature.class, "weaponSlot", "getWeaponSlot()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(PeltHunterFeature.class, "aimLeadDistance", "getAimLeadDistance()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(PeltHunterFeature.class, "etherwarpInfo", "getEtherwarpInfo()Lkotlin/Unit;", 0),
+         new PropertyReference1Impl(PeltHunterFeature.class, "maxHuntingAttempts", "getMaxHuntingAttempts()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(PeltHunterFeature.class, "targetFailureAction", "getTargetFailureAction()I", 0),
+         new PropertyReference1Impl(PeltHunterFeature.class, "sendFailureNotifications", "getSendFailureNotifications()Z", 0),
+         new MutablePropertyReference1Impl(PeltHunterFeature.class, "trapperInteraction", "getTrapperInteraction()I", 0),
+         new MutablePropertyReference1Impl(PeltHunterFeature.class, "trapperWarpUnlocked", "getTrapperWarpUnlocked()Z", 0),
+         new PropertyReference1Impl(PeltHunterFeature.class, "desertWarpUnlocked", "getDesertWarpUnlocked()Z", 0),
+         new MutablePropertyReference1Impl(PeltHunterFeature.class, "glowingMushroomCaveWarpUnlocked", "getGlowingMushroomCaveWarpUnlocked()Z", 0),
+         new PropertyReference1Impl(PeltHunterFeature.class, "swapLobbyOnTimeout", "getSwapLobbyOnTimeout()Z", 0),
+         new PropertyReference1Impl(PeltHunterFeature.class, "swapLobbyTimeout", "getSwapLobbyTimeout()Ljava/lang/Number;", 0)
+      };
    public static final AreaRequirement component = AreaRequirement.COMPANION.ofIsland(SkyBlockProfileTracker.Stage.THE_FARMING_ISLAND);
    public static final String LABEL = "No Farming Island warp unlocked! Adjust the settings once you unlock it.";
    public static final SettingCategory mainCategory = ConfigManager.getOrCreateCategoryWithDefaults(INSTANCE.getParentModule().getConfigManager(), INSTANCE.getMacroName(), null, 2, null);
@@ -311,14 +326,8 @@ public final class PeltHunterFeature extends SkyblockMacroBase implements Featur
       return INSTANCE.getWeaponType() != 2;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf98fc0} ({@code Java_zip_nebula_client_IlIIIlIIIIIlIIIlIIIIllIIlIlllIIIIIIIlllIIlIIlIlllllllIIlllIllIII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlIIIlIIIIIlIIIlIIIIllIIlIlllIIIIIIIlllIIlIIlIlllllllIIlllIllIII}
-    * @jniSymbol {@code IIIllIIllIIlIlllllIIIlIIIllIlIIIIllIIlIIllIlIIIlIIIlllIlllllIIII}
-    */
-   private final native void executePeltHunterNative(String str, String str2);
+   private final void executePeltHunterNative(String str, String str2) {
+   }
 
    private boolean isPeltHunter() {
       Animal animal = PeltEspFeature.INSTANCE.getAnimal();
@@ -399,7 +408,7 @@ public final class PeltHunterFeature extends SkyblockMacroBase implements Featur
    @Subscribe(
       priority = 169
    )
-   private void onWarpOutFailsafeEvent(WarpOutFailsafeEvent warpOutFailsafeEvent) {
+   public final void onWarpOutFailsafeEvent(WarpOutFailsafeEvent warpOutFailsafeEvent) {
       if (primaryActive) {
          warpOutFailsafeEvent.cancel();
       }
@@ -409,15 +418,9 @@ public final class PeltHunterFeature extends SkyblockMacroBase implements Featur
       FireVeilController.INSTANCE.stopTask();
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf98fc0} ({@code Java_zip_nebula_client_IlIIIlIIIIIlIIIlIIIIllIIlIlllIIIIIIIlllIIlIIlIlllllllIIlllIllIII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlIIIlIIIIIlIIIlIIIIllIIlIlllIIIIIIIlllIIlIIlIlllllllIIlllIllIII}
-    * @jniSymbol {@code lIIIlIlllIlllIIlIllIlIlllIIlllIIIIllIIIllIlIIlIIlllllIlIllIllIll}
-    */
    @Override
-   public native void resetTransientState();
+   public void resetTransientState() {
+   }
 
    private void updatePeltHunterSafe() {
       if (this.getGlowingMushroomCaveWarpUnlocked()) {
@@ -643,15 +646,9 @@ public final class PeltHunterFeature extends SkyblockMacroBase implements Featur
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf98fc0} ({@code Java_zip_nebula_client_IlIIIlIIIIIlIIIlIIIIllIIlIlllIIIIIIIlllIIlIIlIlllllllIIlllIllIII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlIIIlIIIIIlIIIlIIIIllIIlIlllIIIIIIIlllIIlIIlIlllllllIIlllIllIII}
-    * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
    @Override
-   public native void onDisable();
+   public void onDisable() {
+   }
 
 
 
@@ -736,23 +733,11 @@ public final class PeltHunterFeature extends SkyblockMacroBase implements Featur
       return Unit.INSTANCE;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf98fc0} ({@code Java_zip_nebula_client_IlIIIlIIIIIlIIIlIIIIllIIlIlllIIIIIIIlllIIlIIlIlllllllIIlllIllIII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlIIIlIIIIIlIIIlIIIIllIIlIlllIIIIIIIlllIIlIIlIlllllllIIlllIllIII}
-    * @jniSymbol {@code lllllIIIlIIIIIlIlIlllIlIlllIlIIIlllIIIIlIIlIIIllllIllllIllIIIIII}
-    */
-   private final native void executePeltHunterNative();
+   private final void executePeltHunterNative() {
+   }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf98fc0} ({@code Java_zip_nebula_client_IlIIIlIIIIIlIIIlIIIIllIIlIlllIIIIIIIlllIIlIIlIlllllllIIlllIllIII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlIIIlIIIIIlIIIlIIIIllIIlIlllIIIIIIIlllIIlIIlIlllllllIIlllIllIII}
-    * @jniSymbol {@code lllIlIlllllllIIIlIIlIlllIlIlIlllIlIIlllIIIllIlIlllIlIIIlIIllIIIl}
-    */
-   private final native void executePeltHunterNativeNow();
+   private final void executePeltHunterNativeNow() {
+   }
 
    private Number getWeaponSlot() {
       return (Number)weaponSlotSetting.getValueDelegate(this, DELEGATED_PROPERTIES[3]);
@@ -765,7 +750,7 @@ public final class PeltHunterFeature extends SkyblockMacroBase implements Featur
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (MinecraftAccessor.getPlayer() != null && MinecraftAccessor.getLevel() != null) {
          if (SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.THE_FARMING_ISLAND) {
             String str = StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString();
@@ -871,15 +856,10 @@ public final class PeltHunterFeature extends SkyblockMacroBase implements Featur
       peltHunterFeature.handleTextNow(str);
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf98fc0} ({@code Java_zip_nebula_client_IlIIIlIIIIIlIIIlIIIIllIIlIlllIIIIIIIlllIIlIIlIlllllllIIlllIllIII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlIIIlIIIIIlIIIlIIIIllIIlIlllIIIIIIIlllIIlIIlIlllllllIIlllIllIII}
-    * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
    @Override
-   public native boolean onEnable();
+   public boolean onEnable() {
+      return false;
+   }
 
    private void updatePeltHunterPass() {
       if (SkyBlockProfileTracker.INSTANCE.getEntry() != SkyBlockProfileTracker.Stage.THE_FARMING_ISLAND) {
@@ -938,15 +918,9 @@ public final class PeltHunterFeature extends SkyblockMacroBase implements Featur
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf98fc0} ({@code Java_zip_nebula_client_IlIIIlIIIIIlIIIlIIIIllIIlIlllIIIIIIIlllIIlIIlIlllllllIIlllIllIII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlIIIlIIIIIlIIIlIIIIllIIlIlllIIIIIIIlllIIlIIlIlllllllIIlllIllIII}
-    * @jniSymbol {@code lIIIlIIIIIIIIllIIlIlllIlIlIlIlIlIIIllIlIlIllIIlIIIllIIIllIllIlII}
-    */
    @Override
-   public native void onSchedulerBreakStart();
+   public void onSchedulerBreakStart() {
+   }
 
    public static void handlePeltHunterFeature(PeltHunterFeature peltHunterFeature, SpatialTarget spatialTarget, Function1 callback, Function0 action, int idx, Object obj) {
       if ((idx & 2) != 0) {
@@ -981,7 +955,7 @@ public final class PeltHunterFeature extends SkyblockMacroBase implements Featur
 
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.resetTransientState();
    }
 
@@ -1017,27 +991,7 @@ public final class PeltHunterFeature extends SkyblockMacroBase implements Featur
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(PeltHunterFeature.class, "showHud", "getShowHud()Z", 0),
-         new PropertyReference1Impl(PeltHunterFeature.class, "rangeWeaponsinfo", "getRangeWeaponsinfo()Lkotlin/Unit;", 0),
-         new PropertyReference1Impl(PeltHunterFeature.class, "weaponType", "getWeaponType()I", 0),
-         new PropertyReference1Impl(PeltHunterFeature.class, "weaponSlot", "getWeaponSlot()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(PeltHunterFeature.class, "aimLeadDistance", "getAimLeadDistance()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(PeltHunterFeature.class, "etherwarpInfo", "getEtherwarpInfo()Lkotlin/Unit;", 0),
-         new PropertyReference1Impl(PeltHunterFeature.class, "maxHuntingAttempts", "getMaxHuntingAttempts()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(PeltHunterFeature.class, "targetFailureAction", "getTargetFailureAction()I", 0),
-         new PropertyReference1Impl(PeltHunterFeature.class, "sendFailureNotifications", "getSendFailureNotifications()Z", 0),
-         new MutablePropertyReference1Impl(PeltHunterFeature.class, "trapperInteraction", "getTrapperInteraction()I", 0),
-         new MutablePropertyReference1Impl(PeltHunterFeature.class, "trapperWarpUnlocked", "getTrapperWarpUnlocked()Z", 0),
-         new PropertyReference1Impl(PeltHunterFeature.class, "desertWarpUnlocked", "getDesertWarpUnlocked()Z", 0),
-         new MutablePropertyReference1Impl(PeltHunterFeature.class, "glowingMushroomCaveWarpUnlocked", "getGlowingMushroomCaveWarpUnlocked()Z", 0),
-         new PropertyReference1Impl(PeltHunterFeature.class, "swapLobbyOnTimeout", "getSwapLobbyOnTimeout()Z", 0),
-         new PropertyReference1Impl(PeltHunterFeature.class, "swapLobbyTimeout", "getSwapLobbyTimeout()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"Melee", "Bow", "Straight Ability", "Flay"};
       weaponTypeDelegate = FeatureBase.selectorSettingWithDefaults(featureBase, 0, "Weapon Type", null, strs, null, null, 52, null);
       FeatureBase featureBase2 = INSTANCE;
@@ -1060,16 +1014,7 @@ public final class PeltHunterFeature extends SkyblockMacroBase implements Featur
       return killedStat;
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xf98fc0}
-    * JNI Export: {@code Java_zip_nebula_client_IlIIIlIIIIIlIIIlIIIIllIIlIlllIIIIIIIlllIIlIIlIlllllllIIlllIllIII__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IlIIIlIIIIIlIIIlIIIIllIIlIlllIIIIIIIlllIIlIIlIlllllllIIlllIllIII}
-    */
-   private static native void $obliqa();
-
-   @Override
+@Override
    public MacroTravelSettings getTravelConfig() {
       return travelController;
    }
@@ -1099,7 +1044,7 @@ public final class PeltHunterFeature extends SkyblockMacroBase implements Featur
    @Subscribe(
       priority = 200
    )
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (!this.isPaused()
          && MinecraftAccessor.getInstance().gui.screen() == null
          && CooldownTimer.hasElapsedWithDefaults(timeoutTimer, false, 1, null)
@@ -1151,14 +1096,8 @@ public final class PeltHunterFeature extends SkyblockMacroBase implements Featur
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf98fc0} ({@code Java_zip_nebula_client_IlIIIlIIIIIlIIIlIIIIllIIlIlllIIIIIIIlllIIlIIlIlllllllIIlllIllIII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlIIIlIIIIIlIIIlIIIIllIIlIlllIIIIIIIlllIIlIIlIlllllllIIlllIllIII}
-    * @jniSymbol {@code lllIIIIIIlIIIIlIlIllllllIIIllllllIllllllllIIllIllIlllIlllllllIll}
-    */
-   public final native void executePeltHunterNativeSafe();
+   public final void executePeltHunterNativeSafe() {
+   }
 
    public final void setLastTimestamp(long longVal) {
       lastTimestamp = longVal;

@@ -137,7 +137,7 @@ public final class PathSearchExecutor {
     }
 
     @Subscribe(priority = 1500)
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         int idx = ((int)(lastTimestamp++));
         activeLastTimestamp = 0L;
         boolean flag = System.nanoTime() - primaryLastTimestamp >= 10000000L;
@@ -213,7 +213,7 @@ public final class PathSearchExecutor {
     }
 
     @Subscribe(priority = -1500)
-    private void onEnd(ClientTickEvent.End end) {
+    public final void onEnd(ClientTickEvent.End end) {
         primaryLastTimestamp = System.nanoTime();
     }
 

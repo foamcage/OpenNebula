@@ -146,7 +146,15 @@ import zip.nebula.client.feature.inventoryqol.presets.ui.StorageOverlayView;
 import zip.nebula.client.feature.inventoryqol.search.ItemStackKey;
 public final class StoragePresetsFeature extends ContainerComposeOverlay implements FeatureBase {
    public static final StoragePresetsFeature INSTANCE = new StoragePresetsFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(StoragePresetsFeature.class, "presetsInfo", "getPresetsInfo()Lkotlin/Unit;", 0),
+         new PropertyReference1Impl(StoragePresetsFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(
+            StoragePresetsFeature.class, "vanillaKey", "getVanillaKey()Lzip/nebula/client/config/setting/Keybind;", 0
+         ),
+         new PropertyReference1Impl(StoragePresetsFeature.class, "clickDelay", "getClickDelay()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(StoragePresetsFeature.class, "maxClicksPerTick", "getMaxClicksPerTick()Ljava/lang/Number;", 0)
+      };
    public static final SettingCategory storageCategory = ConfigManager.getOrCreateCategoryWithDefaults(InventoryQolModule.INSTANCE.getConfigManager(), "Storage", null, 2, null);
    public static final BannerSetting context = FeatureBase.decoratorSettingWithDefaults(
       INSTANCE, "Inventory Swapper / Presets", "Presets require Storage Overlay to be enabled. Turn it on below to use them.", null, null, null, null, 60, null
@@ -474,7 +482,7 @@ public final class StoragePresetsFeature extends ContainerComposeOverlay impleme
    }
 
    @Subscribe
-   void onScreenMouseClickedEvent(ScreenMouseClickedEvent screenMouseClickedEvent) { StoragePresetsSolver.onScreenMouseClickedEvent(this, screenMouseClickedEvent); }
+   public final void onScreenMouseClickedEvent(ScreenMouseClickedEvent screenMouseClickedEvent) { StoragePresetsSolver.onScreenMouseClickedEvent(this, screenMouseClickedEvent); }
    void applyPageKeyHolderAlt(PageKeyHolder pageKeyHolder2, StoragePageKey storagePageKey) { StoragePresetsTasks.applyPageKeyHolderAlt(this, pageKeyHolder2, storagePageKey); }
    public static final InventoryPreset resolvePresetForCount(int idx, PresetItemMatcher presetItemMatcher, InventoryPreset inventoryPreset) { return inventoryPreset.withSlot(idx, new PresetSlot(PresetSlotMatchMode.ITEM, presetItemMatcher)); }
    public final boolean isInactive() {
@@ -546,7 +554,7 @@ public final class StoragePresetsFeature extends ContainerComposeOverlay impleme
    }
 
    @Subscribe
-   void onRawKeyEvent(RawKeyEvent rawKeyEvent) {
+   public final void onRawKeyEvent(RawKeyEvent rawKeyEvent) {
       if (rawKeyEvent.getAction() == 1 && MinecraftAccessor.getInstance().gui.screen() == null && this.isReadyPrimary() && !this.isUiStateMapped()) {
          InventoryPreset inventoryPreset = this.resolvePresetForKey(rawKeyEvent.getKey(), KeybindDisplayFormatter.INSTANCE.getCount());
          if (inventoryPreset != null) {
@@ -557,7 +565,7 @@ public final class StoragePresetsFeature extends ContainerComposeOverlay impleme
    }
 
    @Subscribe
-   void onContainerKeyEvent(ContainerKeyEvent containerKeyEvent) { StoragePresetsSolver.onContainerKeyEvent(this, containerKeyEvent); }
+   public final void onContainerKeyEvent(ContainerKeyEvent containerKeyEvent) { StoragePresetsSolver.onContainerKeyEvent(this, containerKeyEvent); }
    public final void applyContext(NamedStorageEntry namedStorageEntry) {
       if (!this.isUiStateMapped()) {
          this.updateStateShared();
@@ -1042,7 +1050,7 @@ public final class StoragePresetsFeature extends ContainerComposeOverlay impleme
 
 
    @Subscribe
-   void onPost(MinecraftTickEvent.Post post) { StoragePresetsHelpers.onPost(this, post); }
+   public final void onPost(MinecraftTickEvent.Post post) { StoragePresetsHelpers.onPost(this, post); }
 
 
 
@@ -1079,10 +1087,10 @@ public final class StoragePresetsFeature extends ContainerComposeOverlay impleme
 
    // $VF: Extended synchronized range to monitorexit
    @Subscribe
-   void onSend(PacketEvent.Send send) { StoragePresetsSolver.onSend(this, send); }
+   public final void onSend(PacketEvent.Send send) { StoragePresetsSolver.onSend(this, send); }
 
    @Subscribe
-   void onPre(PacketProcessEvent.Pre pre) {
+   public final void onPre(PacketProcessEvent.Pre pre) {
       if (pre.getPacket() instanceof ClientboundContainerClosePacket && System.currentTimeMillis() <= timestamp) {
          LocalPlayer player = MinecraftAccessor.getPlayer();
          if (player != null) {
@@ -1121,17 +1129,7 @@ public final class StoragePresetsFeature extends ContainerComposeOverlay impleme
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(StoragePresetsFeature.class, "presetsInfo", "getPresetsInfo()Lkotlin/Unit;", 0),
-         new PropertyReference1Impl(StoragePresetsFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(
-            StoragePresetsFeature.class, "vanillaKey", "getVanillaKey()Lzip/nebula/client/config/setting/Keybind;", 0
-         ),
-         new PropertyReference1Impl(StoragePresetsFeature.class, "clickDelay", "getClickDelay()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(StoragePresetsFeature.class, "maxClicksPerTick", "getMaxClicksPerTick()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      ContainerOverlayRegistry.INSTANCE.getOverlays().add(INSTANCE);
+ContainerOverlayRegistry.INSTANCE.getOverlays().add(INSTANCE);
       ContainerOverlayRegistry.INSTANCE.getOverlays().add(PresetOverlayWindow.INSTANCE);
       ShutdownHookManager.INSTANCE.registerCloseHook(new StoragePresetsFeature.AsyncTask(null));
    }
@@ -1260,7 +1258,7 @@ public final class StoragePresetsFeature extends ContainerComposeOverlay impleme
    void resetState() { StoragePresetsHelpers.resetState(this); }
 
    @Subscribe
-   void onRenderScreenEvent(RenderScreenEvent renderScreenEvent) { StoragePresetsSolver.onRenderScreenEvent(this, renderScreenEvent); }
+   public final void onRenderScreenEvent(RenderScreenEvent renderScreenEvent) { StoragePresetsSolver.onRenderScreenEvent(this, renderScreenEvent); }
    void applyPageKey(StoragePageKey storagePageKey, int idx, AbstractContainerMenu abstractContainerMenu2, int index, int offset, ContainerInput containerInput) {
       if (CustomInventoryFeature.INSTANCE.isReady()
          && CustomInventoryFeature.INSTANCE.canHandleContainerInput(containerInput, offset, ((Slot)abstractContainerMenu2.slots.get(index)).hasItem(), !abstractContainerMenu2.getCarried().isEmpty())) {
@@ -1285,7 +1283,7 @@ public final class StoragePresetsFeature extends ContainerComposeOverlay impleme
    public final void applyPageKeyNext(StoragePageKey storagePageKey) { StoragePresetsSolver.applyPageKeyNext(this, storagePageKey); }
 
    @Subscribe
-   void onScreenOpenEvent(ScreenOpenEvent screenOpenEvent) { StoragePresetsHelpers.onScreenOpenEvent(this, screenOpenEvent); }
+   public final void onScreenOpenEvent(ScreenOpenEvent screenOpenEvent) { StoragePresetsHelpers.onScreenOpenEvent(this, screenOpenEvent); }
    public final void updateStateDerived() {
       if (pageKeyHolder != null) { pageKeyHolder.setEnabledFallback(true); }
 
@@ -1313,7 +1311,7 @@ public final class StoragePresetsFeature extends ContainerComposeOverlay impleme
    void applyContainerScreenHolderSecondary(StoragePresetsFeature.ContainerScreenHolder containerScreenHolder, int idx, int index, ContainerInput containerInput) { this.applyAbstractContainerMenuPrimary(containerScreenHolder.getChestMenu(), idx, index, containerInput); }
 
    @Subscribe
-   void onPostAlt(PacketProcessEvent.Post post) { StoragePresetsHelpers.onPostAlt(this, post); }
+   public final void onPostAlt(PacketProcessEvent.Post post) { StoragePresetsHelpers.onPostAlt(this, post); }
    public final void applyCountPrimary(int idx) { StoragePresetsSolver.applyCountPrimary(this, idx); }
    public static final boolean matchesTimestampPrimary(long longVal, StoragePresetsFeature.PageKeyHolderExtra pageKeyHolderExtra) {
       return longVal - pageKeyHolderExtra.getTimestamp() > 300000000L;

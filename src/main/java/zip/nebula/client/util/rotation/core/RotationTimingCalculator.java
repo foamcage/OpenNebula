@@ -26,8 +26,6 @@ public final class RotationTimingCalculator {
       return (int)Math.ceil((double)this.getFactor()) + 1;
    }
 
-   static {
-   }
 
    private double resolveDistance() {
       Double distancePrimary = ServerPingTracker.INSTANCE.getDistancePrimary();

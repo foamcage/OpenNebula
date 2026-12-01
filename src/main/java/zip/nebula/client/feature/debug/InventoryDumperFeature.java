@@ -66,7 +66,11 @@ import zip.nebula.client.util.text.NebulaChatLogger;
 import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 public final class InventoryDumperFeature implements FeatureBase {
    public static final InventoryDumperFeature INSTANCE = new InventoryDumperFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(InventoryDumperFeature.class, "dumpInventoryButton", "getDumpInventoryButton()Z", 0),
+         new PropertyReference1Impl(InventoryDumperFeature.class, "dumpContainerButton", "getDumpContainerButton()Z", 0),
+         new PropertyReference1Impl(InventoryDumperFeature.class, "dumpOutputMode", "getDumpOutputMode()I", 0)
+      };
    public static final SettingCategory inventoryDumperCategory = ConfigManager.getOrCreateCategoryWithDefaults(DebugModule.INSTANCE.getConfigManager(), "Inventory Dumper", null, 2, null);
    public static final ToggleSetting dumpInventoryButtonSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, false, "Dump Inventory Button", null, null, null, 28, null);
    public static final ToggleSetting dumpContainerButtonSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, false, "Dump Container Button", null, null, null, 28, null);
@@ -142,7 +146,7 @@ public final class InventoryDumperFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onScreenMouseClickedEvent(ScreenMouseClickedEvent screenMouseClickedEvent) {
+   public final void onScreenMouseClickedEvent(ScreenMouseClickedEvent screenMouseClickedEvent) {
       if (this.canHandleScreen(screenMouseClickedEvent.getScreen()) && screenMouseClickedEvent.getClick().button() == 0) {
          List list = this.resolveItemsForScreen(screenMouseClickedEvent.getScreen());
          Iterable indices = CollectionsKt.getIndices(list);
@@ -199,13 +203,7 @@ public final class InventoryDumperFeature implements FeatureBase {
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(InventoryDumperFeature.class, "dumpInventoryButton", "getDumpInventoryButton()Z", 0),
-         new PropertyReference1Impl(InventoryDumperFeature.class, "dumpContainerButton", "getDumpContainerButton()Z", 0),
-         new PropertyReference1Impl(InventoryDumperFeature.class, "dumpOutputMode", "getDumpOutputMode()I", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"Clipboard", "File"};
       dumpOutputModeDelegate = FeatureBase.selectorSettingWithDefaults(featureBase, 0, "Dump Inventory Output", null, strs, ((kotlin.jvm.functions.Function0) InventoryDumperFeature::isInactive), null, 36, null);
    }
@@ -280,7 +278,7 @@ public final class InventoryDumperFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onRenderScreenEvent(RenderScreenEvent renderScreenEvent) {
+   public final void onRenderScreenEvent(RenderScreenEvent renderScreenEvent) {
       if (this.canHandleScreen(renderScreenEvent.getScreen())) {
          Iterable iterable = this.resolveItemsForScreen(renderScreenEvent.getScreen());
          int idx = 0;

@@ -15,7 +15,7 @@ public final class ToastNotificationOverlay {
    public static final ToastNotificationOverlay INSTANCE = new ToastNotificationOverlay();
 
    @Subscribe
-   private void onHudRenderEvent(HudRenderEvent hudRenderEvent) {
+   public final void onHudRenderEvent(HudRenderEvent hudRenderEvent) {
       if (!ToastNotificationManager.INSTANCE.isEmpty()) {
          ComposeGuiBridge.valueWithDefaults(hudRenderEvent.getGraphics(), INSTANCE, null, true, ToastNotificationOverlay.ComposableSingletons.INSTANCE.getThemedRootLambda(), 2, null);
       }

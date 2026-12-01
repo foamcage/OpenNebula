@@ -76,7 +76,7 @@ public final class DiscordRpcManager {
    }
 
    @Subscribe
-   private void onResumed(MacroLifecycleEvent.Resumed resumed) {
+   public final void onResumed(MacroLifecycleEvent.Resumed resumed) {
       this.setRunning(resumed.getMacro());
    }
 
@@ -193,7 +193,7 @@ public final class DiscordRpcManager {
    }
 
    @Subscribe
-   private void onStopped(MacroLifecycleEvent.Stopped stopped) {
+   public final void onStopped(MacroLifecycleEvent.Stopped stopped) {
       applyWithDefaults(this, null, 1, null);
    }
 

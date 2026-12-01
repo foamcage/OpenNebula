@@ -314,7 +314,7 @@ public final class BehaviorTreeQuestActions {
        public static final HashSet trackedSet = new HashSet();
 
        @Subscribe
-       private void onReceive(ChatEvent.Receive receive) {
+       public final void onReceive(ChatEvent.Receive receive) {
           String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
           CharSequence text2 = str;
           String[] strs = new String[]{"OBJECTIVE COMPLETE", "QUEST COMPLETE", "NEW OBJECTIVE"};
@@ -386,7 +386,7 @@ public final class BehaviorTreeQuestActions {
        }
 
        @Subscribe
-       private void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
+       public final void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
           if (inventoryOpened.getInventory().getText().startsWith("Quest Log")) {
              String text = inventoryOpened.getInventory().getText();
              if (Objects.equals(text, "Quest Log")) {

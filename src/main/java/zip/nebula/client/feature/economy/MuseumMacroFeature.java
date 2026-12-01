@@ -15,7 +15,6 @@ import androidx.compose.ui.text.font.FontWeight;
 import androidx.compose.ui.text.style.TextOverflow;
 import androidx.compose.ui.unit.TextUnitKt;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -122,7 +121,7 @@ public final class MuseumMacroFeature extends SkyblockMacroBase implements Featu
 
     public static final MuseumMacroFeature INSTANCE = new MuseumMacroFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(MuseumMacroFeature.class, "donateMax", "getDonateMax()Z", 0), new PropertyReference1Impl(MuseumMacroFeature.class, "maxPrice", "getMaxPrice()Ljava/lang/Number;", 0), new PropertyReference1Impl(MuseumMacroFeature.class, "overpayAmount", "getOverpayAmount()Ljava/lang/Number;", 0), new PropertyReference1Impl(MuseumMacroFeature.class, "maxSpend", "getMaxSpend()Ljava/lang/Number;", 0), new PropertyReference1Impl(MuseumMacroFeature.class, "showHud", "getShowHud()Z", 0), new PropertyReference1Impl(MuseumMacroFeature.class, "selectedCategories", "getSelectedCategories()[I", 0) };
 
     public static final SettingCategory museumMacroCategory = ConfigManager.getOrCreateCategoryWithDefaults(INSTANCE.getParentModule().getConfigManager(), "Museum Macro", null, 2, null);
 
@@ -348,15 +347,9 @@ public final class MuseumMacroFeature extends SkyblockMacroBase implements Featu
     }
 
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfcc870} ({@code Java_zip_nebula_client_llIlIlIllIIIIIIIIIlIIllIlIlllllIllIllIIIIIIIIIlIIlIllIlIIlIllIII__00024obliqa})
-     * Original Class: {@code zip/nebula/client/llIlIlIllIIIIIIIIIlIIllIlIlllllIllIllIIIIIIIIIlIIlIllIlIIlIllIII}
-     * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
     @Override
-    public native void onDisable();
+    public void onDisable() {
+    }
 
 
 
@@ -444,15 +437,10 @@ public final class MuseumMacroFeature extends SkyblockMacroBase implements Featu
         return toggleMuseumMacroSetting;
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfcc870} ({@code Java_zip_nebula_client_llIlIlIllIIIIIIIIIlIIllIlIlllllIllIllIIIIIIIIIlIIlIllIlIIlIllIII__00024obliqa})
-     * Original Class: {@code zip/nebula/client/llIlIlIllIIIIIIIIIlIIllIlIlllllIllIllIIIIIIIIIlIIlIllIlIIlIllIII}
-     * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
     @Override
-    public native boolean onEnable();
+    public boolean onEnable() {
+       return false;
+    }
 
     public final int getTickCounterPrimary() {
         return tickCounterPrimary;
@@ -468,15 +456,9 @@ public final class MuseumMacroFeature extends SkyblockMacroBase implements Featu
         return (Number) overpayAmountSetting.getValueDelegate(this, DELEGATED_PROPERTIES[2]);
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfcc870} ({@code Java_zip_nebula_client_llIlIlIllIIIIIIIIIlIIllIlIlllllIllIllIIIIIIIIIlIIlIllIlIIlIllIII__00024obliqa})
-     * Original Class: {@code zip/nebula/client/llIlIlIllIIIIIIIIIlIIllIlIlllllIllIllIIIIIIIIIlIIlIllIlIIlIllIII}
-     * @jniSymbol {@code lIIIlIIIIIIIIllIIlIlllIlIlIlIlIlIIIllIlIlIllIIlIIIllIIIllIllIlII}
-    */
     @Override
-    public native void onSchedulerBreakStart();
+    public void onSchedulerBreakStart() {
+    }
 
     public final void updateStateSecondary() {
         if (MinecraftAccessor.getInstance().gui.screen() != null) {
@@ -506,7 +488,7 @@ public final class MuseumMacroFeature extends SkyblockMacroBase implements Featu
 
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         if (CooldownTimer.hasElapsedWithDefaults(contextPrimary, false, 1, null)) {
             switch(currentOpeningMuseumOption) {
                 case OPENING_MUSEUM:
@@ -638,27 +620,14 @@ public final class MuseumMacroFeature extends SkyblockMacroBase implements Featu
     }
 
     static {
-        ObliqaBootstrapGuard.ensureBootstrapped();
-        $obliqa();
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(MuseumMacroFeature.class, "donateMax", "getDonateMax()Z", 0), new PropertyReference1Impl(MuseumMacroFeature.class, "maxPrice", "getMaxPrice()Ljava/lang/Number;", 0), new PropertyReference1Impl(MuseumMacroFeature.class, "overpayAmount", "getOverpayAmount()Ljava/lang/Number;", 0), new PropertyReference1Impl(MuseumMacroFeature.class, "maxSpend", "getMaxSpend()Ljava/lang/Number;", 0), new PropertyReference1Impl(MuseumMacroFeature.class, "showHud", "getShowHud()Z", 0), new PropertyReference1Impl(MuseumMacroFeature.class, "selectedCategories", "getSelectedCategories()[I", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-        String[] strs = new String[] { "Combat", "Farming", "Mining", "Fishing", "Foraging", "Dungeoneering", "Hunting" };
+String[] strs = new String[] { "Combat", "Farming", "Mining", "Fishing", "Foraging", "Dungeoneering", "Hunting" };
         labelArray = strs;
         FeatureBase featureBase = INSTANCE;
         int[] idxs = new int[] { 0, 1, 2, 3, 4, 5, 6 };
         selectedCategoriesDelegate = FeatureBase.multiSelectorSettingWithDefaults(featureBase, idxs, "Categories", "Select which museum categories to sweep", labelArray, CollectionsKt.listOf(new IconSource("skills")), null, null, 96, null);
     }
 
-    /**
-     * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * RVA: {@code 0xfcc870}
-     * JNI Export: {@code Java_zip_nebula_client_llIlIlIllIIIIIIIIIlIIllIlIlllllIllIllIIIIIIIIIlIIlIllIlIIlIllIII__00024obliqa}
-     * Original Class: {@code zip/nebula/client/llIlIlIllIIIIIIIIIlIIllIlIlllllIllIllIIIIIIIIIlIIlIllIlIIlIllIII}
-     */
-    private static native void $obliqa();
-
-    @Override
+@Override
     public MacroTravelSettings getTravelConfig() {
         return macroTravel;
     }
@@ -717,14 +686,8 @@ public final class MuseumMacroFeature extends SkyblockMacroBase implements Featu
         contextPrimary.reset();
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfcc870} ({@code Java_zip_nebula_client_llIlIlIllIIIIIIIIIlIIllIlIlllllIllIllIIIIIIIIIlIIlIllIlIIlIllIII__00024obliqa})
-     * Original Class: {@code zip/nebula/client/llIlIlIllIIIIIIIIIlIIllIlIlllllIllIllIIIIIIIIIlIIlIllIlIIlIllIII}
-     * @jniSymbol {@code IlIIIlllllllIIllllllIIlllIIllIIlllIlIllIIIllIIlIlllIllIlllIlIIlI}
-    */
-    public final native void runNativeAction();
+    public final void runNativeAction() {
+    }
 
     private void updateStateAux() {
         if (this.getPauseReason() != MacroInterruptType.LOBBY_SWAP) {
@@ -873,7 +836,7 @@ public final class MuseumMacroFeature extends SkyblockMacroBase implements Featu
     }
 
     @Subscribe
-    private void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         String str = NebulaRuntime.parseTextSecondary(StringsKt.trim(receive.getMessage().getString()).toString());
         if (StringsKt.startsWith(str, "You have already donated that item.", true)) {
             NebulaChatLogger.logText("Not sure how I got here?");

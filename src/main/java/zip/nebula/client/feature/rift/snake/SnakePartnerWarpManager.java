@@ -50,7 +50,7 @@ public final class SnakePartnerWarpManager {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (LivingMetalSnakeMacroFeature.INSTANCE.isSnakeMacro() && LivingMetalSnakeMacroFeature.INSTANCE.getPartyWarp() && SnakeDuoLinkClient.INSTANCE.hasLinkClient()) {
          SnakeMessage uiState = SnakeDuoLinkClient.INSTANCE.getUiState();
          if (uiState != null) {
@@ -105,7 +105,7 @@ public final class SnakePartnerWarpManager {
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (this.hasPartnerWarp()) {
          String str = StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString();
          if (StringsKt.contains(str, "warp", true) || StringsKt.contains(str, "summon", true)) {

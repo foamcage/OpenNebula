@@ -40,7 +40,10 @@ import zip.nebula.client.util.player.MinecraftAccessor;
 import zip.nebula.client.feature.visuals.NickProtectFormatter;
 public final class NickProtectFeature implements FeatureBase {
    public static final NickProtectFeature INSTANCE = new NickProtectFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(NickProtectFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(NickProtectFeature.class, "nickname", "getNickname()Ljava/lang/String;", 0)
+      };
    public static final SettingCategory nickProtectCategory = ConfigManager.getOrCreateCategoryWithDefaults(VisualsModule.INSTANCE.getConfigManager(), "Nick Protect", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Nick Protect", "Spoofs your rendered username client-side", null, ((kotlin.jvm.functions.Function1) (_a0) -> { NickProtectFeature.processNickProtectFeature((NickProtectFeature)(INSTANCE), ((Boolean) _a0).booleanValue()); return kotlin.Unit.INSTANCE; }), 8, null
@@ -81,7 +84,7 @@ public final class NickProtectFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       if (this.getEnabled()) {
          processNickProtectFeature(this, null, 1, null);
       }
@@ -129,15 +132,5 @@ public final class NickProtectFeature implements FeatureBase {
    public static final boolean isInactive() {
       return !INSTANCE.getEnabled();
    }
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(NickProtectFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(NickProtectFeature.class, "nickname", "getNickname()Ljava/lang/String;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-   }
-
-
 
 }

@@ -79,7 +79,7 @@ public final class ItemPricesFeature implements FeatureBase {
 
     public static final ItemPricesFeature INSTANCE = new ItemPricesFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(ItemPricesFeature.class, "enabled", "getEnabled()Z", 0) };
 
     public static final SettingCategory itemPricesCategory = ConfigManager.getOrCreateCategoryWithDefaults(InventoryQolModule.INSTANCE.getConfigManager(), "Item Prices", null, 2, null);
 
@@ -239,7 +239,7 @@ public final class ItemPricesFeature implements FeatureBase {
 
 
     @Subscribe
-    private void onItemTooltipEvent(ItemTooltipEvent itemTooltipEvent) {
+    public final void onItemTooltipEvent(ItemTooltipEvent itemTooltipEvent) {
         Long val = null;
         if (this.getEnabled() && SkyBlockProfileTracker.INSTANCE.isSecondaryActive()) {
             ItemStack stack = itemTooltipEvent.getStack();
@@ -326,13 +326,8 @@ public final class ItemPricesFeature implements FeatureBase {
         return Component.literal(str + ": ").withStyle(ChatFormatting.GRAY);
     }
 
-    static {
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(ItemPricesFeature.class, "enabled", "getEnabled()Z", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-    }
-
     @Subscribe
-    private void onRawKeyEvent(RawKeyEvent rawKeyEvent) {
+    public final void onRawKeyEvent(RawKeyEvent rawKeyEvent) {
         if (this.getEnabled() && SkyBlockProfileTracker.INSTANCE.isSecondaryActive() && rawKeyEvent.getAction() == 1) {
             if (rawKeyEvent.getKey().getType() == Type.KEYSYM) {
                 int idx = KeybindDisplayFormatter.INSTANCE.resolveCountAlt(rawKeyEvent.getKey().getValue());

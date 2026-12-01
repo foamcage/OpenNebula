@@ -46,7 +46,11 @@ import zip.nebula.client.util.text.NebulaChatLogger;
 import zip.nebula.client.feature.combat.LushlilacBuffTask;
 public final class AutoSaltFeature implements FeatureBase {
    public static final AutoSaltFeature INSTANCE = new AutoSaltFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(AutoSaltFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(AutoSaltFeature.class, "salt", "getSalt()I", 0),
+         new PropertyReference1Impl(AutoSaltFeature.class, "maxPrice", "getMaxPrice()Ljava/lang/Number;", 0)
+      };
    public static final SettingCategory autoSaltCategory = ConfigManager.getOrCreateCategoryWithDefaults(CombatModule.INSTANCE.getConfigManager(), "Auto Salt", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE,
@@ -74,7 +78,7 @@ public final class AutoSaltFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.getEnabled() && LushlilacBuffTask.INSTANCE.isItemStack()) {
          MacroBase activeMacro = MacroLifecycleManager.INSTANCE.getActiveMacro();
          if (activeMacro != null) {
@@ -125,13 +129,7 @@ public final class AutoSaltFeature implements FeatureBase {
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(AutoSaltFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(AutoSaltFeature.class, "salt", "getSalt()I", 0),
-         new PropertyReference1Impl(AutoSaltFeature.class, "maxPrice", "getMaxPrice()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       Iterable entries = LushlilacItemType.getEntries();
       String str = "Lushlilac gives +0.5 Charm Chance for 8h, Lushlilac Bonbon +0.625 for 12h, Prime +0.75 for 18h and Exalted +1 for 24h. The tiers don't stack, so an active salt of another tier is kept until it runs out.";
       String str2 = "Salt";

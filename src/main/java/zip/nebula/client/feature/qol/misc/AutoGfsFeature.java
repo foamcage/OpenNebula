@@ -69,7 +69,16 @@ import zip.nebula.client.util.text.NebulaChatLogger;
 import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 public final class AutoGfsFeature implements FeatureBase {
    public static final AutoGfsFeature INSTANCE = new AutoGfsFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(AutoGfsFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(AutoGfsFeature.class, "itemList", "getItemList()Ljava/util/List;", 0),
+         new PropertyReference1Impl(AutoGfsFeature.class, "onlyInDungeon", "getOnlyInDungeon()Z", 0),
+         new PropertyReference1Impl(AutoGfsFeature.class, "refillTwilight", "getRefillTwilight()Z", 0),
+         new PropertyReference1Impl(AutoGfsFeature.class, "lightningTwilight", "getLightningTwilight()Z", 0),
+         new PropertyReference1Impl(AutoGfsFeature.class, "coreTwilight", "getCoreTwilight()Z", 0),
+         new PropertyReference1Impl(AutoGfsFeature.class, "relicTwilight", "getRelicTwilight()Z", 0),
+         new PropertyReference1Impl(AutoGfsFeature.class, "twilightAmount", "getTwilightAmount()Ljava/lang/Number;", 0)
+      };
    public static final SettingCategory autoGfsCategory = ConfigManager.getOrCreateCategoryWithDefaults(QolModule.INSTANCE.getConfigManager(), "Auto GFS", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, false, "Enable Auto GFS", null, null, null, 28, null);
    public static final StringListSetting itemListSetting = FeatureBase.listSettingWithDefaults(
@@ -128,7 +137,7 @@ public final class AutoGfsFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
       long nowNanos = System.nanoTime();
       CollectionsKt.removeAll(secondaryEntriesMap.entrySet(), ((kotlin.jvm.functions.Function1) entry -> AutoGfsFeature.canHandleTimestamp(nowNanos, (java.util.Map.Entry) entry)));
@@ -214,7 +223,7 @@ public final class AutoGfsFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       entriesMap.clear();
       trackedSet.clear();
       secondaryTrackedSet.clear();
@@ -256,7 +265,7 @@ public final class AutoGfsFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       LocalPlayer player = MinecraftAccessor.getPlayer();
       if (player != null) {
          LocalPlayer player2 = player;
@@ -358,20 +367,6 @@ public final class AutoGfsFeature implements FeatureBase {
 
    public static final boolean shouldGfsReadyFallback() {
       return !INSTANCE.getEnabled() || !INSTANCE.getRefillTwilight();
-   }
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(AutoGfsFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(AutoGfsFeature.class, "itemList", "getItemList()Ljava/util/List;", 0),
-         new PropertyReference1Impl(AutoGfsFeature.class, "onlyInDungeon", "getOnlyInDungeon()Z", 0),
-         new PropertyReference1Impl(AutoGfsFeature.class, "refillTwilight", "getRefillTwilight()Z", 0),
-         new PropertyReference1Impl(AutoGfsFeature.class, "lightningTwilight", "getLightningTwilight()Z", 0),
-         new PropertyReference1Impl(AutoGfsFeature.class, "coreTwilight", "getCoreTwilight()Z", 0),
-         new PropertyReference1Impl(AutoGfsFeature.class, "relicTwilight", "getRelicTwilight()Z", 0),
-         new PropertyReference1Impl(AutoGfsFeature.class, "twilightAmount", "getTwilightAmount()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
    }
 
    private boolean getLightningTwilight() {

@@ -50,7 +50,7 @@ import zip.nebula.client.util.math.CooldownTimer;
 import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 public final class MinionsFeature implements FeatureBase {
    public static final MinionsFeature INSTANCE = new MinionsFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new MutablePropertyReference1Impl(MinionsFeature.class, "enabled", "getEnabled()Z", 0)};
    public static final SettingCategory minionsCategory = ConfigManager.getOrCreateCategoryWithDefaults(QolModule.INSTANCE.getConfigManager(), "Minions", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Enable Minion Money Collector", null, null, null, 28, null
@@ -59,7 +59,7 @@ public final class MinionsFeature implements FeatureBase {
    public static final CooldownTimer TIMEOUT_DURATION = new CooldownTimer(DurationKt.toDuration(200, DurationUnit.MILLISECONDS));
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.getEnabled() && active && this.shouldMinionsReady() && CooldownTimer.hasElapsedWithDefaults(TIMEOUT_DURATION, false, 1, null)) {
          SkyBlockMenuHelper.INSTANCE.updateCountAlt(28, ClickAction.PRIMARY, ContainerInput.PICKUP);
          active = false;
@@ -108,12 +108,12 @@ public final class MinionsFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onInventoryClosed(InventoryEvent.InventoryClosed inventoryClosed) {
+   public final void onInventoryClosed(InventoryEvent.InventoryClosed inventoryClosed) {
       active = false;
    }
 
    @Subscribe
-   private void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
+   public final void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
       active = false;
       if (this.getEnabled() && this.shouldMinionsReady()) {
          Object stack = inventoryOpened.getInventory().getLookupMap().get(28);
@@ -162,11 +162,6 @@ public final class MinionsFeature implements FeatureBase {
             }
          }
       }
-   }
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{new MutablePropertyReference1Impl(MinionsFeature.class, "enabled", "getEnabled()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
    }
 
 }

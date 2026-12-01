@@ -93,7 +93,16 @@ import zip.nebula.client.feature.dungeonsolvers.puzzle.ShortbowBallisticsSolver;
 import zip.nebula.client.feature.dungeonsolvers.puzzle.ShortbowEtherwarpSolver;
 public final class ShootTargetsDeviceFeature implements FeatureBase {
    public static final ShootTargetsDeviceFeature INSTANCE = new ShootTargetsDeviceFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(ShootTargetsDeviceFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(ShootTargetsDeviceFeature.class, "auto", "getAuto()Z", 0),
+         new PropertyReference1Impl(ShootTargetsDeviceFeature.class, "mode", "getMode()I", 0),
+         new PropertyReference1Impl(ShootTargetsDeviceFeature.class, "delay", "getDelay()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(ShootTargetsDeviceFeature.class, "rotationSpeed", "getRotationSpeed()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(ShootTargetsDeviceFeature.class, "targetColor", "getTargetColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(ShootTargetsDeviceFeature.class, "hitColor", "getHitColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(ShootTargetsDeviceFeature.class, "throughWalls", "getThroughWalls()Z", 0)
+      };
    public static final SettingCategory shootTargetsDeviceCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonSolversModule.INSTANCE.getConfigManager(), "Shoot Targets Device", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Enable Shoot Targets Solver", null, null, ((kotlin.jvm.functions.Function1) boolVal -> ShootTargetsDeviceFeature.handleTargetsDeviceAlt(((java.lang.Boolean) boolVal).booleanValue())), 12, null
@@ -240,7 +249,7 @@ public final class ShootTargetsDeviceFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onPost(PacketProcessEvent.Post post) {
+   public final void onPost(PacketProcessEvent.Post post) {
       if (this.shouldTargetsDeviceFast()) {
          Packet packet = post.getPacket();
          switch ((Object) (packet)) {
@@ -391,7 +400,7 @@ public final class ShootTargetsDeviceFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onPre(HandleKeybindsEvent.Pre pre) {
+   public final void onPre(HandleKeybindsEvent.Pre pre) {
       if (this.shouldTargetsDeviceFast()
          && this.getAuto()
          && !active
@@ -583,7 +592,7 @@ public final class ShootTargetsDeviceFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.resetTargetsDevice();
    }
 
@@ -596,7 +605,7 @@ public final class ShootTargetsDeviceFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (!this.shouldTargetsDeviceFast()) {
          this.resetTargetsDevice();
       } else {
@@ -654,7 +663,7 @@ public final class ShootTargetsDeviceFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (this.shouldTargetsDeviceFast() && !active) {
          Iterable iterable = ACTIVE_ITEMS;
 
@@ -722,18 +731,7 @@ public final class ShootTargetsDeviceFeature implements FeatureBase {
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(ShootTargetsDeviceFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(ShootTargetsDeviceFeature.class, "auto", "getAuto()Z", 0),
-         new PropertyReference1Impl(ShootTargetsDeviceFeature.class, "mode", "getMode()I", 0),
-         new PropertyReference1Impl(ShootTargetsDeviceFeature.class, "delay", "getDelay()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(ShootTargetsDeviceFeature.class, "rotationSpeed", "getRotationSpeed()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(ShootTargetsDeviceFeature.class, "targetColor", "getTargetColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(ShootTargetsDeviceFeature.class, "hitColor", "getHitColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(ShootTargetsDeviceFeature.class, "throughWalls", "getThroughWalls()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"Legit", "Silent"};
       modeDelegate = FeatureBase.selectorSettingWithDefaults(
          featureBase, 0, "Auto Mode", null, strs, ((kotlin.jvm.functions.Function0) ShootTargetsDeviceFeature::shouldTargetsDevice), ((kotlin.jvm.functions.Function1) number -> ShootTargetsDeviceFeature.handleTargetsDeviceSafe(((java.lang.Number) number).intValue())), 4, null
@@ -854,7 +852,7 @@ public final class ShootTargetsDeviceFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onDungeonSectionCompletionEvent(DungeonSectionCompletionEvent dungeonSectionCompletionEvent) {
+   public final void onDungeonSectionCompletionEvent(DungeonSectionCompletionEvent dungeonSectionCompletionEvent) {
       if (this.shouldTargetsDeviceFast() && Objects.equals(dungeonSectionCompletionEvent.getType(), "device")) {
          Iterable iterable = MinecraftAccessor.getLevel().players();
          boolean matched;
@@ -1133,7 +1131,7 @@ public final class ShootTargetsDeviceFeature implements FeatureBase {
    @Subscribe(
       priority = Integer.MIN_VALUE
    )
-   private void onSend(PacketEvent.Send send) {
+   public final void onSend(PacketEvent.Send send) {
       if (!send.isCancelled()
          && MinecraftAccessor.getInstance().isSameThread()
          && this.shouldTargetsDeviceFast()

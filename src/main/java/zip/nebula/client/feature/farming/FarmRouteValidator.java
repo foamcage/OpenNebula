@@ -1,7 +1,6 @@
 package zip.nebula.client.feature.farming;
 
 import androidx.compose.runtime.internal.StabilityInferred;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
@@ -301,14 +300,9 @@ public final class FarmRouteValidator {
       return farmRouteValidator.canHandleFarmingRouteSnapshot(farmingRouteSnapshot, vec, doubleVal);
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfdada0} ({@code Java_zip_nebula_client_llllIllIIIlIlIlllIIlllIIlIlIIIlllIIllIIIllIllIIIlIlIIlIIIlIIIIll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/llllIllIIIlIlIlllIIlllIIlIlIIIlllIIllIIIllIllIIIlIlIIlIIIlIIIIll}
-    * @jniSymbol {@code lIllIIIIIIIlllIlllIlIlIIIlIlIIlIlllIIIlllIllIllIlllIIIlllllIIllI}
-    */
-   private final native List computeNativeFarmSetup(FarmSetup farmSetup, List list);
+   private final List computeNativeFarmSetup(FarmSetup farmSetup, List list) {
+      return java.util.Collections.emptyList();
+   }
 
    private FarmingRouteLane computeFarmingRouteLane(int idx, FarmingNode farmingNode, FarmingNode farmingNode2, List list, FarmSegmentType farmSegmentType) {
       String str = this.computeNativeCount(idx, farmingNode, farmingNode2);
@@ -354,26 +348,8 @@ public final class FarmRouteValidator {
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfdada0} ({@code Java_zip_nebula_client_llllIllIIIlIlIlllIIlllIIlIlIIIlllIIllIIIllIllIIIlIlIIlIIIlIIIIll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/llllIllIIIlIlIlllIIlllIIlIlIIIlllIIllIIIllIllIIIlIlIIlIIIlIIIIll}
-    * @jniSymbol {@code IlIlllIIIIlIllllIIllIlllIIIIlIlIlllllIIIllIIIIllllIllIIIIIlIlllI}
-    */
-   private final native String computeNativeCount(int idx, FarmingNode farmingNode, FarmingNode farmingNode2);
-
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
+   private final String computeNativeCount(int idx, FarmingNode farmingNode, FarmingNode farmingNode2) {
+      return "";
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfdada0}
-    * JNI Export: {@code Java_zip_nebula_client_llllIllIIIlIlIlllIIlllIIlIlIIIlllIIllIIIllIllIIIlIlIIlIIIlIIIIll__00024obliqa}
-    * Original Class: {@code zip/nebula/client/llllIllIIIlIlIlllIIlllIIlIlIIIlllIIllIIIllIllIIIlIlIIlIIIlIIIIll}
-    */
-   private static native void $obliqa();
 }

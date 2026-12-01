@@ -1,6 +1,5 @@
 package zip.nebula.client.feature.slayer;
 
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
@@ -70,7 +69,19 @@ import zip.nebula.client.feature.slayer.voidgloom.VoidgloomSightTracker;
 import zip.nebula.client.feature.slayer.voidgloom.VoidgloomSoulcryPlanner;
 public final class VoidgloomSlayerMacroFeature extends AbstractSlayerMacro implements FeatureBase {
    public static final VoidgloomSlayerMacroFeature INSTANCE = new VoidgloomSlayerMacroFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(VoidgloomSlayerMacroFeature.class, "returnRouteSelector", "getReturnRouteSelector()I", 0),
+         new PropertyReference1Impl(VoidgloomSlayerMacroFeature.class, "voidSepultureWarpUnlocked", "getVoidSepultureWarpUnlocked()Z", 0),
+         new PropertyReference1Impl(VoidgloomSlayerMacroFeature.class, "useSummons", "getUseSummons()Z", 0),
+         new PropertyReference1Impl(VoidgloomSlayerMacroFeature.class, "hitPhaseMode", "getHitPhaseMode()I", 0),
+         new PropertyReference1Impl(VoidgloomSlayerMacroFeature.class, "terminatorClicks", "getTerminatorClicks()I", 0),
+         new PropertyReference1Impl(VoidgloomSlayerMacroFeature.class, "keepCloserDistance", "getKeepCloserDistance()Z", 0),
+         new PropertyReference1Impl(VoidgloomSlayerMacroFeature.class, "beaconMode", "getBeaconMode()I", 0),
+         new PropertyReference1Impl(VoidgloomSlayerMacroFeature.class, "lowHealthBeaconSkipPercent", "getLowHealthBeaconSkipPercent()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(VoidgloomSlayerMacroFeature.class, "prioritizeBeaconOverPhaseSkip", "getPrioritizeBeaconOverPhaseSkip()Z", 0),
+         new PropertyReference1Impl(VoidgloomSlayerMacroFeature.class, "lookAtNukekubiHeads", "getLookAtNukekubiHeads()Z", 0),
+         new PropertyReference1Impl(VoidgloomSlayerMacroFeature.class, "useRagnarock", "getUseRagnarock()Z", 0)
+      };
    public static final SettingCategory voidgloomSlayerMacroCategory = ConfigManager.getOrCreateCategoryWithDefaults(SlayerModule.INSTANCE.getConfigManager(), "Voidgloom Slayer Macro", null, 2, null);
    public static final boolean enabled = true;
    public static final List items;
@@ -240,15 +251,10 @@ public final class VoidgloomSlayerMacroFeature extends AbstractSlayerMacro imple
       VoidgloomGlyphController.INSTANCE.updateVoidgloomGlyphFallback();
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa1bf0} ({@code Java_zip_nebula_client_IllIIIIllIIIIlllIIIllIlIllIIIIIIIllIIIIlllllIlIIlIlIIllllllIIllI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIIIIllIIIIlllIIIllIlIllIIIIIIIllIIIIlllllIlIIlIlIIllllllIIllI}
-    * @jniSymbol {@code llllllllIllIIIIIIIlIIllIIIIIIllIlllIlllIlIllllIllIllIIlIIIIllIlI}
-    */
    @Override
-   public native boolean isBusy();
+   public boolean isBusy() {
+      return false;
+   }
 
    @Override
    public boolean isBossInAttackRange() {
@@ -273,7 +279,7 @@ public final class VoidgloomSlayerMacroFeature extends AbstractSlayerMacro imple
    }
 
    @Subscribe
-   private void onPost(PacketProcessEvent.Post post) {
+   public final void onPost(PacketProcessEvent.Post post) {
       ClientLevel level = MinecraftAccessor.getLevel();
       if (level != null) {
          ClientLevel level2 = level;
@@ -311,7 +317,7 @@ public final class VoidgloomSlayerMacroFeature extends AbstractSlayerMacro imple
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       VoidgloomGlyphCloakPlanner.INSTANCE.processEntry(render3DEvent);
       VoidgloomNukekubiTracker.INSTANCE.processEntry(render3DEvent);
       VoidgloomLaserTracker.INSTANCE.applyWorldRenderer(render3DEvent);
@@ -367,15 +373,10 @@ public final class VoidgloomSlayerMacroFeature extends AbstractSlayerMacro imple
       return (1 <= hitPhaseMode) && (hitPhaseMode < 3);
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa1bf0} ({@code Java_zip_nebula_client_IllIIIIllIIIIlllIIIllIlIllIIIIIIIllIIIIlllllIlIIlIlIIllllllIIllI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIIIIllIIIIlllIIIllIlIllIIIIIIIllIIIIlllllIlIIlIlIIllllllIIllI}
-    * @jniSymbol {@code IlllllIllllIllIllIllIIIIlIlIIIlIIIIlIlIIIIlIIlllIlllIlIllIIIlIll}
-    */
    @Override
-   public native boolean shouldTriggerSlayerFailsafe();
+   public boolean shouldTriggerSlayerFailsafe() {
+      return false;
+   }
 
    public final boolean getUseRagnarock() {
       return (Boolean)useRagnarockSetting.getValueDelegate(this, DELEGATED_PROPERTIES[10]);
@@ -419,7 +420,7 @@ public final class VoidgloomSlayerMacroFeature extends AbstractSlayerMacro imple
    }
 
    @Subscribe
-   private void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
+   public final void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
       VoidgloomSummonController.INSTANCE.setEntry(startUseItem);
    }
 
@@ -433,14 +434,14 @@ public final class VoidgloomSlayerMacroFeature extends AbstractSlayerMacro imple
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       String str = StringsKt.trim(receive.getMessage().getString()).toString();
       VoidgloomBossTracker.INSTANCE.applyLabel(str);
       VoidgloomSummonController.INSTANCE.extractAltMatch(str);
    }
 
    @Subscribe
-   private void onActionBarTitle(OverlayTitleEvent.ActionBarTitle actionBarTitle) {
+   public final void onActionBarTitle(OverlayTitleEvent.ActionBarTitle actionBarTitle) {
       VoidgloomSummonController.INSTANCE.setAltTimestamp(StringsKt.trim(NebulaRuntime.parseTextSecondary(actionBarTitle.getText().getString())).toString());
    }
 
@@ -477,23 +478,7 @@ public final class VoidgloomSlayerMacroFeature extends AbstractSlayerMacro imple
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(VoidgloomSlayerMacroFeature.class, "returnRouteSelector", "getReturnRouteSelector()I", 0),
-         new PropertyReference1Impl(VoidgloomSlayerMacroFeature.class, "voidSepultureWarpUnlocked", "getVoidSepultureWarpUnlocked()Z", 0),
-         new PropertyReference1Impl(VoidgloomSlayerMacroFeature.class, "useSummons", "getUseSummons()Z", 0),
-         new PropertyReference1Impl(VoidgloomSlayerMacroFeature.class, "hitPhaseMode", "getHitPhaseMode()I", 0),
-         new PropertyReference1Impl(VoidgloomSlayerMacroFeature.class, "terminatorClicks", "getTerminatorClicks()I", 0),
-         new PropertyReference1Impl(VoidgloomSlayerMacroFeature.class, "keepCloserDistance", "getKeepCloserDistance()Z", 0),
-         new PropertyReference1Impl(VoidgloomSlayerMacroFeature.class, "beaconMode", "getBeaconMode()I", 0),
-         new PropertyReference1Impl(VoidgloomSlayerMacroFeature.class, "lowHealthBeaconSkipPercent", "getLowHealthBeaconSkipPercent()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(VoidgloomSlayerMacroFeature.class, "prioritizeBeaconOverPhaseSkip", "getPrioritizeBeaconOverPhaseSkip()Z", 0),
-         new PropertyReference1Impl(VoidgloomSlayerMacroFeature.class, "lookAtNukekubiHeads", "getLookAtNukekubiHeads()Z", 0),
-         new PropertyReference1Impl(VoidgloomSlayerMacroFeature.class, "useRagnarock", "getUseRagnarock()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      Collection eventSubscribers2 = INSTANCE.getEventSubscribers();
+Collection eventSubscribers2 = INSTANCE.getBaseEventSubscribers();
       Object[] objs = new Object[]{ServerTickClock.INSTANCE, VoidgloomSightTracker.INSTANCE};
       items = CollectionsKt.plus(eventSubscribers2, CollectionsKt.listOf(objs));
       SpatialRegion[] spatialRegions = new SpatialRegion[]{
@@ -547,16 +532,7 @@ public final class VoidgloomSlayerMacroFeature extends AbstractSlayerMacro imple
       };
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfa1bf0}
-    * JNI Export: {@code Java_zip_nebula_client_IllIIIIllIIIIlllIIIllIlIllIIIIIIIllIIIIlllllIlIIlIlIIllllllIIllI__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IllIIIIllIIIIlllIIIllIlIllIIIIIIIllIIIIlllllIlIIlIlIIllllllIIllI}
-    */
-   private static native void $obliqa();
-
-   @Override
+@Override
    public HealingPolicy getActiveRoute() {
       HealingPolicy activeRoute2 = super.getActiveRoute();
       if (activeRoute2 != null) {
@@ -662,7 +638,7 @@ public final class VoidgloomSlayerMacroFeature extends AbstractSlayerMacro imple
    }
 
    @Subscribe
-   private void onChanged(BlockUpdateEvent.Changed changed) {
+   public final void onChanged(BlockUpdateEvent.Changed changed) {
       VoidgloomBossTracker.INSTANCE.executeNativeBlockPos(changed.getPos(), changed.getNewState());
       TerrainClearanceAnalyzer.INSTANCE.invalidateNear(changed.getPos());
    }

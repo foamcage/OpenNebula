@@ -51,13 +51,13 @@ import zip.nebula.client.util.player.PlayerInteractionUtil;
 import zip.nebula.client.feature.dungeonutils.room.DungeonBossPhaseTracker;
 public final class CrystalAuraFeature implements FeatureBase {
    public static final CrystalAuraFeature INSTANCE = new CrystalAuraFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(CrystalAuraFeature.class, "enabled", "getEnabled()Z", 0)};
    public static final SettingCategory crystalAuraCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonUtilsModule.INSTANCE.getConfigManager(), "Crystal Aura", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, false, "Enable Crystal Aura", null, null, null, 28, null);
    public static final CooldownTimer TIMEOUT_DURATION = new CooldownTimer(DurationKt.toDuration(200, DurationUnit.MILLISECONDS));
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.getEnabled() && this.shouldAuraReady() && CooldownTimer.hasElapsedWithDefaults(TIMEOUT_DURATION, false, 1, null)) {
          Vec3 eyePosition = MinecraftAccessor.getPlayer().getEyePosition();
          double value = 4.0;
@@ -152,11 +152,6 @@ public final class CrystalAuraFeature implements FeatureBase {
 
 
 
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(CrystalAuraFeature.class, "enabled", "getEnabled()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
-   }
 
    private boolean getEnabled() {
       return (Boolean)enabledSetting.getValueDelegate(this, DELEGATED_PROPERTIES[0]);

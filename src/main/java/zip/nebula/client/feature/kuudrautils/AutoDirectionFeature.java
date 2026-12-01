@@ -50,7 +50,10 @@ import zip.nebula.client.util.text.NebulaChatLogger;
 
 public final class AutoDirectionFeature implements FeatureBase {
    public static final AutoDirectionFeature INSTANCE = new AutoDirectionFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(AutoDirectionFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(AutoDirectionFeature.class, "rotationSpeed", "getRotationSpeed()Ljava/lang/Number;", 0)
+      };
    public static final SettingCategory autoDirectionCategory = ConfigManager.getOrCreateCategoryWithDefaults(KuudraUtilsModule.INSTANCE.getConfigManager(), "Auto Direction", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Auto Direction in DPS Area", null, null, null, 28, null
@@ -72,7 +75,7 @@ public final class AutoDirectionFeature implements FeatureBase {
    public static boolean active;
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (SkyBlockProfileTracker.INSTANCE.getEntry() != SkyBlockProfileTracker.Stage.KUUDRAS_HOLLOW) {
          active = false;
       } else if (this.getEnabled() && MinecraftAccessor.getPlayer() != null && MinecraftAccessor.getLevel() != null && active) {
@@ -158,21 +161,13 @@ public final class AutoDirectionFeature implements FeatureBase {
 
 
 
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(AutoDirectionFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(AutoDirectionFeature.class, "rotationSpeed", "getRotationSpeed()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-   }
-
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       active = false;
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (this.getEnabled()
          && MinecraftAccessor.getPlayer() != null
          && MinecraftAccessor.getLevel() != null

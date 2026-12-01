@@ -87,7 +87,27 @@ import zip.nebula.client.util.text.NebulaChatLogger;
 import zip.nebula.client.util.world.WorldUtils;
 public final class BlazeSolverFeature implements FeatureBase {
    public static final BlazeSolverFeature INSTANCE = new BlazeSolverFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(BlazeSolverFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(BlazeSolverFeature.class, "auto", "getAuto()Z", 0),
+         new PropertyReference1Impl(BlazeSolverFeature.class, "autoMode", "getAutoMode()I", 0),
+         new PropertyReference1Impl(BlazeSolverFeature.class, "rotationDurationMultiplier", "getRotationDurationMultiplier()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(BlazeSolverFeature.class, "shotDelay", "getShotDelay()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(BlazeSolverFeature.class, "retryDelay", "getRetryDelay()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(BlazeSolverFeature.class, "renderType", "getRenderType()I", 0),
+         new PropertyReference1Impl(BlazeSolverFeature.class, "firstBlazeColor", "getFirstBlazeColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(BlazeSolverFeature.class, "secondBlazeColor", "getSecondBlazeColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(BlazeSolverFeature.class, "thirdBlazeColor", "getThirdBlazeColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(BlazeSolverFeature.class, "throughWalls", "getThroughWalls()Z", 0),
+         new PropertyReference1Impl(BlazeSolverFeature.class, "edgesWidth", "getEdgesWidth()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(BlazeSolverFeature.class, "outlineThickness", "getOutlineThickness()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(BlazeSolverFeature.class, "outlineInnerThickness", "getOutlineInnerThickness()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(BlazeSolverFeature.class, "glowRadius", "getGlowRadius()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(BlazeSolverFeature.class, "glowIntensity", "getGlowIntensity()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(BlazeSolverFeature.class, "glowFalloff", "getGlowFalloff()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(BlazeSolverFeature.class, "connectingLines", "getConnectingLines()Z", 0),
+         new PropertyReference1Impl(BlazeSolverFeature.class, "lineWidth", "getLineWidth()Ljava/lang/Number;", 0)
+      };
    public static final SettingCategory blazeSolverCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonSolversModule.INSTANCE.getConfigManager(), "Blaze Solver", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Enable Blaze Solver", null, null, ((kotlin.jvm.functions.Function1) boolVal -> BlazeSolverFeature.handleBlazeSolverSafe(((java.lang.Boolean) boolVal).booleanValue())), 12, null
@@ -199,7 +219,7 @@ public final class BlazeSolverFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onPost(PacketProcessEvent.Post post) {
+   public final void onPost(PacketProcessEvent.Post post) {
       if (post.getPacket() instanceof ClientboundPlayerPositionPacket && aimState != null && this.resolveAimState() == aimState) {
          RoomTransform roomTransform2;
          label29: {
@@ -251,7 +271,7 @@ public final class BlazeSolverFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onEntityRenderStateEvent(EntityRenderStateEvent entityRenderStateEvent) {
+   public final void onEntityRenderStateEvent(EntityRenderStateEvent entityRenderStateEvent) {
       if (this.getRenderType() != 0 && entityRenderStateEvent.getEntity() instanceof Blaze) {
          List list = this.collectItems();
          int idx = 0;
@@ -300,7 +320,7 @@ public final class BlazeSolverFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       DungeonRoom dungeonRoom = this.resolveAimState();
       if (dungeonRoom == null) {
          this.updateBlazeSolver();
@@ -565,7 +585,7 @@ public final class BlazeSolverFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.handleBlazeSolverNow(false);
       this.updateBlazeSolver();
    }
@@ -655,29 +675,7 @@ public final class BlazeSolverFeature implements FeatureBase {
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(BlazeSolverFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(BlazeSolverFeature.class, "auto", "getAuto()Z", 0),
-         new PropertyReference1Impl(BlazeSolverFeature.class, "autoMode", "getAutoMode()I", 0),
-         new PropertyReference1Impl(BlazeSolverFeature.class, "rotationDurationMultiplier", "getRotationDurationMultiplier()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(BlazeSolverFeature.class, "shotDelay", "getShotDelay()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(BlazeSolverFeature.class, "retryDelay", "getRetryDelay()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(BlazeSolverFeature.class, "renderType", "getRenderType()I", 0),
-         new PropertyReference1Impl(BlazeSolverFeature.class, "firstBlazeColor", "getFirstBlazeColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(BlazeSolverFeature.class, "secondBlazeColor", "getSecondBlazeColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(BlazeSolverFeature.class, "thirdBlazeColor", "getThirdBlazeColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(BlazeSolverFeature.class, "throughWalls", "getThroughWalls()Z", 0),
-         new PropertyReference1Impl(BlazeSolverFeature.class, "edgesWidth", "getEdgesWidth()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(BlazeSolverFeature.class, "outlineThickness", "getOutlineThickness()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(BlazeSolverFeature.class, "outlineInnerThickness", "getOutlineInnerThickness()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(BlazeSolverFeature.class, "glowRadius", "getGlowRadius()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(BlazeSolverFeature.class, "glowIntensity", "getGlowIntensity()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(BlazeSolverFeature.class, "glowFalloff", "getGlowFalloff()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(BlazeSolverFeature.class, "connectingLines", "getConnectingLines()Z", 0),
-         new PropertyReference1Impl(BlazeSolverFeature.class, "lineWidth", "getLineWidth()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"Legit", "Silent"};
       autoModeDelegate = FeatureBase.selectorSettingWithDefaults(
          featureBase, 0, "Auto Mode", null, strs, ((kotlin.jvm.functions.Function0) BlazeSolverFeature::shouldBlazeSolverNext), ((kotlin.jvm.functions.Function1) number -> BlazeSolverFeature.handleBlazeSolver(((java.lang.Number) number).intValue())), 4, null
@@ -822,7 +820,7 @@ public final class BlazeSolverFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onPre(HandleKeybindsEvent.Pre pre) {
+   public final void onPre(HandleKeybindsEvent.Pre pre) {
       if (aimState != null) {
          DungeonRoom dungeonRoom = aimState;
          if (roomTransform != null) {
@@ -984,7 +982,7 @@ public final class BlazeSolverFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       List list = this.collectItems();
       if (!list.isEmpty()) {
          Iterable iterable = list;

@@ -13,7 +13,7 @@ public final class FailsafeFlashOverlay {
    public static long flashStartMillis;
 
    @Subscribe
-   private void onRender2DEvent(Render2DEvent render2DEvent) {
+   public final void onRender2DEvent(Render2DEvent render2DEvent) {
       if (isFlashing && MinecraftAccessor.getPlayer() != null) {
          long nowMs = System.currentTimeMillis();
          if (nowMs - flashStartMillis >= FailsafeAlertsFeature.INSTANCE.getFlashWhenAlertedDuration().longValue() * 1000L) {

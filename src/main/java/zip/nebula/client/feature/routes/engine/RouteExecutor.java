@@ -365,7 +365,7 @@ public final class RouteExecutor extends SubTaskBase {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       if (this.isRunning() && alternateNestedState == RouteExecutor.Mode.Warp) {
          timeoutDuration.reset();
       }
@@ -575,7 +575,7 @@ public final class RouteExecutor extends SubTaskBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.isRunning()) {
          switch (RouteExecutor.StateData.COUNT_ARRAY[alternateNestedState.ordinal()]) {
             case 1:
@@ -646,7 +646,7 @@ public final class RouteExecutor extends SubTaskBase {
    }
 
    @Subscribe
-   private void onStopped(MacroLifecycleEvent.Stopped stopped) {
+   public final void onStopped(MacroLifecycleEvent.Stopped stopped) {
       this.processTarget();
    }
 
@@ -682,7 +682,7 @@ public final class RouteExecutor extends SubTaskBase {
    @Subscribe(
       priority = 100
    )
-   private void onWarpOutFailsafeEvent(WarpOutFailsafeEvent warpOutFailsafeEvent) {
+   public final void onWarpOutFailsafeEvent(WarpOutFailsafeEvent warpOutFailsafeEvent) {
       if (this.isRunning() && alternateNestedState == RouteExecutor.Mode.Warp) {
          warpOutFailsafeEvent.cancel();
       }
@@ -737,7 +737,7 @@ public final class RouteExecutor extends SubTaskBase {
    }
 
    @Subscribe
-   private void onFailsafeTriggerEvent(FailsafeTriggerEvent failsafeTriggerEvent) {
+   public final void onFailsafeTriggerEvent(FailsafeTriggerEvent failsafeTriggerEvent) {
       lastUpdateInstant = System.INSTANCE.now();
    }
 
@@ -801,7 +801,7 @@ public final class RouteExecutor extends SubTaskBase {
    }
 
    @Subscribe
-   private void onRouteCompleteEvent(RouteCompleteEvent routeCompleteEvent) {
+   public final void onRouteCompleteEvent(RouteCompleteEvent routeCompleteEvent) {
       if (this.isRunning()) {
          if (fallbackNestedState == RouteExecutor.PrimaryMode.SwapBack) {
             RouteWaypoint waypointNodePrimary = this.getWaypointNodePrimary();
@@ -944,7 +944,7 @@ public final class RouteExecutor extends SubTaskBase {
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (this.isRunning() && alternateNestedState == RouteExecutor.Mode.Warp) {
          String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
          if (str.startsWith("Couldn't warp you! Try again later.")) {

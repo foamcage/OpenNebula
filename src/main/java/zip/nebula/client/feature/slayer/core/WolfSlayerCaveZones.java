@@ -137,7 +137,7 @@ public final class WolfSlayerCaveZones {
 
 
     @Subscribe
-    private void onChanged(BlockUpdateEvent.Changed changed) {
+    public final void onChanged(BlockUpdateEvent.Changed changed) {
         boolean flag = false;
         if (RevenantSlayerSettingsFeature.INSTANCE.isSettingsReady()) {
             Object innerKind = entries.get(changed.getNewState().getBlock());
@@ -197,7 +197,7 @@ public final class WolfSlayerCaveZones {
     }
 
     @Subscribe(priority = 6000)
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         int idx = ((int)(timestamp++));
         this.pruneSecondaryItems();
     }

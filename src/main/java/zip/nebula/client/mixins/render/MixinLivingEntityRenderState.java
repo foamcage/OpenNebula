@@ -5,7 +5,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import zip.nebula.client.event.RenderEvents.LivingEntityScaleEvent;
 
-import zip.nebula.client.mixins.duck.EntityModelScaleAccess;
+import zip.nebula.client.duck.EntityModelScaleAccess;
 @Mixin({LivingEntityRenderState.class})
 public class MixinLivingEntityRenderState implements EntityModelScaleAccess {
    @Unique

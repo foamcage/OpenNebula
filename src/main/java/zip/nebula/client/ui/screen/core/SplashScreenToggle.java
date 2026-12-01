@@ -11,7 +11,7 @@ import zip.nebula.client.util.math.CooldownTimer;
 
 public final class SplashScreenToggle {
    public static final SplashScreenToggle INSTANCE = new SplashScreenToggle();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(SplashScreenToggle.class, "disableSplash", "getDisableSplash()Z", 0)};
    public static final ReadOnlyProperty disableSplashDelegate = INSTANCE.createReadOnlyProperty("disableSplash", false);
 
    private ReadOnlyProperty createReadOnlyProperty(String str2, boolean flag) {
@@ -20,11 +20,6 @@ public final class SplashScreenToggle {
 
    public final boolean getDisableSplash() {
       return (Boolean)disableSplashDelegate.getValue(this, DELEGATED_PROPERTIES[0]);
-   }
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(SplashScreenToggle.class, "disableSplash", "getDisableSplash()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
    }
 
    public static final boolean isText(String str) {

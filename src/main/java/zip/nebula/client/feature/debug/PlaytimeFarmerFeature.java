@@ -167,7 +167,7 @@ public final class PlaytimeFarmerFeature extends SkyblockMacroBase implements Fe
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (SkyBlockProfileTracker.INSTANCE.isFallbackActive()) {
          if (!SkyBlockProfileTracker.INSTANCE.isSecondaryActive() || SkyBlockProfileTracker.INSTANCE.getEntry() != SkyBlockProfileTracker.Stage.HUB) {
             MacroBase.returnBackAndContinueWithDefaults(this, null, null, null, 7, null);

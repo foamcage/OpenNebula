@@ -19,7 +19,7 @@ public final class FishingBobberOverlayRenderer {
    public static final FishingBobberOverlayRenderer INSTANCE = new FishingBobberOverlayRenderer();
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (FishingMacroFeature.INSTANCE.getFishingRodPrediction()) {
          LocalPlayer player = MinecraftAccessor.getPlayer();
          if (player != null) {

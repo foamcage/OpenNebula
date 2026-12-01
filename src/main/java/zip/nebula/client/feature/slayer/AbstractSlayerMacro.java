@@ -5,7 +5,6 @@ import zip.nebula.client.util.pathfinding.settings.WalkSettings;
 import androidx.compose.runtime.MutableState;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -312,15 +311,9 @@ public abstract class AbstractSlayerMacro extends SkyblockMacroBase implements F
     Vec3 getVec() { return AbstractSlayerMacroHelpers.getVec(this); }
     public static void processAbstractSlayerMacro(AbstractSlayerMacro abstractSlayerMacro, Vec3 vec2, boolean flag, Vec3 vec3, int idx, Object obj) { AbstractSlayerMacroTasks.processAbstractSlayerMacro(abstractSlayerMacro, vec2, flag, vec3, idx, obj); }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf9e8f0} ({@code Java_zip_nebula_client_IlIllIllIllllIIIIIIlIIllIIllIllllIlIIlIIIIllIlIlIlIIlllIIlIIIIIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IlIllIllIllllIIIIIIlIIllIIllIllllIlIIlIIIIllIlIlIlIIlllIIlIIIIIl}
-     * @jniSymbol {@code llIIlllIIIlIlIIIlIlIlIlIIlIllIIllIIllllIllIlIlllIllIllIIlIIlllII}
-    */
     @Subscribe
-    private final native void onEntityAttack(PlayerInteractionEvent.EntityAttack entityAttack);
+    public final void onSlayerBaseEntityAttack(PlayerInteractionEvent.EntityAttack entityAttack) {
+    }
 
     public static final boolean matchesCombatPreset(CombatPreset combatPreset) {
         return SkyBlockProfileTracker.INSTANCE.getEntry() == combatPreset.getLocation() && (Boolean) combatPreset.getIsAtLocation().invoke();
@@ -344,15 +337,9 @@ public abstract class AbstractSlayerMacro extends SkyblockMacroBase implements F
     public static final Unit onLabel(String str, AbstractSlayerMacro abstractSlayerMacro, int idx) { return AbstractSlayerMacroHelpers.onLabel(str, abstractSlayerMacro, idx); }
     public boolean allowsEarlyAbilityUse() { return AbstractSlayerMacroHelpers.allowsEarlyAbilityUse(this); }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf9e8f0} ({@code Java_zip_nebula_client_IlIllIllIllllIIIIIIlIIllIIllIllllIlIIlIIIIllIlIlIlIIlllIIlIIIIIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IlIllIllIllllIIIIIIlIIllIIllIllllIlIIlIIIIllIlIlIlIIlllIIlIIIIIl}
-     * @jniSymbol {@code lIIIlIlIIIlllIlIlIIllIIIIlIllIlIlIlIIIlllIllIIIlIllIIlIIIllllllI}
-    */
     @Subscribe
-    final native void onVariant(PlayerInteractionEvent.Variant variant);
+    public final void onVariant(PlayerInteractionEvent.Variant variant) {
+    }
 
     public boolean canEngageSlayerCombat() { return AbstractSlayerMacroHelpers.canEngageSlayerCombat(this); }
     public List getSecondarySpawnPoints() {
@@ -372,24 +359,12 @@ public abstract class AbstractSlayerMacro extends SkyblockMacroBase implements F
         return Unit.INSTANCE;
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf9e8f0} ({@code Java_zip_nebula_client_IlIllIllIllllIIIIIIlIIllIIllIllllIlIIlIIIIllIlIlIlIIlllIIlIIIIIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IlIllIllIllllIIIIIIlIIllIIllIllllIlIIlIIIIllIlIlIlIIlllIIlIIIIIl}
-     * @jniSymbol {@code IlllllllIIIllIIIlIlllIlIIIIllIllIIIIlIIIllllllIlIIIllIIIlllIlIll}
-    */
-    public final native void transitionSlayerPhase(AbstractSlayerMacro.Phase phase2);
+    public final void transitionSlayerPhase(AbstractSlayerMacro.Phase phase2) {
+    }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf9e8f0} ({@code Java_zip_nebula_client_IlIllIllIllllIIIIIIlIIllIIllIllllIlIIlIIIIllIlIlIlIIlllIIlIIIIIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IlIllIllIllllIIIIIIlIIllIIllIllllIlIIlIIIIllIlIlIlIIlllIIlIIIIIl}
-     * @jniSymbol {@code IllllllIllllIlIllIIlllIllIIIIllIIllIllIIIIllIIIIlllIIllllIIIlIIl}
-    */
     @Subscribe
-    final native void onAlternateEntityAttack(PlayerInteractionEvent.AlternateEntityAttack alternateEntityAttack);
+    public final void onAlternateEntityAttack(PlayerInteractionEvent.AlternateEntityAttack alternateEntityAttack) {
+    }
 
     public static final boolean matchesAbstractSlayerMacro(AbstractSlayerMacro abstractSlayerMacro) {
         return !(abstractSlayerMacro.entity instanceof EnderMan);
@@ -450,25 +425,14 @@ public abstract class AbstractSlayerMacro extends SkyblockMacroBase implements F
     @Override
     public void onFullPause() { this.updateStateSecondary(); }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf9e8f0} ({@code Java_zip_nebula_client_IlIllIllIllllIIIIIIlIIllIIllIllllIlIIlIIIIllIlIlIlIIlllIIlIIIIIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IlIllIllIllllIIIIIIlIIllIIllIllllIlIIlIIIIllIlIlIlIIlllIIlIIIIIl}
-     * @jniSymbol {@code lIlIIIlIIIlIlIIIIIIlIIlIllIIllIIlIllIIlIIlIIlIIIlllIlIllIlIIlIll}
-    */
     @Override
-    public native boolean onFailsafeResume();
+    public boolean onFailsafeResume() {
+       return false;
+    }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf9e8f0} ({@code Java_zip_nebula_client_IlIllIllIllllIIIIIIlIIllIIllIllllIlIIlIIIIllIlIlIlIIlllIIlIIIIIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IlIllIllIllllIIIIIIlIIllIIllIllllIlIIlIIIIllIlIlIlIIlllIIlIIIIIl}
-     * @jniSymbol {@code lIIIlIlllIlllIIlIllIlIlllIIlllIIIIllIIIllIlIIlIIlllllIlIllIllIll}
-    */
     @Override
-    public native void resetTransientState();
+    public void resetTransientState() {
+    }
 
     static final double resolveDistanceForCacheMap(HashMap map, AbstractSlayerMacro abstractSlayerMacro, List list, LivingEntity livingEntity) {
         Map map2 = map;
@@ -487,15 +451,10 @@ public abstract class AbstractSlayerMacro extends SkyblockMacroBase implements F
     @Override
     public AreaRequirement getOverlayHud() { return AbstractSlayerMacroHelpers.getOverlayHud(this); }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf9e8f0} ({@code Java_zip_nebula_client_IlIllIllIllllIIIIIIlIIllIIllIllllIlIIlIIIIllIlIlIlIIlllIIlIIIIIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IlIllIllIllllIIIIIIlIIllIIllIllllIlIIlIIIIllIlIlIlIIlllIIlIIIIIl}
-     * @jniSymbol {@code llllllllIllIIIIIIIlIIllIIIIIIllIlllIlllIlIllllIllIllIIlIIIIllIlI}
-    */
     @Override
-    public native boolean isBusy();
+    public boolean isBusy() {
+       return false;
+    }
 
     public final boolean refreshSlayerTargets() {
         List items2 = this.getItems();
@@ -580,15 +539,9 @@ public abstract class AbstractSlayerMacro extends SkyblockMacroBase implements F
 
     void applyTimestamp(long longVal) { AbstractSlayerMacroHelpers.applyTimestamp(this, longVal); }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf9e8f0} ({@code Java_zip_nebula_client_IlIllIllIllllIIIIIIlIIllIIllIllllIlIIlIIIIllIlIlIlIIlllIIlIIIIIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IlIllIllIllllIIIIIIlIIllIIllIllllIlIIlIIIIllIlIlIlIIlllIIlIIIIIl}
-     * @jniSymbol {@code lIlllllIIIlIIlIlllllIIIllIIllIllIIIlIlIIlIIIIIIIllIIIlllllIllllI}
-    */
     @Subscribe
-    private final native void onSecondaryVariant(PlayerInteractionEvent.SecondaryVariant secondaryVariant);
+    public final void onSlayerBaseSecondaryVariant(PlayerInteractionEvent.SecondaryVariant secondaryVariant) {
+    }
 
     public void scanSlayerEntities() {
         Object obj = null;
@@ -815,15 +768,9 @@ public abstract class AbstractSlayerMacro extends SkyblockMacroBase implements F
 
     public abstract double scoreSlayerCandidate(LivingEntity livingEntity, List list);
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf9e8f0} ({@code Java_zip_nebula_client_IlIllIllIllllIIIIIIlIIllIIllIllllIlIIlIIIIllIlIlIlIIlllIIlIIIIIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IlIllIllIllllIIIIIIlIIllIIllIllllIlIIlIIIIllIlIlIlIIlllIIlIIIIIl}
-     * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
     @Override
-    public native void onDisable();
+    public void onDisable() {
+    }
 
 
 
@@ -906,15 +853,9 @@ public abstract class AbstractSlayerMacro extends SkyblockMacroBase implements F
     public static final void processAbstractSlayerMacroExtra(AbstractSlayerMacro abstractSlayerMacro) { NebulaChatLogger.processTextAlternate(abstractSlayerMacro.getMacroName(), "Successfully returned!"); }
     void updateStateFallback() { AbstractSlayerMacroHelpers.updateStateFallback(this); }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf9e8f0} ({@code Java_zip_nebula_client_IlIllIllIllllIIIIIIlIIllIIllIllllIlIIlIIIIllIlIlIlIIlllIIlIIIIIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IlIllIllIllllIIIIIIlIIllIIllIllllIlIIlIIIIllIlIlIlIIlllIIlIIIIIl}
-     * @jniSymbol {@code llIIIIIlIlIllllIIIIIIIllIIIlllllIIlIlIIIlIIlIIIlIIllIIIlIIIlIlIl}
-    */
     @Override
-    public native void onReturned();
+    public void onReturned() {
+    }
 
     @Override
     public KeybindSetting getToggleKeybind() {
@@ -925,15 +866,10 @@ public abstract class AbstractSlayerMacro extends SkyblockMacroBase implements F
         return SlayerMainFeature.INSTANCE.getKillingBossWeaponSlot().intValue() - 1;
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf9e8f0} ({@code Java_zip_nebula_client_IlIllIllIllllIIIIIIlIIllIIllIllllIlIIlIIIIllIlIlIlIIlllIIlIIIIIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IlIllIllIllllIIIIIIlIIllIIllIllllIlIIlIIIIllIlIlIlIIlllIIlIIIIIl}
-     * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
     @Override
-    public native boolean onEnable();
+    public boolean onEnable() {
+       return false;
+    }
 
     void applyTimestampPrimary(long longVal) { AbstractSlayerMacroHelpers.applyTimestampPrimary(this, longVal); }
     void setUiState(long longVal) {
@@ -943,7 +879,7 @@ public abstract class AbstractSlayerMacro extends SkyblockMacroBase implements F
     }
 
     @Subscribe
-    void onFallbackVariant(PlayerInteractionEvent.FallbackVariant fallbackVariant) { AbstractSlayerMacroHelpers.onFallbackVariant(this, fallbackVariant); }
+    public final void onFallbackVariant(PlayerInteractionEvent.FallbackVariant fallbackVariant) { AbstractSlayerMacroHelpers.onFallbackVariant(this, fallbackVariant); }
     public void onSlayerBossTickEnd() {
     }
 
@@ -980,23 +916,17 @@ public abstract class AbstractSlayerMacro extends SkyblockMacroBase implements F
     static final void processAbstractSlayerMacro(AbstractSlayerMacro abstractSlayerMacro, AbstractSlayerMacro.Phase phase2, AbstractSlayerMacro.Phase phase3) { AbstractSlayerMacroHelpers.processAbstractSlayerMacro(abstractSlayerMacro, phase2, phase3); }
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onSlayerBaseWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         this.resetTransientState();
         PowerOrbAreaTracker.INSTANCE.resetState();
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf9e8f0} ({@code Java_zip_nebula_client_IlIllIllIllllIIIIIIlIIllIIllIllllIlIIlIIIIllIlIlIlIIlllIIlIIIIIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IlIllIllIllllIIIIIIlIIllIIllIllllIlIIlIIIIllIlIlIlIIlllIIlIIIIIl}
-     * @jniSymbol {@code lIlllIllIllllIlllIlIIIIllIlIllIIIIIIllIlIIllIllIIIIIIIIIlllIIIll}
-    */
     @Subscribe
-    final native void onDirectVariant(PlayerInteractionEvent.DirectVariant directVariant);
+    public final void onDirectVariant(PlayerInteractionEvent.DirectVariant directVariant) {
+    }
 
     @Subscribe
-    void onStart(ClientTickEvent.Start start) {
+    public final void onSlayerBaseTickStart(ClientTickEvent.Start start) {
         if (this.count > 0) {
             int count2 = this.count;
             this.count = count2 + -1;
@@ -1170,15 +1100,9 @@ public abstract class AbstractSlayerMacro extends SkyblockMacroBase implements F
 
     void updateStateExtra() { AbstractSlayerMacroHelpers.updateStateExtra(this); }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf9e8f0} ({@code Java_zip_nebula_client_IlIllIllIllllIIIIIIlIIllIIllIllllIlIIlIIIIllIlIlIlIIlllIIlIIIIIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IlIllIllIllllIIIIIIlIIllIIllIllllIlIIlIIIIllIlIlIlIIlllIIlIIIIIl}
-     * @jniSymbol {@code lIIIlIIIIIIIIllIIlIlllIlIlIlIlIlIIIllIlIlIllIIlIIIllIIIllIllIlII}
-    */
     @Override
-    public native void onSchedulerBreakStart();
+    public void onSchedulerBreakStart() {
+    }
 
     public boolean requiresSpecialBossPrep() {
         return this.enabledInitial;
@@ -1212,7 +1136,7 @@ public abstract class AbstractSlayerMacro extends SkyblockMacroBase implements F
     public abstract void resetSlayerBossState();
 
     @Subscribe
-    void onAlternateVariant(PlayerInteractionEvent.AlternateVariant alternateVariant) {
+    public final void onAlternateVariant(PlayerInteractionEvent.AlternateVariant alternateVariant) {
         this.enabledAux = true;
     }
 
@@ -1231,7 +1155,7 @@ public abstract class AbstractSlayerMacro extends SkyblockMacroBase implements F
     SlayerCombatProfile getContext() { return AbstractSlayerMacroHelpers.getContext(this); }
 
     @Subscribe
-    void onPrimaryVariant(PlayerInteractionEvent.PrimaryVariant primaryVariant) {
+    public final void onPrimaryVariant(PlayerInteractionEvent.PrimaryVariant primaryVariant) {
         this.clearRuntimeState();
         this.transitionSlayerPhase(AbstractSlayerMacro.Phase.SpawnBoss);
     }
@@ -1287,21 +1211,7 @@ public abstract class AbstractSlayerMacro extends SkyblockMacroBase implements F
         this.enabledInitial = true;
     }
 
-    static {
-        ObliqaBootstrapGuard.ensureBootstrapped();
-        $obliqa();
-    }
-
-    /**
-     * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * RVA: {@code 0xf9e8f0}
-     * JNI Export: {@code Java_zip_nebula_client_IlIllIllIllllIIIIIIlIIllIIllIllllIlIIlIIIIllIlIlIlIIlllIIlIIIIIl__00024obliqa}
-     * Original Class: {@code zip/nebula/client/IlIllIllIllllIIIIIIlIIllIIllIllllIlIIlIIIIllIlIlIlIIlllIIlIIIIIl}
-     */
-    private static native void $obliqa();
-
-    public static final Unit onAbstractSlayerMacroExtra(AbstractSlayerMacro abstractSlayerMacro, String str) { return AbstractSlayerMacroHelpers.onAbstractSlayerMacroExtra(abstractSlayerMacro, str); }
+public static final Unit onAbstractSlayerMacroExtra(AbstractSlayerMacro abstractSlayerMacro, String str) { return AbstractSlayerMacroHelpers.onAbstractSlayerMacroExtra(abstractSlayerMacro, str); }
 
     @Override
     public MacroTravelSettings getTravelConfig() {
@@ -1321,15 +1231,10 @@ public abstract class AbstractSlayerMacro extends SkyblockMacroBase implements F
         TickScheduler.COMPANION.getPreTickScheduler().scheduleDelayed(10, ((kotlin.jvm.functions.Function0) () -> AbstractSlayerMacro.onAbstractSlayerMacroNext(abstractSlayerMacro)));
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf9e8f0} ({@code Java_zip_nebula_client_IlIllIllIllllIIIIIIlIIllIIllIllllIlIIlIIIIllIlIlIlIIlllIIlIIIIIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IlIllIllIllllIIIIIIlIIllIIllIllllIlIIlIIIIllIlIlIlIIlllIIlIIIIIl}
-     * @jniSymbol {@code lIlllIlIIlIIllIlIlIllIIIIlIlIllllIllIIlIllIllllllIlIlIllllIlllIl}
-    */
     @Override
-    public native boolean onDeath();
+    public boolean onDeath() {
+       return false;
+    }
 
     boolean canHandleCombatPreset(CombatPreset combatPreset) {
         if (SkyBlockProfileTracker.INSTANCE.getEntry() == combatPreset.getLocation() && combatPreset.getAreas().contains(SkyBlockProfileTracker.INSTANCE.getDEFERRED_TEXT())) {
@@ -1369,7 +1274,7 @@ public abstract class AbstractSlayerMacro extends SkyblockMacroBase implements F
     public abstract boolean isValidSlayerMob(LivingEntity livingEntity);
 
     @Subscribe
-    private void onReceive(ChatEvent.Receive receive) { AbstractSlayerMacroTasks.onReceive(this, receive); }
+    public final void onSlayerBaseChatReceive(ChatEvent.Receive receive) { AbstractSlayerMacroTasks.onReceive(this, receive); }
     public final AbstractSlayerMacro.Phase getCurrentSlayerPhase() {
         return this.phase;
     }
@@ -1419,7 +1324,7 @@ public abstract class AbstractSlayerMacro extends SkyblockMacroBase implements F
     }
 
     @Subscribe
-    private void onExtendedVariant(PlayerInteractionEvent.ExtendedVariant extendedVariant) { AbstractSlayerMacroHelpers.onExtendedVariant(this, extendedVariant); }
+    public final void onSlayerBaseExtendedVariant(PlayerInteractionEvent.ExtendedVariant extendedVariant) { AbstractSlayerMacroHelpers.onExtendedVariant(this, extendedVariant); }
     void updateStateCached() { AbstractSlayerMacroTasks.updateStateCached(this); }
     void updateStatePending() {
         this.witherImpact = new WitherImpactController(SlayerMainFeature.INSTANCE.getKillingMobsOutOfManaWeaponSlot().intValue() - 1);
@@ -1430,19 +1335,13 @@ public abstract class AbstractSlayerMacro extends SkyblockMacroBase implements F
     public static final boolean matchesAbstractSlayerMacroExtra(AbstractSlayerMacro abstractSlayerMacro) { return abstractSlayerMacro.requiresSpecialBossPrep(); }
 
     @Subscribe
-    private void onPauseChanged(MacroLifecycleEvent.PauseChanged pauseChanged) { AbstractSlayerMacroHelpers.onPauseChanged(this, pauseChanged); }
+    public final void onSlayerBasePauseChanged(MacroLifecycleEvent.PauseChanged pauseChanged) { AbstractSlayerMacroHelpers.onPauseChanged(this, pauseChanged); }
     public final CombatStrategy selectCombatStance(LivingEntity livingEntity) { return AbstractSlayerMacroTasks.selectCombatStance(this, livingEntity); }
     public final boolean shouldDeployPowerOrb() { return AbstractSlayerMacroHelpers.shouldDeployPowerOrb(this); }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf9e8f0} ({@code Java_zip_nebula_client_IlIllIllIllllIIIIIIlIIllIIllIllllIlIIlIIIIllIlIlIlIIlllIIlIIIIIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IlIllIllIllllIIIIIIlIIllIIllIllllIlIIlIIIIllIlIlIlIIlllIIlIIIIIl}
-     * @jniSymbol {@code IIIlllllIlIlllIIlIIIlIIlllllIlIlllIllllllIlIlIlIlllIIIIllIlIlIll}
-    */
     @Subscribe
-    final native void onPrimaryEntityAttack(PlayerInteractionEvent.PrimaryEntityAttack primaryEntityAttack);
+    public final void onPrimaryEntityAttack(PlayerInteractionEvent.PrimaryEntityAttack primaryEntityAttack) {
+    }
 
     void applyMode(AbstractSlayerMacro.Mode mode2) { AbstractSlayerMacroHelpers.applyMode(this, mode2); }
     public boolean shouldUseSupportItem(LivingEntity livingEntity) { return AbstractSlayerMacroHelpers.shouldUseSupportItem(this, livingEntity); }

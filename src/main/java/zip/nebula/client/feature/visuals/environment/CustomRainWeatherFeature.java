@@ -32,7 +32,17 @@ import zip.nebula.client.model.Role;
 import zip.nebula.client.module.general.VisualsModule;
 
 public final class CustomRainWeatherFeature implements FeatureBase {
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(CustomRainWeatherFeature.class, "amount", "getAmount()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CustomRainWeatherFeature.class, "dropVisibility", "getDropVisibility()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CustomRainWeatherFeature.class, "wind", "getWind()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CustomRainWeatherFeature.class, "wetGround", "getWetGround()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CustomRainWeatherFeature.class, "puddles", "getPuddles()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CustomRainWeatherFeature.class, "reflections", "getReflections()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CustomRainWeatherFeature.class, "splashes", "getSplashes()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CustomRainWeatherFeature.class, "sounds", "getSounds()Z", 0),
+         new PropertyReference1Impl(CustomRainWeatherFeature.class, "volume", "getVolume()Ljava/lang/Number;", 0)
+      };
    public final SettingCategory execute;
    public final SliderSetting amountDelegate;
    public final SliderSetting dropVisibilityDelegate;
@@ -137,21 +147,6 @@ public final class CustomRainWeatherFeature implements FeatureBase {
       this.volumeDelegate = FeatureBase.numberSettingWithDefaults(
          this, 0.7, "Rain Volume", null, 0.0, 1.0, 2, null, ((kotlin.jvm.functions.Function0) () -> CustomRainWeatherFeature.matchesRainAmountFeature(this)), null, 324, null
       );
-   }
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(CustomRainWeatherFeature.class, "amount", "getAmount()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CustomRainWeatherFeature.class, "dropVisibility", "getDropVisibility()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CustomRainWeatherFeature.class, "wind", "getWind()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CustomRainWeatherFeature.class, "wetGround", "getWetGround()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CustomRainWeatherFeature.class, "puddles", "getPuddles()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CustomRainWeatherFeature.class, "reflections", "getReflections()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CustomRainWeatherFeature.class, "splashes", "getSplashes()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CustomRainWeatherFeature.class, "sounds", "getSounds()Z", 0),
-         new PropertyReference1Impl(CustomRainWeatherFeature.class, "volume", "getVolume()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
    }
 
 }

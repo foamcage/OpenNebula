@@ -55,14 +55,14 @@ public final class ScreenTitleManager {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.clearAllTitles();
    }
 
    @Subscribe(
       priority = Integer.MIN_VALUE
    )
-   private void onRender2DEvent(Render2DEvent render2DEvent) {
+   public final void onRender2DEvent(Render2DEvent render2DEvent) {
       if (MinecraftAccessor.getPlayer() != null && MinecraftAccessor.getLevel() != null) {
          for (Entry entry : ((Iterable<java.util.Map.Entry>)(TITLES_BY_POSITION.entrySet()))) {
             ScreenTitleManager.TitlePosition key = (ScreenTitleManager.TitlePosition)entry.getKey();
@@ -152,7 +152,7 @@ public final class ScreenTitleManager {
    }
 
    @Subscribe
-   private void onPre(MinecraftTickEvent.Pre pre) {
+   public final void onPre(MinecraftTickEvent.Pre pre) {
       if (MinecraftAccessor.getPlayer() != null && MinecraftAccessor.getLevel() != null) {
          boolean flag = false;
 

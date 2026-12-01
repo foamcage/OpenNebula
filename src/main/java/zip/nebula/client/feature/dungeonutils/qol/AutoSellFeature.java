@@ -56,7 +56,7 @@ public final class AutoSellFeature implements FeatureBase {
 
     public static final AutoSellFeature INSTANCE = new AutoSellFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(AutoSellFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(AutoSellFeature.class, "dontSellMasterCp", "getDontSellMasterCp()Z", 0), new PropertyReference1Impl(AutoSellFeature.class, "autoSellItems", "getAutoSellItems()Ljava/util/List;", 0) };
 
     public static final SettingCategory autoSellCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonUtilsModule.INSTANCE.getConfigManager(), "Auto Sell", null, 2, null);
 
@@ -83,7 +83,7 @@ public final class AutoSellFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         boolean flag = false;
         if (this.getEnabled() && SkyBlockProfileTracker.INSTANCE.isSecondaryActive()) {
             Screen screen = MinecraftAccessor.getInstance().gui.screen();
@@ -167,9 +167,7 @@ public final class AutoSellFeature implements FeatureBase {
     }
 
     static {
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(AutoSellFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(AutoSellFeature.class, "dontSellMasterCp", "getDontSellMasterCp()Z", 0), new PropertyReference1Impl(AutoSellFeature.class, "autoSellItems", "getAutoSellItems()Ljava/util/List;", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-        String[] strs = new String[] { "Enchanted Ice", "Health Potion", "Rotten", "Skeleton Grunt", "Cutlass", "Skeleton Lord", "Skeleton Soldier", "Zombie Soldier", "Zombie Knight", "Zombie Commander", "Zombie Lord", "Skeletor", "Super Heavy", "Heavy", "Sniper Helmet", "Dreadlord", "Earth Shard", "Zombie Commander Whip", "Machine Gun", "Sniper Bow", "Soulstealer Bow", "Silent Death", "Training Weight", "Health Potion VIII", "Health Potion 8", "Beating Heart", "Premium Flesh", "Mimic Fragment", "Enchanted Rotten Flesh", "Sign", "Enchanted Bone", "Defuse Kit", "Optical Lens", "Tripwire Hook", "Button", "Carpet", "Lever", "Diamond Atom", "Health Potion VIII Splash Potion", "Healing Potion 8 Splash Potion", "Healing Potion VIII Splash Potion", "Healing VIII Splash Potion", "Healing 8 Splash Potion", "Ancient Claw", "Karylle's Dairy", "Conjuring", "Candycomb", "Bouncy Helmet", "Bouncy Chestplate", "Bouncy Leggings", "Bouncy Boots", "Earthen Blade", "Skeleton Master" };
+String[] strs = new String[] { "Enchanted Ice", "Health Potion", "Rotten", "Skeleton Grunt", "Cutlass", "Skeleton Lord", "Skeleton Soldier", "Zombie Soldier", "Zombie Knight", "Zombie Commander", "Zombie Lord", "Skeletor", "Super Heavy", "Heavy", "Sniper Helmet", "Dreadlord", "Earth Shard", "Zombie Commander Whip", "Machine Gun", "Sniper Bow", "Soulstealer Bow", "Silent Death", "Training Weight", "Health Potion VIII", "Health Potion 8", "Beating Heart", "Premium Flesh", "Mimic Fragment", "Enchanted Rotten Flesh", "Sign", "Enchanted Bone", "Defuse Kit", "Optical Lens", "Tripwire Hook", "Button", "Carpet", "Lever", "Diamond Atom", "Health Potion VIII Splash Potion", "Healing Potion 8 Splash Potion", "Healing Potion VIII Splash Potion", "Healing VIII Splash Potion", "Healing 8 Splash Potion", "Ancient Claw", "Karylle's Dairy", "Conjuring", "Candycomb", "Bouncy Helmet", "Bouncy Chestplate", "Bouncy Leggings", "Bouncy Boots", "Earthen Blade", "Skeleton Master" };
         items = CollectionsKt.listOf(strs);
     }
 

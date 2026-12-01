@@ -95,7 +95,7 @@ public final class TicTacToeSolverFeature implements FeatureBase {
 
     public static final TicTacToeSolverFeature INSTANCE = new TicTacToeSolverFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(TicTacToeSolverFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(TicTacToeSolverFeature.class, "auto", "getAuto()Z", 0) };
 
     public static final SettingCategory ticTacToeSolverCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonSolversModule.INSTANCE.getConfigManager(), "Tic Tac Toe Solver", null, 2, null);
 
@@ -114,7 +114,7 @@ public final class TicTacToeSolverFeature implements FeatureBase {
     public static final int[][] countArray;
 
     @Subscribe
-    private void onRender3DEvent(Render3DEvent render3DEvent) {
+    public final void onRender3DEvent(Render3DEvent render3DEvent) {
         if (this.getEnabled() && DungeonBossPhaseTracker.INSTANCE.isActive() && this.resolveAimState() != null) {
             if (targetPos != null) {
                 BlockPos pos = targetPos;
@@ -168,7 +168,7 @@ public final class TicTacToeSolverFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onPre(HandleKeybindsEvent.Pre pre) {
+    public final void onPre(HandleKeybindsEvent.Pre pre) {
         if (this.getEnabled() && this.getAuto() && DungeonBossPhaseTracker.INSTANCE.isActive() && CooldownTimer.hasElapsedWithDefaults(timeoutTimer, false, 1, null)) {
             if (this.resolveAimState() != null) {
                 if (targetPos != null) {
@@ -325,7 +325,7 @@ public final class TicTacToeSolverFeature implements FeatureBase {
 
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         if (this.getEnabled() && DungeonBossPhaseTracker.INSTANCE.isActive()) {
             DungeonRoom dungeonRoom = this.resolveAimState();
             if (dungeonRoom == null) {
@@ -488,7 +488,7 @@ public final class TicTacToeSolverFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         this.updateToeSolver();
     }
 
@@ -526,9 +526,7 @@ public final class TicTacToeSolverFeature implements FeatureBase {
     }
 
     static {
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(TicTacToeSolverFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(TicTacToeSolverFeature.class, "auto", "getAuto()Z", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-        int[] idxs = new int[] { 4, 0, 2, 6, 8, 1, 3, 5, 7 };
+int[] idxs = new int[] { 4, 0, 2, 6, 8, 1, 3, 5, 7 };
         COUNT_ARRAY = idxs;
         int[][] idxsArr = new int[8][];
         int[] idxs2 = new int[] { 0, 1, 2 };

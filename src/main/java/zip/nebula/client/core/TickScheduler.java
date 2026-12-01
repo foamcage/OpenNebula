@@ -42,7 +42,7 @@ public final class TickScheduler {
    @Subscribe(
       priority = 100
    )
-   private void onPre(MinecraftTickEvent.Pre pre) {
+   public final void onPre(MinecraftTickEvent.Pre pre) {
       final kotlin.jvm.functions.Function1 captured1 = pair -> TickScheduler.decrementAndRunIfReady((kotlin.Pair) pair);
       this.delayedTasks.removeIf(((java.util.function.Predicate) arg -> TickScheduler.testTaskPredicate(captured1, arg)));
    }
@@ -99,7 +99,7 @@ public final class TickScheduler {
       }
 
       @Subscribe
-      private void onStopped(MacroLifecycleEvent.Stopped stopped) {
+      public final void onStopped(MacroLifecycleEvent.Stopped stopped) {
          this.getPreTickScheduler().tickScheduledTasks();
       }
    }

@@ -1,7 +1,6 @@
 package zip.nebula.client.network.proxy;
 
 import androidx.compose.runtime.internal.StabilityInferred;
-import dev.obliqa.ObliqaBootstrapGuard;
 import io.netty.handler.proxy.ProxyConnectException;
 import java.io.File;
 import java.net.InetSocketAddress;
@@ -71,14 +70,8 @@ public final class ProxyStore {
       this.runNativeActionPrimary();
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfb4b50} ({@code Java_zip_nebula_client_lIIIllIIlIIllllIIIIllllllIlIIIllIlllIIIIIllIIlIllIlIlIIlllIIllII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIIIllIIlIIllllIIIIllllllIlIIIllIlllIIIIIllIIlIllIlIlIIlllIIllII}
-    * @jniSymbol {@code IlIIlllIllIllIIlIIlIIlIIllIlIlIIllIlIlllIlllIllIIlIlIIIlIIIllIlI}
-    */
-   private final native void runNativeAction();
+   private final void runNativeAction() {
+   }
 
    public final ArrayList getEntries() {
       return entries;
@@ -122,52 +115,27 @@ public final class ProxyStore {
       return ENABLED && !entries.isEmpty() ? (ProxyEntry)CollectionsKt.getOrNull(entries, count) : null;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfb4b50} ({@code Java_zip_nebula_client_lIIIllIIlIIllllIIIIllllllIlIIIllIlllIIIIIllIIlIllIlIlIIlllIIllII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIIIllIIlIIllllIIIIllllllIlIIIllIlllIIIIIllIIlIllIlIlIIlllIIllII}
-    * @jniSymbol {@code lIIlIIlIIIllIIIIlllIlIIIlIlIlIlllIllIlIIIlIIllllIlllIlIlIllllIII}
-    */
-   private final native void runNativeActionPrimary();
+   private final void runNativeActionPrimary() {
+   }
 
    public final Object executeAsync(ProxyEntry proxyEntry, Continuation continuation) {
       return BuildersKt.withContext(Dispatchers.getIO(), new ProxyStore.ProxyEntryTask(proxyEntry, null), continuation);
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfb4b50} ({@code Java_zip_nebula_client_lIIIllIIlIIllllIIIIllllllIlIIIllIlllIIIIIllIIlIllIlIlIIlllIIllII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIIIllIIlIIllllIIIIllllllIlIIIllIlllIIIIIllIIlIllIlIlIIlllIIllII}
-    * @jniSymbol {@code lIllIlIlIIlIllIlIIIIIllIllllIlIIlIIIIllllllIIIlIIIlIlIlIlIlIIllI}
-    */
-   public final native ProxyStore.ProxyTestResult computeNativeProxyEntry(ProxyEntry proxyEntry);
+   public final ProxyStore.ProxyTestResult computeNativeProxyEntry(ProxyEntry proxyEntry) {
+      return null;
+   }
 
    public final void applyProxyEntry(ProxyEntry proxyEntry) {
       entries.add(proxyEntry);
       this.runNativeActionPrimary();
    }
 
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-   }
-
-   public final void updateStateSecondary() {
+public final void updateStateSecondary() {
       this.runNativeActionPrimary();
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfb4b50}
-    * JNI Export: {@code Java_zip_nebula_client_lIIIllIIlIIllllIIIIllllllIlIIIllIlllIIIIIllIIlIllIlIlIIlllIIllII__00024obliqa}
-    * Original Class: {@code zip/nebula/client/lIIIllIIlIIllllIIIIllllllIlIIIllIlllIIIIIllIIlIllIlIlIIlllIIllII}
-    */
-   private static native void $obliqa();
-
-   public final void applyCountPrimary(int idx) {
+public final void applyCountPrimary(int idx) {
       if ((0 <= idx) && (idx < entries.size())) {
          count = idx;
          this.runNativeActionPrimary();

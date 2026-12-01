@@ -51,7 +51,11 @@ import zip.nebula.client.util.player.InputController;
 import zip.nebula.client.util.player.MinecraftAccessor;
 public final class TimiteFeature implements FeatureBase {
    public static final TimiteFeature INSTANCE = new TimiteFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(TimiteFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(TimiteFeature.class, "autoMine", "getAutoMine()Z", 0),
+         new PropertyReference1Impl(TimiteFeature.class, "mode", "getMode()I", 0)
+      };
    public static final SettingCategory timiteCategory = ConfigManager.getOrCreateCategoryWithDefaults(RiftModule.INSTANCE.getConfigManager(), "Timite", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Timite Helper", "Auto-switches between Pickaxe and Time Gun based on ore color", null, null, 24, null
@@ -86,7 +90,7 @@ public final class TimiteFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.getEnabled()) {
          if (SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.THE_RIFT) {
             if (Objects.equals(SkyBlockProfileTracker.INSTANCE.getDEFERRED_TEXT(), "The Mountaintop")) {
@@ -209,19 +213,13 @@ public final class TimiteFeature implements FeatureBase {
 
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(TimiteFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(TimiteFeature.class, "autoMine", "getAutoMine()Z", 0),
-         new PropertyReference1Impl(TimiteFeature.class, "mode", "getMode()I", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"Youngite", "Timite", "Obsolite"};
       modeDelegate = FeatureBase.selectorSettingWithDefaults(featureBase, 0, "Timite Mode", null, strs, ((kotlin.jvm.functions.Function0) TimiteFeature::shouldTimite), null, 36, null);
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       active = false;
       currentActive = false;
       primaryActive = false;

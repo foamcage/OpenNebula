@@ -182,7 +182,7 @@ public final class InventoryTaskManager extends SubTaskBase {
 
    // $VF: Extended synchronized range to monitorexit
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.isRunning()) {
          LocalPlayer player = MinecraftAccessor.getPlayer();
          if (player != null && MinecraftAccessor.getInstance().gameMode != null) {

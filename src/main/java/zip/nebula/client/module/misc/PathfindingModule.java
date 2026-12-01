@@ -37,8 +37,8 @@ public final class PathfindingModule extends FeatureModule {
    public static final PathfindingModule INSTANCE = new PathfindingModule();
    public static final String ROUTE = "route";
    public static final Role role = Role.Premium;
-   public static final List ITEMS;
-   public static final List ACTIVE_ITEMS = CollectionsKt.listOf(PathfindingCommand.INSTANCE);
+   public static List ITEMS;
+   public static List ACTIVE_ITEMS;
    public static List items = new ArrayList();
    public static List activeItems;
    public static List currentItems = new ArrayList();
@@ -53,7 +53,7 @@ public final class PathfindingModule extends FeatureModule {
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       Iterable iterable = primaryItems;
 
       for (Object item : iterable) {
@@ -143,11 +143,13 @@ public final class PathfindingModule extends FeatureModule {
 
    @Override
    public List getEventListeners() {
+      ensureListsInitialized();
       return ITEMS;
    }
 
    @Override
    public List getFeatures() {
+      ensureListsInitialized();
       return ACTIVE_ITEMS;
    }
 
@@ -159,29 +161,6 @@ public final class PathfindingModule extends FeatureModule {
       super("Misc", "Pathfinding", "A completely new pathfinding system with even more natural, human-like rotations.");
    }
 
-   static {
-      Object[] objs = new Object[]{
-         INSTANCE,
-         PathfindingMapCache.INSTANCE,
-         WorldCachingHudFeature.INSTANCE,
-         FlightSegmentExecutor.INSTANCE,
-         MovementPathExecutor.INSTANCE,
-         PathSearchExecutor.INSTANCE,
-         PathOverlayRenderer.INSTANCE,
-         PlayerSimulatorParityChecker.INSTANCE,
-         EtherwarpExecutorTask.INSTANCE,
-         ZeroPingEtherwarpExecutor.INSTANCE,
-         PathfindingEngine.INSTANCE,
-         PathPlanExecutor.INSTANCE,
-         AotvChainExecutor.INSTANCE,
-         AotvCastTracker.INSTANCE,
-         PathfindingSettingsFeature.INSTANCE,
-         PlayerPhysicsProfileTracker.INSTANCE,
-         TravelWeightsFeature.INSTANCE,
-         PathExecutorProfiler.INSTANCE
-      };
-      ITEMS = CollectionsKt.listOf(objs);
-   }
 
    public final void setActiveItems(List list) {
       activeItems = list;
@@ -197,5 +176,36 @@ public final class PathfindingModule extends FeatureModule {
 
    public final List getItems() {
       return items;
+   }
+
+   private static volatile boolean listsInitialized = false;
+
+   private static synchronized void ensureListsInitialized() {
+      if (listsInitialized) {
+         return;
+      }
+         ACTIVE_ITEMS = CollectionsKt.listOf(PathfindingCommand.INSTANCE);
+         Object[] objs = new Object[]{
+            INSTANCE,
+            PathfindingMapCache.INSTANCE,
+            WorldCachingHudFeature.INSTANCE,
+            FlightSegmentExecutor.INSTANCE,
+            MovementPathExecutor.INSTANCE,
+            PathSearchExecutor.INSTANCE,
+            PathOverlayRenderer.INSTANCE,
+            PlayerSimulatorParityChecker.INSTANCE,
+            EtherwarpExecutorTask.INSTANCE,
+            ZeroPingEtherwarpExecutor.INSTANCE,
+            PathfindingEngine.INSTANCE,
+            PathPlanExecutor.INSTANCE,
+            AotvChainExecutor.INSTANCE,
+            AotvCastTracker.INSTANCE,
+            PathfindingSettingsFeature.INSTANCE,
+            PlayerPhysicsProfileTracker.INSTANCE,
+            TravelWeightsFeature.INSTANCE,
+            PathExecutorProfiler.INSTANCE
+         };
+         ITEMS = CollectionsKt.listOf(objs);
+      listsInitialized = true;
    }
 }

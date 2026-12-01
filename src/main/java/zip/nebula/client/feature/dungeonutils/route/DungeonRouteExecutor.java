@@ -188,7 +188,7 @@ public final class DungeonRouteExecutor {
    @Subscribe(
       priority = 2147483646
    )
-   private void onStartAttack(ClickInteractionEvent.StartAttack startAttack) {
+   public final void onStartAttack(ClickInteractionEvent.StartAttack startAttack) {
       this.updateExtraActive(startAttack);
    }
 
@@ -360,14 +360,14 @@ public final class DungeonRouteExecutor {
    @Subscribe(
       priority = Integer.MIN_VALUE
    )
-   private void onStartAttackAlt(ClickInteractionEvent.StartAttack startAttack) {
+   public final void onStartAttackAlt(ClickInteractionEvent.StartAttack startAttack) {
       this.updateExtraActiveSecondary(startAttack);
    }
 
    @Subscribe(
       priority = Integer.MIN_VALUE
    )
-   private void onContinueAttack(ClickInteractionEvent.ContinueAttack continueAttack) {
+   public final void onContinueAttack(ClickInteractionEvent.ContinueAttack continueAttack) {
       this.updateExtraActiveSecondary(continueAttack);
    }
 
@@ -622,12 +622,12 @@ public final class DungeonRouteExecutor {
    @Subscribe(
       priority = 2147483646
    )
-   private void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
+   public final void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
       this.updateExtraActive(startUseItem);
    }
 
    @Subscribe
-   private void onSecretCollectedEvent(SecretCollectedEvent secretCollectedEvent) {
+   public final void onSecretCollectedEvent(SecretCollectedEvent secretCollectedEvent) {
       if (DungeonBossPhaseTracker.INSTANCE.isActive() && RoutesFeature.INSTANCE.getEnabled() && secretCollectedEvent.getType() == DungeonSecretKind.ITEM) {
          LocalPlayer player = zip.nebula.client.util.player.MinecraftAccessor.getPlayer();
          if (player != null) {
@@ -644,7 +644,7 @@ public final class DungeonRouteExecutor {
    @Subscribe(
       priority = Integer.MIN_VALUE
    )
-   private void onSend(PacketEvent.Send send) {
+   public final void onSend(PacketEvent.Send send) {
       if (!send.isCancelled()) {
          Packet packet = send.getPacket();
 
@@ -664,7 +664,7 @@ public final class DungeonRouteExecutor {
    }
 
    @Subscribe
-   private void onRender2DEvent(Render2DEvent render2DEvent) {
+   public final void onRender2DEvent(Render2DEvent render2DEvent) {
       if (zip.nebula.client.util.player.MinecraftAccessor.getPlayer() != null
          && RoutesFeature.INSTANCE.getEnabled()
          && !DungeonRouteEditorManager.INSTANCE.isActive()
@@ -706,7 +706,7 @@ public final class DungeonRouteExecutor {
    }
 
    @Subscribe
-   private void onSecretClickedEvent(SecretClickedEvent secretClickedEvent) {
+   public final void onSecretClickedEvent(SecretClickedEvent secretClickedEvent) {
       if (DungeonBossPhaseTracker.INSTANCE.isActive() && RoutesFeature.INSTANCE.getEnabled()) {
          this.updateSecretReceived();
       }
@@ -726,7 +726,7 @@ public final class DungeonRouteExecutor {
    }
 
    @Subscribe
-   private void onDungeonBatDetectedEvent(DungeonBatDetectedEvent dungeonBatDetectedEvent) {
+   public final void onDungeonBatDetectedEvent(DungeonBatDetectedEvent dungeonBatDetectedEvent) {
       if (DungeonBossPhaseTracker.INSTANCE.isActive() && RoutesFeature.INSTANCE.getEnabled()) {
          NebulaChatLogger.logText("Bat Detected");
          altActive = true;
@@ -863,7 +863,7 @@ public final class DungeonRouteExecutor {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       ScreenTitleManager.INSTANCE.removeTitle(this);
       active = false;
       blockPos = null;
@@ -890,7 +890,7 @@ public final class DungeonRouteExecutor {
    }
 
    @Subscribe
-   private void onPre(PacketProcessEvent.Pre pre) {
+   public final void onPre(PacketProcessEvent.Pre pre) {
       if (pre.getPacket() instanceof ClientboundPlayerPositionPacket) {
          if (RoutesFeature.INSTANCE.getEnabled()
             && !active
@@ -915,7 +915,7 @@ public final class DungeonRouteExecutor {
    @Subscribe(
       priority = 2147483646
    )
-   private void onContinueAttackAlt(ClickInteractionEvent.ContinueAttack continueAttack) {
+   public final void onContinueAttackAlt(ClickInteractionEvent.ContinueAttack continueAttack) {
       this.updateExtraActive(continueAttack);
    }
 
@@ -1191,7 +1191,7 @@ public final class DungeonRouteExecutor {
    @Subscribe(
       priority = -2147483646
    )
-   private void onPreAlt(MinecraftTickEvent.Pre pre) {
+   public final void onPreAlt(MinecraftTickEvent.Pre pre) {
       if (this.isExtendedActive()) {
          if (RoutesFeature.INSTANCE.getEnabled()
             && !DungeonRouteEditorManager.INSTANCE.isActive()
@@ -1354,7 +1354,7 @@ public final class DungeonRouteExecutor {
    @Subscribe(
       priority = Integer.MIN_VALUE
    )
-   private void onRenderTickStartEvent(RenderTickStartEvent renderTickStartEvent) {
+   public final void onRenderTickStartEvent(RenderTickStartEvent renderTickStartEvent) {
       if (routeStepScheduler != null) {
          routeStepScheduler.setCount(zip.nebula.client.util.player.MinecraftAccessor.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
       }
@@ -1532,7 +1532,7 @@ public final class DungeonRouteExecutor {
    @Subscribe(
       priority = Integer.MAX_VALUE
    )
-   private void onPreExtra(MinecraftTickEvent.Pre pre) {
+   public final void onPreExtra(MinecraftTickEvent.Pre pre) {
       pendingActive = false;
       secretGateLatch.updateEnabledSecondary();
       fallbackActive = false;
@@ -1578,14 +1578,14 @@ public final class DungeonRouteExecutor {
    @Subscribe(
       priority = Integer.MIN_VALUE
    )
-   private void onStartUseItemAlt(ClickInteractionEvent.StartUseItem startUseItem) {
+   public final void onStartUseItemAlt(ClickInteractionEvent.StartUseItem startUseItem) {
       this.updateExtraActiveSecondary(startUseItem);
    }
 
    @Subscribe(
       priority = -2147483647
    )
-   private void onPreSecondary(HandleKeybindsEvent.Pre pre) {
+   public final void onPreSecondary(HandleKeybindsEvent.Pre pre) {
       if (!RoutesFeature.INSTANCE.getEnabled()
          || DungeonRouteEditorManager.INSTANCE.isActive()
          || DungeonRouteRecorder.INSTANCE.isEntry()

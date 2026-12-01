@@ -34,9 +34,8 @@ public final class FailsafesModule extends FeatureModule {
    public static final FailsafesModule INSTANCE = new FailsafesModule();
    public static final String SHIELD_CHECK_LABEL = "shield-check";
    public static final Role requiredRole = Role.Premium;
-   public static final List items;
-   public static final List secondaryItems;
-
+   public static List items;
+   public static List secondaryItems;
    @Override
    public Role getRequiredRole() {
       return requiredRole;
@@ -57,11 +56,13 @@ public final class FailsafesModule extends FeatureModule {
 
    @Override
    public List getEventListeners() {
+      ensureListsInitialized();
       return items;
    }
 
    @Override
    public List getFeatures() {
+      ensureListsInitialized();
       return secondaryItems;
    }
 
@@ -69,23 +70,6 @@ public final class FailsafesModule extends FeatureModule {
       super("Misc", "Failsafes", "Staff check detection with alerts and human-like reactions.");
    }
 
-   static {
-      Object[] objs = new Object[]{
-         RecordingFeature.INSTANCE,
-         FailsafeGeneralFeature.INSTANCE,
-         FailsafeAlertsFeature.INSTANCE,
-         FailsafeTriggerState.INSTANCE,
-         FailsafeTeleportDetector.INSTANCE,
-         PickobulusDetector.INSTANCE,
-         FailsafeWarpDetector.INSTANCE,
-         FailsafeRotationGuard.INSTANCE,
-         FailsafeReactionPlayer.INSTANCE,
-         FailsafeReactionEngine.INSTANCE
-      };
-      items = CollectionsKt.listOf(objs);
-      objs = new Object[]{FailsafesModule.ClipReplayCommand.INSTANCE, TestFailsafeCommand.INSTANCE};
-      secondaryItems = CollectionsKt.listOf(objs);
-   }
 
    @Command(
       name = "nebula clip"
@@ -127,5 +111,29 @@ public final class FailsafesModule extends FeatureModule {
             }
          }
       }
+   }
+
+   private static volatile boolean listsInitialized = false;
+
+   private static synchronized void ensureListsInitialized() {
+      if (listsInitialized) {
+         return;
+      }
+         Object[] objs = new Object[]{
+            RecordingFeature.INSTANCE,
+            FailsafeGeneralFeature.INSTANCE,
+            FailsafeAlertsFeature.INSTANCE,
+            FailsafeTriggerState.INSTANCE,
+            FailsafeTeleportDetector.INSTANCE,
+            PickobulusDetector.INSTANCE,
+            FailsafeWarpDetector.INSTANCE,
+            FailsafeRotationGuard.INSTANCE,
+            FailsafeReactionPlayer.INSTANCE,
+            FailsafeReactionEngine.INSTANCE
+         };
+         items = CollectionsKt.listOf(objs);
+         objs = new Object[]{FailsafesModule.ClipReplayCommand.INSTANCE, TestFailsafeCommand.INSTANCE};
+         secondaryItems = CollectionsKt.listOf(objs);
+      listsInitialized = true;
    }
 }

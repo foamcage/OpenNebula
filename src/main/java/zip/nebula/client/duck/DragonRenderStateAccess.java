@@ -1,4 +1,4 @@
-package zip.nebula.client.mixins.duck;
+package zip.nebula.client.duck;
 
 public interface DragonRenderStateAccess {
    int getNebulaDragonTint();

@@ -57,7 +57,10 @@ import zip.nebula.client.skyblock.npc.SkyBlockWikiNpcLookup;
 import zip.nebula.client.util.player.MinecraftAccessor;
 public final class MovementQolFeature implements FeatureBase {
    public static final MovementQolFeature INSTANCE = new MovementQolFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(MovementQolFeature.class, "noSprintEcho", "getNoSprintEcho()Z", 0),
+         new PropertyReference1Impl(MovementQolFeature.class, "noSneakEcho", "getNoSneakEcho()Z", 0)
+      };
    public static final SettingCategory movementCategory = ConfigManager.getOrCreateCategoryWithDefaults(QolModule.INSTANCE.getConfigManager(), "Movement", null, 2, null);
    public static final ToggleSetting noSprintEchoSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "No Sprint Echo", "Ignores the server's late copies of your own sprint state, which makes it flicker.", null, null, 24, null
@@ -71,7 +74,7 @@ public final class MovementQolFeature implements FeatureBase {
    public static Boolean flag;
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (flag != null) {
          boolean matched = flag;
          if (!this.shouldQolReady()) {
@@ -92,7 +95,7 @@ public final class MovementQolFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onPost(PacketProcessEvent.Post post) {
+   public final void onPost(PacketProcessEvent.Post post) {
       Packet packet = post.getPacket();
       if (packet instanceof ClientboundUpdateAttributesPacket) {
          ClientboundUpdateAttributesPacket clientboundUpdateAttributesPacket = (packet instanceof ClientboundUpdateAttributesPacket ? (ClientboundUpdateAttributesPacket)packet : null);
@@ -134,7 +137,7 @@ public final class MovementQolFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onSend(PacketEvent.Send send) {
+   public final void onSend(PacketEvent.Send send) {
       Packet packet = send.getPacket();
       if (packet instanceof ServerboundPlayerCommandPacket) {
          ServerboundPlayerCommandPacket serverboundPlayerCommandPacket = (packet instanceof ServerboundPlayerCommandPacket ? (ServerboundPlayerCommandPacket)packet : null);
@@ -222,17 +225,9 @@ public final class MovementQolFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       timestamp = 0L;
       flag = null;
-   }
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(MovementQolFeature.class, "noSprintEcho", "getNoSprintEcho()Z", 0),
-         new PropertyReference1Impl(MovementQolFeature.class, "noSneakEcho", "getNoSneakEcho()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
    }
 
 }

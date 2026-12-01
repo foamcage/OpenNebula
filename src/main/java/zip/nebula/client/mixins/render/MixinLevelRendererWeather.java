@@ -71,7 +71,7 @@ public abstract class MixinLevelRendererWeather {
       }
    }
 
-   public static void renderGpuBufferSlice(GpuBufferSlice gpuBufferSlice, RenderTarget renderTarget, ResourceHandle resourceHandle) {
+   private static void renderGpuBufferSlice(GpuBufferSlice gpuBufferSlice, RenderTarget renderTarget, ResourceHandle resourceHandle) {
       RenderSystem.setShaderFog(gpuBufferSlice);
       CustomWeatherRenderer.resetRenderTarget(renderTarget, resourceHandle != null ? (RenderTarget)resourceHandle.get() : null);
    }

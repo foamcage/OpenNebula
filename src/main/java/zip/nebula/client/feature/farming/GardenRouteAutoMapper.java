@@ -11,7 +11,6 @@ import net.minecraft.world.phys.AABB;
 import zip.nebula.client.util.player.MinecraftAccessor;
 import zip.nebula.client.util.world.CachedBlockAccessor;
 import androidx.compose.runtime.internal.StabilityInferred;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
@@ -41,14 +40,9 @@ import zip.nebula.client.feature.farming.route.FarmingRotation;
 public final class GardenRouteAutoMapper {
    public static final GardenRouteAutoMapper INSTANCE = new GardenRouteAutoMapper();
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfd8d30} ({@code Java_zip_nebula_client_llllIIIIlIIllllIlIIIllIIIlllIIIIlIIlIllllIIIIIlIlIlIllIllllIllIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/llllIIIIlIIllllIlIIIllIIIlllIIIIlIIlIllllIIIIIlIlIlIllIllllIllIl}
-    * @jniSymbol {@code IIlllIIllIIIIllllIlIllIIIlIIlllllIIlIlllIlIIlIIIllIlIIIIlIIlllIl}
-    */
-   public final native GardenRouteAutoMapper.ItemsHolder computeNativeFarmSetup(FarmSetup farmSetup);
+   public final GardenRouteAutoMapper.ItemsHolder computeNativeFarmSetup(FarmSetup farmSetup) {
+      return null;
+   }
 
    private Set resolveItemSetForFarmSetup(FarmSetup farmSetup) {
       Iterable iterable = CollectionsKt.zipWithNext(farmSetup.getNodes());
@@ -87,21 +81,7 @@ public final class GardenRouteAutoMapper {
       return gardenRouteAutoMapper.resolveVecForDirection(direction);
    }
 
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-   }
-
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfd8d30}
-    * JNI Export: {@code Java_zip_nebula_client_llllIIIIlIIllllIlIIIllIIIlllIIIIlIIlIllllIIIIIlIlIlIllIllllIllIl__00024obliqa}
-    * Original Class: {@code zip/nebula/client/llllIIIIlIIllllIlIIIllIIIlllIIIIlIIlIllllIIIIIlIlIlIllIllllIllIl}
-    */
-   private static native void $obliqa();
-
-   public static enum DirectionAlt {
+public static enum DirectionAlt {
       FORWARD(1.0, 0.0),
       BACKWARD(-1.0, 0.0),
       LEFT(0.0, -1.0),

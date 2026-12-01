@@ -11,7 +11,6 @@ import androidx.compose.runtime.State;
 import androidx.compose.runtime.internal.ComposableLambdaKt;
 import androidx.compose.ui.graphics.painter.Painter;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -160,7 +159,22 @@ import zip.nebula.client.feature.farming.route.FarmingRouteSnapshot;
 import zip.nebula.client.feature.farming.visitor.GuestVisitFailsafeFeature;
 public final class FarmingMacroFeature extends SkyblockMacroBase implements FeatureBase {
    public static final FarmingMacroFeature INSTANCE = new FarmingMacroFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(
+            FarmingMacroFeature.class, "switchDelay", "getSwitchDelay()Lzip/nebula/client/config/setting/MinMaxValue;", 0
+         ),
+         new PropertyReference1Impl(FarmingMacroFeature.class, "handleVisitors", "getHandleVisitors()Z", 0),
+         new PropertyReference1Impl(FarmingMacroFeature.class, "visitorsDuringContest", "getVisitorsDuringContest()Z", 0),
+         new PropertyReference1Impl(FarmingMacroFeature.class, "handlePests", "getHandlePests()Z", 0),
+         new PropertyReference1Impl(FarmingMacroFeature.class, "cleanPestsOnPath", "getCleanPestsOnPath()Z", 0),
+         new PropertyReference1Impl(FarmingMacroFeature.class, "pathPestFov", "getPathPestFov()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(FarmingMacroFeature.class, "pestCleanupTiming", "getPestCleanupTiming()I", 0),
+         new PropertyReference1Impl(FarmingMacroFeature.class, "contestPestCleanupTiming", "getContestPestCleanupTiming()I", 0),
+         new PropertyReference1Impl(FarmingMacroFeature.class, "pestThreshold", "getPestThreshold()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(FarmingMacroFeature.class, "pestSpawns", "getPestSpawns()I", 0),
+         new PropertyReference1Impl(FarmingMacroFeature.class, "showHud", "getShowHud()Z", 0),
+         new PropertyReference1Impl(FarmingMacroFeature.class, "renderFarmingNodes", "getRenderFarmingNodes()Z", 0)
+      };
    public static final SettingCategory mainCategory = ConfigManager.getOrCreateCategoryWithDefaults(INSTANCE.getParentModule().getConfigManager(), INSTANCE.getMacroName(), null, 2, null);
    public static final SettingCategory generalCategory = ConfigManager.getOrCreateCategoryWithDefaults(INSTANCE.getParentModule().getConfigManager(), "General", null, 2, null);
    public static final SettingCategory visitorsCategory = ConfigManager.getOrCreateCategoryWithDefaults(INSTANCE.getParentModule().getConfigManager(), "Visitors", null, 2, null);
@@ -301,7 +315,7 @@ public final class FarmingMacroFeature extends SkyblockMacroBase implements Feat
    }
 
    @Subscribe
-   void onFailsafeTriggerEvent(FailsafeTriggerEvent failsafeTriggerEvent) {
+   public final void onFailsafeTriggerEvent(FailsafeTriggerEvent failsafeTriggerEvent) {
       if (Objects.equals(failsafeTriggerEvent.getDetector(), TeleportFailsafeFeature.INSTANCE) || Objects.equals(failsafeTriggerEvent.getDetector(), RotationFailsafeFeature.INSTANCE)) {
          contextAux.reset();
          this.applyNoneOption(FarmingMacroFeature.NoneOption.SUSPENDED);
@@ -312,14 +326,8 @@ public final class FarmingMacroFeature extends SkyblockMacroBase implements Feat
       return (int[])contextPrimary.getValue();
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa6d60} ({@code Java_zip_nebula_client_IllIlIIlIllIIIlIIIllIIIIIIIlIllllIIllllllIllIIlIIIlllIIllIlllIIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIlIIlIllIIIlIIIllIIIIIIIlIllllIIllllllIllIIlIIIlllIIllIlllIIl}
-    * @jniSymbol {@code IllIllIlIIlIllIIIIIlllIlIlIlIlIIlIlIIIllIIIIlIIIIIllIlIIllIIIIIl}
-    */
-   final native void executeNativeIndex(Integer intVal);
+   final void executeNativeIndex(Integer intVal) {
+   }
 
    int getContestPestCleanupTiming() {
       return ((Number)contestPestCleanupTimingDelegate.getValueDelegate(this, DELEGATED_PROPERTIES[7])).intValue();
@@ -335,15 +343,9 @@ public final class FarmingMacroFeature extends SkyblockMacroBase implements Feat
       return Unit.INSTANCE;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa6d60} ({@code Java_zip_nebula_client_IllIlIIlIllIIIlIIIllIIIIIIIlIllllIIllllllIllIIlIIIlllIIllIlllIIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIlIIlIllIIIlIIIllIIIIIIIlIllllIIllllllIllIIlIIIlllIIllIlllIIl}
-    * @jniSymbol {@code IlIIllIllIIIllllIlllIlIIIIIIIIIllllIIlIlIllIIIIllIlIlIIIllIIIIII}
-    */
    @Override
-   public native void onFullPause();
+   public void onFullPause() {
+   }
 
    public static final Unit resolveVisitorsServed() {
       NebulaChatLogger.processText(INSTANCE.getMacroName(), "Visitors served");
@@ -375,15 +377,10 @@ public final class FarmingMacroFeature extends SkyblockMacroBase implements Feat
       return contextSecondary;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa6d60} ({@code Java_zip_nebula_client_IllIlIIlIllIIIlIIIllIIIIIIIlIllllIIllllllIllIIlIIIlllIIllIlllIIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIlIIlIllIIIlIIIllIIIIIIIlIllllIIllllllIllIIlIIIlllIIllIlllIIl}
-    * @jniSymbol {@code llllllllIllIIIIIIIlIIllIIIIIIllIlllIlllIlIllllIllIllIIlIIIIllIlI}
-    */
    @Override
-   public native boolean isBusy();
+   public boolean isBusy() {
+      return false;
+   }
 
    String computeLabelPrimary(FarmingRouteLane farmingRouteLane2) {
         return FarmingMacroTasks.computeLabelPrimary(this, farmingRouteLane2);
@@ -478,15 +475,9 @@ public final class FarmingMacroFeature extends SkyblockMacroBase implements Feat
    }
 
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa6d60} ({@code Java_zip_nebula_client_IllIlIIlIllIIIlIIIllIIIIIIIlIllllIIllllllIllIIlIIIlllIIllIlllIIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIlIIlIllIIIlIIIllIIIIIIIlIllllIIllllllIllIIlIIIlllIIllIlllIIl}
-    * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
    @Override
-   public native void onDisable();
+   public void onDisable() {
+   }
 
 
 
@@ -670,15 +661,10 @@ public final class FarmingMacroFeature extends SkyblockMacroBase implements Feat
         FarmingMacroTasks.updateStateAlt(this);
     }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa6d60} ({@code Java_zip_nebula_client_IllIlIIlIllIIIlIIIllIIIIIIIlIllllIIllllllIllIIlIIIlllIIllIlllIIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIlIIlIllIIIlIIIllIIIIIIIlIllllIIllllllIllIIlIIIlllIIllIlllIIl}
-    * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
    @Override
-   public native boolean onEnable();
+   public boolean onEnable() {
+      return false;
+   }
 
    public final String getLabel() {
       return NebulaRuntime.resolveTextAlt(this.getNoneOption().name());
@@ -689,7 +675,7 @@ public final class FarmingMacroFeature extends SkyblockMacroBase implements Feat
     }
 
    @Subscribe
-   void onPre(HandleKeybindsEvent.Pre pre) {
+   public final void onPre(HandleKeybindsEvent.Pre pre) {
       if (this.isReadyPending()
          && MinecraftAccessor.getInstance().gui.screen() == null
          && MinecraftAccessor.getInstance().options.keyAttack.isDown()
@@ -703,7 +689,7 @@ public final class FarmingMacroFeature extends SkyblockMacroBase implements Feat
    }
 
    @Subscribe
-   void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
         FarmingMacroTasks.onReceive(this, receive);
     }
 
@@ -737,15 +723,9 @@ public final class FarmingMacroFeature extends SkyblockMacroBase implements Feat
       return Unit.INSTANCE;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa6d60} ({@code Java_zip_nebula_client_IllIlIIlIllIIIlIIIllIIIIIIIlIllllIIllllllIllIIlIIIlllIIllIlllIIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIlIIlIllIIIlIIIllIIIIIIIlIllllIIllllllIllIIlIIIlllIIllIlllIIl}
-    * @jniSymbol {@code lIIIlIIIIIIIIllIIlIlllIlIlIlIlIlIIIllIlIlIllIIlIIIllIIIllIllIlII}
-    */
    @Override
-   public native void onSchedulerBreakStart();
+   public void onSchedulerBreakStart() {
+   }
 
    public static final boolean isInactiveSecondary() {
       return !INSTANCE.getHandleVisitors();
@@ -860,26 +840,7 @@ public final class FarmingMacroFeature extends SkyblockMacroBase implements Feat
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(
-            FarmingMacroFeature.class, "switchDelay", "getSwitchDelay()Lzip/nebula/client/config/setting/MinMaxValue;", 0
-         ),
-         new PropertyReference1Impl(FarmingMacroFeature.class, "handleVisitors", "getHandleVisitors()Z", 0),
-         new PropertyReference1Impl(FarmingMacroFeature.class, "visitorsDuringContest", "getVisitorsDuringContest()Z", 0),
-         new PropertyReference1Impl(FarmingMacroFeature.class, "handlePests", "getHandlePests()Z", 0),
-         new PropertyReference1Impl(FarmingMacroFeature.class, "cleanPestsOnPath", "getCleanPestsOnPath()Z", 0),
-         new PropertyReference1Impl(FarmingMacroFeature.class, "pathPestFov", "getPathPestFov()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(FarmingMacroFeature.class, "pestCleanupTiming", "getPestCleanupTiming()I", 0),
-         new PropertyReference1Impl(FarmingMacroFeature.class, "contestPestCleanupTiming", "getContestPestCleanupTiming()I", 0),
-         new PropertyReference1Impl(FarmingMacroFeature.class, "pestThreshold", "getPestThreshold()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(FarmingMacroFeature.class, "pestSpawns", "getPestSpawns()I", 0),
-         new PropertyReference1Impl(FarmingMacroFeature.class, "showHud", "getShowHud()Z", 0),
-         new PropertyReference1Impl(FarmingMacroFeature.class, "renderFarmingNodes", "getRenderFarmingNodes()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       MacroTravelSettings.Mode[] modes = new MacroTravelSettings.Mode[]{MacroTravelSettings.Mode.WALK, MacroTravelSettings.Mode.FLY};
       macroTravel = new MacroTravelSettings(featureBase, SetsKt.setOf(modes), SetsKt.emptySet());
       SettingCategory settingCategory = pestsCategory;
@@ -1003,16 +964,7 @@ public final class FarmingMacroFeature extends SkyblockMacroBase implements Feat
       itemsFallback = CollectionsKt.listOf(strs4);
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfa6d60}
-    * JNI Export: {@code Java_zip_nebula_client_IllIlIIlIllIIIlIIIllIIIIIIIlIllllIIllllllIllIIlIIIlllIIllIlllIIl__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IllIlIIlIllIIIlIIIllIIIIIIIlIllllIIllllllIllIIlIIIlllIIllIlllIIl}
-    */
-   private static native void $obliqa();
-
-   @Override
+@Override
    public MacroTravelSettings getTravelConfig() {
       return macroTravel;
    }
@@ -1064,7 +1016,7 @@ public final class FarmingMacroFeature extends SkyblockMacroBase implements Feat
    }
 
    @Subscribe
-   void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
         FarmingMacroTasks.onStart(this, start);
     }
 
@@ -1230,7 +1182,7 @@ public final class FarmingMacroFeature extends SkyblockMacroBase implements Feat
    }
 
    @Subscribe
-   void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       processFarmingMacroFeature(this, true, true, false, 4, null);
       enabled = false;
       if (this.getNoneOption() != FarmingMacroFeature.NoneOption.WAIT_REWARP) {
@@ -1246,14 +1198,8 @@ public final class FarmingMacroFeature extends SkyblockMacroBase implements Feat
       return (Boolean)showHudDelegate.getValueDelegate(this, DELEGATED_PROPERTIES[10]);
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa6d60} ({@code Java_zip_nebula_client_IllIlIIlIllIIIlIIIllIIIIIIIlIllllIIllllllIllIIlIIIlllIIllIlllIIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIlIIlIllIIIlIIIllIIIIIIIlIllllIIllllllIllIIlIIIlllIIllIlllIIl}
-    * @jniSymbol {@code IIllIIIIIIIIlIIIIlllllllllIllIlllllIlIIIIllllIlIIIllllIIlIIlllII}
-    */
-   final native void runNativeAction();
+   final void runNativeAction() {
+   }
 
    void updateStateInitial() {
         FarmingMacroTasks.updateStateInitial(this);
@@ -1439,15 +1385,9 @@ public final class FarmingMacroFeature extends SkyblockMacroBase implements Feat
       public final RunRouteAction failedToRunRoute = new RunRouteAction(FarmingMacroFeature.INSTANCE.getTargetLocation());
       public boolean enabled;
 
-      /**
-       * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-       * DLL: {@code candidate.native.dll}
-       * Bootstrap RVA: {@code 0xfa7c20} ({@code Java_zip_nebula_client_IllIlIIlIllIIIlIIIllIIIIIIIlIllllIIllllllIllIIlIIIlllIIllIlllIIl_00024lIIIIIllllllIIlIIIIllllIIlIlllIIlIIllIIIlIIllIllIIlllIIlIIIlIllI__00024obliqa})
-       * Original Class: {@code zip/nebula/client/IllIlIIlIllIIIlIIIllIIIIIIIlIllllIIllllllIllIIlIIIlllIIllIlllIIl$lIIIIIllllllIIlIIIIllllIIlIlllIIlIIllIIIlIIllIllIIlllIIlIIIlIllI}
-       * @jniSymbol {@code IIlIIIllllIlIlllIllIlllIllllIIlIlllllIIllIIIIIllIlIIlllIlIIlIllI}
-    */
       @Override
-      public native void start(Function0 action, Function1 callback);
+      public void start(Function0 action, Function1 callback) {
+      }
 
       @Override
       public void cancel() {
@@ -1486,20 +1426,7 @@ public final class FarmingMacroFeature extends SkyblockMacroBase implements Feat
          return Unit.INSTANCE;
       }
 
-      static {
-         ObliqaBootstrapGuard.ensureBootstrapped();
-         $obliqa();
-      }
-
-      /**
-       * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-       * DLL: {@code candidate.native.dll}
-       * RVA: {@code 0xfa7c20}
-       * JNI Export: {@code Java_zip_nebula_client_IllIlIIlIllIIIlIIIllIIIIIIIlIllllIIllllllIllIIlIIIlllIIllIlllIIl_00024lIIIIIllllllIIlIIIIllllIIlIlllIIlIIllIIIlIIllIllIIlllIIlIIIlIllI__00024obliqa}
-       * Original Class: {@code zip/nebula/client/IllIlIIlIllIIIlIIIllIIIIIIIlIllllIIllllllIllIIlIIIlllIIllIlllIIl$lIIIIIllllllIIlIIIIllllIIlIlllIIlIIllIIIlIIllIllIIlllIIlIIIlIllI}
-       */
-      private static native void $obliqa();
-   }
+}
 
 
 
@@ -1616,7 +1543,7 @@ public final class FarmingMacroFeature extends SkyblockMacroBase implements Feat
       }
 
       @Subscribe
-      private void onStart(ClientTickEvent.Start start) {
+      public final void onStart(ClientTickEvent.Start start) {
          if (FarmingMacroFeature.INSTANCE.isReadyPending()) {
             AABB bounds = MinecraftAccessor.getPlayer().getBoundingBox().inflate(0.1, 0.0, 0.1);
             BlockPos pos = BlockPos.containing(bounds.minX, bounds.minY, bounds.minZ);

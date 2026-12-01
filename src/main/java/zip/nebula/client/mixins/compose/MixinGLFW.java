@@ -1006,120 +1006,120 @@ public abstract class MixinGLFW {
       }
    }
 
-   public static GLFWWindowIconifyCallback resolveGLFWWindowIconifyCallback(long longVal, GLFWWindowIconifyCallbackI glfwWindowIconifyCallbackI) {
+   private static GLFWWindowIconifyCallback resolveGLFWWindowIconifyCallback(long longVal, GLFWWindowIconifyCallbackI glfwWindowIconifyCallbackI) {
       return GlfwCallbackRegistry.resolveGLFWWindowIconifyCallback(longVal, glfwWindowIconifyCallbackI);
    }
 
-   public static GLFWCursorEnterCallback resolveGLFWCursorEnterCallback(long longVal, GLFWCursorEnterCallbackI glfwCursorEnterCallbackI) {
+   private static GLFWCursorEnterCallback resolveGLFWCursorEnterCallback(long longVal, GLFWCursorEnterCallbackI glfwCursorEnterCallbackI) {
       return GlfwCallbackRegistry.resolveGLFWCursorEnterCallback(longVal, glfwCursorEnterCallbackI);
    }
 
-   public static GLFWWindowFocusCallback resolveGLFWWindowFocusCallback(long longVal, GLFWWindowFocusCallbackI glfwWindowFocusCallbackI) {
+   private static GLFWWindowFocusCallback resolveGLFWWindowFocusCallback(long longVal, GLFWWindowFocusCallbackI glfwWindowFocusCallbackI) {
       return GlfwCallbackRegistry.resolveGLFWWindowFocusCallback(longVal, glfwWindowFocusCallbackI);
    }
 
-   public static GLFWWindowContentScaleCallback resolveGLFWWindowContentScaleCallback(long longVal, GLFWWindowContentScaleCallbackI glfwWindowContentScaleCallbackI) {
+   private static GLFWWindowContentScaleCallback resolveGLFWWindowContentScaleCallback(long longVal, GLFWWindowContentScaleCallbackI glfwWindowContentScaleCallbackI) {
       return GlfwCallbackRegistry.resolveGLFWWindowContentScaleCallback(longVal, glfwWindowContentScaleCallbackI);
    }
 
-   public static GLFWWindowSizeCallback resolveGLFWWindowSizeCallback(long longVal, GLFWWindowSizeCallbackI glfwWindowSizeCallbackI) {
+   private static GLFWWindowSizeCallback resolveGLFWWindowSizeCallback(long longVal, GLFWWindowSizeCallbackI glfwWindowSizeCallbackI) {
       return GlfwCallbackRegistry.resolveGLFWWindowSizeCallback(longVal, glfwWindowSizeCallbackI);
    }
 
-   public static GLFWWindowPosCallback resolveGLFWWindowPosCallback(long longVal, GLFWWindowPosCallbackI glfwWindowPosCallbackI) {
+   private static GLFWWindowPosCallback resolveGLFWWindowPosCallback(long longVal, GLFWWindowPosCallbackI glfwWindowPosCallbackI) {
       return GlfwCallbackRegistry.resolveGLFWWindowPosCallback(longVal, glfwWindowPosCallbackI);
    }
 
-   public static GLFWFramebufferSizeCallback resolveGLFWFramebufferSizeCallback(long longVal, GLFWFramebufferSizeCallbackI glfwFramebufferSizeCallbackI) {
+   private static GLFWFramebufferSizeCallback resolveGLFWFramebufferSizeCallback(long longVal, GLFWFramebufferSizeCallbackI glfwFramebufferSizeCallbackI) {
       return GlfwCallbackRegistry.resolveGLFWFramebufferSizeCallback(longVal, glfwFramebufferSizeCallbackI);
    }
 
-   public static GLFWWindowCloseCallback resolveGLFWWindowCloseCallback(long longVal, GLFWWindowCloseCallbackI glfwWindowCloseCallbackI) {
+   private static GLFWWindowCloseCallback resolveGLFWWindowCloseCallback(long longVal, GLFWWindowCloseCallbackI glfwWindowCloseCallbackI) {
       return GlfwCallbackRegistry.resolveGLFWWindowCloseCallback(longVal, glfwWindowCloseCallbackI);
    }
 
-   public static GLFWDropCallback resolveGLFWDropCallback(long longVal, GLFWDropCallbackI glfwDropCallbackI) {
+   private static GLFWDropCallback resolveGLFWDropCallback(long longVal, GLFWDropCallbackI glfwDropCallbackI) {
       return GLFW.glfwSetDropCallback(longVal, glfwDropCallbackI);
    }
 
-   public static GLFWScrollCallback resolveGLFWScrollCallback(long longVal, GLFWScrollCallbackI glfwScrollCallbackI) {
+   private static GLFWScrollCallback resolveGLFWScrollCallback(long longVal, GLFWScrollCallbackI glfwScrollCallbackI) {
       return GLFW.glfwSetScrollCallback(longVal, glfwScrollCallbackI);
    }
 
-   public static GLFWMouseButtonCallback resolveGLFWMouseButtonCallback(long longVal, GLFWMouseButtonCallbackI glfwMouseButtonCallbackI) {
+   private static GLFWMouseButtonCallback resolveGLFWMouseButtonCallback(long longVal, GLFWMouseButtonCallbackI glfwMouseButtonCallbackI) {
       return GlfwCallbackRegistry.resolveGLFWMouseButtonCallback(longVal, glfwMouseButtonCallbackI);
    }
 
-   public static GLFWCursorPosCallback resolveGLFWCursorPosCallback(long longVal, GLFWCursorPosCallbackI glfwCursorPosCallbackI) {
+   private static GLFWCursorPosCallback resolveGLFWCursorPosCallback(long longVal, GLFWCursorPosCallbackI glfwCursorPosCallbackI) {
       return GlfwCallbackRegistry.resolveGLFWCursorPosCallback(longVal, glfwCursorPosCallbackI);
    }
 
-   public static GLFWIMEStatusCallback resolveGLFWIMEStatusCallback(long longVal, GLFWIMEStatusCallbackI glfwimeStatusCallbackI) {
+   private static GLFWIMEStatusCallback resolveGLFWIMEStatusCallback(long longVal, GLFWIMEStatusCallbackI glfwimeStatusCallbackI) {
       return GLFW.glfwSetIMEStatusCallback(longVal, glfwimeStatusCallbackI);
    }
 
-   public static GLFWPreeditCallback resolveGLFWPreeditCallback(long longVal, GLFWPreeditCallbackI glfwPreeditCallbackI) {
+   private static GLFWPreeditCallback resolveGLFWPreeditCallback(long longVal, GLFWPreeditCallbackI glfwPreeditCallbackI) {
       return GLFW.glfwSetPreeditCallback(longVal, glfwPreeditCallbackI);
    }
 
-   public static GLFWCharCallback resolveGLFWCharCallback(long longVal, GLFWCharCallbackI glfwCharCallbackI) {
+   private static GLFWCharCallback resolveGLFWCharCallback(long longVal, GLFWCharCallbackI glfwCharCallbackI) {
       return GLFW.glfwSetCharCallback(longVal, glfwCharCallbackI);
    }
 
-   public static GLFWKeyCallback resolveGLFWKeyCallback(long longVal, GLFWKeyCallbackI glfwKeyCallbackI) {
+   private static GLFWKeyCallback resolveGLFWKeyCallback(long longVal, GLFWKeyCallbackI glfwKeyCallbackI) {
       return GlfwCallbackRegistry.resolveGLFWKeyCallback(longVal, glfwKeyCallbackI);
    }
 
-   public static void processTimestampExtra(long longVal, long longVal2) {
+   private static void processTimestampExtra(long longVal, long longVal2) {
       GLFW.glfwSetCursor(longVal, longVal2);
    }
 
-   public static Long resolveTimestamp(int idx) {
+   private static Long resolveTimestamp(int idx) {
       return GLFW.glfwCreateStandardCursor(idx);
    }
 
-   public static void processTimestampExtraJ(long longVal, double doubleVal, double doubleVal2) {
+   private static void processTimestampExtraJ(long longVal, double doubleVal, double doubleVal2) {
       GLFW.glfwSetCursorPos(longVal, doubleVal, doubleVal2);
       GlfwWindowStateTracker.refreshCursorPos(longVal);
    }
 
-   public static void processTimestamp(long longVal) {
+   private static void processTimestamp(long longVal) {
       GLFW.glfwDestroyCursor(longVal);
    }
 
-   public static Long resolveTimestamp(GLFWImage glfwImage, int idx, int index) {
+   private static Long resolveTimestamp(GLFWImage glfwImage, int idx, int index) {
       return GLFW.glfwCreateCursor(glfwImage, idx, index);
    }
 
-   public static void processTimestamp(long longVal, int idx, int index, int offset, int step) {
+   private static void processTimestamp(long longVal, int idx, int index, int offset, int step) {
       GLFW.glfwSetPreeditCursorRectangle(longVal, idx, index, offset, step);
    }
 
-   public static void processTimestampEntry(long longVal, CharSequence str) {
+   private static void processTimestampEntry(long longVal, CharSequence str) {
       GLFW.glfwSetClipboardString(longVal, str);
    }
 
-   public static void processTimestampItem(long longVal, ByteBuffer byteBuffer) {
+   private static void processTimestampItem(long longVal, ByteBuffer byteBuffer) {
       GLFW.glfwSetClipboardString(longVal, byteBuffer);
    }
 
-   public static String resolveText(long longVal) {
+   private static String resolveText(long longVal) {
       return GLFW.glfwGetClipboardString(longVal);
    }
 
-   public static Integer resolveIndex(int idx) {
+   private static Integer resolveIndex(int idx) {
       return GLFW.glfwGetKeyScancode(idx);
    }
 
-   public static String resolveText(int idx, int index) {
+   private static String resolveText(int idx, int index) {
       return GLFW.glfwGetKeyName(idx, index);
    }
 
-   public static Integer resolveIndex(long longVal, int idx) {
+   private static Integer resolveIndex(long longVal, int idx) {
       return GLFW.glfwGetInputMode(longVal, idx);
    }
 
-   public static void processTimestampExtraK(long longVal, int idx, int index) {
+   private static void processTimestampExtraK(long longVal, int idx, int index) {
       GLFW.glfwSetInputMode(longVal, idx, index);
       ClientBootstrap.processCount(idx, index);
       if (idx == 208897) {
@@ -1127,7 +1127,7 @@ public abstract class MixinGLFW {
       }
    }
 
-   public static void processTarget() {
+   private static void processTarget() {
       try {
          GLFW.glfwTerminate();
       } finally {
@@ -1135,175 +1135,175 @@ public abstract class MixinGLFW {
       }
    }
 
-   public static void processTimestampPrimary(long longVal) {
+   private static void processTimestampPrimary(long longVal) {
       GLFW.glfwDestroyWindow(longVal);
       GlfwCallbackRegistry.processTimestamp(longVal);
    }
 
-   public static void processTimestampSecondary(long longVal) {
+   private static void processTimestampSecondary(long longVal) {
       GLFW.glfwRequestWindowAttention(longVal);
    }
 
-   public static void processTimestampAlternate(long longVal) {
+   private static void processTimestampAlternate(long longVal) {
       GLFW.glfwFocusWindow(longVal);
       ClientBootstrap.processEnabled(true);
    }
 
-   public static void processTimestampFallback(long longVal) {
+   private static void processTimestampFallback(long longVal) {
       GLFW.glfwHideWindow(longVal);
    }
 
-   public static void processTimestampExtended(long longVal) {
+   private static void processTimestampExtended(long longVal) {
       GLFW.glfwShowWindow(longVal);
    }
 
-   public static void processTimestampInternal(long longVal) {
+   private static void processTimestampInternal(long longVal) {
       GLFW.glfwMaximizeWindow(longVal);
    }
 
-   public static void processTimestampDirect(long longVal) {
+   private static void processTimestampDirect(long longVal) {
       GLFW.glfwRestoreWindow(longVal);
       ClientBootstrap.processEnabledPrimary(false);
    }
 
-   public static void processTimestampCached(long longVal) {
+   private static void processTimestampCached(long longVal) {
       GLFW.glfwIconifyWindow(longVal);
       ClientBootstrap.processEnabledPrimary(true);
    }
 
-   public static Integer resolveIndexPrimary(long longVal, int idx) {
+   private static Integer resolveIndexPrimary(long longVal, int idx) {
       return GLFW.glfwGetWindowAttrib(longVal, idx);
    }
 
-   public static void processTimestampPrimaryExtra(long longVal, int idx, int index) {
+   private static void processTimestampPrimaryExtra(long longVal, int idx, int index) {
       GLFW.glfwSetWindowAttrib(longVal, idx, index);
    }
 
-   public static void processTimestampPrimaryExtra(long longVal, CharSequence str) {
+   private static void processTimestampPrimaryExtra(long longVal, CharSequence str) {
       GLFW.glfwSetWindowTitle(longVal, str);
    }
 
-   public static void processTimestamp(long longVal, long longVal2, int idx, int index, int offset, int step, int cursor) {
+   private static void processTimestamp(long longVal, long longVal2, int idx, int index, int offset, int step, int cursor) {
       GLFW.glfwSetWindowMonitor(longVal, longVal2, idx, index, offset, step, cursor);
    }
 
-   public static void processTimestampPrimary(long longVal, int idx, int index, int offset, int step) {
+   private static void processTimestampPrimary(long longVal, int idx, int index, int offset, int step) {
       GLFW.glfwSetWindowSizeLimits(longVal, idx, index, offset, step);
    }
 
-   public static void processTimestampSecondaryAlt(long longVal, int idx, int index) {
+   private static void processTimestampSecondaryAlt(long longVal, int idx, int index) {
       GLFW.glfwSetWindowSize(longVal, idx, index);
    }
 
-   public static void processTimestampAlternateAlt(long longVal, int idx, int index) {
+   private static void processTimestampAlternateAlt(long longVal, int idx, int index) {
       GLFW.glfwSetWindowPos(longVal, idx, index);
    }
 
-   public static void processTimestampData(long longVal, Buffer buffer) {
+   private static void processTimestampData(long longVal, Buffer buffer) {
       GLFW.glfwSetWindowIcon(longVal, buffer);
    }
 
-   public static GLFWErrorCallback resolveGLFWErrorCallback(GLFWErrorCallbackI glfwErrorCallbackI) {
+   private static GLFWErrorCallback resolveGLFWErrorCallback(GLFWErrorCallbackI glfwErrorCallbackI) {
       return GLFW.glfwSetErrorCallback(glfwErrorCallbackI);
    }
 
-   public static Boolean resolveActive(int idx) {
+   private static Boolean resolveActive(int idx) {
       return GLFW.glfwPlatformSupported(idx);
    }
 
-   public static Integer resolveIndexAlt(PointerBuffer pointerBuffer) {
+   private static Integer resolveIndexAlt(PointerBuffer pointerBuffer) {
       return GLFW.glfwGetError(pointerBuffer);
    }
 
-   public static Long resolveTimestampAlt(long longVal) {
+   private static Long resolveTimestampAlt(long longVal) {
       return GLFW.glfwGetWindowMonitor(longVal);
    }
 
-   public static void processTimestampExtraL(long longVal, DoubleBuffer doubleBuffer, DoubleBuffer doubleBuffer2) {
+   private static void processTimestampExtraL(long longVal, DoubleBuffer doubleBuffer, DoubleBuffer doubleBuffer2) {
       GLFW.glfwGetCursorPos(longVal, doubleBuffer, doubleBuffer2);
    }
 
-   public static void processTimestampExtraM(long longVal, double[] doubleVals, double[] doubleVals2) {
+   private static void processTimestampExtraM(long longVal, double[] doubleVals, double[] doubleVals2) {
       GLFW.glfwGetCursorPos(longVal, doubleVals, doubleVals2);
    }
 
-   public static void processTimestampExtraN(long longVal, FloatBuffer floatBuffer, FloatBuffer floatBuffer2) {
+   private static void processTimestampExtraN(long longVal, FloatBuffer floatBuffer, FloatBuffer floatBuffer2) {
       GLFW.glfwGetWindowContentScale(longVal, floatBuffer, floatBuffer2);
    }
 
-   public static void processTimestampExtraO(long longVal, float[] floatVals, float[] floatVals2) {
+   private static void processTimestampExtraO(long longVal, float[] floatVals, float[] floatVals2) {
       GLFW.glfwGetWindowContentScale(longVal, floatVals, floatVals2);
    }
 
-   public static void processTimestampExtraP(long longVal, IntBuffer intBuffer, IntBuffer intBuffer2) {
+   private static void processTimestampExtraP(long longVal, IntBuffer intBuffer, IntBuffer intBuffer2) {
       GLFW.glfwGetWindowSize(longVal, intBuffer, intBuffer2);
    }
 
-   public static void processTimestampExtraQ(long longVal, int[] idxs, int[] idxs2) {
+   private static void processTimestampExtraQ(long longVal, int[] idxs, int[] idxs2) {
       GLFW.glfwGetWindowSize(longVal, idxs, idxs2);
    }
 
-   public static void processTimestampPrimarySecondary(long longVal, IntBuffer intBuffer, IntBuffer intBuffer2) {
+   private static void processTimestampPrimarySecondary(long longVal, IntBuffer intBuffer, IntBuffer intBuffer2) {
       GLFW.glfwGetWindowPos(longVal, intBuffer, intBuffer2);
    }
 
-   public static void processTimestampPrimaryEntry(long longVal, int[] idxs, int[] idxs2) {
+   private static void processTimestampPrimaryEntry(long longVal, int[] idxs, int[] idxs2) {
       GLFW.glfwGetWindowPos(longVal, idxs, idxs2);
    }
 
-   public static void processTimestampSecondaryExtra(long longVal, IntBuffer intBuffer, IntBuffer intBuffer2) {
+   private static void processTimestampSecondaryExtra(long longVal, IntBuffer intBuffer, IntBuffer intBuffer2) {
       GLFW.glfwGetFramebufferSize(longVal, intBuffer, intBuffer2);
    }
 
-   public static void processTimestampSecondarySecondary(long longVal, int[] idxs, int[] idxs2) {
+   private static void processTimestampSecondarySecondary(long longVal, int[] idxs, int[] idxs2) {
       GLFW.glfwGetFramebufferSize(longVal, idxs, idxs2);
    }
 
-   public static GLFWVidMode resolveGLFWVidMode(long longVal) {
+   private static GLFWVidMode resolveGLFWVidMode(long longVal) {
       return GLFW.glfwGetVideoMode(longVal);
    }
 
-   public static void processTimestampAlternateExtra(long longVal, int[] idxs, int[] idxs2) {
+   private static void processTimestampAlternateExtra(long longVal, int[] idxs, int[] idxs2) {
       GLFW.glfwGetMonitorPos(longVal, idxs, idxs2);
    }
 
-   public static org.lwjgl.glfw.GLFWVidMode.Buffer resolveBuffer(long longVal) {
+   private static org.lwjgl.glfw.GLFWVidMode.Buffer resolveBuffer(long longVal) {
       return GLFW.glfwGetVideoModes(longVal);
    }
 
-   public static void processTimestampAlt(long longVal, IntBuffer intBuffer, IntBuffer intBuffer2, IntBuffer intBuffer3, IntBuffer intBuffer4) {
+   private static void processTimestampAlt(long longVal, IntBuffer intBuffer, IntBuffer intBuffer2, IntBuffer intBuffer3, IntBuffer intBuffer4) {
       GLFW.glfwGetMonitorWorkarea(longVal, intBuffer, intBuffer2, intBuffer3, intBuffer4);
    }
 
-   public static void processTimestampExtra(long longVal, int[] idxs, int[] idxs2, int[] idxs3, int[] idxs4) {
+   private static void processTimestampExtra(long longVal, int[] idxs, int[] idxs2, int[] idxs3, int[] idxs4) {
       GLFW.glfwGetMonitorWorkarea(longVal, idxs, idxs2, idxs3, idxs4);
    }
 
-   public static String resolveTextPrimary(long longVal) {
+   private static String resolveTextPrimary(long longVal) {
       return GLFW.glfwGetMonitorName(longVal);
    }
 
-   public static GLFWMonitorCallback resolveGLFWMonitorCallback(GLFWMonitorCallbackI glfwMonitorCallbackI) {
+   private static GLFWMonitorCallback resolveGLFWMonitorCallback(GLFWMonitorCallbackI glfwMonitorCallbackI) {
       return GlfwCallbackRegistry.resolveGLFWMonitorCallback(glfwMonitorCallbackI);
    }
 
-   public static Long resolveTimestamp(int idx, int index, ByteBuffer byteBuffer, long longVal, long longVal2) {
+   private static Long resolveTimestamp(int idx, int index, ByteBuffer byteBuffer, long longVal, long longVal2) {
       return GLFW.glfwCreateWindow(idx, index, byteBuffer, longVal, longVal2);
    }
 
-   public static Long resolveTimestampAlt(int idx, int index, CharSequence str, long longVal, long longVal2) {
+   private static Long resolveTimestampAlt(int idx, int index, CharSequence str, long longVal, long longVal2) {
       return GLFW.glfwCreateWindow(idx, index, str, longVal, longVal2);
    }
 
-   public static void processCountAlt(int idx, int index) {
+   private static void processCountAlt(int idx, int index) {
       GLFW.glfwWindowHint(idx, index);
    }
 
-   public static void processCountPrimaryAlt(int idx, int index) {
+   private static void processCountPrimaryAlt(int idx, int index) {
       GLFW.glfwInitHint(idx, index);
    }
 
-   public static Boolean resolveActive() {
+   private static Boolean resolveActive() {
       boolean flag = GLFW.glfwInit();
       if (flag) {
          ClientBootstrap.updateStatePrimary();

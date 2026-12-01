@@ -41,7 +41,18 @@ import zip.nebula.client.feature.failsafes.detector.FailsafeFlashOverlay;
 import zip.nebula.client.feature.failsafes.detector.FailsafeSoundManager;
 public final class FailsafeAlertsFeature implements FeatureBase {
    public static final FailsafeAlertsFeature INSTANCE = new FailsafeAlertsFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(FailsafeAlertsFeature.class, "altTabWhenAlerted", "getAltTabWhenAlerted()Z", 0),
+         new PropertyReference1Impl(FailsafeAlertsFeature.class, "sendNotificationWhenAlerted", "getSendNotificationWhenAlerted()Z", 0),
+         new PropertyReference1Impl(FailsafeAlertsFeature.class, "flashWhenAlertedWarning", "getFlashWhenAlertedWarning()Lkotlin/Unit;", 0),
+         new PropertyReference1Impl(FailsafeAlertsFeature.class, "flashWhenAlerted", "getFlashWhenAlerted()Z", 0),
+         new PropertyReference1Impl(FailsafeAlertsFeature.class, "flashWhenAlertedDuration", "getFlashWhenAlertedDuration()Ljava/lang/Number;", 0),
+         new MutablePropertyReference1Impl(FailsafeAlertsFeature.class, "soundAlert", "getSoundAlert()I", 0),
+         new PropertyReference1Impl(FailsafeAlertsFeature.class, "builtInSound", "getBuiltInSound()I", 0),
+         new PropertyReference1Impl(FailsafeAlertsFeature.class, "customSoundFileName", "getCustomSoundFileName()Ljava/lang/String;", 0),
+         new PropertyReference1Impl(FailsafeAlertsFeature.class, "soundVolume", "getSoundVolume()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(FailsafeAlertsFeature.class, "testSoundButton", "getTestSoundButton()Lkotlin/jvm/functions/Function0;", 0)
+      };
    public static final SettingCategory alertsCategory = ConfigManager.getOrCreateCategoryWithDefaults(FailsafesModule.INSTANCE.getConfigManager(), "Alerts", null, 2, null);
    public static final ToggleSetting altTabWhenAlertedSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, true, "Alt-Tab", null, null, null, 28, null);
    public static final ToggleSetting sendNotificationWhenAlertedSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, true, "Send system notification", null, null, null, 28, null);
@@ -194,20 +205,7 @@ public final class FailsafeAlertsFeature implements FeatureBase {
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(FailsafeAlertsFeature.class, "altTabWhenAlerted", "getAltTabWhenAlerted()Z", 0),
-         new PropertyReference1Impl(FailsafeAlertsFeature.class, "sendNotificationWhenAlerted", "getSendNotificationWhenAlerted()Z", 0),
-         new PropertyReference1Impl(FailsafeAlertsFeature.class, "flashWhenAlertedWarning", "getFlashWhenAlertedWarning()Lkotlin/Unit;", 0),
-         new PropertyReference1Impl(FailsafeAlertsFeature.class, "flashWhenAlerted", "getFlashWhenAlerted()Z", 0),
-         new PropertyReference1Impl(FailsafeAlertsFeature.class, "flashWhenAlertedDuration", "getFlashWhenAlertedDuration()Ljava/lang/Number;", 0),
-         new MutablePropertyReference1Impl(FailsafeAlertsFeature.class, "soundAlert", "getSoundAlert()I", 0),
-         new PropertyReference1Impl(FailsafeAlertsFeature.class, "builtInSound", "getBuiltInSound()I", 0),
-         new PropertyReference1Impl(FailsafeAlertsFeature.class, "customSoundFileName", "getCustomSoundFileName()Ljava/lang/String;", 0),
-         new PropertyReference1Impl(FailsafeAlertsFeature.class, "soundVolume", "getSoundVolume()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(FailsafeAlertsFeature.class, "testSoundButton", "getTestSoundButton()Lkotlin/jvm/functions/Function0;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"None", "Minecraft", "Built-in", "Custom"};
       soundAlertDelegate = FeatureBase.selectorSettingWithDefaults(featureBase, 1, "Sound alert", null, strs, null, null, 52, null);
       featureBase = INSTANCE;

@@ -4,7 +4,6 @@ import androidx.compose.runtime.internal.StabilityInferred;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.Collection;
 import java.util.Iterator;
@@ -56,7 +55,7 @@ import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 import zip.nebula.client.feature.failsafes.detector.FailsafeDetector;
 public final class MassTeleportFailsafeFeature implements FailsafeDetector, FeatureBase {
    public static final MassTeleportFailsafeFeature INSTANCE = new MassTeleportFailsafeFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(MassTeleportFailsafeFeature.class, "enabled", "getEnabled()Z", 0)};
    public static final String FAILSAFE_NAME = "Mass Teleport";
    public static final SettingCategory SETTING_CATEGORY = ConfigManager.getOrCreateCategoryWithDefaults(
       FailsafesModule.INSTANCE.getConfigManager(), INSTANCE.getFailsafeName() + " Failsafe", null, 2, null
@@ -147,14 +146,9 @@ public final class MassTeleportFailsafeFeature implements FailsafeDetector, Feat
       return flag;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf9d190} ({@code Java_zip_nebula_client_IlIllIIllllIIlIllllIIlIlIlIIllIIlIIIIlIllIIlIIIIllIlllIlllIlllll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlIllIIllllIIlIllllIIlIlIlIIllIIlIIIIlIllIIlIIIIllIlllIlllIlllll}
-    * @jniSymbol {@code IlIIlllIIIIlIIlllIIlIIlIIIIIllIIlIlIIlIlIlllIlIIIllIlIIIllIIIlll}
-    */
-   public final native boolean evaluateMassTeleport(int idx, Rotation rotation, Pair pair, Set set);
+   public final boolean evaluateMassTeleport(int idx, Rotation rotation, Pair pair, Set set) {
+      return false;
+   }
 
 
 
@@ -198,21 +192,9 @@ public final class MassTeleportFailsafeFeature implements FailsafeDetector, Feat
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(MassTeleportFailsafeFeature.class, "enabled", "getEnabled()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
-      CooldownTimer cooldownTimer = new CooldownTimer(DurationKt.toDuration(30, DurationUnit.SECONDS));
+CooldownTimer cooldownTimer = new CooldownTimer(DurationKt.toDuration(30, DurationUnit.SECONDS));
       cooldownTimer.rewindByDuration(KotlinStdlib.durationZero());
       TRIGGER_COOLDOWN = cooldownTimer;
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xf9d190}
-    * JNI Export: {@code Java_zip_nebula_client_IlIllIIllllIIlIllllIIlIlIlIIllIIlIIIIlIllIIlIIIIllIlllIlllIlllll__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IlIllIIllllIIlIllllIIlIlIlIIllIIlIIIIlIllIIlIIIIllIlllIlllIlllll}
-    */
-   private static native void $obliqa();
 }

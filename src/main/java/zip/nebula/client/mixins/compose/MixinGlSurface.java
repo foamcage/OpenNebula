@@ -24,11 +24,11 @@ public class MixinGlSurface {
       MacOpenGlContextGuard.runWithLockedContext(((Runnable) () -> MixinGlSurface.processOperationPrimary(operation)));
    }
 
-   public static void processOperationPrimary(Operation operation) {
+   private static void processOperationPrimary(Operation operation) {
       operation.call();
    }
 
-   public static void processOperation(Operation operation, CommandEncoderBackend commandEncoderBackend, GpuTextureView gpuTextureView) {
+   private static void processOperation(Operation operation, CommandEncoderBackend commandEncoderBackend, GpuTextureView gpuTextureView) {
       operation.call(commandEncoderBackend, gpuTextureView);
    }
 }

@@ -146,8 +146,6 @@ public final class DungeonDeviceDetector {
       return dungeonDeviceDetector.canPosition(vec, str);
    }
 
-   static {
-   }
 
    public final BlockHitResult computeBlockHitResult(BlockPos pos, int idx, double doubleVal) {
       Vec3 eyePosition = MinecraftAccessor.getPlayer().getEyePosition();

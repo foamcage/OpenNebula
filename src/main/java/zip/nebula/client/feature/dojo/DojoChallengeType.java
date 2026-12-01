@@ -17,8 +17,6 @@ public enum DojoChallengeType {
    public static final EnumEntries ENTRIES = EnumEntriesKt.enumEntries(values());
 
 
-   static {
-   }
 
    public static EnumEntries getEntries() {
       return ENTRIES;

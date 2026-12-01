@@ -13,7 +13,6 @@ import androidx.compose.runtime.Composer;
 import androidx.compose.runtime.internal.ComposableLambdaKt;
 import androidx.compose.runtime.internal.StabilityInferred;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -121,7 +120,7 @@ public final class LivingMetalSnakeMacroFeature extends SkyblockMacroBase implem
 
     public static final LivingMetalSnakeMacroFeature INSTANCE = new LivingMetalSnakeMacroFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(LivingMetalSnakeMacroFeature.class, "modeSetting", "getModeSetting()I", 0), new PropertyReference1Impl(LivingMetalSnakeMacroFeature.class, "roleSetting", "getRoleSetting()I", 0), new PropertyReference1Impl(LivingMetalSnakeMacroFeature.class, "partnerSetting", "getPartnerSetting()Ljava/lang/String;", 0), new PropertyReference1Impl(LivingMetalSnakeMacroFeature.class, "partyWarp", "getPartyWarp()Z", 0), new PropertyReference1Impl(LivingMetalSnakeMacroFeature.class, "partnerTimeout", "getPartnerTimeout()Ljava/lang/Number;", 0), new PropertyReference1Impl(LivingMetalSnakeMacroFeature.class, "stillness", "getStillness()Z", 0), new PropertyReference1Impl(LivingMetalSnakeMacroFeature.class, "showHud", "getShowHud()Z", 0) };
 
     public static final SettingCategory mainCategory = ConfigManager.getOrCreateCategoryWithDefaults(INSTANCE.getParentModule().getConfigManager(), INSTANCE.getMacroName(), null, 2, null);
 
@@ -192,7 +191,7 @@ public final class LivingMetalSnakeMacroFeature extends SkyblockMacroBase implem
     }
 
     @Subscribe
-    private void onRender3DEvent(Render3DEvent render3DEvent) {
+    public final void onRender3DEvent(Render3DEvent render3DEvent) {
         if (livingSnakeStrategy != null) {
             LivingMetalSnakeTracker activeSnake = livingSnakeStrategy.getActiveSnake();
             if (activeSnake != null) {
@@ -217,12 +216,12 @@ public final class LivingMetalSnakeMacroFeature extends SkyblockMacroBase implem
     }
 
     @Subscribe
-    private void onTitle(OverlayTitleEvent.Title title) {
+    public final void onTitle(OverlayTitleEvent.Title title) {
         this.handleText("Title", title.getText());
     }
 
     @Subscribe
-    private void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         String str = StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString();
         Iterable iterable = ACTIVE_ITEMS;
         boolean flag;
@@ -397,15 +396,9 @@ public final class LivingMetalSnakeMacroFeature extends SkyblockMacroBase implem
     }
 
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfb43e0} ({@code Java_zip_nebula_client_lIIIllIIIlIllIIlIIllIIIllIIIIllIlIlllIlIlIIlIIIIIIIlIlllIIIIIIIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lIIIllIIIlIllIIlIIllIIIllIIIIllIlIlllIlIlIIlIIIIIIIlIlllIIIIIIIl}
-     * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
     @Override
-    public native void onDisable();
+    public void onDisable() {
+    }
 
 
 
@@ -443,15 +436,10 @@ public final class LivingMetalSnakeMacroFeature extends SkyblockMacroBase implem
         macroState = macroState2;
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfb43e0} ({@code Java_zip_nebula_client_lIIIllIIIlIllIIlIIllIIIllIIIIllIlIlllIlIlIIlIIIIIIIlIlllIIIIIIIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lIIIllIIIlIllIIlIIllIIIllIIIIllIlIlllIlIlIIlIIIIIIIlIlllIIIIIIIl}
-     * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
     @Override
-    public native boolean onEnable();
+    public boolean onEnable() {
+       return false;
+    }
 
     private int getModeSetting() {
         return ((Number) modeSettingDelegate.getValueDelegate(this, DELEGATED_PROPERTIES[0])).intValue();
@@ -490,15 +478,9 @@ public final class LivingMetalSnakeMacroFeature extends SkyblockMacroBase implem
         snakesStat.applyDistance(1.0);
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfb43e0} ({@code Java_zip_nebula_client_lIIIllIIIlIllIIlIIllIIIllIIIIllIlIlllIlIlIIlIIIIIIIlIlllIIIIIIIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lIIIllIIIlIllIIlIIllIIIllIIIIllIlIlllIlIlIIlIIIIIIIlIlllIIIIIIIl}
-     * @jniSymbol {@code lIIIlIIIIIIIIllIIlIlllIlIlIlIlIlIIIllIlIlIllIIlIIIllIIIllIllIlII}
-    */
     @Override
-    public native void onSchedulerBreakStart();
+    public void onSchedulerBreakStart() {
+    }
 
     private boolean hasSnakeMacro() {
         return (!(livingSnakeStrategy != null) || (!livingSnakeStrategy.hasActiveSnake())) || soloForNow == SnakeMacroMode.DUO;
@@ -550,7 +532,7 @@ public final class LivingMetalSnakeMacroFeature extends SkyblockMacroBase implem
     }
 
     @Subscribe
-    private void onAutoItemUseEvent(AutoItemUseEvent autoItemUseEvent) {
+    public final void onAutoItemUseEvent(AutoItemUseEvent autoItemUseEvent) {
         if (this.shouldSnakeMacroCached() && (((livingSnakeStrategy != null) && (livingSnakeStrategy.isEngaged())) || AutonullCombatHandler.INSTANCE.hasAutonullCombat()) && autoItemUseEvent.getSource() == AutoItemUseEvent.Source.AUTO_TUBA) {
             autoItemUseEvent.cancel();
             NebulaChatLogger.logText(this.getMacroName(), "Put off " + autoItemUseEvent.getSource().getDisplayName());
@@ -583,17 +565,13 @@ public final class LivingMetalSnakeMacroFeature extends SkyblockMacroBase implem
     }
 
     static {
-        ObliqaBootstrapGuard.ensureBootstrapped();
-        $obliqa();
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(LivingMetalSnakeMacroFeature.class, "modeSetting", "getModeSetting()I", 0), new PropertyReference1Impl(LivingMetalSnakeMacroFeature.class, "roleSetting", "getRoleSetting()I", 0), new PropertyReference1Impl(LivingMetalSnakeMacroFeature.class, "partnerSetting", "getPartnerSetting()Ljava/lang/String;", 0), new PropertyReference1Impl(LivingMetalSnakeMacroFeature.class, "partyWarp", "getPartyWarp()Z", 0), new PropertyReference1Impl(LivingMetalSnakeMacroFeature.class, "partnerTimeout", "getPartnerTimeout()Ljava/lang/Number;", 0), new PropertyReference1Impl(LivingMetalSnakeMacroFeature.class, "stillness", "getStillness()Z", 0), new PropertyReference1Impl(LivingMetalSnakeMacroFeature.class, "showHud", "getShowHud()Z", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-        FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
         String[] strs = new String[] { "Solo", "Duo" };
         modeSettingDelegate = FeatureBase.selectorSettingWithDefaults(featureBase, 0, "Mode", "Solo calms and breaks every snake alone. Duo splits the work with another Nebula user: one breaks, one calms, and both get a heart per snake.", strs, null, null, 48, null);
         featureBase = INSTANCE;
         String[] strs2 = new String[] { "Miner", "Sleeper" };
         roleSettingDelegate = FeatureBase.selectorSettingWithDefaults(featureBase, 0, "Role", "Miner breaks calmed snakes with a Rift pickaxe. Sleeper calms them with the Frozen Water Pungi.", strs2, ((kotlin.jvm.functions.Function0) LivingMetalSnakeMacroFeature::shouldSnakeMacroSafe), null, 32, null);
-        Collection eventSubscribers2 = INSTANCE.getEventSubscribers();
+        Collection eventSubscribers2 = INSTANCE.getBaseEventSubscribers();
         Object[] objs = new Object[] { SnakeDuoLinkClient.INSTANCE, SnakePartnerWarpManager.INSTANCE };
         ITEMS = CollectionsKt.plus(eventSubscribers2, CollectionsKt.listOf(objs));
         String[] strs3 = new String[] { "snake", "heart", "living metal", "pungi", "calm", "tail", "wrong" };
@@ -604,16 +582,7 @@ public final class LivingMetalSnakeMacroFeature extends SkyblockMacroBase implem
         return partnerConfigBinding.getLabel();
     }
 
-    /**
-     * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * RVA: {@code 0xfb43e0}
-     * JNI Export: {@code Java_zip_nebula_client_lIIIllIIIlIllIIlIIllIIIllIIIIllIlIlllIlIlIIlIIIIIIIlIlllIIIIIIIl__00024obliqa}
-     * Original Class: {@code zip/nebula/client/lIIIllIIIlIllIIlIIllIIIllIIIIllIlIlllIlIlIIlIIIIIIIlIlllIIIIIIIl}
-     */
-    private static native void $obliqa();
-
-    private SnakeMacroMode resolveSnakeMacroMode() {
+private SnakeMacroMode resolveSnakeMacroMode() {
         if (!this.isSnakeMacro()) {
             return SnakeMacroMode.SOLO;
         } else {
@@ -662,7 +631,7 @@ public final class LivingMetalSnakeMacroFeature extends SkyblockMacroBase implem
     }
 
     @Subscribe
-    private void onPost(PacketProcessEvent.Post post) {
+    public final void onPost(PacketProcessEvent.Post post) {
         AutonullCombatHandler.INSTANCE.setPacket(post.getPacket());
     }
 
@@ -916,7 +885,7 @@ public final class LivingMetalSnakeMacroFeature extends SkyblockMacroBase implem
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         if (!this.shouldSnakeMacroFast()) {
             this.returnOrStop(this.getStillness() ? "Not in the Living Cave or the Living Stillness." : "Not in the Living Cave.");
         } else {
@@ -1007,7 +976,7 @@ public final class LivingMetalSnakeMacroFeature extends SkyblockMacroBase implem
     }
 
     @Subscribe
-    private void onSubTitle(OverlayTitleEvent.SubTitle subTitle) {
+    public final void onSubTitle(OverlayTitleEvent.SubTitle subTitle) {
         this.handleText("Subtitle", subTitle.getText());
     }
 

@@ -127,7 +127,7 @@ public final class ControlSkeletonTracker {
    }
 
    @Subscribe
-   private void onPost(PacketProcessEvent.Post post) {
+   public final void onPost(PacketProcessEvent.Post post) {
       Packet packet = post.getPacket();
       if (packet instanceof ClientboundPingPacket && ((ClientboundPingPacket)packet).getId() != 0) {
          lastTimestampMs = System.nanoTime();
@@ -183,7 +183,7 @@ public final class ControlSkeletonTracker {
    @Subscribe(
       priority = 100
    )
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (DojoArenaState.INSTANCE.getDojoChallengeType() != DojoChallengeType.Control) {
          if (enabled) {
             this.resetState();
@@ -292,7 +292,7 @@ public final class ControlSkeletonTracker {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       if (enabled) {
          this.resetState();
       }

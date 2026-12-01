@@ -59,7 +59,7 @@ public abstract class MixinMacosUtil {
       }
    }
 
-   public static Object resolveIoSupplier(IoSupplier ioSupplier) {
+   private static Object resolveIoSupplier(IoSupplier ioSupplier) {
       try {
       MacosUtil.loadIcon(ioSupplier);
       return null;
@@ -67,15 +67,15 @@ public abstract class MixinMacosUtil {
       } catch (Throwable _sneaky) { throw KotlinResultUtils.sneakyThrow(_sneaky); }
    }
 
-   public static void openTimestamp(long longVal) {
+   private static void openTimestamp(long longVal) {
       MacosUtil.setWindowColorSpaceForOpenGLBecauseGLFWDoesnt(longVal);
    }
 
-   public static void processWindow(Window window) {
+   private static void processWindow(Window window) {
       MacosUtil.clearResizableBit(window);
    }
 
-   public static void processWindowPrimary(Window window) {
+   private static void processWindowPrimary(Window window) {
       MacosUtil.exitNativeFullscreen(window);
    }
 }

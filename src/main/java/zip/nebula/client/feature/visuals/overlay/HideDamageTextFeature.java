@@ -36,13 +36,13 @@ import zip.nebula.client.core.NebulaRuntime;
 import zip.nebula.client.event.RenderEvents.EntityRenderStateEvent;
 import zip.nebula.client.feature.FeatureBase;
 import zip.nebula.client.feature.mining.commissions.ForgeSetup;
-import zip.nebula.client.mixins.duck.DragonRenderStateAccess;
+import zip.nebula.client.duck.DragonRenderStateAccess;
 import zip.nebula.client.model.Role;
 import zip.nebula.client.module.general.VisualsModule;
 
 public final class HideDamageTextFeature implements FeatureBase {
    public static final HideDamageTextFeature INSTANCE = new HideDamageTextFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(HideDamageTextFeature.class, "enabled", "getEnabled()Z", 0)};
    public static final SettingCategory hideDamageTextCategory = ConfigManager.getOrCreateCategoryWithDefaults(VisualsModule.INSTANCE.getConfigManager(), "Hide Damage Text", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Hide Damage Text", "Hides the damage numbers that pop up when mobs are hit.", null, null, 24, null
@@ -74,7 +74,7 @@ public final class HideDamageTextFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onEntityRenderStateEvent(EntityRenderStateEvent entityRenderStateEvent) {
+   public final void onEntityRenderStateEvent(EntityRenderStateEvent entityRenderStateEvent) {
       if (this.getEnabled()) {
          Entity entity = entityRenderStateEvent.getEntity();
          if (entity instanceof ArmorStand) {
@@ -93,11 +93,6 @@ public final class HideDamageTextFeature implements FeatureBase {
             }
          }
       }
-   }
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(HideDamageTextFeature.class, "enabled", "getEnabled()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
    }
 
 }

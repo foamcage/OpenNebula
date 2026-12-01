@@ -1,7 +1,6 @@
 package zip.nebula.client.feature.slayer;
 
 import zip.nebula.client.util.pathfinding.settings.WalkSettings;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -104,7 +103,7 @@ import zip.nebula.client.feature.slayer.hud.BloodEffigyTracker;
 import zip.nebula.client.feature.slayer.hud.SlayerBossEntityTracker;
 public final class BloodfiendSlayerFeature extends AbstractSlayerMacro {
    public static final BloodfiendSlayerFeature INSTANCE = new BloodfiendSlayerFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(BloodfiendSlayerFeature.class, "tierFiveWarning", "getTierFiveWarning()Lkotlin/Unit;", 0)};
    public static final Color color = new Color(255, 220, 60, 180);
    public static final Color secondaryColor = new Color(255, 70, 70, 180);
    public static final SettingCategory settingGroup = SlayerModule.INSTANCE
@@ -189,7 +188,7 @@ public final class BloodfiendSlayerFeature extends AbstractSlayerMacro {
    );
 
    @Subscribe
-   private void onLeave(ClientWorldEvent.Leave leave) {
+   public final void onLeave(ClientWorldEvent.Leave leave) {
       leave.cancel();
    }
 
@@ -385,7 +384,7 @@ public final class BloodfiendSlayerFeature extends AbstractSlayerMacro {
    }
 
    @Subscribe
-   private void onEntityAttack(PlayerInteractionEvent.EntityAttack entityAttack) {
+   public final void onEntityAttack(PlayerInteractionEvent.EntityAttack entityAttack) {
       this.clearState();
    }
 
@@ -570,15 +569,10 @@ public final class BloodfiendSlayerFeature extends AbstractSlayerMacro {
       super.onDisable();
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa6180} ({@code Java_zip_nebula_client_IllIIllIlllllllIlIlIIIIllIlIlIllIlllIIlIlIlIIIIIlllIIIIIlIlIllll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIIllIlllllllIlIlIIIIllIlIlIllIlllIIlIlIlIIIIIlllIIIIIlIlIllll}
-    * @jniSymbol {@code IlllllIllllIllIllIllIIIIlIlIIIlIIIIlIlIIIIlIIlllIlllIlIllIIIlIll}
-    */
    @Override
-   public native boolean shouldTriggerSlayerFailsafe();
+   public boolean shouldTriggerSlayerFailsafe() {
+      return false;
+   }
 
    @Override
    public SkyblockRealm getSlayerDimension() {
@@ -679,7 +673,7 @@ public final class BloodfiendSlayerFeature extends AbstractSlayerMacro {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       VampireSlayerAutoImpelFeature.INSTANCE.updateAutoImpelLocal();
       VampireSlayerFeature.INSTANCE.updateVampireSlayerSafe();
       this.clearState();
@@ -790,15 +784,9 @@ public final class BloodfiendSlayerFeature extends AbstractSlayerMacro {
       return null;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa6180} ({@code Java_zip_nebula_client_IllIIllIlllllllIlIlIIIIllIlIlIllIlllIIlIlIlIIIIIlllIIIIIlIlIllll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIIllIlllllllIlIlIIIIllIlIlIllIlllIIlIlIlIIIIIlllIIIIIlIlIllll}
-    * @jniSymbol {@code llIIIIIlIlIllllIIIIIIIllIIIlllllIIlIlIIIlIIlIIIlIIllIIIlIIIlIlIl}
-    */
    @Override
-   public native void onReturned();
+   public void onReturned() {
+   }
 
    private void updateAltEntry(ArmorStand armorStand, boolean flag, boolean flag2) {
       altEntry = RotationController.invokeWithDefaults(
@@ -858,7 +846,7 @@ public final class BloodfiendSlayerFeature extends AbstractSlayerMacro {
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       bloodfiendIchorTracker.processEntry(render3DEvent);
       Vec3 vec2 = altPosition;
       Vec3 vec3 = vec2;
@@ -1010,7 +998,7 @@ public final class BloodfiendSlayerFeature extends AbstractSlayerMacro {
    }
 
    @Subscribe
-   private void onSecondaryVariant(PlayerInteractionEvent.SecondaryVariant secondaryVariant) {
+   public final void onSecondaryVariant(PlayerInteractionEvent.SecondaryVariant secondaryVariant) {
       this.clearState();
    }
 
@@ -1216,11 +1204,7 @@ public final class BloodfiendSlayerFeature extends AbstractSlayerMacro {
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(BloodfiendSlayerFeature.class, "tierFiveWarning", "getTierFiveWarning()Lkotlin/Unit;", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
-      Function1[] callbacks = new Function1[]{((kotlin.jvm.functions.Function1) vec -> BloodfiendSlayerFeature.resolveComparableSecondary((Vec3) vec)), ((kotlin.jvm.functions.Function1) vec -> BloodfiendSlayerFeature.resolveComparable((Vec3) vec)), ((kotlin.jvm.functions.Function1) vec -> BloodfiendSlayerFeature.resolveComparableAlt((Vec3) vec))};
+Function1[] callbacks = new Function1[]{((kotlin.jvm.functions.Function1) vec -> BloodfiendSlayerFeature.resolveComparableSecondary((Vec3) vec)), ((kotlin.jvm.functions.Function1) vec -> BloodfiendSlayerFeature.resolveComparable((Vec3) vec)), ((kotlin.jvm.functions.Function1) vec -> BloodfiendSlayerFeature.resolveComparableAlt((Vec3) vec))};
       comparator = ComparisonsKt.compareBy(callbacks);
       Direction[] directions = new Direction[]{Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST};
       directionArray = directions;
@@ -1229,16 +1213,7 @@ public final class BloodfiendSlayerFeature extends AbstractSlayerMacro {
       extraEntry = new PathfindingEngine.Settings(((kotlin.jvm.functions.Function1) str -> BloodfiendSlayerFeature.resolveFallbackEntry((java.lang.String) str)), 0.2, walkSettings);
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfa6180}
-    * JNI Export: {@code Java_zip_nebula_client_IllIIllIlllllllIlIlIIIIllIlIlIllIlllIIlIlIlIIIIIlllIIIIIlIlIllll__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IllIIllIlllllllIlIlIIIIllIlIlIllIlllIIlIlIlIIIIIlllIIIIIlIlIllll}
-    */
-   private static native void $obliqa();
-
-   private Vec3 resolveCount(ArmorStand armorStand) {
+private Vec3 resolveCount(ArmorStand armorStand) {
       boolean flag = count != armorStand.getId();
       if (flag) {
          count = armorStand.getId();
@@ -1714,7 +1689,7 @@ public final class BloodfiendSlayerFeature extends AbstractSlayerMacro {
    }
 
    @Subscribe
-   private void onPost(PacketProcessEvent.Post post) {
+   public final void onPost(PacketProcessEvent.Post post) {
       Packet packet = post.getPacket();
       if (packet instanceof ClientboundHurtAnimationPacket) {
          ClientboundHurtAnimationPacket clientboundHurtAnimationPacket = (packet instanceof ClientboundHurtAnimationPacket ? (ClientboundHurtAnimationPacket)packet : null);

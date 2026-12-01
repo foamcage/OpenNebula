@@ -337,7 +337,7 @@ public final class MineshaftHostBridgeFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onPre(HandleKeybindsEvent.Pre pre) {
+   public final void onPre(HandleKeybindsEvent.Pre pre) {
       MacroBase activeMacro = MacroLifecycleManager.INSTANCE.getActiveMacro();
       if (!(activeMacro != null) || (!activeMacro.isPaused())) {
          if (mineshaftPortalEnter != null) {
@@ -358,7 +358,7 @@ public final class MineshaftHostBridgeFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       String str = StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString();
       if (mineshaftPortalEnter != null) {
          mineshaftPortalEnter.onChatMessage(str);
@@ -474,7 +474,7 @@ public final class MineshaftHostBridgeFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       if (entry == MineshaftHostBridgeFeature.Phase.OFFERED) {
          this.updateSecondaryEntrySecondary();
       } else if (entry == MineshaftHostBridgeFeature.Phase.RESTOCK && ((mineshaftKeyRestock != null) && (mineshaftKeyRestock.isEntry()))) {
@@ -528,7 +528,7 @@ public final class MineshaftHostBridgeFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
+   public final void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
       if (mineshaftPortalEnter != null) {
          String str;
          String text2;
@@ -566,7 +566,7 @@ public final class MineshaftHostBridgeFeature implements FeatureBase {
    @Subscribe(
       priority = -1
    )
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       this.updateEntriesList();
       if (altEntry != null) {
          MacroBase macroBase = altEntry;
@@ -596,7 +596,7 @@ public final class MineshaftHostBridgeFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onEntry(MineshaftEnteredEvent.Entry entry2) {
+   public final void onEntry(MineshaftEnteredEvent.Entry entry2) {
       if (EnterMineshaftsFeature.INSTANCE.isMineshaftsReady()) {
          MacroBase activeMacro = MacroLifecycleManager.INSTANCE.getActiveMacro();
          String str;
@@ -635,7 +635,7 @@ public final class MineshaftHostBridgeFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onStopped(MacroLifecycleEvent.Stopped stopped) {
+   public final void onStopped(MacroLifecycleEvent.Stopped stopped) {
       if (this.isEntry() && stopped.getMacro() == secondaryEntry) {
          if (mineshaftKeyRestock != null) {
             mineshaftKeyRestock.setEntrySecondary("the " + stopped.getMacro().getMacroName() + " stopped");

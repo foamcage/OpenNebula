@@ -7,7 +7,6 @@ import androidx.compose.runtime.internal.StabilityInferred;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -161,7 +160,13 @@ import zip.nebula.client.feature.rift.navigation.RiftWarpDestination;
 import zip.nebula.client.feature.rift.navigation.RiftZone;
 public final class CruxMacroFeature extends SkyblockMacroBase implements FeatureBase {
    public static final CruxMacroFeature INSTANCE = new CruxMacroFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(CruxMacroFeature.class, "targetMode", "getTargetMode()I", 0),
+         new PropertyReference1Impl(CruxMacroFeature.class, "mobSelection", "getMobSelection()[I", 0),
+         new PropertyReference1Impl(CruxMacroFeature.class, "autoUpgrade", "getAutoUpgrade()Z", 0),
+         new PropertyReference1Impl(CruxMacroFeature.class, "rotationSpeed", "getRotationSpeed()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CruxMacroFeature.class, "showHud", "getShowHud()Z", 0)
+      };
    public static final SettingCategory mainCategory = ConfigManager.getOrCreateCategoryWithDefaults(INSTANCE.getParentModule().getConfigManager(), INSTANCE.getMacroName(), null, 2, null);
    public static final Role role = Role.Alpha;
    public static final KeybindSetting toggleCruxMacroSetting = FeatureBase.keybindSettingWithDefaults(
@@ -501,15 +506,10 @@ public final class CruxMacroFeature extends SkyblockMacroBase implements Feature
       return areaRequirement;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfd45c0} ({@code Java_zip_nebula_client_lllIIlIlllIIllIIlllIIIlIlIIIllllIIlllllIIllIIIIllllIIIllIllIlIIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lllIIlIlllIIllIIlllIIIlIlIIIllllIIlllllIIllIIIIllllIIIllIllIlIIl}
-    * @jniSymbol {@code llllllllIllIIIIIIIlIIllIIIIIIllIlllIlllIlIllllIllIllIIlIIIIllIlI}
-    */
    @Override
-   public native boolean isBusy();
+   public boolean isBusy() {
+      return false;
+   }
 
    void updateCruxMacroCached() {
       if (CooldownTimer.hasElapsedWithDefaults(cooldownTimer, false, 1, null)) {
@@ -733,15 +733,9 @@ public final class CruxMacroFeature extends SkyblockMacroBase implements Feature
       primaryActive = cruxMacro <= 30;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfd45c0} ({@code Java_zip_nebula_client_lllIIlIlllIIllIIlllIIIlIlIIIllllIIlllllIIllIIIIllllIIIllIllIlIIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lllIIlIlllIIllIIlllIIIlIlIIIllllIIlllllIIllIIIIllllIIIllIllIlIIl}
-    * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
    @Override
-   public native void onDisable();
+   public void onDisable() {
+   }
 
 
 
@@ -870,15 +864,10 @@ public final class CruxMacroFeature extends SkyblockMacroBase implements Feature
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfd45c0} ({@code Java_zip_nebula_client_lllIIlIlllIIllIIlllIIIlIlIIIllllIIlllllIIllIIIIllllIIIllIllIlIIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lllIIlIlllIIllIIlllIIIlIlIIIllllIIlllllIIllIIIIllllIIIllIllIlIIl}
-    * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
    @Override
-   public native boolean onEnable();
+   public boolean onEnable() {
+      return false;
+   }
 
    void handleMacroState(CruxMacroFeature.MacroState macroState2) {
       if (macroState != macroState2) {
@@ -956,15 +945,9 @@ public final class CruxMacroFeature extends SkyblockMacroBase implements Feature
          : (Boolean)primaryLookupCache.get(cruxMobCandidate.getEntity(), ((java.util.function.Function) arg -> CruxMacroFeature.dispatchHandlerCallbackNow(((kotlin.jvm.functions.Function1) livingEntity -> CruxMacroFeature.hasLivingEntity((LivingEntity) livingEntity)), arg)));
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfd45c0} ({@code Java_zip_nebula_client_lllIIlIlllIIllIIlllIIIlIlIIIllllIIlllllIIllIIIIllllIIIllIllIlIIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lllIIlIlllIIllIIlllIIIlIlIIIllllIIlllllIIllIIIIllllIIIllIllIlIIl}
-    * @jniSymbol {@code lIIIlIIIIIIIIllIIlIlllIlIlIlIlIlIIIllIlIlIllIIlIIIllIIIllIllIlII}
-    */
    @Override
-   public native void onSchedulerBreakStart();
+   public void onSchedulerBreakStart() {
+   }
 
    @Override
    public SettingCategory getSettingCategory() {
@@ -1000,7 +983,7 @@ public final class CruxMacroFeature extends SkyblockMacroBase implements Feature
 
 
    @Subscribe
-   void onPost(PacketProcessEvent.Post post) {
+   public final void onPost(PacketProcessEvent.Post post) {
       Packet packet = post.getPacket();
       if (packet instanceof ClientboundHurtAnimationPacket) {
          LocalPlayer player = MinecraftAccessor.getPlayer();
@@ -1123,17 +1106,7 @@ public final class CruxMacroFeature extends SkyblockMacroBase implements Feature
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(CruxMacroFeature.class, "targetMode", "getTargetMode()I", 0),
-         new PropertyReference1Impl(CruxMacroFeature.class, "mobSelection", "getMobSelection()[I", 0),
-         new PropertyReference1Impl(CruxMacroFeature.class, "autoUpgrade", "getAutoUpgrade()Z", 0),
-         new PropertyReference1Impl(CruxMacroFeature.class, "rotationSpeed", "getRotationSpeed()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CruxMacroFeature.class, "showHud", "getShowHud()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"Talisman Progress", "Checked Mobs"};
       targetModeDelegate = FeatureBase.selectorSettingWithDefaults(
          featureBase,
@@ -1241,20 +1214,11 @@ public final class CruxMacroFeature extends SkyblockMacroBase implements Feature
       activeCallback = ((Runnable) CruxMacroFeature::updateCruxMacroFallback);
       currentCallback = ((Runnable) CruxMacroFeature::updateCruxMacroPrimary);
       primaryCallback = ((Runnable) CruxMacroFeature::updateCruxMacroSecondary);
-      PRIMARY_ITEMS = CollectionsKt.plus(INSTANCE.getEventSubscribers(), CruxMacroFeature.LootDropHelper.INSTANCE);
+      PRIMARY_ITEMS = CollectionsKt.plus(INSTANCE.getBaseEventSubscribers(), CruxMacroFeature.LootDropHelper.INSTANCE);
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfd45c0}
-    * JNI Export: {@code Java_zip_nebula_client_lllIIlIlllIIllIIlllIIIlIlIIIllllIIlllllIIllIIIIllllIIIllIllIlIIl__00024obliqa}
-    * Original Class: {@code zip/nebula/client/lllIIlIlllIIllIIlllIIIlIlIIIllllIIlllllIIllIIIIllllIIIllIllIlIIl}
-    */
-   private static native void $obliqa();
-
-   @Subscribe
-   void onPre(HandleKeybindsEvent.Pre pre) {
+@Subscribe
+   public final void onPre(HandleKeybindsEvent.Pre pre) {
       if (component != null) {
          CruxBehaviorContext cruxBehaviorContext = component;
          if (macroState == CruxMacroFeature.MacroState.FIGHT) {
@@ -1271,14 +1235,14 @@ public final class CruxMacroFeature extends SkyblockMacroBase implements Feature
    @Subscribe(
       priority = 169
    )
-   void onWarpOutFailsafeEvent(WarpOutFailsafeEvent warpOutFailsafeEvent) {
+   public final void onWarpOutFailsafeEvent(WarpOutFailsafeEvent warpOutFailsafeEvent) {
       if (cachedCounter > 0) {
          warpOutFailsafeEvent.cancel();
       }
    }
 
    @Subscribe
-   void onChanged(BlockUpdateEvent.Changed changed) {
+   public final void onChanged(BlockUpdateEvent.Changed changed) {
       Iterable all_behaviors = CruxMobBehavior.REGISTRY.getALL_BEHAVIORS();
 
       for (Object item : all_behaviors) {
@@ -1372,7 +1336,7 @@ public final class CruxMacroFeature extends SkyblockMacroBase implements Feature
    }
 
    @Subscribe
-   void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
         CruxMacroTasks.onStart(this, start);
     }
 
@@ -1522,7 +1486,7 @@ public final class CruxMacroFeature extends SkyblockMacroBase implements Feature
    }
 
    @Subscribe
-   void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       String str = StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString();
       if (str.startsWith("[Important] This server will restart soon")) {
          this.handleTextNow("The server is restarting, moving to another one.");
@@ -1607,7 +1571,7 @@ public final class CruxMacroFeature extends SkyblockMacroBase implements Feature
       public static final CruxMacroFeature.LootDropHelper INSTANCE = new CruxMacroFeature.LootDropHelper();
 
       @Subscribe
-      private void onReceive(ChatEvent.Receive receive) {
+      public final void onReceive(ChatEvent.Receive receive) {
          String str = StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString();
          Iterable active_items = CruxMacroFeature.getACTIVE_ITEMS();
          boolean flag;

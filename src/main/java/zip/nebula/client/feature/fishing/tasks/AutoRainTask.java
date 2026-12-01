@@ -171,7 +171,7 @@ public final class AutoRainTask extends SubTaskBase {
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         int idx = 0;
         if (this.isRunning()) {
             if (!MacroLifecycleManager.INSTANCE.hasState() || !Objects.equals(MacroLifecycleManager.INSTANCE.getActiveMacro(), FishingMacroFeature.INSTANCE) || FishingMacroFeature.INSTANCE.isPaused()) {

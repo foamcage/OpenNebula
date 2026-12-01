@@ -171,7 +171,7 @@ public final class EtherwarpExecutorTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onPost(PacketProcessEvent.Post post) {
+   public final void onPost(PacketProcessEvent.Post post) {
       if (this.isRunning() && pendingActive && post.getPacket() instanceof ClientboundPlayerPositionPacket) {
          previousActive = true;
       }
@@ -236,7 +236,7 @@ public final class EtherwarpExecutorTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
+   public final void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
       if (this.isRunning() && targetActive) {
          targetActive = false;
          if (!startUseItem.isCancelled() && startUseItem.getHitResult().getType() == HitResult.Type.ENTITY) {
@@ -476,7 +476,7 @@ public final class EtherwarpExecutorTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       Rotation rotation2 = null;
       if (this.isRunning()) {
          if (selectedIndex == -1) {

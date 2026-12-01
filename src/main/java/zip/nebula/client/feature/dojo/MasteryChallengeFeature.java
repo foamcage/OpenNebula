@@ -1,7 +1,6 @@
 package zip.nebula.client.feature.dojo;
 
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -81,7 +80,12 @@ import zip.nebula.client.util.rotation.core.ViewAim;
 import zip.nebula.client.util.world.WorldUtils;
 public final class MasteryChallengeFeature implements FeatureBase {
    public static final MasteryChallengeFeature INSTANCE = new MasteryChallengeFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(MasteryChallengeFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(MasteryChallengeFeature.class, "rotSpeed", "getRotSpeed()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(MasteryChallengeFeature.class, "targetSelection", "getTargetSelection()I", 0),
+         new PropertyReference1Impl(MasteryChallengeFeature.class, "shootInAdvance", "getShootInAdvance()Ljava/lang/Number;", 0)
+      };
    public static final SettingCategory masteryChallengeCategory = ConfigManager.getOrCreateCategoryWithDefaults(DojoModule.INSTANCE.getConfigManager(), "Mastery Challenge", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, true, "Aimbot", "Auto-aims and shoots wool targets.", null, null, 24, null
@@ -127,7 +131,7 @@ public final class MasteryChallengeFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.getEnabled() && DojoArenaState.INSTANCE.isEnabled() && DojoArenaState.INSTANCE.getDojoChallengeType() == DojoChallengeType.Mastery) {
          enabled = true;
          if (count != this.getTargetSelection()) {
@@ -300,7 +304,7 @@ public final class MasteryChallengeFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onReceive(PacketEvent.Receive receive) {
+   public final void onReceive(PacketEvent.Receive receive) {
       if (MinecraftAccessor.getPlayer() != null
          && this.getEnabled()
          && DojoArenaState.INSTANCE.isEnabled()
@@ -528,39 +532,16 @@ public final class MasteryChallengeFeature implements FeatureBase {
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(MasteryChallengeFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(MasteryChallengeFeature.class, "rotSpeed", "getRotSpeed()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(MasteryChallengeFeature.class, "targetSelection", "getTargetSelection()I", 0),
-         new PropertyReference1Impl(MasteryChallengeFeature.class, "shootInAdvance", "getShootInAdvance()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"Only Red", "Red + Yellow", "All"};
       targetSelectionDelegate = FeatureBase.selectorSettingWithDefaults(
          featureBase, 0, "Target Selection", "Which wool stages to target. Lower = safer scoring, higher = more shots per round.", strs, null, null, 48, null
       );
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfdc290}
-    * JNI Export: {@code Java_zip_nebula_client_llllllIIlllIlIIIIIIllIIIIllIIlIIIIIIllIlllIIllllIIlllIIIlIlIlllI__00024obliqa}
-    * Original Class: {@code zip/nebula/client/llllllIIlllIlIIIIIIllIIIIllIIlIIIIIIllIlllIIllllIIlllIIIlIlIlllI}
-    */
-   private static native void $obliqa();
-
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfdc290} ({@code Java_zip_nebula_client_llllllIIlllIlIIIIIIllIIIIllIIlIIIIIIllIlllIIllllIIlllIIIlIlIlllI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/llllllIIlllIlIIIIIIllIIIIllIIlIIIIIIllIlllIIllllIIlllIIIlIlIlllI}
-    * @jniSymbol {@code lIllIIIIllIIlIlIIlllIIIIIlIIlIIlIlllIllllllIIlIIIlIlllIlIlllIlIl}
-    */
-   private final native boolean checkNativeMasteryTarget(MasteryChallengeFeature.MasteryTarget masteryTarget2);
+private final boolean checkNativeMasteryTarget(MasteryChallengeFeature.MasteryTarget masteryTarget2) {
+   return false;
+}
 
    private Number getRotSpeed() {
       return (Number)rotSpeedSetting.getValueDelegate(this, DELEGATED_PROPERTIES[1]);
@@ -637,7 +618,7 @@ public final class MasteryChallengeFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       if (enabled) {
          this.updateStatePrimary();
       }

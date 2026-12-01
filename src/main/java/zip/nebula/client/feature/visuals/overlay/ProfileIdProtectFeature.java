@@ -40,7 +40,7 @@ import zip.nebula.client.skyblock.scoreboard.SkyBlockProfileTracker;
 import zip.nebula.client.feature.visuals.NickProtectFormatter;
 public final class ProfileIdProtectFeature implements FeatureBase {
    public static final ProfileIdProtectFeature INSTANCE = new ProfileIdProtectFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(ProfileIdProtectFeature.class, "enabled", "getEnabled()Z", 0)};
    public static String label;
    public static final SettingCategory profileIdProtectCategory = ConfigManager.getOrCreateCategoryWithDefaults(VisualsModule.INSTANCE.getConfigManager(), "Profile ID Protect", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
@@ -62,7 +62,7 @@ public final class ProfileIdProtectFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (this.getEnabled()) {
          String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
          if (str.startsWith("Profile ID: ")) {
@@ -97,11 +97,6 @@ public final class ProfileIdProtectFeature implements FeatureBase {
          NickProtectFormatter.INSTANCE.applyLabel(label);
          label = null;
       }
-   }
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(ProfileIdProtectFeature.class, "enabled", "getEnabled()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
    }
 
    private void applyLabel(String str) {

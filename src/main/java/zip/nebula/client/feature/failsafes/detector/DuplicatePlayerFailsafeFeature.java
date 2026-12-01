@@ -51,7 +51,7 @@ import zip.nebula.client.util.player.MinecraftAccessor;
 import zip.nebula.client.feature.failsafes.FailsafeGeneralFeature;
 public final class DuplicatePlayerFailsafeFeature implements FailsafeDetector, FeatureBase {
    public static final DuplicatePlayerFailsafeFeature INSTANCE = new DuplicatePlayerFailsafeFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(DuplicatePlayerFailsafeFeature.class, "enabled", "getEnabled()Z", 0)};
    public static final String DUPLICATE_PLAYER_LABEL = "Duplicate Player";
    public static final SettingCategory failsafeSetting = ConfigManager.getOrCreateCategoryWithDefaults(
       FailsafesModule.INSTANCE.getConfigManager(), INSTANCE.getFailsafeName() + " Failsafe", null, 2, null
@@ -60,7 +60,7 @@ public final class DuplicatePlayerFailsafeFeature implements FailsafeDetector, F
    public static final CooldownTimer TIMEOUT_DURATION = new CooldownTimer(DurationKt.toDuration(10, DurationUnit.SECONDS));
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (MacroLifecycleManager.INSTANCE.getActiveMacro() != null
          && !MacroLifecycleManager.INSTANCE.getActiveMacro().isPausedOrTravelling()
          && CooldownTimer.hasElapsedWithDefaults(TIMEOUT_DURATION, false, 1, null)
@@ -135,12 +135,6 @@ public final class DuplicatePlayerFailsafeFeature implements FailsafeDetector, F
 
 
 
-
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(DuplicatePlayerFailsafeFeature.class, "enabled", "getEnabled()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
-   }
 
 
    public static final class ActionCallback implements Function1 {

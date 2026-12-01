@@ -64,7 +64,15 @@ import zip.nebula.client.util.world.WorldUtils;
 
 public final class ControlChallengeFeature implements FeatureBase {
    public static final ControlChallengeFeature INSTANCE = new ControlChallengeFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(ControlChallengeFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(ControlChallengeFeature.class, "autoCenter", "getAutoCenter()Z", 0),
+         new PropertyReference1Impl(ControlChallengeFeature.class, "zombieDefense", "getZombieDefense()Z", 0),
+         new PropertyReference1Impl(ControlChallengeFeature.class, "rotSpeed", "getRotSpeed()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(
+            ControlChallengeFeature.class, "pauseKey", "getPauseKey()Lzip/nebula/client/config/setting/Keybind;", 0
+         )
+      };
    public static final SettingCategory controlChallengeCategory = ConfigManager.getOrCreateCategoryWithDefaults(DojoModule.INSTANCE.getConfigManager(), "Control Challenge", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE,
@@ -127,7 +135,7 @@ public final class ControlChallengeFeature implements FeatureBase {
    @Subscribe(
       priority = 100
    )
-   private void onClientCameraTickEvent(ClientCameraTickEvent clientCameraTickEvent) {
+   public final void onClientCameraTickEvent(ClientCameraTickEvent clientCameraTickEvent) {
       if (ControlScoreTickTracker.INSTANCE.isEnabled()) {
          this.updateStatePrimary();
       }
@@ -212,19 +220,6 @@ public final class ControlChallengeFeature implements FeatureBase {
 
 
 
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(ControlChallengeFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(ControlChallengeFeature.class, "autoCenter", "getAutoCenter()Z", 0),
-         new PropertyReference1Impl(ControlChallengeFeature.class, "zombieDefense", "getZombieDefense()Z", 0),
-         new PropertyReference1Impl(ControlChallengeFeature.class, "rotSpeed", "getRotSpeed()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(
-            ControlChallengeFeature.class, "pauseKey", "getPauseKey()Lzip/nebula/client/config/setting/Keybind;", 0
-         )
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-   }
-
    public static final boolean matchesZombie(Zombie zombie2) {
       return zombie2.isAlive() && zombie2.isAttackable();
    }
@@ -240,7 +235,7 @@ public final class ControlChallengeFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (!ENABLED && ControlSkeletonTracker.INSTANCE.isEnabled()) {
          if (DojoArenaState.INSTANCE.isReady()) {
             this.updateStateFallback();

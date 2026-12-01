@@ -61,7 +61,7 @@ public final class PlayerAlertFailsafeFeature implements FailsafeDetector, Featu
 
     public static final PlayerAlertFailsafeFeature INSTANCE = new PlayerAlertFailsafeFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(PlayerAlertFailsafeFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(PlayerAlertFailsafeFeature.class, "players", "getPlayers()Ljava/util/List;", 0), new PropertyReference1Impl(PlayerAlertFailsafeFeature.class, "action", "getAction()I", 0) };
 
     public static final String PLAYER_ALERT_LABEL = "Player Alert";
 
@@ -82,7 +82,7 @@ public final class PlayerAlertFailsafeFeature implements FailsafeDetector, Featu
     }
 
     @Subscribe
-    private void onTabListUpdateEvent(TabListUpdateEvent tabListUpdateEvent) {
+    public final void onTabListUpdateEvent(TabListUpdateEvent tabListUpdateEvent) {
         String str = null;
         if (tabListUpdateEvent.isState() && MacroLifecycleManager.INSTANCE.getActiveMacro() != null && !MacroLifecycleManager.INSTANCE.getActiveMacro().isPausedOrTravelling() && this.getEnabled()) {
             LocalPlayer player = MinecraftAccessor.getPlayer();
@@ -221,9 +221,7 @@ public final class PlayerAlertFailsafeFeature implements FailsafeDetector, Featu
 
 
     static {
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(PlayerAlertFailsafeFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(PlayerAlertFailsafeFeature.class, "players", "getPlayers()Ljava/util/List;", 0), new PropertyReference1Impl(PlayerAlertFailsafeFeature.class, "action", "getAction()I", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-        FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
         String[] strs = new String[] { "Notify", "Swap Lobby" };
         actionDelegate = FeatureBase.selectorSettingWithDefaults(featureBase, 0, "Action", "What to do when one of the players is in your lobby", strs, ((kotlin.jvm.functions.Function0) PlayerAlertFailsafeFeature::shouldFailsafeReady), null, 32, null);
     }
@@ -233,7 +231,7 @@ public final class PlayerAlertFailsafeFeature implements FailsafeDetector, Featu
     }
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         trackedSet.clear();
     }
 

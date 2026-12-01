@@ -47,7 +47,7 @@ import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 import zip.nebula.client.util.player.MinecraftAccessor;
 public final class HackingFeature implements FeatureBase {
    public static final HackingFeature INSTANCE = new HackingFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(HackingFeature.class, "enabled", "getEnabled()Z", 0)};
    public static final SettingCategory hackingCategory = ConfigManager.getOrCreateCategoryWithDefaults(RiftModule.INSTANCE.getConfigManager(), "Hacking", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Hacking Solver", "Auto-solves the Hacking puzzle GUI", null, null, 24, null
@@ -79,9 +79,7 @@ public final class HackingFeature implements FeatureBase {
 
 
    static {
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(HackingFeature.class, "enabled", "getEnabled()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
-      int idx = 0;
+int idx = 0;
 
       Boolean[] boolVals;
       for (boolVals = new Boolean[5]; idx < 5; idx++) {
@@ -92,13 +90,13 @@ public final class HackingFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onScreenOpenEvent(ScreenOpenEvent screenOpenEvent) {
+   public final void onScreenOpenEvent(ScreenOpenEvent screenOpenEvent) {
       KotlinReflectBridge.ArraysKt_fill$default(flagArray, false, 0, 0, 6, null);
    }
 
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.getEnabled()) {
          if (SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.THE_RIFT) {
             if (MinecraftAccessor.getInstance().gui.screen() != null) {

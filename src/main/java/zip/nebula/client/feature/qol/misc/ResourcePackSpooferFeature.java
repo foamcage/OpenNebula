@@ -42,7 +42,7 @@ import zip.nebula.client.model.Role;
 import zip.nebula.client.module.general.QolModule;
 public final class ResourcePackSpooferFeature implements FeatureBase {
    public static final ResourcePackSpooferFeature INSTANCE = new ResourcePackSpooferFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(ResourcePackSpooferFeature.class, "rejectAndSpoof", "getRejectAndSpoof()Z", 0)};
    public static final SettingCategory resourcePackSpooferCategory = ConfigManager.getOrCreateCategoryWithDefaults(QolModule.INSTANCE.getConfigManager(), "Resource Pack Spoofer", null, 2, null);
    public static final ToggleSetting rejectAndSpoofSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Reject and Spoof Resource Pack", null, null, null, 28, null
@@ -63,7 +63,7 @@ public final class ResourcePackSpooferFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onPre(PacketProcessEvent.Pre pre) {
+   public final void onPre(PacketProcessEvent.Pre pre) {
       if (this.getRejectAndSpoof() && pre.getPacket() instanceof ClientboundResourcePackPushPacket) {
          if ((((ClientboundResourcePackPushPacket)pre.getPacket()).url()).startsWith("https://resourcepacks.hypixel.net/SkyBlock")) {
             pre.getConnection().send(new ServerboundResourcePackPacket(((ClientboundResourcePackPushPacket)pre.getPacket()).id(), Action.ACCEPTED));
@@ -89,10 +89,5 @@ public final class ResourcePackSpooferFeature implements FeatureBase {
 
 
 
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(ResourcePackSpooferFeature.class, "rejectAndSpoof", "getRejectAndSpoof()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
-   }
 
 }

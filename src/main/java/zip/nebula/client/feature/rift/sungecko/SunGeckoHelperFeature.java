@@ -110,7 +110,7 @@ public final class SunGeckoHelperFeature implements FeatureBase {
 
     public static final SunGeckoHelperFeature INSTANCE = new SunGeckoHelperFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(SunGeckoHelperFeature.class, "showOverlay", "getShowOverlay()Z", 0) };
 
     public static final SettingCategory sunGeckoMacroCategory = ConfigManager.getOrCreateCategoryWithDefaults(RiftModule.INSTANCE.getConfigManager(), "Sun Gecko Macro", null, 2, null);
 
@@ -185,7 +185,7 @@ public final class SunGeckoHelperFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         if (SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.THE_RIFT) {
             String str;
             str = StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString();
@@ -281,7 +281,7 @@ public final class SunGeckoHelperFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onChanged(BlockUpdateEvent.Changed changed) {
+    public final void onChanged(BlockUpdateEvent.Changed changed) {
         SunGeckoHelperFeature.TimedFloorTile timedFloorTile = null;
         if (sunGeckoArenaMap != null) {
             AABB cell = sunGeckoArenaMap.getCell();
@@ -459,7 +459,7 @@ public final class SunGeckoHelperFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onTitle(OverlayTitleEvent.Title title) {
+    public final void onTitle(OverlayTitleEvent.Title title) {
         if (this.isGeckoMacro() && title.getText().getString().contains("COMBO EXPIRED")) {
             primaryTimestamp = null;
         }
@@ -467,7 +467,7 @@ public final class SunGeckoHelperFeature implements FeatureBase {
 
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         this.resetGeckoMacro();
         secondaryActive = false;
     }
@@ -504,7 +504,7 @@ public final class SunGeckoHelperFeature implements FeatureBase {
 
 
     @Subscribe
-    private void onRender3DEvent(Render3DEvent render3DEvent) {
+    public final void onRender3DEvent(Render3DEvent render3DEvent) {
         if (sunGeckoArenaMap != null) {
             AABB cell = sunGeckoArenaMap.getCell();
             if (cell != null) {
@@ -553,7 +553,7 @@ public final class SunGeckoHelperFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         if (secondaryActive && !this.isGeckoMacro()) {
             this.resetGeckoMacro();
         }
@@ -601,9 +601,7 @@ public final class SunGeckoHelperFeature implements FeatureBase {
     }
 
     static {
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(SunGeckoHelperFeature.class, "showOverlay", "getShowOverlay()Z", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-        List[] lists = new List[3];
+List[] lists = new List[3];
         ColorCollection DYED_TERRACOTTA = Blocks.DYED_TERRACOTTA;
         byte byteVal = 0;
         Block[] blocks = new Block[] { (Block) DYED_TERRACOTTA.green(), (Block) DYED_TERRACOTTA.lime(), (Block) DYED_TERRACOTTA.yellow(), (Block) DYED_TERRACOTTA.orange(), (Block) DYED_TERRACOTTA.red() };
@@ -719,7 +717,7 @@ public final class SunGeckoHelperFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onPre(PacketProcessEvent.Pre pre) {
+    public final void onPre(PacketProcessEvent.Pre pre) {
         Packet packet = pre.getPacket();
         switch ((Object) (packet)) {
            case ClientboundHurtAnimationPacket _ -> {

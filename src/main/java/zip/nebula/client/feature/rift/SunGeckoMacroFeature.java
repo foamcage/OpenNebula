@@ -2,7 +2,6 @@ package zip.nebula.client.feature.rift;
 
 import zip.nebula.client.util.pathfinding.settings.WalkSettings;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -106,7 +105,7 @@ public final class SunGeckoMacroFeature extends SkyblockMacroBase implements Fea
 
     public static final SunGeckoMacroFeature INSTANCE = new SunGeckoMacroFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(SunGeckoMacroFeature.class, "rotationSpeed", "getRotationSpeed()Ljava/lang/Number;", 0), new PropertyReference1Impl(SunGeckoMacroFeature.class, "useHolyIce", "getUseHolyIce()Z", 0), new PropertyReference1Impl(SunGeckoMacroFeature.class, "minRiftTime", "getMinRiftTime()Ljava/lang/Number;", 0), new PropertyReference1Impl(SunGeckoMacroFeature.class, "showHud", "getShowHud()Z", 0) };
 
     public static final SettingCategory mainCategory = ConfigManager.getOrCreateCategoryWithDefaults(INSTANCE.getParentModule().getConfigManager(), INSTANCE.getMacroName(), null, 2, null);
 
@@ -303,7 +302,7 @@ public final class SunGeckoMacroFeature extends SkyblockMacroBase implements Fea
 
 
     @Subscribe(priority = 169)
-    private void onWarpOutFailsafeEvent(WarpOutFailsafeEvent warpOutFailsafeEvent) {
+    public final void onWarpOutFailsafeEvent(WarpOutFailsafeEvent warpOutFailsafeEvent) {
         if (activeCounter > 0) {
             warpOutFailsafeEvent.cancel();
         }
@@ -353,7 +352,7 @@ public final class SunGeckoMacroFeature extends SkyblockMacroBase implements Fea
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         if (primaryActive && !this.shouldGeckoMacroNow()) {
             this.updateGeckoMacro();
         }
@@ -392,15 +391,9 @@ public final class SunGeckoMacroFeature extends SkyblockMacroBase implements Fea
     }
 
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfb12c0} ({@code Java_zip_nebula_client_IlllllllllIlllIIIIlIIllIlIIIIlIIllIIllIllIllIIIIIlIIllIlIIlllllI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IlllllllllIlllIIIIlIIllIlIIIIlIIllIIllIllIllIIIIIlIIllIlIIlllllI}
-     * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
     @Override
-    public native void onDisable();
+    public void onDisable() {
+    }
 
 
 
@@ -472,15 +465,10 @@ public final class SunGeckoMacroFeature extends SkyblockMacroBase implements Fea
         return toggleSunGeckoMacroSetting;
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfb12c0} ({@code Java_zip_nebula_client_IlllllllllIlllIIIIlIIllIlIIIIlIIllIIllIllIllIIIIIlIIllIlIIlllllI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IlllllllllIlllIIIIlIIllIlIIIIlIIllIIllIllIllIIIIIlIIllIlIIlllllI}
-     * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
     @Override
-    public native boolean onEnable();
+    public boolean onEnable() {
+       return false;
+    }
 
     private Double resolvePosition(Vec3 vec, ArmorStand armorStand) {
         Iterable iterable = CollectionsKt.plus(CollectionsKt.listOf(Double.valueOf(threshold)), ACTIVE_ITEMS);
@@ -501,22 +489,16 @@ public final class SunGeckoMacroFeature extends SkyblockMacroBase implements Fea
     }
 
     @Subscribe
-    private void onPre(HandleKeybindsEvent.Pre pre) {
+    public final void onPre(HandleKeybindsEvent.Pre pre) {
         if (this.shouldGeckoMacroNow()) {
             SunGeckoCombatController.INSTANCE.updateGeckoCombatNow();
         }
     }
 
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfb12c0} ({@code Java_zip_nebula_client_IlllllllllIlllIIIIlIIllIlIIIIlIIllIIllIllIllIIIIIlIIllIlIIlllllI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IlllllllllIlllIIIIlIIllIlIIIIlIIllIIllIllIllIIIIIlIIllIlIIlllllI}
-     * @jniSymbol {@code lIIIlIIIIIIIIllIIlIlllIlIlIlIlIlIIIllIlIlIllIIlIIIllIIIllIllIlII}
-    */
     @Override
-    public native void onSchedulerBreakStart();
+    public void onSchedulerBreakStart() {
+    }
 
     public static final boolean canSunGeckoMacroFeature(SunGeckoMacroFeature sunGeckoMacroFeature) {
         return sunGeckoMacroFeature.isGeckoMacroNow();
@@ -547,11 +529,7 @@ public final class SunGeckoMacroFeature extends SkyblockMacroBase implements Fea
     }
 
     static {
-        ObliqaBootstrapGuard.ensureBootstrapped();
-        $obliqa();
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(SunGeckoMacroFeature.class, "rotationSpeed", "getRotationSpeed()Ljava/lang/Number;", 0), new PropertyReference1Impl(SunGeckoMacroFeature.class, "useHolyIce", "getUseHolyIce()Z", 0), new PropertyReference1Impl(SunGeckoMacroFeature.class, "minRiftTime", "getMinRiftTime()Ljava/lang/Number;", 0), new PropertyReference1Impl(SunGeckoMacroFeature.class, "showHud", "getShowHud()Z", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-        RiftZone[] riftZones = new RiftZone[] { RiftZone.Mountaintop, RiftZone.Otherside, RiftZone.Continuum, RiftZone.TimeChamber };
+RiftZone[] riftZones = new RiftZone[] { RiftZone.Mountaintop, RiftZone.Otherside, RiftZone.Continuum, RiftZone.TimeChamber };
         TRACKED_SET = SetsKt.setOf(riftZones);
         SunGeckoHelperFeature.GeckoModifier[] geckoModifiers = new SunGeckoHelperFeature.GeckoModifier[] { SunGeckoHelperFeature.GeckoModifier.REVIVAL, SunGeckoHelperFeature.GeckoModifier.BRAND_NEW_DANCE };
         ACTIVE_TRACKED_SET = SetsKt.setOf(geckoModifiers);
@@ -562,16 +540,7 @@ public final class SunGeckoMacroFeature extends SkyblockMacroBase implements Fea
         threshold = ((Number) CollectionsKt.first(ACTIVE_ITEMS)).doubleValue();
     }
 
-    /**
-     * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * RVA: {@code 0xfb12c0}
-     * JNI Export: {@code Java_zip_nebula_client_IlllllllllIlllIIIIlIIllIlIIIIlIIllIIllIllIllIIIIIlIIllIlIIlllllI__00024obliqa}
-     * Original Class: {@code zip/nebula/client/IlllllllllIlllIIIIlIIllIlIIIIlIIllIIllIllIllIIIIIlIIllIlIIlllllI}
-     */
-    private static native void $obliqa();
-
-    private boolean matchesGeckoMacro() {
+private boolean matchesGeckoMacro() {
         return SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.THE_RIFT && TRACKED_SET.contains(RiftModule.INSTANCE.getRiftZone());
     }
 
@@ -806,7 +775,7 @@ public final class SunGeckoMacroFeature extends SkyblockMacroBase implements Fea
     }
 
     @Subscribe
-    private void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         String str = StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString();
         if (str.contains("Your motes purse is not as strong as your will")) {
             this.handleTextNow("Not enough Motes to enter the Time Chamber.");

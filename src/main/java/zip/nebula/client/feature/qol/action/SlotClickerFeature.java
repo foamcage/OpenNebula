@@ -51,7 +51,12 @@ import zip.nebula.client.util.text.NebulaChatLogger;
 
 public final class SlotClickerFeature implements FeatureBase {
    public static final SlotClickerFeature INSTANCE = new SlotClickerFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(
+            SlotClickerFeature.class, "keybind", "getKeybind()Lzip/nebula/client/config/setting/Keybind;", 0
+         ),
+         new PropertyReference1Impl(SlotClickerFeature.class, "button", "getButton()I", 0)
+      };
    public static final SettingCategory slotClickerCategory = ConfigManager.getOrCreateCategoryWithDefaults(QolModule.INSTANCE.getConfigManager(), "Slot Clicker", null, 2, null);
    public static final KeybindSetting keybindSetting = FeatureBase.keybindSettingWithDefaults(
       INSTANCE, InputConstants.UNKNOWN, "Toggle Slot Clicker", "Hover over a slot before toggling", null, null, null, 56, null
@@ -62,7 +67,7 @@ public final class SlotClickerFeature implements FeatureBase {
    public static final CooldownTimer TIMEOUT_DURATION = new CooldownTimer(DurationKt.toDuration(100, DurationUnit.MILLISECONDS));
 
    @Subscribe
-   private void onRawKeyEvent(RawKeyEvent rawKeyEvent) {
+   public final void onRawKeyEvent(RawKeyEvent rawKeyEvent) {
       if (rawKeyEvent.getAction() == 1 || rawKeyEvent.getAction() == 2) {
          if (Keybind.invokeWithDefaults(this.getKeybind(), rawKeyEvent.getKey(), 0, 2, null)) {
             if (MinecraftAccessor.getInstance().gui.screen() != null && MinecraftAccessor.getInstance().gui.screen() instanceof ContainerScreen) {
@@ -100,7 +105,7 @@ public final class SlotClickerFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onScreenOpenEvent(ScreenOpenEvent screenOpenEvent) {
+   public final void onScreenOpenEvent(ScreenOpenEvent screenOpenEvent) {
       if (active && (screenOpenEvent.getScreen() == null || !(screenOpenEvent.getScreen() instanceof ContainerScreen))) {
          active = false;
          NebulaChatLogger.processTextSecondary("Slot Clicker", "Disabled due to screen close");
@@ -116,7 +121,7 @@ public final class SlotClickerFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (active && TIMEOUT_DURATION.hasElapsed(true)) {
          SkyBlockMenuHelper.INSTANCE.updateCount(count, this.getButton(), this.getButton() == 2 ? ContainerInput.CLONE : ContainerInput.PICKUP);
       }
@@ -155,14 +160,7 @@ public final class SlotClickerFeature implements FeatureBase {
 
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(
-            SlotClickerFeature.class, "keybind", "getKeybind()Lzip/nebula/client/config/setting/Keybind;", 0
-         ),
-         new PropertyReference1Impl(SlotClickerFeature.class, "button", "getButton()I", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"Left", "Right", "Middle"};
       buttonDelegate = FeatureBase.selectorSettingWithDefaults(featureBase, 0, "Click Button", null, strs, null, null, 52, null);
    }

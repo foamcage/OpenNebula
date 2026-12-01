@@ -6,7 +6,6 @@ import androidx.compose.runtime.State;
 import androidx.compose.runtime.internal.ComposableLambdaKt;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -118,7 +117,7 @@ public final class GlaciteCommissionsMacroFeature extends SkyblockMacroBase impl
 
     public static final GlaciteCommissionsMacroFeature INSTANCE = new GlaciteCommissionsMacroFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "showHud", "getShowHud()Z", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "rotationDurationMultiplier", "getRotationDurationMultiplier()Ljava/lang/Number;", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "coldThreshold", "getColdThreshold()Ljava/lang/Number;", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "disableOnMineshaft", "getDisableOnMineshaft()Z", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "autoRodSwap", "getAutoRodSwap()Z", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "rodSwapDelay", "getRodSwapDelay()Ljava/lang/Number;", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "autoDrillSwap", "getAutoDrillSwap()Z", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "autoRefuel", "getAutoRefuel()Z", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "fuelThreshold", "getFuelThreshold()Ljava/lang/Number;", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "fuelType", "getFuelType()I", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "autoBuyFuel", "getAutoBuyFuel()Z", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "autoHotmUpgrader", "getAutoHotmUpgrader()Z", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "hotmMinUpgrades", "getHotmMinUpgrades()Ljava/lang/Number;", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "usePickaxeAbility", "getUsePickaxeAbility()Z", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "blueCheeseSwap", "getBlueCheeseSwap()Z", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "minPickobulusBlocks", "getMinPickobulusBlocks()Ljava/lang/Number;", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "minManaPercent", "getMinManaPercent()Ljava/lang/Number;", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "routesMode", "getRoutesMode()Z", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "useGlaciteRoute", "getUseGlaciteRoute()Z", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "glaciteRoute", "getGlaciteRoute()Lzip/nebula/client/config/setting/NamedSettingOption;", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "useTungstenRoute", "getUseTungstenRoute()Z", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "tungstenRoute", "getTungstenRoute()Lzip/nebula/client/config/setting/NamedSettingOption;", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "useUmberRoute", "getUseUmberRoute()Z", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "umberRoute", "getUmberRoute()Lzip/nebula/client/config/setting/NamedSettingOption;", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "useGemstoneRoutes", "getUseGemstoneRoutes()Z", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "useGemstoneReturnRoutes", "getUseGemstoneReturnRoutes()Z", 0) };
 
     public static final List rotationDistanceThresholdSetting;
 
@@ -334,14 +333,8 @@ public final class GlaciteCommissionsMacroFeature extends SkyblockMacroBase impl
         return Unit.INSTANCE;
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf947a0} ({@code Java_zip_nebula_client_IIllllIllIIlllIIlIlIIIIllllIIIIIllIIIIlIllIIlIllIIIIllIIllllIIIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IIllllIllIIlllIIlIlIIIIllllIIIIIllIIIIlIllIIlIllIIIIllIIllllIIIl}
-     * @jniSymbol {@code IlIIlIIllllIIIlllIllIIlIllIIIIlIIlIlIIlllIIIIlIIlIIIIllIlllllIIl}
-    */
-    final native void tickGlaciteCommissionState();
+    final void tickGlaciteCommissionState() {
+    }
 
     public static final Unit resolveEnabled(boolean flag) {
         if (flag) {
@@ -598,7 +591,7 @@ public final class GlaciteCommissionsMacroFeature extends SkyblockMacroBase impl
 
 
     @Subscribe
-    void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         this.processTargetSecondary();
         switch(this.resolveTargetDetailed()) {
             case Start:
@@ -627,15 +620,9 @@ public final class GlaciteCommissionsMacroFeature extends SkyblockMacroBase impl
         GlaciteCommissionsMacroTasks.processTargetAlternate(this);
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf947a0} ({@code Java_zip_nebula_client_IIllllIllIIlllIIlIlIIIIllllIIIIIllIIIIlIllIIlIllIIIIllIIllllIIIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IIllllIllIIlllIIlIlIIIIllllIIIIIllIIIIlIllIIlIllIIIIllIIllllIIIl}
-     * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
     @Override
-    public native void onDisable();
+    public void onDisable() {
+    }
 
 
     static final List resolveItems() {
@@ -742,15 +729,10 @@ public final class GlaciteCommissionsMacroFeature extends SkyblockMacroBase impl
         return GlaciteCommissionsMacroTasks.resolveTargetExtended();
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf947a0} ({@code Java_zip_nebula_client_IIllllIllIIlllIIlIlIIIIllllIIIIIllIIIIlIllIIlIllIIIIllIIllllIIIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IIllllIllIIlllIIlIlIIIIllllIIIIIllIIIIlIllIIlIllIIIIllIIllllIIIl}
-     * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
     @Override
-    public native boolean onEnable();
+    public boolean onEnable() {
+       return false;
+    }
 
     Pair resolvePair(String str) {
         return GlaciteCommissionsMacroTasks.resolvePair(this, str);
@@ -761,7 +743,7 @@ public final class GlaciteCommissionsMacroFeature extends SkyblockMacroBase impl
     }
 
     @Subscribe
-    void onRender3DEvent(Render3DEvent render3DEvent) {
+    public final void onRender3DEvent(Render3DEvent render3DEvent) {
         GlaciteCommissionsMacroTasks.onRender3DEvent(this, render3DEvent);
     }
 
@@ -794,7 +776,7 @@ public final class GlaciteCommissionsMacroFeature extends SkyblockMacroBase impl
     }
 
     @Subscribe(priority = 169)
-    void onWarpOutFailsafeEvent(WarpOutFailsafeEvent warpOutFailsafeEvent) {
+    public final void onWarpOutFailsafeEvent(WarpOutFailsafeEvent warpOutFailsafeEvent) {
         if (enabled) {
             warpOutFailsafeEvent.cancel();
         }
@@ -850,15 +832,9 @@ public final class GlaciteCommissionsMacroFeature extends SkyblockMacroBase impl
         return MiningStatsFetcher.INSTANCE.getCountSecondary();
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf947a0} ({@code Java_zip_nebula_client_IIllllIllIIlllIIlIlIIIIllllIIIIIllIIIIlIllIIlIllIIIIllIIllllIIIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IIllllIllIIlllIIlIlIIIIllllIIIIIllIIIIlIllIIlIllIIIIllIIllllIIIl}
-     * @jniSymbol {@code lIIIlIIIIIIIIllIIlIlllIlIlIlIlIlIIIllIlIlIllIIlIIIllIIIllIllIlII}
-    */
     @Override
-    public native void onSchedulerBreakStart();
+    public void onSchedulerBreakStart() {
+    }
 
     public static final boolean isBlockState(BlockState blockState) {
         return GlaciteCommissionsMacroTasks.isBlockState(blockState);
@@ -917,7 +893,7 @@ public final class GlaciteCommissionsMacroFeature extends SkyblockMacroBase impl
     }
 
     @Subscribe
-    void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         if (this.resolveTargetDetailed() == GlaciteCommissionsMacroFeature.Mode.DoCommission) {
             String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
             if (str.endsWith("Commission Complete! Visit the King to claim your rewards!") && !str.contains(":")) {
@@ -981,11 +957,7 @@ public final class GlaciteCommissionsMacroFeature extends SkyblockMacroBase impl
     }
 
     static {
-        ObliqaBootstrapGuard.ensureBootstrapped();
-        $obliqa();
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "showHud", "getShowHud()Z", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "rotationDurationMultiplier", "getRotationDurationMultiplier()Ljava/lang/Number;", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "coldThreshold", "getColdThreshold()Ljava/lang/Number;", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "disableOnMineshaft", "getDisableOnMineshaft()Z", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "autoRodSwap", "getAutoRodSwap()Z", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "rodSwapDelay", "getRodSwapDelay()Ljava/lang/Number;", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "autoDrillSwap", "getAutoDrillSwap()Z", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "autoRefuel", "getAutoRefuel()Z", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "fuelThreshold", "getFuelThreshold()Ljava/lang/Number;", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "fuelType", "getFuelType()I", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "autoBuyFuel", "getAutoBuyFuel()Z", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "autoHotmUpgrader", "getAutoHotmUpgrader()Z", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "hotmMinUpgrades", "getHotmMinUpgrades()Ljava/lang/Number;", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "usePickaxeAbility", "getUsePickaxeAbility()Z", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "blueCheeseSwap", "getBlueCheeseSwap()Z", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "minPickobulusBlocks", "getMinPickobulusBlocks()Ljava/lang/Number;", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "minManaPercent", "getMinManaPercent()Ljava/lang/Number;", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "routesMode", "getRoutesMode()Z", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "useGlaciteRoute", "getUseGlaciteRoute()Z", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "glaciteRoute", "getGlaciteRoute()Lzip/nebula/client/config/setting/NamedSettingOption;", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "useTungstenRoute", "getUseTungstenRoute()Z", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "tungstenRoute", "getTungstenRoute()Lzip/nebula/client/config/setting/NamedSettingOption;", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "useUmberRoute", "getUseUmberRoute()Z", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "umberRoute", "getUmberRoute()Lzip/nebula/client/config/setting/NamedSettingOption;", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "useGemstoneRoutes", "getUseGemstoneRoutes()Z", 0), new PropertyReference1Impl(GlaciteCommissionsMacroFeature.class, "useGemstoneReturnRoutes", "getUseGemstoneReturnRoutes()Z", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-        Regex[] regexs = new Regex[] { new Regex("([\\w\\s']+) Gemstone Collector"), new Regex("(Glacite|Tungsten|Umber) Collector") };
+Regex[] regexs = new Regex[] { new Regex("([\\w\\s']+) Gemstone Collector"), new Regex("(Glacite|Tungsten|Umber) Collector") };
         rotationDistanceThresholdSetting = CollectionsKt.listOf(regexs);
         Pair[] pairs = new Pair[4];
         BlockPos[] posArr = new BlockPos[] { new BlockPos(-2, 138, 437), new BlockPos(-68, 129, 407), new BlockPos(76, 121, 411) };
@@ -1058,16 +1030,7 @@ public final class GlaciteCommissionsMacroFeature extends SkyblockMacroBase impl
         return Unit.INSTANCE;
     }
 
-    /**
-     * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * RVA: {@code 0xf947a0}
-     * JNI Export: {@code Java_zip_nebula_client_IIllllIllIIlllIIlIlIIIIllllIIIIIllIIIIlIllIIlIllIIIIllIIllllIIIl__00024obliqa}
-     * Original Class: {@code zip/nebula/client/IIllllIllIIlllIIlIlIIIIllllIIIIIllIIIIlIllIIlIllIIIIllIIllllIIIl}
-     */
-    private static native void $obliqa();
-
-    public static final void interactWithCommissionEmissary() {
+public static final void interactWithCommissionEmissary() {
         HitResult hitResult = MinecraftAccessor.getInstance().hitResult;
         if ((hitResult != null ? hitResult.getType() : null) != Type.ENTITY) {
             INSTANCE.updateState(GlaciteCommissionsMacroFeature.Mode.OpenCommissions);
@@ -1142,7 +1105,7 @@ public final class GlaciteCommissionsMacroFeature extends SkyblockMacroBase impl
     }
 
     @Subscribe
-    void onReceiveAlt(ChatEvent.Receive receive) {
+    public final void onReceiveAlt(ChatEvent.Receive receive) {
         if (enabled && !primaryEnabled) {
             String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
             if (Objects.equals(str, "The warmth of the campfire reduced your \u2744 Cold to 0!")) {
@@ -1280,14 +1243,8 @@ public final class GlaciteCommissionsMacroFeature extends SkyblockMacroBase impl
         return Unit.INSTANCE;
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf947a0} ({@code Java_zip_nebula_client_IIllllIllIIlllIIlIlIIIIllllIIIIIllIIIIlIllIIlIllIIIIllIIllllIIIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IIllllIllIIlllIIlIlIIIIllllIIIIIllIIIIlIllIIlIllIIIIllIIllllIIIl}
-     * @jniSymbol {@code IIIllllllIlllIIlIIlIlIIIIlllllIIIIlIllIllIIllIlllIllIIllIIlIlllI}
-    */
-    final native void refreshGlaciteCommissionTarget();
+    final void refreshGlaciteCommissionTarget() {
+    }
 
     NamedSettingOption getTungstenRoute() {
         return (NamedSettingOption) tungstenRouteSetting.getValueDelegate(this, DELEGATED_PROPERTIES[21]);
@@ -1344,7 +1301,7 @@ public final class GlaciteCommissionsMacroFeature extends SkyblockMacroBase impl
     }
 
     @Subscribe
-    void onReceiveExtra(ChatEvent.Receive receive) {
+    public final void onReceiveExtra(ChatEvent.Receive receive) {
         GlaciteCommissionsMacroTasks.onReceiveExtra(this, receive);
     }
 
@@ -1398,14 +1355,8 @@ public final class GlaciteCommissionsMacroFeature extends SkyblockMacroBase impl
         };
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf947a0} ({@code Java_zip_nebula_client_IIllllIllIIlllIIlIlIIIIllllIIIIIllIIIIlIllIIlIllIIIIllIIllllIIIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IIllllIllIIlllIIlIlIIIIllllIIIIIllIIIIlIllIIlIllIIIIllIIllllIIIl}
-     * @jniSymbol {@code IIIIlIIlIlIIllllIlIIllIllllIIlIlIIIIllllllIlIIlIlIIlIIllIIIllIII}
-    */
-    final native void resetGlaciteCommissionState();
+    final void resetGlaciteCommissionState() {
+    }
 
     Object resolveContinuation(Continuation continuation) {
         Vec3 eyePosition = MinecraftAccessor.getPlayer().getEyePosition();

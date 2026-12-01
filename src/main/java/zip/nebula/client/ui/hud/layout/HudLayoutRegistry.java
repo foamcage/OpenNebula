@@ -64,7 +64,7 @@ public final class HudLayoutRegistry {
    public static int count;
 
    @Subscribe
-   private void onPre(MinecraftTickEvent.Pre pre) {
+   public final void onPre(MinecraftTickEvent.Pre pre) {
       long timestamp = this.getTimestamp();
       this.processTimestampPrimary(timestamp + 1L);
       this.processTimestamp(System.currentTimeMillis() / 1000L);

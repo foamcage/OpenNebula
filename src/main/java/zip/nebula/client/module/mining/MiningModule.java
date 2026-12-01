@@ -28,9 +28,8 @@ public final class MiningModule extends FeatureModule {
    public static final String PICKAXE = "pickaxe";
    public static final long TINT_COLOR = ColorKt.Color(4286356735L);
    public static final Role role = Role.Premium;
-   public static final List items;
-   public static final List itemsPrimary = CollectionsKt.listOf(MiningModule.MiningCommandHandler.INSTANCE);
-
+   public static List items;
+   public static List itemsPrimary;
    @Override
    public Role getRequiredRole() {
       return role;
@@ -47,6 +46,7 @@ public final class MiningModule extends FeatureModule {
 
    @Override
    public List getEventListeners() {
+      ensureListsInitialized();
       return items;
    }
 
@@ -62,6 +62,7 @@ public final class MiningModule extends FeatureModule {
 
    @Override
    public List getFeatures() {
+      ensureListsInitialized();
       return itemsPrimary;
    }
 
@@ -69,10 +70,6 @@ public final class MiningModule extends FeatureModule {
       super("Mining", "Mining", "Mithril, gemstone, pure ore, glacite, umber and tungsten mining macro with custom routes.");
    }
 
-   static {
-      Object[] objs = new Object[]{BlockMiningController.INSTANCE, AutoDrillRefuelTask.INSTANCE, MithrilGourmandHandler.INSTANCE, HeatManagementTask.INSTANCE, PristineDropTracker.INSTANCE};
-      items = CollectionsKt.listOf(objs);
-   }
 
    @Command(
       name = "nebula mining",
@@ -112,5 +109,17 @@ public final class MiningModule extends FeatureModule {
       public final void executeForge() {
          AutoForgeFeature.INSTANCE.updateAutoForgeNow();
       }
+   }
+
+   private static volatile boolean listsInitialized = false;
+
+   private static synchronized void ensureListsInitialized() {
+      if (listsInitialized) {
+         return;
+      }
+         itemsPrimary = CollectionsKt.listOf(MiningModule.MiningCommandHandler.INSTANCE);
+         Object[] objs = new Object[]{BlockMiningController.INSTANCE, AutoDrillRefuelTask.INSTANCE, MithrilGourmandHandler.INSTANCE, HeatManagementTask.INSTANCE, PristineDropTracker.INSTANCE};
+         items = CollectionsKt.listOf(objs);
+      listsInitialized = true;
    }
 }

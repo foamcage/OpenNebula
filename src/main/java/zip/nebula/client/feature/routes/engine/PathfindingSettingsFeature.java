@@ -37,7 +37,13 @@ import zip.nebula.client.util.pathfinding.walk.WalkCosts;
 
 public final class PathfindingSettingsFeature implements FeatureBase {
    public static final PathfindingSettingsFeature INSTANCE = new PathfindingSettingsFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(PathfindingSettingsFeature.class, "advanced", "getAdvanced()Z", 0),
+         new PropertyReference1Impl(PathfindingSettingsFeature.class, "parkour", "getParkour()Z", 0),
+         new PropertyReference1Impl(PathfindingSettingsFeature.class, "predictionBudget", "getPredictionBudget()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(PathfindingSettingsFeature.class, "pathSmoothing", "getPathSmoothing()Z", 0),
+         new PropertyReference1Impl(PathfindingSettingsFeature.class, "performanceLogging", "getPerformanceLogging()Z", 0)
+      };
    public static final SettingCategory generalCategory = ConfigManager.getOrCreateCategoryWithDefaults(PathfindingModule.INSTANCE.getConfigManager(), "General", null, 2, null);
    public static final ToggleSetting advancedSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, false, "Show Advanced Settings", null, null, null, 28, null);
    public static final ToggleSetting parkourSetting = FeatureBase.booleanSettingWithDefaults(
@@ -110,17 +116,6 @@ public final class PathfindingSettingsFeature implements FeatureBase {
 
    public final Number getPredictionBudget() {
       return (Number)predictionBudgetSetting.getValueDelegate(this, DELEGATED_PROPERTIES[2]);
-   }
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(PathfindingSettingsFeature.class, "advanced", "getAdvanced()Z", 0),
-         new PropertyReference1Impl(PathfindingSettingsFeature.class, "parkour", "getParkour()Z", 0),
-         new PropertyReference1Impl(PathfindingSettingsFeature.class, "predictionBudget", "getPredictionBudget()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(PathfindingSettingsFeature.class, "pathSmoothing", "getPathSmoothing()Z", 0),
-         new PropertyReference1Impl(PathfindingSettingsFeature.class, "performanceLogging", "getPerformanceLogging()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
    }
 
    public final boolean getPerformanceLogging() {

@@ -5,7 +5,6 @@ import zip.nebula.client.util.pathfinding.settings.WalkSettings;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.mojang.blaze3d.platform.InputConstants;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -118,7 +117,7 @@ public final class MiningMacroFeature extends SkyblockMacroBase implements Featu
 
     public static final MiningMacroFeature INSTANCE = new MiningMacroFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(MiningMacroFeature.class, "miningTarget", "getMiningTarget()I", 0), new MutablePropertyReference1Impl(MiningMacroFeature.class, "customTargets", "getCustomTargets()Ljava/util/List;", 0), new PropertyReference1Impl(MiningMacroFeature.class, "addBlockId", "getAddBlockId()Lzip/nebula/client/config/setting/Keybind;", 0), new PropertyReference1Impl(MiningMacroFeature.class, "pureOresSelector", "getPureOresSelector()[I", 0), new PropertyReference1Impl(MiningMacroFeature.class, "gemstonesSelector", "getGemstonesSelector()[I", 0), new PropertyReference1Impl(MiningMacroFeature.class, "killGoblins", "getKillGoblins()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "reach", "getReach()Ljava/lang/Number;", 0), new PropertyReference1Impl(MiningMacroFeature.class, "rotationDurationMultiplier", "getRotationDurationMultiplier()Ljava/lang/Number;", 0), new PropertyReference1Impl(MiningMacroFeature.class, "movement", "getMovement()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "sneak", "getSneak()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "packetMining", "getPacketMining()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "rotationDistanceThreshold", "getRotationDistanceThreshold()Ljava/lang/Number;", 0), new PropertyReference1Impl(MiningMacroFeature.class, "preselectNextTarget", "getPreselectNextTarget()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "optimizeMiningSpread", "getOptimizeMiningSpread()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "miningSpreadHeatmap", "getMiningSpreadHeatmap()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "selectClosestRotations", "getSelectClosestRotations()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "msbOnTopaz", "getMsbOnTopaz()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "coldManagement", "getColdManagement()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "coldThreshold", "getColdThreshold()Ljava/lang/Number;", 0), new PropertyReference1Impl(MiningMacroFeature.class, "useCampfire", "getUseCampfire()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "heatManagement", "getHeatManagement()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "heatTrigger", "getHeatTrigger()Ljava/lang/Number;", 0), new PropertyReference1Impl(MiningMacroFeature.class, "heatBottleCount", "getHeatBottleCount()Ljava/lang/Number;", 0), new PropertyReference1Impl(MiningMacroFeature.class, "routeMode", "getRouteMode()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "dynamicMode", "getDynamicMode()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "stayOnSameY", "getStayOnSameY()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "skipMinedVeins", "getSkipMinedVeins()Ljava/lang/Number;", 0), new PropertyReference1Impl(MiningMacroFeature.class, "selectedMiningRoute", "getSelectedMiningRoute()Lzip/nebula/client/feature/routes/MiningRoute;", 0), new PropertyReference1Impl(MiningMacroFeature.class, "renderRoute", "getRenderRoute()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "dontMineOnItemPlaceWaypoint", "getDontMineOnItemPlaceWaypoint()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "anchorBlocksMode", "getAnchorBlocksMode()I", 0), new PropertyReference1Impl(MiningMacroFeature.class, "skipWaypointsWithoutAnchors", "getSkipWaypointsWithoutAnchors()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "etherwarpRotationDurationMultiplier", "getEtherwarpRotationDurationMultiplier()Ljava/lang/Number;", 0), new PropertyReference1Impl(MiningMacroFeature.class, "itemPlaceRotationDurationMultiplier", "getItemPlaceRotationDurationMultiplier()Ljava/lang/Number;", 0), new PropertyReference1Impl(MiningMacroFeature.class, "useWalkingRotations", "getUseWalkingRotations()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "configuredReturnBackRoute", "getConfiguredReturnBackRoute()Lzip/nebula/client/config/setting/NamedSettingOption;", 0), new PropertyReference1Impl(MiningMacroFeature.class, "autoRefuel", "getAutoRefuel()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "fuelThreshold", "getFuelThreshold()Ljava/lang/Number;", 0), new PropertyReference1Impl(MiningMacroFeature.class, "fuelType", "getFuelType()I", 0), new PropertyReference1Impl(MiningMacroFeature.class, "autoBuyFuel", "getAutoBuyFuel()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "autoHotmUpgrader", "getAutoHotmUpgrader()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "hotmMinUpgrades", "getHotmMinUpgrades()Ljava/lang/Number;", 0), new PropertyReference1Impl(MiningMacroFeature.class, "usePickaxeAbility", "getUsePickaxeAbility()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "blueCheeseSwap", "getBlueCheeseSwap()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "minPickobulusBlocks", "getMinPickobulusBlocks()Ljava/lang/Number;", 0), new PropertyReference1Impl(MiningMacroFeature.class, "minManaPercent", "getMinManaPercent()Ljava/lang/Number;", 0), new PropertyReference1Impl(MiningMacroFeature.class, "placeDeployable", "getPlaceDeployable()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "pristineLevel", "getPristineLevel()Ljava/lang/Number;", 0), new PropertyReference1Impl(MiningMacroFeature.class, "gemstoneType", "getGemstoneType()I", 0), new PropertyReference1Impl(MiningMacroFeature.class, "forceNPC", "getForceNPC()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "showHud", "getShowHud()Z", 0) };
 
     public static final SettingCategory mainCategory = ConfigManager.getOrCreateCategoryWithDefaults(INSTANCE.getParentModule().getConfigManager(), INSTANCE.getMacroName(), null, 2, null);
 
@@ -357,7 +356,7 @@ public final class MiningMacroFeature extends SkyblockMacroBase implements Featu
     }
 
     @Subscribe
-    void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
         if (!this.getAutoRefuel() && !MineshaftHostBridgeFeature.INSTANCE.isEntry() && AutoDrillRefuelTask.INSTANCE.canHandleLabel(str)) {
             MacroLifecycleManager.INSTANCE.scheduleMacroTransition(this, MacroLifecycleManager.Mode.ERROR);
@@ -393,14 +392,9 @@ public final class MiningMacroFeature extends SkyblockMacroBase implements Featu
         return (NamedSettingOption) configuredReturnBackRouteDelegate.getValueDelegate(this, DELEGATED_PROPERTIES[35]);
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfd1be0} ({@code Java_zip_nebula_client_lllIIIllIIIllIIIlIIllIlIIlIIIllllIIlIlIlllllIlIIlllllllllIIllllI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lllIIIllIIIllIIIlIIllIlIIlIIIllllIIlIlIlllllIlIIlllllllllIIllllI}
-     * @jniSymbol {@code IlIllIlllIllllIIlIIIIlllIllIlIlllllIlllIllIIllllIIlllIIlIIIIllIl}
-    */
-    final native boolean evaluateNativeState();
+    final boolean evaluateNativeState() {
+       return false;
+    }
 
     public static final Unit onEnabled(boolean shouldWarpCamp, boolean waitForColdReset, Function0 action) {
         if (shouldWarpCamp) {
@@ -561,7 +555,7 @@ public final class MiningMacroFeature extends SkyblockMacroBase implements Featu
     }
 
     @Subscribe
-    void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         MiningMacroTasks.onStart(this, start);
     }
 
@@ -767,18 +761,12 @@ public final class MiningMacroFeature extends SkyblockMacroBase implements Featu
         return (Boolean) msbOnTopazDelegate.getValueDelegate(this, DELEGATED_PROPERTIES[16]);
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfd1be0} ({@code Java_zip_nebula_client_lllIIIllIIIllIIIlIIllIlIIlIIIllllIIlIlIlllllIlIIlllllllllIIllllI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lllIIIllIIIllIIIlIIllIlIIlIIIllllIIlIlIlllllIlIIlllllllllIIllllI}
-     * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
     @Override
-    public native void onDisable();
+    public void onDisable() {
+    }
 
     @Subscribe
-    void onRender3DEvent(Render3DEvent render3DEvent) {
+    public final void onRender3DEvent(Render3DEvent render3DEvent) {
         MiningMacroTasks.onRender3DEvent(this, render3DEvent);
     }
 
@@ -799,7 +787,7 @@ public final class MiningMacroFeature extends SkyblockMacroBase implements Featu
     }
 
     @Subscribe(priority = 169)
-    void onWarpOutFailsafeEvent(WarpOutFailsafeEvent warpOutFailsafeEvent) {
+    public final void onWarpOutFailsafeEvent(WarpOutFailsafeEvent warpOutFailsafeEvent) {
         if (ENABLED_FALLBACK) {
             warpOutFailsafeEvent.cancel();
         }
@@ -980,15 +968,10 @@ public final class MiningMacroFeature extends SkyblockMacroBase implements Featu
         return !INSTANCE.getRouteMode();
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfd1be0} ({@code Java_zip_nebula_client_lllIIIllIIIllIIIlIIllIlIIlIIIllllIIlIlIlllllIlIIlllllllllIIllllI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lllIIIllIIIllIIIlIIllIlIIlIIIllllIIlIlIlllllIlIIlllllllllIIllllI}
-     * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
     @Override
-    public native boolean onEnable();
+    public boolean onEnable() {
+       return false;
+    }
 
     public static final boolean isReadyLocal() {
         return INSTANCE.isReadySnapshot() && !INSTANCE.getKillGoblins();
@@ -1110,15 +1093,9 @@ public final class MiningMacroFeature extends SkyblockMacroBase implements Featu
         return (Boolean) autoRefuelDelegate.getValueDelegate(this, DELEGATED_PROPERTIES[36]);
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfd1be0} ({@code Java_zip_nebula_client_lllIIIllIIIllIIIlIIllIlIIlIIIllllIIlIlIlllllIlIIlllllllllIIllllI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lllIIIllIIIllIIIlIIllIlIIlIIIllllIIlIlIlllllIlIIlllllllllIIllllI}
-     * @jniSymbol {@code lIIIlIIIIIIIIllIIlIlllIlIlIlIlIlIIIllIlIlIllIIlIIIllIIIllIllIlII}
-    */
     @Override
-    public native void onSchedulerBreakStart();
+    public void onSchedulerBreakStart() {
+    }
 
     public static final Unit onEnabled(boolean flag) {
         MiningStatsFetcher.INSTANCE.applyTask(((Runnable) () -> MiningMacroFeature.processEnabled(flag)));
@@ -1212,11 +1189,7 @@ public final class MiningMacroFeature extends SkyblockMacroBase implements Featu
     }
 
     static {
-        ObliqaBootstrapGuard.ensureBootstrapped();
-        $obliqa();
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(MiningMacroFeature.class, "miningTarget", "getMiningTarget()I", 0), new MutablePropertyReference1Impl(MiningMacroFeature.class, "customTargets", "getCustomTargets()Ljava/util/List;", 0), new PropertyReference1Impl(MiningMacroFeature.class, "addBlockId", "getAddBlockId()Lzip/nebula/client/config/setting/Keybind;", 0), new PropertyReference1Impl(MiningMacroFeature.class, "pureOresSelector", "getPureOresSelector()[I", 0), new PropertyReference1Impl(MiningMacroFeature.class, "gemstonesSelector", "getGemstonesSelector()[I", 0), new PropertyReference1Impl(MiningMacroFeature.class, "killGoblins", "getKillGoblins()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "reach", "getReach()Ljava/lang/Number;", 0), new PropertyReference1Impl(MiningMacroFeature.class, "rotationDurationMultiplier", "getRotationDurationMultiplier()Ljava/lang/Number;", 0), new PropertyReference1Impl(MiningMacroFeature.class, "movement", "getMovement()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "sneak", "getSneak()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "packetMining", "getPacketMining()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "rotationDistanceThreshold", "getRotationDistanceThreshold()Ljava/lang/Number;", 0), new PropertyReference1Impl(MiningMacroFeature.class, "preselectNextTarget", "getPreselectNextTarget()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "optimizeMiningSpread", "getOptimizeMiningSpread()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "miningSpreadHeatmap", "getMiningSpreadHeatmap()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "selectClosestRotations", "getSelectClosestRotations()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "msbOnTopaz", "getMsbOnTopaz()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "coldManagement", "getColdManagement()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "coldThreshold", "getColdThreshold()Ljava/lang/Number;", 0), new PropertyReference1Impl(MiningMacroFeature.class, "useCampfire", "getUseCampfire()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "heatManagement", "getHeatManagement()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "heatTrigger", "getHeatTrigger()Ljava/lang/Number;", 0), new PropertyReference1Impl(MiningMacroFeature.class, "heatBottleCount", "getHeatBottleCount()Ljava/lang/Number;", 0), new PropertyReference1Impl(MiningMacroFeature.class, "routeMode", "getRouteMode()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "dynamicMode", "getDynamicMode()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "stayOnSameY", "getStayOnSameY()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "skipMinedVeins", "getSkipMinedVeins()Ljava/lang/Number;", 0), new PropertyReference1Impl(MiningMacroFeature.class, "selectedMiningRoute", "getSelectedMiningRoute()Lzip/nebula/client/feature/routes/MiningRoute;", 0), new PropertyReference1Impl(MiningMacroFeature.class, "renderRoute", "getRenderRoute()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "dontMineOnItemPlaceWaypoint", "getDontMineOnItemPlaceWaypoint()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "anchorBlocksMode", "getAnchorBlocksMode()I", 0), new PropertyReference1Impl(MiningMacroFeature.class, "skipWaypointsWithoutAnchors", "getSkipWaypointsWithoutAnchors()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "etherwarpRotationDurationMultiplier", "getEtherwarpRotationDurationMultiplier()Ljava/lang/Number;", 0), new PropertyReference1Impl(MiningMacroFeature.class, "itemPlaceRotationDurationMultiplier", "getItemPlaceRotationDurationMultiplier()Ljava/lang/Number;", 0), new PropertyReference1Impl(MiningMacroFeature.class, "useWalkingRotations", "getUseWalkingRotations()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "configuredReturnBackRoute", "getConfiguredReturnBackRoute()Lzip/nebula/client/config/setting/NamedSettingOption;", 0), new PropertyReference1Impl(MiningMacroFeature.class, "autoRefuel", "getAutoRefuel()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "fuelThreshold", "getFuelThreshold()Ljava/lang/Number;", 0), new PropertyReference1Impl(MiningMacroFeature.class, "fuelType", "getFuelType()I", 0), new PropertyReference1Impl(MiningMacroFeature.class, "autoBuyFuel", "getAutoBuyFuel()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "autoHotmUpgrader", "getAutoHotmUpgrader()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "hotmMinUpgrades", "getHotmMinUpgrades()Ljava/lang/Number;", 0), new PropertyReference1Impl(MiningMacroFeature.class, "usePickaxeAbility", "getUsePickaxeAbility()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "blueCheeseSwap", "getBlueCheeseSwap()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "minPickobulusBlocks", "getMinPickobulusBlocks()Ljava/lang/Number;", 0), new PropertyReference1Impl(MiningMacroFeature.class, "minManaPercent", "getMinManaPercent()Ljava/lang/Number;", 0), new PropertyReference1Impl(MiningMacroFeature.class, "placeDeployable", "getPlaceDeployable()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "pristineLevel", "getPristineLevel()Ljava/lang/Number;", 0), new PropertyReference1Impl(MiningMacroFeature.class, "gemstoneType", "getGemstoneType()I", 0), new PropertyReference1Impl(MiningMacroFeature.class, "forceNPC", "getForceNPC()Z", 0), new PropertyReference1Impl(MiningMacroFeature.class, "showHud", "getShowHud()Z", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-        String[] miningTargetOptions = new String[] { "Custom", "Mithril (Lowest to Highest)", "Mithril (Highest to Lowest)", "Mithril (Titanium)", "Mithril (Titanium, Highest to Lowest)", "Pure Ores", "Gemstones", "Glacite", "Umber", "Umber (Only High)", "Tungsten", "Tungsten (Only High)", "Umber & Tungsten", "Umber & Tungsten (Only High)" };
+String[] miningTargetOptions = new String[] { "Custom", "Mithril (Lowest to Highest)", "Mithril (Highest to Lowest)", "Mithril (Titanium)", "Mithril (Titanium, Highest to Lowest)", "Pure Ores", "Gemstones", "Glacite", "Umber", "Umber (Only High)", "Tungsten", "Tungsten (Only High)", "Umber & Tungsten", "Umber & Tungsten (Only High)" };
         miningTargetDelegate = FeatureBase.selectorSettingWithDefaults(INSTANCE, 1, "Mining Target", null, miningTargetOptions, null, null, 52, null);
         String[] defaultCustomTargets = new String[] { "prismarine_bricks", "cyan_terracotta" };
         customTargetsDelegate = FeatureBase.listSettingWithDefaults(INSTANCE, CollectionsKt.listOf(defaultCustomTargets), "Custom Targets", "Block registry IDs to target. Use the Add Block ID keybind to add a block while looking at it, or type IDs manually (e.g. diamond_ore, stone).", 0, 0, ((kotlin.jvm.functions.Function0) MiningMacroFeature::isReadyMapped), null, 88, null);
@@ -1300,7 +1273,7 @@ public final class MiningMacroFeature extends SkyblockMacroBase implements Featu
         miningVeinController = new MiningVeinController(INSTANCE.getMacroName(), INSTANCE.getTravelConfig(), false, DurationKt.toDuration(30, DurationUnit.SECONDS), ((kotlin.jvm.functions.Function2) (_a0, _a1) -> MiningMacroFeature.matchesMiningMacroFeaturePrimary((MiningMacroFeature) (INSTANCE), ((BlockPos) _a0), ((BlockState) _a1))), ((kotlin.jvm.functions.Function2) (_a0, _a1) -> MiningMacroFeature.matchesMiningMacroFeatureSecondary((MiningMacroFeature) (INSTANCE), ((BlockPos) _a0), ((BlockState) _a1))), ((kotlin.jvm.functions.Function1) blockState -> MiningMacroFeature.scoreMiningBlockState((BlockState) blockState)), ((kotlin.jvm.functions.Function0) MiningMacroFeature::getContextPrimary));
         siteMiningSession = new SiteMiningSession(INSTANCE.getMacroName(), INSTANCE.getTravelConfig(), false, DurationKt.toDuration(30, DurationUnit.SECONDS), ((kotlin.jvm.functions.Function2) (_a0, _a1) -> MiningMacroFeature.matchesMiningMacroFeaturePrimary((MiningMacroFeature) (INSTANCE), ((BlockPos) _a0), ((BlockState) _a1))), ((kotlin.jvm.functions.Function2) (_a0, _a1) -> MiningMacroFeature.matchesMiningMacroFeatureSecondary((MiningMacroFeature) (INSTANCE), ((BlockPos) _a0), ((BlockState) _a1))), ((kotlin.jvm.functions.Function1) blockState -> MiningMacroFeature.resolveDistanceForBlockState((BlockState) blockState)), ((kotlin.jvm.functions.Function0) MiningMacroFeature::getContext), ((kotlin.jvm.functions.Function1) (_a0) -> MiningMacroFeature.matchesMiningMacroFeatureAlt((MiningMacroFeature) (INSTANCE), ((BlockState) _a0))), ((kotlin.jvm.functions.Function1) (_a0) -> MiningMacroFeature.matchesMiningMacroFeature((MiningMacroFeature) (INSTANCE), ((BlockPos) _a0))), ((kotlin.jvm.functions.Function0) MiningMacroFeature::getDistance), null);
         count = INSTANCE.getMiningTarget();
-        items = CollectionsKt.plus(CollectionsKt.plus(INSTANCE.getEventSubscribers(), miningVeinController.getMovementState()), siteMiningSession.getMovementState());
+        items = CollectionsKt.plus(CollectionsKt.plus(INSTANCE.getBaseEventSubscribers(), miningVeinController.getMovementState()), siteMiningSession.getMovementState());
         itemsPrimary = CollectionsKt.emptyList();
         cache = Caffeine.newBuilder().expireAfterWrite(10L, TimeUnit.SECONDS).build();
         seenSet = new HashSet();
@@ -1341,16 +1314,7 @@ public final class MiningMacroFeature extends SkyblockMacroBase implements Featu
         return MiningMacroTasks.transformBlockPos(this, pos, vec, brokenBlockTracker);
     }
 
-    /**
-     * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * RVA: {@code 0xfd1be0}
-     * JNI Export: {@code Java_zip_nebula_client_lllIIIllIIIllIIIlIIllIlIIlIIIllllIIlIlIlllllIlIIlllllllllIIllllI__00024obliqa}
-     * Original Class: {@code zip/nebula/client/lllIIIllIIIllIIIlIIllIlIIlIIIllllIIlIlIlllllIlIIlllllllllIIllllI}
-     */
-    private static native void $obliqa();
-
-    boolean isReadyGrouped() {
+boolean isReadyGrouped() {
         return MiningMacroTasks.isReadyGrouped(this);
     }
 
@@ -1381,7 +1345,7 @@ public final class MiningMacroFeature extends SkyblockMacroBase implements Featu
     }
 
     @Subscribe
-    void onStarted(MacroLifecycleEvent.Started started) {
+    public final void onStarted(MacroLifecycleEvent.Started started) {
         PristineDropTracker.INSTANCE.updateStatePrimary();
     }
 
@@ -1568,7 +1532,7 @@ public final class MiningMacroFeature extends SkyblockMacroBase implements Featu
     }
 
     @Subscribe
-    void onCountHolderSecondary(PickaxeAbilityEvent.CountHolderSecondary countHolderSecondary) {
+    public final void onCountHolderSecondary(PickaxeAbilityEvent.CountHolderSecondary countHolderSecondary) {
         if (this.getContextSecondaryAlt() == siteMiningSession) {
             siteMiningSession.updateStateFallback();
         }

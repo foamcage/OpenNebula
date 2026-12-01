@@ -40,7 +40,15 @@ import zip.nebula.client.util.text.NebulaChatLogger;
 
 public final class AuctionListingFeature extends MacroBase implements FeatureBase {
    public static final AuctionListingFeature INSTANCE = new AuctionListingFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(AuctionListingFeature.class, "action", "getAction()I", 0),
+         new PropertyReference1Impl(AuctionListingFeature.class, "relistDelistedItems", "getRelistDelistedItems()Z", 0),
+         new PropertyReference1Impl(AuctionListingFeature.class, "preserveHotbar", "getPreserveHotbar()Z", 0),
+         new PropertyReference1Impl(AuctionListingFeature.class, "dontListLowValueItems", "getDontListLowValueItems()Z", 0),
+         new PropertyReference1Impl(AuctionListingFeature.class, "minimumListingPriceMillions", "getMinimumListingPriceMillions()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(AuctionListingFeature.class, "delisting", "getDelisting()I", 0),
+         new PropertyReference1Impl(AuctionListingFeature.class, "durationHours", "getDurationHours()Ljava/lang/Number;", 0)
+      };
    public static final Role requiredRole = Role.Beta;
    public static final SettingCategory mainCategory = ConfigManager.getOrCreateCategoryWithDefaults(INSTANCE.getParentModule().getConfigManager(), INSTANCE.getMacroName(), null, 2, null);
    public static final boolean enabled = false;
@@ -235,17 +243,7 @@ public final class AuctionListingFeature extends MacroBase implements FeatureBas
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(AuctionListingFeature.class, "action", "getAction()I", 0),
-         new PropertyReference1Impl(AuctionListingFeature.class, "relistDelistedItems", "getRelistDelistedItems()Z", 0),
-         new PropertyReference1Impl(AuctionListingFeature.class, "preserveHotbar", "getPreserveHotbar()Z", 0),
-         new PropertyReference1Impl(AuctionListingFeature.class, "dontListLowValueItems", "getDontListLowValueItems()Z", 0),
-         new PropertyReference1Impl(AuctionListingFeature.class, "minimumListingPriceMillions", "getMinimumListingPriceMillions()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(AuctionListingFeature.class, "delisting", "getDelisting()I", 0),
-         new PropertyReference1Impl(AuctionListingFeature.class, "durationHours", "getDurationHours()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"List Hand", "List Inventory", "Delist All", "Delist Overpriced"};
       actionDelegate = FeatureBase.selectorSettingWithDefaults(featureBase, 0, "Action", null, strs, null, null, 52, null);
       featureBase = INSTANCE;

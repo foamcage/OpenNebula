@@ -18,8 +18,7 @@ public final class CrimsonIsleModule extends FeatureModule {
    public static final String FLAME = "flame";
    public static final long LAST_TIMESTAMP = ColorKt.Color(4294924854L);
    public static final Role role = Role.Alpha;
-   public static final List ITEMS;
-
+   public static List ITEMS;
    @Override
    public Role getRequiredRole() {
       return role;
@@ -32,6 +31,7 @@ public final class CrimsonIsleModule extends FeatureModule {
 
    @Override
    public List getEventListeners() {
+      ensureListsInitialized();
       return ITEMS;
    }
 
@@ -53,8 +53,16 @@ public final class CrimsonIsleModule extends FeatureModule {
       super("Skills", "Crimson Isle", "Gains faction reputation on the Crimson Isle from the daily quests on the Town Board.");
    }
 
-   static {
-      Object[] objs = new Object[]{FactionQuestTracker.INSTANCE, TownBoardMenuTask.INSTANCE, TrophyFisherTask.INSTANCE, VolcanoStateTracker.INSTANCE};
-      ITEMS = CollectionsKt.listOf(objs);
+
+
+   private static volatile boolean listsInitialized = false;
+
+   private static synchronized void ensureListsInitialized() {
+      if (listsInitialized) {
+         return;
+      }
+         Object[] objs = new Object[]{FactionQuestTracker.INSTANCE, TownBoardMenuTask.INSTANCE, TrophyFisherTask.INSTANCE, VolcanoStateTracker.INSTANCE};
+         ITEMS = CollectionsKt.listOf(objs);
+      listsInitialized = true;
    }
 }

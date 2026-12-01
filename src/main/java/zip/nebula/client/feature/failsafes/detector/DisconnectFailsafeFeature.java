@@ -49,7 +49,7 @@ import zip.nebula.client.util.text.NebulaChatLogger;
 import zip.nebula.client.feature.failsafes.FailsafeGeneralFeature;
 public final class DisconnectFailsafeFeature implements FailsafeDetector, FeatureBase {
    public static final DisconnectFailsafeFeature INSTANCE = new DisconnectFailsafeFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(DisconnectFailsafeFeature.class, "enabled", "getEnabled()Z", 0)};
    public static final String DISCONNECT_LABEL = "Disconnect";
    public static final SettingCategory failsafeSetting = ConfigManager.getOrCreateCategoryWithDefaults(
       FailsafesModule.INSTANCE.getConfigManager(), INSTANCE.getFailsafeName() + " Failsafe", null, 2, null
@@ -113,9 +113,7 @@ public final class DisconnectFailsafeFeature implements FailsafeDetector, Featur
 
 
    static {
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(DisconnectFailsafeFeature.class, "enabled", "getEnabled()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
-      MacroInterruptType[] macroInterruptTypes = new MacroInterruptType[]{MacroInterruptType.SCHEDULER, MacroInterruptType.BANWAVE, MacroInterruptType.RECONNECT};
+MacroInterruptType[] macroInterruptTypes = new MacroInterruptType[]{MacroInterruptType.SCHEDULER, MacroInterruptType.BANWAVE, MacroInterruptType.RECONNECT};
       entries = SetsKt.setOf(macroInterruptTypes);
    }
 
@@ -125,7 +123,7 @@ public final class DisconnectFailsafeFeature implements FailsafeDetector, Featur
 
 
    @Subscribe
-   private void onScreenOpenEvent(ScreenOpenEvent screenOpenEvent) {
+   public final void onScreenOpenEvent(ScreenOpenEvent screenOpenEvent) {
       Screen screen = screenOpenEvent.getScreen();
       if (screen instanceof DisconnectedScreen) {
          DisconnectedScreen disconnectedScreen = (screen instanceof DisconnectedScreen ? (DisconnectedScreen)screen : null);

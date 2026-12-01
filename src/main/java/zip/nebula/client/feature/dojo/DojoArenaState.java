@@ -58,7 +58,7 @@ public final class DojoArenaState {
     }
 
     @Subscribe
-    private void onScoreboardUpdateEvent(ScoreboardUpdateEvent scoreboardUpdateEvent) {
+    public final void onScoreboardUpdateEvent(ScoreboardUpdateEvent scoreboardUpdateEvent) {
         MatchResult match = null;
         Object obj = null;
         DojoChallengeType dojoChallengeType2 = null;
@@ -171,7 +171,7 @@ public final class DojoArenaState {
     }
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         this.updateState();
     }
 

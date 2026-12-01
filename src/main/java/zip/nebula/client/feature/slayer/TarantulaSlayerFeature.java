@@ -5,7 +5,6 @@ import zip.nebula.client.util.pathfinding.settings.WalkSettings;
 import androidx.compose.runtime.internal.StabilityInferred;
 import com.mojang.authlib.properties.Property;
 import com.mojang.authlib.properties.PropertyMap;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -122,7 +121,7 @@ public final class TarantulaSlayerFeature extends AbstractSlayerMacro implements
 
     public static final TarantulaSlayerFeature INSTANCE = new TarantulaSlayerFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(TarantulaSlayerFeature.class, "returnRouteSelector", "getReturnRouteSelector()I", 0), new PropertyReference1Impl(TarantulaSlayerFeature.class, "useFlamingFlay", "getUseFlamingFlay()Z", 0), new PropertyReference1Impl(TarantulaSlayerFeature.class, "flayWholeFirstPhase", "getFlayWholeFirstPhase()Z", 0), new PropertyReference1Impl(TarantulaSlayerFeature.class, "leftClickBow", "getLeftClickBow()Z", 0), new PropertyReference1Impl(TarantulaSlayerFeature.class, "useGiantsSwordOnBats", "getUseGiantsSwordOnBats()Z", 0), new PropertyReference1Impl(TarantulaSlayerFeature.class, "killBats", "getKillBats()Z", 0), new PropertyReference1Impl(TarantulaSlayerFeature.class, "killNearbySpiders", "getKillNearbySpiders()Z", 0), new PropertyReference1Impl(TarantulaSlayerFeature.class, "killMagmaCubes", "getKillMagmaCubes()Z", 0), new PropertyReference1Impl(TarantulaSlayerFeature.class, "magmaCubeMaxDistance", "getMagmaCubeMaxDistance()Ljava/lang/Number;", 0), new PropertyReference1Impl(TarantulaSlayerFeature.class, "nearbyMobWeaponSlot", "getNearbyMobWeaponSlot()Ljava/lang/Number;", 0) };
 
     public static final boolean enabled = true;
 
@@ -356,7 +355,7 @@ public final class TarantulaSlayerFeature extends AbstractSlayerMacro implements
     }
 
     @Subscribe
-    private void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         if (this.getCurrentSlayerPhase() == AbstractSlayerMacro.Phase.FightBoss) {
             String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
             if (!str.contains(":")) {
@@ -589,25 +588,14 @@ public final class TarantulaSlayerFeature extends AbstractSlayerMacro implements
         return INSTANCE.shouldSlayerReadyDeferred() || !INSTANCE.getKillNearbySpiders() && !INSTANCE.getKillMagmaCubes();
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf8b5c0} ({@code Java_zip_nebula_client_IIIllIlllIlIlIllIIIIIllIIllIllIlIlIIIllIIIIlIIllIIIlIIlllllIIIIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IIIllIlllIlIlIllIIIIIllIIllIllIlIlIIIllIIIIlIIllIIIlIIlllllIIIIl}
-     * @jniSymbol {@code IlllllIllllIllIllIllIIIIlIlIIIlIIIIlIlIIIIlIIlllIlllIlIllIIIlIll}
-    */
     @Override
-    public native boolean shouldTriggerSlayerFailsafe();
+    public boolean shouldTriggerSlayerFailsafe() {
+       return false;
+    }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf8b5c0} ({@code Java_zip_nebula_client_IIIllIlllIlIlIllIIIIIllIIllIllIlIlIIIllIIIIlIIllIIIlIIlllllIIIIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IIIllIlllIlIlIllIIIIIllIIllIllIlIlIIIllIIIIlIIllIIIlIIlllllIIIIl}
-     * @jniSymbol {@code IlIlIIlIllIlIllllIllIIlIIIlIIIIIllIIlllIIIlIllllIlIllIIIIlllllII}
-    */
     @Subscribe
-    private final native void onSecondaryEntityAttack(PlayerInteractionEvent.SecondaryEntityAttack secondaryEntityAttack);
+    public final void onSecondaryEntityAttack(PlayerInteractionEvent.SecondaryEntityAttack secondaryEntityAttack) {
+    }
 
     private boolean shouldSlayerReadyAuxiliary() {
         return SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.CRIMSON_ISLE;
@@ -621,7 +609,7 @@ public final class TarantulaSlayerFeature extends AbstractSlayerMacro implements
     }
 
     @Subscribe
-    private void onExtendedVariant(PlayerInteractionEvent.ExtendedVariant extendedVariant) {
+    public final void onExtendedVariant(PlayerInteractionEvent.ExtendedVariant extendedVariant) {
         secondaryCount = null;
     }
 
@@ -766,7 +754,7 @@ public final class TarantulaSlayerFeature extends AbstractSlayerMacro implements
     }
 
     @Subscribe
-    private void onRender3DEvent(Render3DEvent render3DEvent) {
+    public final void onRender3DEvent(Render3DEvent render3DEvent) {
         for (ArmorStand armorStand2 : ((Iterable<ArmorStand>)(trackedSet))) {
             if (!MobHeadTextureUtil.matchesEntityPrimaryAlt(armorStand2)) {
                 Vec3 eyePosition = armorStand2.getEyePosition(render3DEvent.getTickDelta());
@@ -1014,11 +1002,7 @@ public final class TarantulaSlayerFeature extends AbstractSlayerMacro implements
     }
 
     static {
-        ObliqaBootstrapGuard.ensureBootstrapped();
-        $obliqa();
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(TarantulaSlayerFeature.class, "returnRouteSelector", "getReturnRouteSelector()I", 0), new PropertyReference1Impl(TarantulaSlayerFeature.class, "useFlamingFlay", "getUseFlamingFlay()Z", 0), new PropertyReference1Impl(TarantulaSlayerFeature.class, "flayWholeFirstPhase", "getFlayWholeFirstPhase()Z", 0), new PropertyReference1Impl(TarantulaSlayerFeature.class, "leftClickBow", "getLeftClickBow()Z", 0), new PropertyReference1Impl(TarantulaSlayerFeature.class, "useGiantsSwordOnBats", "getUseGiantsSwordOnBats()Z", 0), new PropertyReference1Impl(TarantulaSlayerFeature.class, "killBats", "getKillBats()Z", 0), new PropertyReference1Impl(TarantulaSlayerFeature.class, "killNearbySpiders", "getKillNearbySpiders()Z", 0), new PropertyReference1Impl(TarantulaSlayerFeature.class, "killMagmaCubes", "getKillMagmaCubes()Z", 0), new PropertyReference1Impl(TarantulaSlayerFeature.class, "magmaCubeMaxDistance", "getMagmaCubeMaxDistance()Ljava/lang/Number;", 0), new PropertyReference1Impl(TarantulaSlayerFeature.class, "nearbyMobWeaponSlot", "getNearbyMobWeaponSlot()Ljava/lang/Number;", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-        float[] floatVals = new float[] { 0.0F, 45.0F, -45.0F, 90.0F, -90.0F };
+float[] floatVals = new float[] { 0.0F, 45.0F, -45.0F, 90.0F, -90.0F };
         factorArray = floatVals;
         String[] strs = new String[] { "FLAMING_FLAY", "SOUL_WHIP" };
         entries = SetsKt.setOf(strs);
@@ -1035,16 +1019,7 @@ public final class TarantulaSlayerFeature extends AbstractSlayerMacro implements
         altEntries = SetsKt.setOf(kClassArr2);
     }
 
-    /**
-     * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * RVA: {@code 0xf8b5c0}
-     * JNI Export: {@code Java_zip_nebula_client_IIIllIlllIlIlIllIIIIIllIIllIllIlIlIIIllIIIIlIIllIIIlIIlllllIIIIl__00024obliqa}
-     * Original Class: {@code zip/nebula/client/IIIllIlllIlIlIllIIIIIllIIllIllIlIlIIIllIIIIlIIllIIIlIIlllllIIIIl}
-     */
-    private static native void $obliqa();
-
-    public static final boolean canHandleBat(Bat bat) {
+public static final boolean canHandleBat(Bat bat) {
         return bat.isAlive() && !bat.isInvisible();
     }
 
@@ -1560,7 +1535,7 @@ public final class TarantulaSlayerFeature extends AbstractSlayerMacro implements
     }
 
     @Subscribe
-    private void onChanged(BlockUpdateEvent.Changed changed) {
+    public final void onChanged(BlockUpdateEvent.Changed changed) {
         if (this.getCurrentSlayerPhase() == AbstractSlayerMacro.Phase.FightBoss && Objects.equals(changed.getNewState().getBlock(), Blocks.COBWEB)) {
             LivingEntity currentBossEntity = this.getCurrentBossEntity();
             if (currentBossEntity != null) {

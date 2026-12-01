@@ -45,7 +45,7 @@ import zip.nebula.client.util.player.MinecraftAccessor;
 import net.minecraft.world.phys.HitResult;
 public final class NoPearlInteractFeature implements FeatureBase {
    public static final NoPearlInteractFeature INSTANCE = new NoPearlInteractFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(NoPearlInteractFeature.class, "enabled", "getEnabled()Z", 0)};
    public static final SettingCategory noPearlInteractCategory = ConfigManager.getOrCreateCategoryWithDefaults(QolModule.INSTANCE.getConfigManager(), "No Pearl Interact", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, false, "Enable No Pearl Interact", null, null, null, 28, null);
 
@@ -55,7 +55,7 @@ public final class NoPearlInteractFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
+   public final void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
       if (!startUseItem.isCancelled()) {
          if (this.getEnabled() && startUseItem.getHitResult().getType() == Type.BLOCK) {
             ItemStack selectedItem = MinecraftAccessor.getPlayer().getInventory().getSelectedItem();
@@ -95,10 +95,5 @@ public final class NoPearlInteractFeature implements FeatureBase {
 
 
 
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(NoPearlInteractFeature.class, "enabled", "getEnabled()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
-   }
 
 }

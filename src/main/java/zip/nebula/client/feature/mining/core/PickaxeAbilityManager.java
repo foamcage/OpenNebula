@@ -102,7 +102,7 @@ public final class PickaxeAbilityManager {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.processTarget();
       nestedState = null;
       lastUpdateInstant = Instant.Companion.getDISTANT_PAST();
@@ -166,7 +166,7 @@ public final class PickaxeAbilityManager {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (secondaryNestedState != PickaxeAbilityManager.PrimaryMode.None) {
          primaryCount++;
          if (primaryCount >= 60) {
@@ -350,7 +350,7 @@ public final class PickaxeAbilityManager {
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (SkyBlockProfileTracker.INSTANCE.isSecondaryActive()) {
          String str = StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString();
          MatchResult match = KotlinStringUtils.regexFind(MATCH_PATTERN, str);
@@ -465,7 +465,7 @@ public final class PickaxeAbilityManager {
    }
 
    @Subscribe
-   private void onStopped(MacroLifecycleEvent.Stopped stopped) {
+   public final void onStopped(MacroLifecycleEvent.Stopped stopped) {
       this.processTarget();
    }
 
@@ -507,7 +507,7 @@ public final class PickaxeAbilityManager {
    }
 
    @Subscribe
-   private void onStartAlt(ClientTickEvent.Start start) {
+   public final void onStartAlt(ClientTickEvent.Start start) {
       primaryNestedState = this.resolveTargetFallback();
    }
 

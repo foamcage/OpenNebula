@@ -136,7 +136,7 @@ public final class ZeroPingEtherwarpExecutor extends SubTaskBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.isRunning() && this.isEtherwarpExecutor()) {
          LocalPlayer player = MinecraftAccessor.getPlayer();
          if (cachedActive || secondaryActive && primaryCounter > 0) {
@@ -212,7 +212,7 @@ public final class ZeroPingEtherwarpExecutor extends SubTaskBase {
    }
 
    @Subscribe
-   private void onPre(PacketProcessEvent.Pre pre) {
+   public final void onPre(PacketProcessEvent.Pre pre) {
       if (this.isRunning() && currentActive && !nextActive) {
          if (pre.getPacket() instanceof ClientboundPlayerPositionPacket) {
             int idx = primaryCounter++;

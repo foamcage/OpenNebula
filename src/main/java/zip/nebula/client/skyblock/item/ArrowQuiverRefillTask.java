@@ -195,14 +195,14 @@ public final class ArrowQuiverRefillTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onJoin(ClientWorldEvent.Join join) {
+   public final void onJoin(ClientWorldEvent.Join join) {
       if (this.isRunning() && phase == ArrowQuiverRefillTask.Phase.WAITING_FOR_AUTO_SELL) {
          this.handleAbiphone();
       }
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (this.isRunning()) {
          String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
          if (!str.contains(":")) {
@@ -250,7 +250,7 @@ public final class ArrowQuiverRefillTask extends SubTaskBase {
    @Subscribe(
       priority = 100
    )
-   private void onFailsafeAlertEvent(FailsafeAlertEvent failsafeAlertEvent) {
+   public final void onFailsafeAlertEvent(FailsafeAlertEvent failsafeAlertEvent) {
       if (!failsafeAlertEvent.isCancelled() && failsafeAlertEvent.getSeverity() != FailsafeAlertEvent.Severity.Griefing) {
          this.stopIfRunning();
       }
@@ -290,7 +290,7 @@ public final class ArrowQuiverRefillTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onInventoryClosed(InventoryEvent.InventoryClosed inventoryClosed) {
+   public final void onInventoryClosed(InventoryEvent.InventoryClosed inventoryClosed) {
       if (this.isRunning() && phase == ArrowQuiverRefillTask.Phase.READY) {
          if (!inventoryClosed.isReopenSameInv()) {
             this.applyLabel("GUI closed unexpectedly.");
@@ -501,7 +501,7 @@ public final class ArrowQuiverRefillTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
+   public final void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
       if (this.isRunning() && phase == ArrowQuiverRefillTask.Phase.WAITING_FOR_GUI) {
          phase = ArrowQuiverRefillTask.Phase.READY;
          context.reset();
@@ -509,7 +509,7 @@ public final class ArrowQuiverRefillTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       this.updateStateAux();
       if (this.isRunning()) {
          if (phase == ArrowQuiverRefillTask.Phase.CHECKING_ARROW_COUNT) {

@@ -7,7 +7,6 @@ import androidx.compose.runtime.Composer;
 import androidx.compose.runtime.internal.ComposableLambdaKt;
 import androidx.compose.runtime.internal.StabilityInferred;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -112,7 +111,7 @@ public final class AutoNucleusFeature extends SkyblockMacroBase implements Featu
 
     public static final AutoNucleusFeature INSTANCE = new AutoNucleusFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(AutoNucleusFeature.class, "bowSlot", "getBowSlot()Ljava/lang/Number;", 0), new PropertyReference1Impl(AutoNucleusFeature.class, "balLoadout", "getBalLoadout()Ljava/lang/Number;", 0), new PropertyReference1Impl(AutoNucleusFeature.class, "mainLoadout", "getMainLoadout()Ljava/lang/Number;", 0), new PropertyReference1Impl(AutoNucleusFeature.class, "placingLoadout", "getPlacingLoadout()Ljava/lang/Number;", 0), new PropertyReference1Impl(AutoNucleusFeature.class, "witherCloak", "getWitherCloak()Z", 0), new PropertyReference1Impl(AutoNucleusFeature.class, "autoRefillArrows", "getAutoRefillArrows()Z", 0), new PropertyReference1Impl(AutoNucleusFeature.class, "arrowType", "getArrowType()I", 0), new PropertyReference1Impl(AutoNucleusFeature.class, "arrowMaterialsFromSacks", "getArrowMaterialsFromSacks()Z", 0), new PropertyReference1Impl(AutoNucleusFeature.class, "templeSkip", "getTempleSkip()Z", 0), new PropertyReference1Impl(AutoNucleusFeature.class, "buySupplies", "getBuySupplies()Z", 0), new PropertyReference1Impl(AutoNucleusFeature.class, "maxSupplyPrice", "getMaxSupplyPrice()Ljava/lang/Number;", 0), new PropertyReference1Impl(AutoNucleusFeature.class, "supplyAmount", "getSupplyAmount()Ljava/lang/Number;", 0), new PropertyReference1Impl(AutoNucleusFeature.class, "suppliesFromStorage", "getSuppliesFromStorage()Z", 0), new PropertyReference1Impl(AutoNucleusFeature.class, "huntForTools", "getHuntForTools()Z", 0), new PropertyReference1Impl(AutoNucleusFeature.class, "showHud", "getShowHud()Z", 0) };
 
     public static final SettingCategory autoNucleusCategory = ConfigManager.getOrCreateCategoryWithDefaults(INSTANCE.getParentModule().getConfigManager(), "Auto Nucleus", null, 2, null);
 
@@ -332,7 +331,7 @@ public final class AutoNucleusFeature extends SkyblockMacroBase implements Featu
     }
 
     @Subscribe
-    private void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         String str = StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString();
         if (Objects.equals(str, "You are entering the jungle temple, your speed is reduced and your jump boost will not work!")) {
             active = true;
@@ -395,15 +394,9 @@ public final class AutoNucleusFeature extends SkyblockMacroBase implements Featu
     }
 
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf99f90} ({@code Java_zip_nebula_client_IlIIlIIIlIIllIIIllIllIIIIIlIllllllIlIIlIllIllIlIIIIllIIIlllIlIII__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IlIIlIIIlIIllIIIllIllIIIIIlIllllllIlIIlIllIllIlIIIIllIIIlllIlIII}
-     * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
     @Override
-    public native void onDisable();
+    public void onDisable() {
+    }
 
 
 
@@ -452,15 +445,10 @@ public final class AutoNucleusFeature extends SkyblockMacroBase implements Featu
         return crystalZoneState.getZone().getLabel();
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf99f90} ({@code Java_zip_nebula_client_IlIIlIIIlIIllIIIllIllIIIIIlIllllllIlIIlIllIllIlIIIIllIIIlllIlIII__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IlIIlIIIlIIllIIIllIllIIIIIlIllllllIlIIlIllIllIlIIIIllIIIlllIlIII}
-     * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
     @Override
-    public native boolean onEnable();
+    public boolean onEnable() {
+       return false;
+    }
 
     private Number getMaxSupplyPrice() {
         return (Number) maxSupplyPriceSetting.getValueDelegate(this, DELEGATED_PROPERTIES[10]);
@@ -553,7 +541,7 @@ public final class AutoNucleusFeature extends SkyblockMacroBase implements Featu
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         NucleusRouteValidator uiState = LobbySetupFeature.INSTANCE.getUiState();
         if (uiState != null && (StringsKt.isBlank(SkyBlockProfileTracker.INSTANCE.getTEXT()) || StringsKt.isBlank(uiState.getLabel()) || Objects.equals(uiState.getLabel(), SkyBlockProfileTracker.INSTANCE.getTEXT()))) {
             switch(fallbackEntry) {
@@ -580,23 +568,7 @@ public final class AutoNucleusFeature extends SkyblockMacroBase implements Featu
         super("Auto Nucleus", AutoNucleusModule.INSTANCE, null, 0L, 12, null);
     }
 
-    static {
-        ObliqaBootstrapGuard.ensureBootstrapped();
-        $obliqa();
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(AutoNucleusFeature.class, "bowSlot", "getBowSlot()Ljava/lang/Number;", 0), new PropertyReference1Impl(AutoNucleusFeature.class, "balLoadout", "getBalLoadout()Ljava/lang/Number;", 0), new PropertyReference1Impl(AutoNucleusFeature.class, "mainLoadout", "getMainLoadout()Ljava/lang/Number;", 0), new PropertyReference1Impl(AutoNucleusFeature.class, "placingLoadout", "getPlacingLoadout()Ljava/lang/Number;", 0), new PropertyReference1Impl(AutoNucleusFeature.class, "witherCloak", "getWitherCloak()Z", 0), new PropertyReference1Impl(AutoNucleusFeature.class, "autoRefillArrows", "getAutoRefillArrows()Z", 0), new PropertyReference1Impl(AutoNucleusFeature.class, "arrowType", "getArrowType()I", 0), new PropertyReference1Impl(AutoNucleusFeature.class, "arrowMaterialsFromSacks", "getArrowMaterialsFromSacks()Z", 0), new PropertyReference1Impl(AutoNucleusFeature.class, "templeSkip", "getTempleSkip()Z", 0), new PropertyReference1Impl(AutoNucleusFeature.class, "buySupplies", "getBuySupplies()Z", 0), new PropertyReference1Impl(AutoNucleusFeature.class, "maxSupplyPrice", "getMaxSupplyPrice()Ljava/lang/Number;", 0), new PropertyReference1Impl(AutoNucleusFeature.class, "supplyAmount", "getSupplyAmount()Ljava/lang/Number;", 0), new PropertyReference1Impl(AutoNucleusFeature.class, "suppliesFromStorage", "getSuppliesFromStorage()Z", 0), new PropertyReference1Impl(AutoNucleusFeature.class, "huntForTools", "getHuntForTools()Z", 0), new PropertyReference1Impl(AutoNucleusFeature.class, "showHud", "getShowHud()Z", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-    }
-
-    /**
-     * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * RVA: {@code 0xf99f90}
-     * JNI Export: {@code Java_zip_nebula_client_IlIIlIIIlIIllIIIllIllIIIIIlIllllllIlIIlIllIllIlIIIIllIIIlllIlIII__00024obliqa}
-     * Original Class: {@code zip/nebula/client/IlIIlIIIlIIllIIIllIllIIIIIlIllllllIlIIlIllIllIlIIIIllIIIlllIlIII}
-     */
-    private static native void $obliqa();
-
-    @Override
+@Override
     public MacroTravelSettings getTravelConfig() {
         return travelMode;
     }

@@ -49,7 +49,11 @@ import zip.nebula.client.util.player.MovementController;
 import zip.nebula.client.util.render.WorldRender3D;
 public final class PhotonPathwayFeature implements FeatureBase {
    public static final PhotonPathwayFeature INSTANCE = new PhotonPathwayFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(PhotonPathwayFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(PhotonPathwayFeature.class, "highlightLasers", "getHighlightLasers()Z", 0),
+         new PropertyReference1Impl(PhotonPathwayFeature.class, "predictionTicks", "getPredictionTicks()Ljava/lang/Number;", 0)
+      };
    public static final SettingCategory photonPathwayCategory = ConfigManager.getOrCreateCategoryWithDefaults(RiftModule.INSTANCE.getConfigManager(), "Photon Pathway", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Laser Helper", "Jumps over or sneaks below incoming guardian lasers.", null, null, 24, null
@@ -74,7 +78,7 @@ public final class PhotonPathwayFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.getEnabled()
          && SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.THE_RIFT
          && REGION_BOUNDS.contains(MinecraftAccessor.getPlayer().position())
@@ -148,21 +152,12 @@ public final class PhotonPathwayFeature implements FeatureBase {
 
 
 
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(PhotonPathwayFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(PhotonPathwayFeature.class, "highlightLasers", "getHighlightLasers()Z", 0),
-         new PropertyReference1Impl(PhotonPathwayFeature.class, "predictionTicks", "getPredictionTicks()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-   }
-
    private boolean getHighlightLasers() {
       return (Boolean)highlightLasersSetting.getValueDelegate(this, DELEGATED_PROPERTIES[1]);
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       LocalPlayer player = MinecraftAccessor.getPlayer();
       if (this.getEnabled()
          && SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.THE_RIFT

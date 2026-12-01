@@ -8,8 +8,6 @@ import zip.nebula.client.feature.mining.MiningMacroFeature;
 public final class MineshaftVectorUtil {
 
 
-   static {
-   }
 
    public static final Vec3 toVec3(ShaftPoint shaftPoint) {
       return new Vec3(shaftPoint.getX(), shaftPoint.getY(), shaftPoint.getZ());

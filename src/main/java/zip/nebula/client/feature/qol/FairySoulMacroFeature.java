@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composer;
 import androidx.compose.runtime.internal.ComposableLambdaKt;
 import androidx.compose.runtime.internal.StabilityInferred;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.io.File;
 import java.util.ArrayList;
@@ -137,7 +136,11 @@ import zip.nebula.client.feature.qol.fairysoul.FairySoulSkipReason;
 import zip.nebula.client.feature.qol.fairysoul.FairySoulWaypoint;
 public final class FairySoulMacroFeature extends SkyblockMacroBase implements FeatureBase {
    public static final FairySoulMacroFeature INSTANCE = new FairySoulMacroFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(FairySoulMacroFeature.class, "showHud", "getShowHud()Z", 0),
+         new PropertyReference1Impl(FairySoulMacroFeature.class, "manaAction", "getManaAction()I", 0),
+         new PropertyReference1Impl(FairySoulMacroFeature.class, "manaWait", "getManaWait()Ljava/lang/Number;", 0)
+      };
    public static final Role requiredRole = Role.Beta;
    public static final SettingCategory mainCategory = ConfigManager.getOrCreateCategoryWithDefaults(INSTANCE.getParentModule().getConfigManager(), INSTANCE.getMacroName(), null, 2, null);
    public static final KeybindSetting toggleFairySoulMacroSetting = FeatureBase.keybindSettingWithDefaults(
@@ -250,41 +253,17 @@ public final class FairySoulMacroFeature extends SkyblockMacroBase implements Fe
       return secondaryEntriesMap.containsKey(fairySoulWaypoint2.getId());
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa21e0} ({@code Java_zip_nebula_client_IllIIlIIllIIllIIllIlIllIllIIIllIIlIIIIlllIlIlIIlllIlllIllIIIlllI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIIlIIllIIllIIllIlIllIllIIIllIIlIIIIlllIlIlIIlllIlllIllIIIlllI}
-    * @jniSymbol {@code llIlIIIIlllllIIIIllIllIlIIlIllIIIIIIIlIlllIIllIIlIlllIlIlllIlIlI}
-    */
-   private final native void selectIslandSouls(SkyBlockProfileTracker.Stage stage);
+   private final void selectIslandSouls(SkyBlockProfileTracker.Stage stage) {
+   }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa21e0} ({@code Java_zip_nebula_client_IllIIlIIllIIllIIllIlIllIllIIIllIIlIIIIlllIlIlIIlllIlllIllIIIlllI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIIlIIllIIllIIllIlIllIllIIIllIIlIIIIlllIlIlIIlllIlllIllIIIlllI}
-    * @jniSymbol {@code IllIlIIllllIlIlIlIlllIlIIIllllIllIlIIIIIlIllllIIllIlIlIlIlIIIlll}
-    */
-   private final native void markSoulCollectedById(int idx);
+   private final void markSoulCollectedById(int idx) {
+   }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa21e0} ({@code Java_zip_nebula_client_IllIIlIIllIIllIIllIlIllIllIIIllIIlIIIIlllIlIlIIlllIlllIllIIIlllI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIIlIIllIIllIIllIlIllIllIIIllIIlIIIIlllIlIlIIlllIlllIllIIIlllI}
-    * @jniSymbol {@code lIlllllllIIlllIllIllIlIllIIlllIIIIllIlIIllIIIlIIIIIlllIIlIIllIII}
-    */
-   private final native void advanceToNextSoul();
+   private final void advanceToNextSoul() {
+   }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa21e0} ({@code Java_zip_nebula_client_IllIIlIIllIIllIIllIlIllIllIIIllIIlIIIIlllIlIlIIlllIlllIllIIIlllI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIIlIIllIIllIIllIlIllIllIIIllIIlIIIIlllIlIlIIlllIlllIllIIIlllI}
-    * @jniSymbol {@code lllIIIIlIIlllIlIIlIllIIlIlIIIIllIlIllllIlIllllllIIIlIIllIIIllIII}
-    */
-   private final native void handleNavigationResult(ScreenSyncTracker.NamedEntry namedEntry);
+   private final void handleNavigationResult(ScreenSyncTracker.NamedEntry namedEntry) {
+   }
 
    private static final Comparable resolveSecondaryCount(FairySoulWaypoint fairySoulWaypoint2) {
       return secondaryCount == null || fairySoulWaypoint2.getId() != secondaryCount;
@@ -337,42 +316,25 @@ public final class FairySoulMacroFeature extends SkyblockMacroBase implements Fe
       return (Boolean)showHudSetting.getValueDelegate(this, DELEGATED_PROPERTIES[0]);
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa21e0} ({@code Java_zip_nebula_client_IllIIlIIllIIllIIllIlIllIllIIIllIIlIIIIlllIlIlIIlllIlllIllIIIlllI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIIlIIllIIllIIllIlIllIllIIIllIIlIIIIlllIlIlIIlllIlllIllIIIlllI}
-    * @jniSymbol {@code IllIlllIlIlllllllIIllIIlllIlllllIIlIllIlIIIIIlllllIllIIIIIIllIII}
-    */
-   private final native boolean canReachSoulWaypoint(FairySoulWaypoint fairySoulWaypoint2);
+   private final boolean canReachSoulWaypoint(FairySoulWaypoint fairySoulWaypoint2) {
+      return false;
+   }
 
    private boolean canHandleFairySoul(FairySoulWaypoint fairySoulWaypoint2) {
       return !Objects.equals(fairySoulWaypoint2.getRequires(), "none") && !Objects.equals(fairySoulWaypoint2.getRequires(), "parkour") && !this.shouldParkour(fairySoulWaypoint2);
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa21e0} ({@code Java_zip_nebula_client_IllIIlIIllIIllIIllIlIllIllIIIllIIlIIIIlllIlIlIIlllIlllIllIIIlllI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIIlIIllIIllIIllIlIllIllIIIllIIlIIIIlllIlIlIIlllIlllIllIIIlllI}
-    * @jniSymbol {@code lIllIlIlIIIlIIIlIlllIIllIlIlIlIIlIlIIllllllIIIIIlIIIllIIllIlIIll}
-    */
-   private final native void tickSoulTravel();
+   private final void tickSoulTravel() {
+   }
 
    private boolean shouldParkour(FairySoulWaypoint fairySoulWaypoint2) {
       return Objects.equals(fairySoulWaypoint2.getRequires(), "parkour")
          || fairySoulWaypoint2.isParkourAlso() && !this.canReachSoulWaypoint(fairySoulWaypoint2);
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa21e0} ({@code Java_zip_nebula_client_IllIIlIIllIIllIIllIlIllIllIIIllIIlIIIIlllIlIlIIlllIlllIllIIIlllI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIIlIIllIIllIIllIlIllIllIIIllIIlIIIIlllIlIlIIlllIlllIllIIIlllI}
-    * @jniSymbol {@code IlIIllIllIIIllllIlllIlIIIIIIIIIllllIIlIlIllIIIIllIlIlIIIllIIIIII}
-    */
    @Override
-   public native void onFullPause();
+   public void onFullPause() {
+   }
 
    private void updateSoulMacro() {
       if (!SkyBlockProfileTracker.INSTANCE.isFallbackActive() || !FairySoulMacroFeature.FoundSoulsStore.INSTANCE.isStoreReady()) {
@@ -398,15 +360,10 @@ public final class FairySoulMacroFeature extends SkyblockMacroBase implements Fe
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa21e0} ({@code Java_zip_nebula_client_IllIIlIIllIIllIIllIlIllIllIIIllIIlIIIIlllIlIlIIlllIlllIllIIIlllI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIIlIIllIIllIIllIlIllIllIIIllIIlIIIIlllIlIlIIlllIlllIllIIIlllI}
-    * @jniSymbol {@code lIlIIIlIIIlIlIIIIIIlIIlIllIIllIIlIllIIlIIlIIlIIIlllIlIllIlIIlIll}
-    */
    @Override
-   public native boolean onFailsafeResume();
+   public boolean onFailsafeResume() {
+      return false;
+   }
 
    @Override
    public void resetTransientState() {
@@ -456,26 +413,14 @@ public final class FairySoulMacroFeature extends SkyblockMacroBase implements Fe
       MacroBase.returnBackAndContinueWithDefaults(this, macroTravelTask, null, ((kotlin.jvm.functions.Function1) str -> FairySoulMacroFeature.resolveHandler(callback, (java.lang.String) str)), 2, null);
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa21e0} ({@code Java_zip_nebula_client_IllIIlIIllIIllIIllIlIllIllIIIllIIlIIIIlllIlIlIIlllIlllIllIIIlllI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIIlIIllIIllIIllIlIllIllIIIllIIlIIIIlllIlIlIIlllIlllIllIIIlllI}
-    * @jniSymbol {@code llIIlllIlIIIllIlIlllIIlllllllIlllIIIIlIlIllIIIlIllIlIIIIlIllIIII}
-    */
-   private final native void tickSoulInteraction();
+   private final void tickSoulInteraction() {
+   }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa21e0} ({@code Java_zip_nebula_client_IllIIlIIllIIllIIllIlIllIllIIIllIIlIIIIlllIlIlIIlllIlllIllIIIlllI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIIlIIllIIllIIllIlIllIllIIIllIIlIIIIlllIlIlIIlllIlllIllIIIlllI}
-    * @jniSymbol {@code IIlIllllllIIIllllIIIlllIIIllllIlIIlIIIIlIIllIlllIlIIIIlIIllllIll}
-    */
-   private final native void resetSoulNavigation();
+   private final void resetSoulNavigation() {
+   }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       if (!this.isExternallyPaused()) {
          this.resetTransientState();
       }
@@ -488,23 +433,11 @@ public final class FairySoulMacroFeature extends SkyblockMacroBase implements Fe
          && !this.isPaused();
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa21e0} ({@code Java_zip_nebula_client_IllIIlIIllIIllIIllIlIllIllIIIllIIlIIIIlllIlIlIIlllIlllIllIIIlllI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIIlIIllIIllIIllIlIllIllIIIllIIlIIIIlllIlIlIIlllIlllIllIIIlllI}
-    * @jniSymbol {@code IIlIIlIlIllIIlIIlIIlllIIIlIlllIIIIIIIlIlIllIIllIlIIIllIIIlIIIIll}
-    */
-   private final native void startTravelToSoul(FairySoulWaypoint fairySoulWaypoint2);
+   private final void startTravelToSoul(FairySoulWaypoint fairySoulWaypoint2) {
+   }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa21e0} ({@code Java_zip_nebula_client_IllIIlIIllIIllIIllIlIllIllIIIllIIlIIIIlllIlIlIIlllIlllIllIIIlllI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIIlIIllIIllIIllIlIllIllIIIllIIlIIIIlllIlIlIIlllIlllIllIIIlllI}
-    * @jniSymbol {@code IIIllIlIIlllIIIlIlIIlIlIllIIIllIllIlIIIIIlIIIlIIIIlIlIlIIIlllllI}
-    */
-   private final native void skipSoulWithReason(FairySoulWaypoint fairySoulWaypoint2, String str);
+   private final void skipSoulWithReason(FairySoulWaypoint fairySoulWaypoint2, String str) {
+   }
 
    public final ArmorStand resolveArmorStand(FairySoulWaypoint fairySoulWaypoint2) {
       Sequence sequence = MobHeadTextureUtil.getSequence();
@@ -571,23 +504,12 @@ public final class FairySoulMacroFeature extends SkyblockMacroBase implements Fe
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa21e0} ({@code Java_zip_nebula_client_IllIIlIIllIIllIIllIlIllIllIIIllIIlIIIIlllIlIlIIlllIlllIllIIIlllI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIIlIIllIIllIIllIlIllIllIIIllIIlIIIIlllIlIlIIlllIlllIllIIIlllI}
-    * @jniSymbol {@code lllllIlIlllIIlIllIIIlllllllIlllIIlllllIIIIlllIIIlllIlIIlIIIllIll}
-    */
-   private final native void applyIslandDataset(byte byteVal, FairySoulDataset fairySoulDataset2);
+   private final void applyIslandDataset(byte byteVal, FairySoulDataset fairySoulDataset2) {
+   }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa21e0} ({@code Java_zip_nebula_client_IllIIlIIllIIllIIllIlIllIllIIIllIIlIIIIlllIlIlIIlllIlllIllIIIlllI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIIlIIllIIllIIllIlIllIllIIIllIIlIIIIlllIlIlIIlllIlllIllIIIlllI}
-    * @jniSymbol {@code IlIIlIllIllIlIlIlIIllIIlIllllIlllIllIlllllIIIIIlIlIIlIIlIIIIlIlI}
-    */
-   private final native boolean hasRequiredTravelItem(String str, FairySoulSkipReason fairySoulSkipReason);
+   private final boolean hasRequiredTravelItem(String str, FairySoulSkipReason fairySoulSkipReason) {
+      return false;
+   }
 
    private static final void updateFairySoul(FairySoulWaypoint fairySoulWaypoint2) {
       if (INSTANCE.shouldEntry(fairySoulWaypoint2)) {
@@ -653,21 +575,15 @@ public final class FairySoulMacroFeature extends SkyblockMacroBase implements Fe
       return ((Number)manaActionDelegate.getValueDelegate(this, DELEGATED_PROPERTIES[1])).intValue();
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa21e0} ({@code Java_zip_nebula_client_IllIIlIIllIIllIIllIlIllIllIIIllIIlIIIIlllIlIlIIlllIlllIllIIIlllI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIIlIIllIIllIIllIlIllIllIIIllIIlIIIIlllIlIlIIlllIlllIllIIIlllI}
-    * @jniSymbol {@code IlIIIllIIIIllIIlllIlllIlIIlIlllllIIlIIlllIlIllIIlllIIIlIIIIIIIlI}
-    */
-   private final native void loadSoulDataset(FairySoulDataset fairySoulDataset2);
+   private final void loadSoulDataset(FairySoulDataset fairySoulDataset2) {
+   }
 
    private boolean shouldTravelMode() {
       return travelMode.isStateInternal() && PathfindingEngine.INSTANCE.shouldPathfindingEngineNow();
    }
 
    @Subscribe
-   private void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
+   public final void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
       if (entry == FairySoulMacroFeature.Phase.GUIDE) {
          auxEntry = inventoryOpened.getInventory();
          PREVIOUS_TIMEOUT_DURATION.reset();
@@ -693,7 +609,7 @@ public final class FairySoulMacroFeature extends SkyblockMacroBase implements Fe
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (entry == FairySoulMacroFeature.Phase.STAGE) {
          if (fallbackEntry != null) {
             fallbackEntry.onChatComponent(receive.getMessage());
@@ -730,14 +646,8 @@ public final class FairySoulMacroFeature extends SkyblockMacroBase implements Fe
    }
 
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa21e0} ({@code Java_zip_nebula_client_IllIIlIIllIIllIIllIlIllIllIIIllIIlIIIIlllIlIlIIlllIlllIllIIIlllI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIIlIIllIIllIIllIlIllIllIIIllIIlIIIIlllIlIlIIlllIlllIllIIIlllI}
-    * @jniSymbol {@code lIIIIIIllllIlllIlIllIIllllIIlIIlllllllIIlIIlIlllllIllIlIlIIIIIll}
-    */
-   private final native void verifyCurrentIsland();
+   private final void verifyCurrentIsland() {
+   }
 
    private void updateAltEntry() {
       if (altEntry == FairySoulMacroFeature.ApproachKind.APPROACH) {
@@ -785,15 +695,9 @@ public final class FairySoulMacroFeature extends SkyblockMacroBase implements Fe
       return SkyBlockProfileTracker.Stage.Companion.findEntry(soulKey.getIsland()).getSecondaryText() + " #" + soulKey.getId();
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa21e0} ({@code Java_zip_nebula_client_IllIIlIIllIIllIIllIlIllIllIIIllIIlIIIIlllIlIlIIlllIlllIllIIIlllI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIIlIIllIIllIIllIlIllIllIIIllIIlIIIIlllIlIlIIlllIlllIllIIIlllI}
-    * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
    @Override
-   public native void onDisable();
+   public void onDisable() {
+   }
 
    public static RunRouteAction invokeWithDefaults(FairySoulMacroFeature fairySoulMacroFeature, SkyBlockProfileTracker.Stage stage, String str, int idx, Object obj) {
       if ((idx & 2) != 0) {
@@ -886,15 +790,9 @@ public final class FairySoulMacroFeature extends SkyblockMacroBase implements Fe
       fairySoulMacroFeature.applyIslandDataset(byteVal, fairySoulDataset2);
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa21e0} ({@code Java_zip_nebula_client_IllIIlIIllIIllIIllIlIllIllIIIllIIlIIIIlllIlIlIIlllIlllIllIIIlllI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIIlIIllIIllIIllIlIllIllIIIllIIlIIIIlllIlIlIIlllIlllIllIIIlllI}
-    * @jniSymbol {@code llIIIIIlIlIllllIIIIIIIllIIIlllllIIlIlIIIlIIlIIIlIIllIIIlIIIlIlIl}
-    */
    @Override
-   public native void onReturned();
+   public void onReturned() {
+   }
 
    public final String getSecondaryEntry() {
       SkyBlockProfileTracker.Stage stage = secondaryEntry;
@@ -910,17 +808,11 @@ public final class FairySoulMacroFeature extends SkyblockMacroBase implements Fe
       return toggleFairySoulMacroSetting;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa21e0} ({@code Java_zip_nebula_client_IllIIlIIllIIllIIllIlIllIllIIIllIIlIIIIlllIlIlIIlllIlllIllIIIlllI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIIlIIllIIllIIllIlIllIllIIIllIIlIIIIlllIlIlIIlllIlllIllIIIlllI}
-    * @jniSymbol {@code lIIIIlIIllllIIIIIIllllIlIIIIIlllIllIlIIIlIIIlIllllllIlIIIIIlIIIl}
-    */
-   private final native void clickTargetSoul();
+   private final void clickTargetSoul() {
+   }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       switch (FairySoulMacroFeature.EntryAlt.stateIndices[entry.ordinal()]) {
          case 1:
             this.updateSoulMacroAlt();
@@ -975,15 +867,10 @@ public final class FairySoulMacroFeature extends SkyblockMacroBase implements Fe
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa21e0} ({@code Java_zip_nebula_client_IllIIlIIllIIllIIllIlIllIllIIIllIIlIIIIlllIlIlIIlllIlllIllIIIlllI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIIlIIllIIllIIllIlIllIllIIIllIIlIIIIlllIlIlIIlllIlllIllIIIlllI}
-    * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
    @Override
-   public native boolean onEnable();
+   public boolean onEnable() {
+      return false;
+   }
 
    public static final boolean canHandleFairySoul(FairySoulWaypoint fairySoulWaypoint2, ArmorStand armorStand) {
       return Objects.equals(
@@ -997,14 +884,8 @@ public final class FairySoulMacroFeature extends SkyblockMacroBase implements Fe
       return fallbackCount;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa21e0} ({@code Java_zip_nebula_client_IllIIlIIllIIllIIllIlIllIllIIIllIIlIIIIlllIlIlIIlllIlllIllIIIlllI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIIlIIllIIllIIllIlIllIllIIIllIIlIIIIlllIlIlIIlllIlllIllIIIlllI}
-    * @jniSymbol {@code IlIlllIIIIlIllIIIlIIllIlIIlIIIIllIllIlllllIlIIIIlIlIIIIIIIllIIII}
-    */
-   private final native void equipTravelTool(FairySoulSkipReason fairySoulSkipReason);
+   private final void equipTravelTool(FairySoulSkipReason fairySoulSkipReason) {
+   }
 
    private boolean canHandleFairySoulSecondary(FairySoulWaypoint fairySoulWaypoint2) {
       return fairySoulWaypoint2.getApproach() != null || !fairySoulWaypoint2.getStages().isEmpty();
@@ -1069,15 +950,9 @@ public final class FairySoulMacroFeature extends SkyblockMacroBase implements Fe
       return count2 + 0;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa21e0} ({@code Java_zip_nebula_client_IllIIlIIllIIllIIllIlIllIllIIIllIIlIIIIlllIlIlIIlllIlllIllIIIlllI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIIlIIllIIllIIllIlIllIllIIIllIIlIIIIlllIlIlIIlllIlllIllIIIlllI}
-    * @jniSymbol {@code lIIIlIIIIIIIIllIIlIlllIlIlIlIlIlIIIllIlIlIllIIlIIIllIIIllIllIlII}
-    */
    @Override
-   public native void onSchedulerBreakStart();
+   public void onSchedulerBreakStart() {
+   }
 
    public final RunRouteAction resolveFailedTo(SkyBlockProfileTracker.Stage stage, String str) {
       return new RunRouteAction(new IslandRoute(stage.getSecondaryText(), stage, CollectionsKt.emptyList()), str);
@@ -1160,15 +1035,7 @@ public final class FairySoulMacroFeature extends SkyblockMacroBase implements Fe
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(FairySoulMacroFeature.class, "showHud", "getShowHud()Z", 0),
-         new PropertyReference1Impl(FairySoulMacroFeature.class, "manaAction", "getManaAction()I", 0),
-         new PropertyReference1Impl(FairySoulMacroFeature.class, "manaWait", "getManaWait()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"Wait", "Walk"};
       manaActionDelegate = FeatureBase.selectorSettingWithDefaults(
          featureBase,
@@ -1212,16 +1079,7 @@ public final class FairySoulMacroFeature extends SkyblockMacroBase implements Fe
       secondaryEntries = MapsKt.mapOf(pairs2);
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfa21e0}
-    * JNI Export: {@code Java_zip_nebula_client_IllIIlIIllIIllIIllIlIllIllIIIllIIlIIIIlllIlIlIIlllIlllIllIIIlllI__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IllIIlIIllIIllIIllIlIllIllIIIllIIlIIIIlllIlIlIIlllIlllIllIIIlllI}
-    */
-   private static native void $obliqa();
-
-   private static final Unit resolveFairySoul(FairySoulWaypoint fairySoulWaypoint2, String str) {
+private static final Unit resolveFairySoul(FairySoulWaypoint fairySoulWaypoint2, String str) {
       if (INSTANCE.shouldEntry(fairySoulWaypoint2)) {
          INSTANCE.skipSoulWithReason(fairySoulWaypoint2, str);
       }

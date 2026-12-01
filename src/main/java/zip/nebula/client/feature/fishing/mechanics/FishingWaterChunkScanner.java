@@ -25,7 +25,7 @@ public final class FishingWaterChunkScanner {
    public static final ConcurrentLinkedQueue pendingQueue = new ConcurrentLinkedQueue();
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (FishingMacroFeature.INSTANCE.getLavaWormFinder() && !pendingQueue.isEmpty()) {
          if (SkyBlockProfileTracker.INSTANCE.getEntry() != SkyBlockProfileTracker.Stage.UNKNOWN && SkyBlockProfileTracker.INSTANCE.getEntry() != SkyBlockProfileTracker.Stage.CRYSTAL_HOLLOWS) {
             pendingQueue.clear();
@@ -59,12 +59,12 @@ public final class FishingWaterChunkScanner {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.resetChunkScanner();
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (FishingMacroFeature.INSTANCE.getLavaWormFinder() && SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.CRYSTAL_HOLLOWS) {
          if (!Objects.equals(MacroLifecycleManager.INSTANCE.getActiveMacro(), FishingMacroFeature.INSTANCE) || !MacroLifecycleManager.INSTANCE.hasState()) {
             Iterable iterable = TRACKED_SET;
@@ -80,7 +80,7 @@ public final class FishingWaterChunkScanner {
    }
 
    @Subscribe
-   private void onUnload(ChunkEvent.Unload unload) {
+   public final void onUnload(ChunkEvent.Unload unload) {
       if (FishingMacroFeature.INSTANCE.getLavaWormFinder()) {
          int idx = unload.getChunk().getPos().x();
          int index = unload.getChunk().getPos().z();

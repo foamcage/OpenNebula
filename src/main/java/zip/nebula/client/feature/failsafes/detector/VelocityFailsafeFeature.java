@@ -86,7 +86,10 @@ import zip.nebula.client.feature.failsafes.FailsafeGeneralFeature;
 import zip.nebula.client.feature.failsafes.TeleportFailsafeFeature;
 public final class VelocityFailsafeFeature implements FailsafeDetector, FeatureBase {
    public static final VelocityFailsafeFeature INSTANCE = new VelocityFailsafeFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(VelocityFailsafeFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(VelocityFailsafeFeature.class, "velocityThreshold", "getVelocityThreshold()Ljava/lang/Number;", 0)
+      };
    public static final String FAILSAFE_NAME = "Velocity";
    public static final SettingCategory SETTING_CATEGORY = ConfigManager.getOrCreateCategoryWithDefaults(
       FailsafesModule.INSTANCE.getConfigManager(), INSTANCE.getFailsafeName() + " Failsafe", null, 2, null
@@ -104,7 +107,7 @@ public final class VelocityFailsafeFeature implements FailsafeDetector, FeatureB
    public static final AABB EXCLUDED_ZONE_BOX = new AABB(11.0, 46.0, -201.0, 18.0, 78.0, -194.0);
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       LocalPlayer player = MinecraftAccessor.getPlayer();
       if (player != null) {
          LocalPlayer player2 = player;
@@ -121,7 +124,7 @@ public final class VelocityFailsafeFeature implements FailsafeDetector, FeatureB
    // $VF: Could not create synchronized statement, marking monitor enters and exits
    // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
    @Subscribe
-   private void onReceive(PacketEvent.Receive receive) {
+   public final void onReceive(PacketEvent.Receive receive) {
       synchronized (MacroLifecycleManager.INSTANCE){} // $VF: monitorenter 
 
       try {
@@ -372,7 +375,7 @@ public final class VelocityFailsafeFeature implements FailsafeDetector, FeatureB
    }
 
    @Subscribe
-   private void onBlockBreakEvent(BlockBreakEvent blockBreakEvent) {
+   public final void onBlockBreakEvent(BlockBreakEvent blockBreakEvent) {
       if (SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.THE_RIFT) {
          if (blockBreakEvent.getBlockState().getBlock() instanceof MushroomBlock
             && WorldUtils.distanceToBlockCorner(MinecraftAccessor.getPlayer().position(), blockBreakEvent.getBlockPos()) < 5.0) {
@@ -389,7 +392,7 @@ public final class VelocityFailsafeFeature implements FailsafeDetector, FeatureB
    // $VF: Could not create synchronized statement, marking monitor enters and exits
    // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
    @Subscribe
-   private void onPre(PacketProcessEvent.Pre pre) {
+   public final void onPre(PacketProcessEvent.Pre pre) {
       synchronized (MacroLifecycleManager.INSTANCE){} // $VF: monitorenter 
 
       try {
@@ -454,14 +457,6 @@ public final class VelocityFailsafeFeature implements FailsafeDetector, FeatureB
 
 
 
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(VelocityFailsafeFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(VelocityFailsafeFeature.class, "velocityThreshold", "getVelocityThreshold()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-   }
 
    private boolean isInKnockbackExemptArea() {
       LocalPlayer player = MinecraftAccessor.getPlayer();

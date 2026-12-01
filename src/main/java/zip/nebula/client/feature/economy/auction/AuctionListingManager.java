@@ -307,7 +307,7 @@ public final class AuctionListingManager extends SubTaskBase {
     }
 
    @Subscribe
-   void onPre(PacketProcessEvent.Pre pre) {
+   public final void onPre(PacketProcessEvent.Pre pre) {
       if (this.isRunning() && pre.getPacket() instanceof ClientboundOpenScreenPacket) {
          altCount = -1;
       }
@@ -736,7 +736,7 @@ public final class AuctionListingManager extends SubTaskBase {
    }
 
    @Subscribe
-   void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
         AuctionListingTasks.onStart(this, start);
     }
 
@@ -808,21 +808,21 @@ public final class AuctionListingManager extends SubTaskBase {
    }
 
    @Subscribe
-   void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
+   public final void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
       if (this.isRunning()) {
          altCount = inventoryOpened.getInventory().getCount();
       }
    }
 
    @Subscribe
-   void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       if (this.isRunning()) {
          this.updateFallbackEntry("World changed while managing auctions.");
       }
    }
 
    @Subscribe
-   void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (this.isRunning()) {
          String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
          if (str.startsWith("This menu has been throttled!")) {
@@ -938,8 +938,6 @@ public final class AuctionListingManager extends SubTaskBase {
       return false;
    }
 
-   static {
-   }
 
    boolean shouldCreateAuction() {
       return Objects.equals(this.resolveText(), "Create Auction") || Objects.equals(this.resolveText(), "Create BIN Auction");

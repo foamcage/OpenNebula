@@ -52,7 +52,14 @@ import zip.nebula.client.util.text.NebulaChatLogger;
 import zip.nebula.client.util.world.RaycastUtil;
 public final class FreeCamFeature implements FeatureBase {
    public static final FreeCamFeature INSTANCE = new FreeCamFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(
+            FreeCamFeature.class, "keybind", "getKeybind()Lzip/nebula/client/config/setting/Keybind;", 0
+         ),
+         new PropertyReference1Impl(FreeCamFeature.class, "horizontalSpeed", "getHorizontalSpeed()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(FreeCamFeature.class, "verticalSpeed", "getVerticalSpeed()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(FreeCamFeature.class, "rightClickToSpectate", "getRightClickToSpectate()Z", 0)
+      };
    public static final SettingCategory freeCamCategory = ConfigManager.getOrCreateCategoryWithDefaults(VisualsModule.INSTANCE.getConfigManager(), "Free Cam", null, 2, null);
    public static final KeybindSetting toggleFreecamSetting = FeatureBase.keybindSettingWithDefaults(
       INSTANCE, InputController.INSTANCE.getKeyFromCode(-1), "Toggle FreeCam", null, ((kotlin.jvm.functions.Function1) boolVal -> FreeCamFeature.onEnabled(((java.lang.Boolean) boolVal).booleanValue())), null, null, 52, null
@@ -158,7 +165,7 @@ public final class FreeCamFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (ENABLED) {
          MovementController.OverrideClientInput.setInputStatesDefault(MovementController.OverrideClientInput.INSTANCE, false, false, false, false, false, false, false, 127, null);
          if (remotePlayer != null) {
@@ -220,7 +227,7 @@ public final class FreeCamFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
+   public final void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
       if (ENABLED && this.getRightClickToSpectate() && remotePlayer == null && !MacroLifecycleManager.INSTANCE.hasState()) {
          startUseItem.cancel();
          EntityHitResult entityHitResult = RaycastUtil.INSTANCE.raycastEntityByRotation(vec, rotation, 5.0, ((java.util.function.Predicate) entity -> FreeCamFeature.matchesEntity((Entity) entity)));
@@ -231,7 +238,7 @@ public final class FreeCamFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       if (ENABLED) {
          this.updateState();
       }
@@ -260,18 +267,6 @@ public final class FreeCamFeature implements FeatureBase {
 
 
 
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(
-            FreeCamFeature.class, "keybind", "getKeybind()Lzip/nebula/client/config/setting/Keybind;", 0
-         ),
-         new PropertyReference1Impl(FreeCamFeature.class, "horizontalSpeed", "getHorizontalSpeed()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(FreeCamFeature.class, "verticalSpeed", "getVerticalSpeed()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(FreeCamFeature.class, "rightClickToSpectate", "getRightClickToSpectate()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-   }
 
    public static final Unit onEnabled(boolean flag) {
       if (flag) {

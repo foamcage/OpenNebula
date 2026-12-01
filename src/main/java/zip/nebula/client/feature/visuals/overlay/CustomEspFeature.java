@@ -66,7 +66,28 @@ import zip.nebula.client.util.render.WorldRender3D;
 import zip.nebula.client.util.text.NebulaChatLogger;
 public final class CustomEspFeature implements FeatureBase {
    public static final CustomEspFeature INSTANCE = new CustomEspFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(CustomEspFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(CustomEspFeature.class, "highlightPlayers", "getHighlightPlayers()Z", 0),
+         new PropertyReference1Impl(CustomEspFeature.class, "matchMode", "getMatchMode()I", 0),
+         new PropertyReference1Impl(CustomEspFeature.class, "nametagPatterns", "getNametagPatterns()Ljava/util/List;", 0),
+         new PropertyReference1Impl(CustomEspFeature.class, "entityTypePatterns", "getEntityTypePatterns()Ljava/util/List;", 0),
+         new PropertyReference1Impl(CustomEspFeature.class, "renderType", "getRenderType()I", 0),
+         new PropertyReference1Impl(CustomEspFeature.class, "colorSides", "getColorSides()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(CustomEspFeature.class, "colorEdges", "getColorEdges()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(CustomEspFeature.class, "edgesWidth", "getEdgesWidth()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CustomEspFeature.class, "outlineColor", "getOutlineColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(CustomEspFeature.class, "outlineThickness", "getOutlineThickness()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CustomEspFeature.class, "outlineInnerThickness", "getOutlineInnerThickness()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CustomEspFeature.class, "glowColor", "getGlowColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(CustomEspFeature.class, "glowRadius", "getGlowRadius()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CustomEspFeature.class, "glowIntensity", "getGlowIntensity()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CustomEspFeature.class, "glowFalloff", "getGlowFalloff()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CustomEspFeature.class, "throughWalls", "getThroughWalls()Z", 0),
+         new PropertyReference1Impl(CustomEspFeature.class, "showTracers", "getShowTracers()Z", 0),
+         new PropertyReference1Impl(CustomEspFeature.class, "labels", "getLabels()Z", 0),
+         new PropertyReference1Impl(CustomEspFeature.class, "labelScale", "getLabelScale()Ljava/lang/Number;", 0)
+      };
    public static final SettingCategory customEspCategory = ConfigManager.getOrCreateCategoryWithDefaults(VisualsModule.INSTANCE.getConfigManager(), "Custom ESP", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, false, "Enable Custom ESP", null, null, null, 28, null);
    public static final ToggleSetting highlightPlayersSetting = FeatureBase.booleanSettingWithDefaults(
@@ -328,7 +349,7 @@ public final class CustomEspFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onEntityRenderStateEvent(EntityRenderStateEvent entityRenderStateEvent) {
+   public final void onEntityRenderStateEvent(EntityRenderStateEvent entityRenderStateEvent) {
       if (this.getEnabled() && this.getRenderType() != 0) {
          CustomEspFeature.ESPTarget espTarget = (CustomEspFeature.ESPTarget)lookupMap.get(entityRenderStateEvent.getEntity().getId());
          if (espTarget != null) {
@@ -366,7 +387,7 @@ public final class CustomEspFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       lookupMap.clear();
    }
 
@@ -383,7 +404,7 @@ public final class CustomEspFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (this.getEnabled() && !lookupMap.isEmpty()) {
          if (MinecraftAccessor.getPlayer() != null) {
             for (CustomEspFeature.ESPTarget espTarget : ((Iterable<CustomEspFeature.ESPTarget>)(lookupMap.values()))) {
@@ -486,7 +507,7 @@ public final class CustomEspFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.getEnabled()) {
          if (MinecraftAccessor.getPlayer() != null && MinecraftAccessor.getLevel() != null) {
             lookupMap.clear();
@@ -541,30 +562,7 @@ public final class CustomEspFeature implements FeatureBase {
 
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(CustomEspFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(CustomEspFeature.class, "highlightPlayers", "getHighlightPlayers()Z", 0),
-         new PropertyReference1Impl(CustomEspFeature.class, "matchMode", "getMatchMode()I", 0),
-         new PropertyReference1Impl(CustomEspFeature.class, "nametagPatterns", "getNametagPatterns()Ljava/util/List;", 0),
-         new PropertyReference1Impl(CustomEspFeature.class, "entityTypePatterns", "getEntityTypePatterns()Ljava/util/List;", 0),
-         new PropertyReference1Impl(CustomEspFeature.class, "renderType", "getRenderType()I", 0),
-         new PropertyReference1Impl(CustomEspFeature.class, "colorSides", "getColorSides()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(CustomEspFeature.class, "colorEdges", "getColorEdges()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(CustomEspFeature.class, "edgesWidth", "getEdgesWidth()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CustomEspFeature.class, "outlineColor", "getOutlineColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(CustomEspFeature.class, "outlineThickness", "getOutlineThickness()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CustomEspFeature.class, "outlineInnerThickness", "getOutlineInnerThickness()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CustomEspFeature.class, "glowColor", "getGlowColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(CustomEspFeature.class, "glowRadius", "getGlowRadius()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CustomEspFeature.class, "glowIntensity", "getGlowIntensity()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CustomEspFeature.class, "glowFalloff", "getGlowFalloff()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CustomEspFeature.class, "throughWalls", "getThroughWalls()Z", 0),
-         new PropertyReference1Impl(CustomEspFeature.class, "showTracers", "getShowTracers()Z", 0),
-         new PropertyReference1Impl(CustomEspFeature.class, "labels", "getLabels()Z", 0),
-         new PropertyReference1Impl(CustomEspFeature.class, "labelScale", "getLabelScale()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"Nametag", "Entity Type", "Both"};
       matchModeDelegate = FeatureBase.selectorSettingWithDefaults(featureBase, 0, "Match Mode", null, strs, ((kotlin.jvm.functions.Function0) CustomEspFeature::isInactiveActive), null, 36, null);
       featureBase = INSTANCE;

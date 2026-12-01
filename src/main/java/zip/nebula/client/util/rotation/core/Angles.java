@@ -45,8 +45,6 @@ public final class Angles {
       this.magnitude = Math.hypot(this.yaw, this.pitch);
    }
 
-   static {
-   }
 
    @Override
    public boolean equals(Object other) {

@@ -662,7 +662,7 @@ public final class NebulaRuntime {
       public static final ConcurrentLinkedQueue pendingTasks = new ConcurrentLinkedQueue();
 
       @Subscribe
-      private void onRenderTickStartEvent(RenderTickStartEvent renderTickStartEvent) {
+      public final void onRenderTickStartEvent(RenderTickStartEvent renderTickStartEvent) {
          while (!pendingTasks.isEmpty()) {
             Runnable task = (Runnable)pendingTasks.poll();
             if (task != null) {

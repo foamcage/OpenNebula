@@ -49,7 +49,11 @@ import net.minecraft.world.phys.HitResult;
 import zip.nebula.client.feature.dungeonutils.room.DungeonBossPhaseTracker;
 public final class GyroRadiusFeature implements FeatureBase {
    public static final GyroRadiusFeature INSTANCE = new GyroRadiusFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(GyroRadiusFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(GyroRadiusFeature.class, "onlyInDungeons", "getOnlyInDungeons()Z", 0),
+         new PropertyReference1Impl(GyroRadiusFeature.class, "onlyInThirdPerson", "getOnlyInThirdPerson()Z", 0)
+      };
    public static final SettingCategory gyroRadiusCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonUtilsModule.INSTANCE.getConfigManager(), "Gyro Radius", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, false, "Enable Gyro Radius", null, null, null, 28, null);
    public static final ToggleSetting onlyInDungeonsSetting = FeatureBase.booleanSettingWithDefaults(
@@ -68,7 +72,7 @@ public final class GyroRadiusFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       LocalPlayer player = MinecraftAccessor.getPlayer();
       if (player != null) {
          LocalPlayer player2 = player;
@@ -141,15 +145,6 @@ public final class GyroRadiusFeature implements FeatureBase {
 
 
 
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(GyroRadiusFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(GyroRadiusFeature.class, "onlyInDungeons", "getOnlyInDungeons()Z", 0),
-         new PropertyReference1Impl(GyroRadiusFeature.class, "onlyInThirdPerson", "getOnlyInThirdPerson()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-   }
 
    private boolean getOnlyInThirdPerson() {
       return (Boolean)onlyInThirdPersonSetting.getValueDelegate(this, DELEGATED_PROPERTIES[2]);

@@ -51,7 +51,7 @@ public final class DianaPowerOrbManager {
 
     public static final DianaPowerOrbManager INSTANCE = new DianaPowerOrbManager();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(DianaPowerOrbManager.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(DianaPowerOrbManager.class, "selectedMobs", "getSelectedMobs()[I", 0) };
 
     public static final ToggleSetting enabledSetting = SettingCategory.invokeWithDefaults(DianaMacroFeature.INSTANCE.getSettingCategory(), false, "Place Power Orb", null, null, null, 28, null);
 
@@ -93,11 +93,6 @@ public final class DianaPowerOrbManager {
                 }
             }
         }
-    }
-
-    static {
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(DianaPowerOrbManager.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(DianaPowerOrbManager.class, "selectedMobs", "getSelectedMobs()[I", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
     }
 
     private boolean getEnabled() {

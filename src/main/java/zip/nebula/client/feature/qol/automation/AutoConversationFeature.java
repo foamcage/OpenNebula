@@ -60,7 +60,7 @@ public final class AutoConversationFeature implements FeatureBase {
 
     public static final AutoConversationFeature INSTANCE = new AutoConversationFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(AutoConversationFeature.class, "enabled", "getEnabled()Z", 0) };
 
     public static final SettingCategory autoConversationCategory = ConfigManager.getOrCreateCategoryWithDefaults(QolModule.INSTANCE.getConfigManager(), "Auto Conversation", null, 2, null);
 
@@ -73,7 +73,7 @@ public final class AutoConversationFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onPost(PacketProcessEvent.Post post) {
+    public final void onPost(PacketProcessEvent.Post post) {
         ClickEvent clickEvent = null;
         Object obj = null;
         Object item3 = null;
@@ -252,9 +252,7 @@ public final class AutoConversationFeature implements FeatureBase {
 
 
     static {
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(AutoConversationFeature.class, "enabled", "getEnabled()Z", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-        String[] strs = new String[] { "It can lead you to lose a lot of items and money.", "Leave the party and report the player.", "Look for signs of your friend getting hacked, and don't click on that website any further." };
+String[] strs = new String[] { "It can lead you to lose a lot of items and money.", "Leave the party and report the player.", "Look for signs of your friend getting hacked, and don't click on that website any further." };
         items = CollectionsKt.listOf(strs);
     }
 

@@ -18,17 +18,17 @@ public final class FishingCatchParser {
    public static final Regex CATCH_CHAT_REGEX = new Regex("\u26c3 .+ CATCH! You caught ([\\d,]+) Coins!");
 
    @Subscribe
-   private void onStopped(MacroLifecycleEvent.Stopped stopped) {
+   public final void onStopped(MacroLifecycleEvent.Stopped stopped) {
       this.updateCatchParser();
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.updateCatchParser();
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (Objects.equals(MacroLifecycleManager.INSTANCE.getActiveMacro(), FishingMacroFeature.INSTANCE) && !FishingMacroFeature.INSTANCE.isPaused()) {
          String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
          if (!CATCH_CHAT_REGEX.matches(str)) {

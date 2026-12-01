@@ -38,7 +38,7 @@ import zip.nebula.client.util.math.CooldownTimer;
 
 public final class NoCursorResetFeature implements FeatureBase {
    public static final NoCursorResetFeature INSTANCE = new NoCursorResetFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(NoCursorResetFeature.class, "enabled", "getEnabled()Z", 0)};
    public static final SettingCategory noCursorResetCategory = ConfigManager.getOrCreateCategoryWithDefaults(QolModule.INSTANCE.getConfigManager(), "No Cursor Reset", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, true, "No Cursor Reset", null, null, null, 28, null);
    public static final CooldownTimer TIMEOUT_DURATION = new CooldownTimer(DurationKt.toDuration(51, DurationUnit.MILLISECONDS));
@@ -48,7 +48,7 @@ public final class NoCursorResetFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onScreenOpenEvent(ScreenOpenEvent screenOpenEvent) {
+   public final void onScreenOpenEvent(ScreenOpenEvent screenOpenEvent) {
       if (screenOpenEvent.getScreen() == null) {
          TIMEOUT_DURATION.reset();
       }
@@ -77,10 +77,5 @@ public final class NoCursorResetFeature implements FeatureBase {
 
 
 
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(NoCursorResetFeature.class, "enabled", "getEnabled()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
-   }
 
 }

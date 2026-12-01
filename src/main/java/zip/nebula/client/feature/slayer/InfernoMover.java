@@ -1,6 +1,5 @@
 package zip.nebula.client.feature.slayer;
 
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -819,14 +818,9 @@ public final class InfernoMover {
       return firstFacedFocusTick < 0L || InfernoBossController.INSTANCE.getTimestamp() - firstFacedFocusTick < 10L;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfbe150} ({@code Java_zip_nebula_client_lIlIlIllllIIllllllllIIIIlIlIllIlIIlIIlIIllIlllllllIlllllllIIIIlI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIlIlIllllIIllllllllIIIIlIlIllIlIIlIIlIIllIlllllllIlllllllIIIIlI}
-    * @jniSymbol {@code llIIllIllIIlIIlIlIlIIlIIIlIllIlIIIIlIIIlIIIIlllIIllIlIIllIIlIIII}
-    */
-   final native InfernoMover.SpotGoal computeNativeSpotGoal(boolean flag);
+   final InfernoMover.SpotGoal computeNativeSpotGoal(boolean flag) {
+      return null;
+   }
 
    public static final boolean isCloserReachCandidate(Function1 callback, Function1 callback2, double doubleVal, InfernoMover.TapCandidate tapCandidate) {
       return (Boolean)callback.invoke(tapCandidate.getEndPosition()) && ((Number)callback2.invoke(tapCandidate.getEndPosition())).doubleValue() < doubleVal - 0.5;
@@ -852,9 +846,6 @@ public final class InfernoMover {
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-
       INSTANCE = new InfernoMover();
       REACH_TAP_TICKS = new IntRange(1, 4);
       DODGE_TAP_TICKS = new IntRange(1, 3);
@@ -926,16 +917,7 @@ public final class InfernoMover {
       );
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfbe150}
-    * JNI Export: {@code Java_zip_nebula_client_lIlIlIllllIIllllllllIIIIlIlIllIlIIlIIlIIllIlllllllIlllllllIIIIlI__00024obliqa}
-    * Original Class: {@code zip/nebula/client/lIlIlIllllIIllllllllIIIIlIlIllIlIIlIIlIIllIlllllllIlllllllIIIIlI}
-    */
-   private static native void $obliqa();
-
-   boolean planSneakUnderAirborne(LivingEntity livingEntity, double doubleVal) {
+boolean planSneakUnderAirborne(LivingEntity livingEntity, double doubleVal) {
         return InfernoMoverTasks.planSneakUnderAirborne(this, livingEntity, doubleVal);
     }
 

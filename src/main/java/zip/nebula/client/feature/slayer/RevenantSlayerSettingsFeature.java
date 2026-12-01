@@ -1,6 +1,5 @@
 package zip.nebula.client.feature.slayer;
 
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
@@ -49,7 +48,11 @@ import zip.nebula.client.feature.slayer.core.WolfSlayerCaveZones;
 import zip.nebula.client.feature.slayer.core.WolfSlayerNavigation;
 public final class RevenantSlayerSettingsFeature extends AbstractSlayerMacro implements FeatureBase {
    public static final RevenantSlayerSettingsFeature INSTANCE = new RevenantSlayerSettingsFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(RevenantSlayerSettingsFeature.class, "returnRouteSelector", "getReturnRouteSelector()I", 0),
+         new PropertyReference1Impl(RevenantSlayerSettingsFeature.class, "dodgeTnt", "getDodgeTnt()Z", 0),
+         new PropertyReference1Impl(RevenantSlayerSettingsFeature.class, "useSwordOfTheShredded", "getUseSwordOfTheShredded()Z", 0)
+      };
    public static final SettingCategory revenantSlayerSettingsCategory = ConfigManager.getOrCreateCategoryWithDefaults(SlayerModule.INSTANCE.getConfigManager(), "Revenant Slayer Settings", null, 2, null);
    public static final boolean enabled = true;
    public static final SlayerFootworkController footworkTookThe = new SlayerFootworkController(INSTANCE.getMacroName());
@@ -97,7 +100,7 @@ public final class RevenantSlayerSettingsFeature extends AbstractSlayerMacro imp
    }
 
    @Subscribe
-   private void onReceive(PacketEvent.Receive receive) {
+   public final void onReceive(PacketEvent.Receive receive) {
       if (receive.getPacket() instanceof ClientboundLevelParticlesPacket) {
          ParticleType type = ((ClientboundLevelParticlesPacket)receive.getPacket()).getParticle().getType();
          boolean flag = Objects.equals(type, ParticleTypes.EXPLOSION) || Objects.equals(type, ParticleTypes.EXPLOSION_EMITTER);
@@ -180,15 +183,10 @@ public final class RevenantSlayerSettingsFeature extends AbstractSlayerMacro imp
       return (Boolean)useSwordOfTheShreddedSetting.getValueDelegate(this, DELEGATED_PROPERTIES[2]);
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfb6750} ({@code Java_zip_nebula_client_lIIlIlIIIlIllllllIIIIlIlIIlIllIIIIIlIIllIIIIllIlIlIIlllIllllIlII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIIlIlIIIlIllllllIIIIlIlIIlIllIIIIIlIIllIIIIllIlIlIIlllIllllIlII}
-    * @jniSymbol {@code IlllllIllllIllIllIllIIIIlIlIIIlIIIIlIlIIIIlIIlllIlllIlIllIIIlIll}
-    */
    @Override
-   public native boolean shouldTriggerSlayerFailsafe();
+   public boolean shouldTriggerSlayerFailsafe() {
+      return false;
+   }
 
    private int getReturnRouteSelector() {
       return ((Number)returnRouteSelectorDelegate.getValueDelegate(this, DELEGATED_PROPERTIES[0])).intValue();
@@ -273,15 +271,7 @@ public final class RevenantSlayerSettingsFeature extends AbstractSlayerMacro imp
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(RevenantSlayerSettingsFeature.class, "returnRouteSelector", "getReturnRouteSelector()I", 0),
-         new PropertyReference1Impl(RevenantSlayerSettingsFeature.class, "dodgeTnt", "getDodgeTnt()Z", 0),
-         new PropertyReference1Impl(RevenantSlayerSettingsFeature.class, "useSwordOfTheShredded", "getUseSwordOfTheShredded()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      Collection eventSubscribers2 = INSTANCE.getEventSubscribers();
+Collection eventSubscribers2 = INSTANCE.getBaseEventSubscribers();
       Object[] objs = new Object[]{WolfSlayerCaveZones.INSTANCE, footworkTookThe};
       items = CollectionsKt.plus(eventSubscribers2, CollectionsKt.listOf(objs));
       String[] strs = new String[]{"Automatic", "Zombie (Graveyard)", "Zombie (Crypts)"};
@@ -299,16 +289,7 @@ public final class RevenantSlayerSettingsFeature extends AbstractSlayerMacro imp
       );
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfb6750}
-    * JNI Export: {@code Java_zip_nebula_client_lIIlIlIIIlIllllllIIIIlIlIIlIllIIIIIlIIllIIIIllIlIlIIlllIllllIlII__00024obliqa}
-    * Original Class: {@code zip/nebula/client/lIIlIlIIIlIllllllIIIIlIlIIlIllIIIIIlIIllIIIIllIlIlIIlllIllllIlII}
-    */
-   private static native void $obliqa();
-
-   public static final boolean isDisabled() {
+public static final boolean isDisabled() {
       return false;
    }
 

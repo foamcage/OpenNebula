@@ -40,7 +40,7 @@ public final class InfernoVanquisherWatcher {
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (Objects.equals(StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString(), "A Vanquisher is spawning nearby!")) {
          LocalPlayer player = MinecraftAccessor.getPlayer();
          if (player != null) {
@@ -70,13 +70,13 @@ public final class InfernoVanquisherWatcher {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       position = null;
       livingEntity = null;
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (position != null) {
          if (livingEntity != null) {
             LivingEntity livingEntity2 = livingEntity;

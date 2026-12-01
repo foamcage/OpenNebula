@@ -28,7 +28,7 @@ public final class DungeonSwapQueue {
     public static boolean altActive;
 
     @Subscribe(priority = 2147483646)
-    private void onPre(MinecraftTickEvent.Pre pre) {
+    public final void onPre(MinecraftTickEvent.Pre pre) {
         secondaryActive = active;
         altActive = false;
     }
@@ -115,7 +115,7 @@ public final class DungeonSwapQueue {
     }
 
     @Subscribe(priority = -2147483638)
-    private void onPreAlt(MinecraftTickEvent.Pre pre) {
+    public final void onPreAlt(MinecraftTickEvent.Pre pre) {
         if (MinecraftAccessor.getInstance().gui.screen() == null || MinecraftAccessor.getInstance().gui.screen() instanceof ChatScreen) {
             this.updatePendingQueue();
         }

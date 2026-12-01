@@ -1,7 +1,6 @@
 package zip.nebula.client.feature.fishing;
 
 import zip.nebula.client.util.pathfinding.settings.WalkSettings;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.Iterator;
 import java.util.Objects;
 import kotlin.Unit;
@@ -70,15 +69,9 @@ public final class SouthReachesRecoveryTask extends SubTaskBase {
         super.stopTask();
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfda070} ({@code Java_zip_nebula_client_llllIIlIlllIlllllllIIllllIlIIlllllIIIIIllllllllIlIllIIlIllIllllI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/llllIIlIlllIlllllllIIllllIlIIlllllIIIIIllllllllIlIllIIlIllIllllI}
-     * @jniSymbol {@code IllIlIlIllllIIllllllIIllIIIIIlIIIlIlIIlIlllllllllllIIlIIIlIlIlII}
-    */
     @Override
-    public native void startTask(Object obj, Object obj2);
+    public void startTask(Object obj, Object obj2) {
+    }
 
     public static final void updateReachesRecoveryNow() {
         MovementController.OverrideClientInput.setExclusiveInputsDefault(MovementController.OverrideClientInput.INSTANCE, false, false, false, false, false, true, false, 95, null);
@@ -98,7 +91,7 @@ public final class SouthReachesRecoveryTask extends SubTaskBase {
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         boolean flag = false;
         if (MacroLifecycleManager.INSTANCE.hasState() && Objects.equals(MacroLifecycleManager.INSTANCE.getActiveMacro(), FishingMacroFeature.INSTANCE) && !FishingMacroFeature.INSTANCE.isPaused()) {
             LocalPlayer player = MinecraftAccessor.getPlayer();
@@ -177,21 +170,7 @@ public final class SouthReachesRecoveryTask extends SubTaskBase {
         return ANCHOR_POS;
     }
 
-    static {
-        ObliqaBootstrapGuard.ensureBootstrapped();
-        $obliqa();
-    }
-
-    /**
-     * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * RVA: {@code 0xfda070}
-     * JNI Export: {@code Java_zip_nebula_client_llllIIlIlllIlllllllIIllllIlIIlllllIIIIIllllllllIlIllIIlIllIllllI__00024obliqa}
-     * Original Class: {@code zip/nebula/client/llllIIlIlllIlllllllIIllllIlIIlllllIIIIIllllllllIlIllIIlIllIllllI}
-     */
-    private static native void $obliqa();
-
-    public final BlockPos getACTIVE_ANCHOR_POS() {
+public final BlockPos getACTIVE_ANCHOR_POS() {
         return ACTIVE_ANCHOR_POS;
     }
 
@@ -200,14 +179,8 @@ public final class SouthReachesRecoveryTask extends SubTaskBase {
         return Unit.INSTANCE;
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfda070} ({@code Java_zip_nebula_client_llllIIlIlllIlllllllIIllllIlIIlllllIIIIIllllllllIlIllIIlIllIllllI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/llllIIlIlllIlllllllIIllllIlIIlllllIIIIIllllllllIlIllIIlIllIllllI}
-     * @jniSymbol {@code IIIllIlIlllIIIlllIIIlIIlllIlllllllllllIlIIIlIllIIIIlIIlllllllIIl}
-    */
-    public native void executeReachesRecoveryNative(Unit unit, Unit unit2);
+    public void executeReachesRecoveryNative(Unit unit, Unit unit2) {
+    }
 
     public static final class RemotePlayerFilter implements Function1 {
 

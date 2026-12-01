@@ -17,8 +17,7 @@ public final class CarnivalModule extends FeatureModule {
    public static final CarnivalModule INSTANCE = new CarnivalModule();
    public static final String ICON_NAME = "ferris-wheel";
    public static final long ACCENT_COLOR = ColorKt.Color(4294934699L);
-   public static final List FEATURES = CollectionsKt.listOf(FruitDiggingSolverFeature.INSTANCE);
-
+   public static List FEATURES;
    @Override
    public String getIconName() {
       return ICON_NAME;
@@ -26,6 +25,7 @@ public final class CarnivalModule extends FeatureModule {
 
    @Override
    public List getEventListeners() {
+      ensureListsInitialized();
       return FEATURES;
    }
 
@@ -49,5 +49,15 @@ public final class CarnivalModule extends FeatureModule {
 
    public long getACCENT_COLOR() {
       return ACCENT_COLOR;
+   }
+
+   private static volatile boolean listsInitialized = false;
+
+   private static synchronized void ensureListsInitialized() {
+      if (listsInitialized) {
+         return;
+      }
+         FEATURES = CollectionsKt.listOf(FruitDiggingSolverFeature.INSTANCE);
+      listsInitialized = true;
    }
 }

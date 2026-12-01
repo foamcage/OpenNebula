@@ -1,7 +1,6 @@
 package zip.nebula.client.feature.debug;
 
 import androidx.compose.runtime.internal.StabilityInferred;
-import dev.obliqa.ObliqaBootstrapGuard;
 import io.ktor.client.HttpClient;
 import io.ktor.client.plugins.HttpTimeoutConfig;
 import io.ktor.client.plugins.HttpTimeoutKt;
@@ -95,32 +94,16 @@ public final class BugReportCollector {
 
     public static final Regex LOG_TIMESTAMP_REGEX = new Regex("^\\[(\\d{2}:\\d{2}:\\d{2})]");
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf8fb70} ({@code Java_zip_nebula_client_IIlIlIIlIIIllIlIlllIllIIlIlIlllllllIllllllIlIIIIllIIIIIlIllIlIIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IIlIlIIlIIIllIlIlllIllIIlIlIlllllllIllllllIlIIIIllIIIIIlIllIlIIl}
-     * @jniSymbol {@code lIllIllIIIIlIIllIllllIIIllIIlIIIIllllIllIllIIIIIIllIIlllIllIIIll}
-    */
-    public final native void submitBugReport();
+    public final void submitBugReport() {
+    }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf8fb70} ({@code Java_zip_nebula_client_IIlIlIIlIIIllIlIlllIllIIlIlIlllllllIllllllIlIIIIllIIIIIlIllIlIIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IIlIlIIlIIIllIlIlllIllIIlIlIlllllllIllllllIlIIIIllIIIIIlIllIlIIl}
-     * @jniSymbol {@code IIIlllIlIlIIlIIlIlIIlIllIIlllIllIIllllIIIIIIlIllIIlllIIIIIllIIll}
-    */
-    private final native String redactSensitiveText(String str);
+    private final String redactSensitiveText(String str) {
+       return "";
+    }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf8fb70} ({@code Java_zip_nebula_client_IIlIlIIlIIIllIlIlllIllIIlIlIlllllllIllllllIlIIIIllIIIIIlIllIlIIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IIlIlIIlIIIllIlIlllIllIIlIlIlllllllIllllllIlIIIIllIIIIIlIllIlIIl}
-     * @jniSymbol {@code lIlIlIIIIIllIllIIllIIllIIlIllIlIlIIlIlllIlIIlllIIIIlIllIlllIlIIl}
-    */
-    public final native byte[] collectRecentLogBytes();
+    public final byte[] collectRecentLogBytes() {
+       return new byte[0];
+    }
 
     private byte[] encodeSanitizedTail(String str, int idx) {
         byte[] byteVals = StringsKt.encodeToByteArray(this.redactSensitiveText(str).replace("\u0000", "\\u0000"));
@@ -131,41 +114,21 @@ public final class BugReportCollector {
         return ArraysKt.copyOfRange(byteVals, index, byteVals.length);
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf8fb70} ({@code Java_zip_nebula_client_IIlIlIIlIIIllIlIlllIllIIlIlIlllllllIllllllIlIIIIllIIIIIlIllIlIIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IIlIlIIlIIIllIlIlllIllIIlIlIlllllllIllllllIlIIIIllIIIIIlIllIlIIl}
-     * @jniSymbol {@code lIIIlIIIllllllIIlIIlIIIlIIIlllIIlllIIIlIlllIlIIllIIllIIIlllIIlll}
-    */
-    private final native Object collectNearbyBlocksDump(Continuation continuation);
+    private final Object collectNearbyBlocksDump(Continuation continuation) {
+       return null;
+    }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf8fb70} ({@code Java_zip_nebula_client_IIlIlIIlIIIllIlIlllIllIIlIlIlllllllIllllllIlIIIIllIIIIIlIllIlIIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IIlIlIIlIIIllIlIlllIllIIlIlIlllllllIllllllIlIIIIllIIIIIlIllIlIIl}
-     * @jniSymbol {@code lIllIlllIllIlIIIIIlllIIlIlIlIlIlIIIlIllIlIIllllllIlIIIlIIlIllIIl}
-    */
-    private final native Object collectPlayerStateDump(Continuation continuation);
+    private final Object collectPlayerStateDump(Continuation continuation) {
+       return null;
+    }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf8fb70} ({@code Java_zip_nebula_client_IIlIlIIlIIIllIlIlllIllIIlIlIlllllllIllllllIlIIIIllIIIIIlIllIlIIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IIlIlIIlIIIllIlIlllIllIIlIlIlllllllIllllllIlIIIIllIIIIIlIllIlIIl}
-     * @jniSymbol {@code IllIIlIIlIllIIlllIlIllllIlIlllllIllIllIlIIlIIIllllIIIllIlIIIIIIl}
-    */
-    public final native Object buildBugReportZip(Continuation continuation);
+    public final Object buildBugReportZip(Continuation continuation) {
+       return null;
+    }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf8fb70} ({@code Java_zip_nebula_client_IIlIlIIlIIIllIlIlllIllIIlIlIlllllllIllllllIlIIIIllIIIIIlIllIlIIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IIlIlIIlIIIllIlIlllIllIIlIlIlllllllIllllllIlIIIIllIIIIIlIllIlIIl}
-     * @jniSymbol {@code lIlIlllllIIllIlIllIllIIllIllIlIIlllIllIlIIllIIIIlIIIIlIIIIlllIlI}
-    */
-    private final native String readLatestLogSummary();
+    private final String readLatestLogSummary() {
+       return "";
+    }
 
     private static final boolean isWithinRecentLogWindow(BooleanRef booleanRef, LocalDateTime localDateTime, String str) {
         MatchResult match = KotlinStringUtils.regexFind(LOG_TIMESTAMP_REGEX, str);
@@ -190,21 +153,7 @@ public final class BugReportCollector {
         return uploading;
     }
 
-    static {
-        ObliqaBootstrapGuard.ensureBootstrapped();
-        $obliqa();
-    }
-
-    /**
-     * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * RVA: {@code 0xf8fb70}
-     * JNI Export: {@code Java_zip_nebula_client_IIlIlIIlIIIllIlIlllIllIIlIlIlllllllIllllllIlIIIIllIIIIIlIllIlIIl__00024obliqa}
-     * Original Class: {@code zip/nebula/client/IIlIlIIlIIIllIlIlllIllIIlIlIlllllllIllllllIlIIIIllIIIIIlIllIlIIl}
-     */
-    private static native void $obliqa();
-
-    public static final class NearbyBlocksDumper implements Runnable {
+public static final class NearbyBlocksDumper implements Runnable {
 
         public final CompletableDeferred resultDeferred;
 

@@ -19,8 +19,6 @@ public final class MinecraftAccessor {
       return floatVals[0];
    }
 
-   static {
-   }
 
    public static final LocalPlayer getPlayer() {
       return getInstance().player;

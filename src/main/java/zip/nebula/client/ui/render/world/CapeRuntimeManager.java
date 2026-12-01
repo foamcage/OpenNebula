@@ -178,7 +178,7 @@ public final class CapeRuntimeManager {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       clientClass.evictAll();
    }
 
@@ -208,7 +208,7 @@ public final class CapeRuntimeManager {
    }
 
    @Subscribe
-   private void onPost(MinecraftTickEvent.Post post) {
+   public final void onPost(MinecraftTickEvent.Post post) {
       long nowNanos = System.nanoTime();
       if (nowNanos >= primaryTimestamp) {
          primaryTimestamp = nowNanos + 1000000000L;

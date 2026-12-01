@@ -73,7 +73,7 @@ import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 import zip.nebula.client.feature.failsafes.FailsafeGeneralFeature;
 public final class EnvironmentChangeFailsafeFeature implements FailsafeDetector, FeatureBase {
    public static final EnvironmentChangeFailsafeFeature INSTANCE = new EnvironmentChangeFailsafeFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(EnvironmentChangeFailsafeFeature.class, "enabled", "getEnabled()Z", 0)};
    public static final String ENVIRONMENT_CHANGE_LABEL = "Environment Change";
    public static final SettingCategory failsafeSetting = ConfigManager.getOrCreateCategoryWithDefaults(
       FailsafesModule.INSTANCE.getConfigManager(), INSTANCE.getFailsafeName() + " Failsafe", null, 2, null
@@ -87,7 +87,7 @@ public final class EnvironmentChangeFailsafeFeature implements FailsafeDetector,
    // $VF: Could not create synchronized statement, marking monitor enters and exits
    // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
    @Subscribe
-   private void onReceive(PacketEvent.Receive receive) {
+   public final void onReceive(PacketEvent.Receive receive) {
       synchronized (MacroLifecycleManager.INSTANCE){} // $VF: monitorenter 
 
       try {
@@ -144,7 +144,7 @@ public final class EnvironmentChangeFailsafeFeature implements FailsafeDetector,
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (!concurrentLinkedQueue.isEmpty()) {
          for (Pair pair = (Pair)concurrentLinkedQueue.poll(); pair != null; pair = (Pair)concurrentLinkedQueue.poll()) {
             this.updateActiveJob((BlockPos)pair.getFirst(), (Block)pair.getSecond());
@@ -205,9 +205,7 @@ public final class EnvironmentChangeFailsafeFeature implements FailsafeDetector,
 
 
    static {
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(EnvironmentChangeFailsafeFeature.class, "enabled", "getEnabled()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
-      SkyBlockProfileTracker.Stage[] stages = new SkyBlockProfileTracker.Stage[]{SkyBlockProfileTracker.Stage.DWARVEN_MINES, SkyBlockProfileTracker.Stage.CRYSTAL_HOLLOWS};
+SkyBlockProfileTracker.Stage[] stages = new SkyBlockProfileTracker.Stage[]{SkyBlockProfileTracker.Stage.DWARVEN_MINES, SkyBlockProfileTracker.Stage.CRYSTAL_HOLLOWS};
       entries = SetsKt.setOf(stages);
    }
 

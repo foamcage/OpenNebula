@@ -64,7 +64,7 @@ public final class WardrobeSwapperTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.isRunning() && CooldownTimer.hasElapsedWithDefaults(contextPrimary, false, 1, null)) {
          if (MinecraftAccessor.getInstance().gui.screen() != null) {
             String textAlt = SkyBlockMenuHelper.INSTANCE.getTextAlt();

@@ -105,7 +105,7 @@ public final class TreeLogClusterScanner {
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (ForagingMacroFeature.INSTANCE.getShowSweepOverlay()) {
          Object item;
          label79: {

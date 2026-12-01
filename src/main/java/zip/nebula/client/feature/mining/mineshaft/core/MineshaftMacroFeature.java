@@ -45,7 +45,7 @@ public final class MineshaftMacroFeature extends MacroBase implements FeatureBas
    public static final SettingCategory settingGroup = EnterMineshaftsFeature.INSTANCE.getSettingCategory();
    public static final Role requiredRole = Role.Beta;
    public static final KeybindSetting keybindSetting = EnterMineshaftsFeature.INSTANCE.getRunShaftKey();
-   public static final List items = CollectionsKt.plus(INSTANCE.getEventSubscribers(), MineshaftMacroFeature.DiedShaftSpec.INSTANCE);
+   public static final List items = CollectionsKt.plus(INSTANCE.getBaseEventSubscribers(), MineshaftMacroFeature.DiedShaftSpec.INSTANCE);
    public static final AreaRequirement entry = AreaRequirement.COMPANION.ofIsland(SkyBlockProfileTracker.Stage.GLACITE_MINESHAFT);
    public static final String START_INSIDE_GLACITE_LABEL = "Start it inside a Glacite Mineshaft.";
    public static final boolean enabled = false;
@@ -168,7 +168,7 @@ public final class MineshaftMacroFeature extends MacroBase implements FeatureBas
       @Subscribe(
          priority = 100
       )
-      private void onPlayerDeathFailsafeEvent(PlayerDeathFailsafeEvent playerDeathFailsafeEvent) {
+      public final void onPlayerDeathFailsafeEvent(PlayerDeathFailsafeEvent playerDeathFailsafeEvent) {
          if (Objects.equals(MacroLifecycleManager.INSTANCE.getActiveMacro(), MineshaftMacroFeature.INSTANCE)) {
             playerDeathFailsafeEvent.cancel();
             TickScheduler.COMPANION.getPostTickScheduler().scheduleDelayed(0, ((kotlin.jvm.functions.Function0) MineshaftMacroFeature.DiedShaftSpec::resolveShaftSpec));

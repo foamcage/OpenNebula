@@ -3,7 +3,7 @@ import java.util.Objects;
 import kotlin.ranges.RangesKt;
 import net.minecraft.network.chat.Style;
 import zip.nebula.client.feature.visuals.NickProtectFormatter;
-import zip.nebula.client.mixins.duck.StyleTextEffectAccess;
+import zip.nebula.client.duck.StyleTextEffectAccess;
 import zip.nebula.client.ui.text.DynamicTextContext;
 import zip.nebula.client.ui.text.DynamicTextEffect;
 import zip.nebula.client.util.player.MinecraftAccessor;

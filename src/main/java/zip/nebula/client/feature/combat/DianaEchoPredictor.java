@@ -1,6 +1,5 @@
 package zip.nebula.client.feature.combat;
 
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Iterator;
@@ -41,7 +40,7 @@ public final class DianaEchoPredictor {
    public static final List ITEMS = new ArrayList();
 
    @Subscribe
-   private void onReceive(PacketEvent.Receive receive) {
+   public final void onReceive(PacketEvent.Receive receive) {
       Packet packet = receive.getPacket();
       if (packet instanceof ClientboundLevelParticlesPacket) {
          ClientboundLevelParticlesPacket clientboundLevelParticlesPacket = (packet instanceof ClientboundLevelParticlesPacket ? (ClientboundLevelParticlesPacket)packet : null);
@@ -54,7 +53,7 @@ public final class DianaEchoPredictor {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (!ITEMS.isEmpty()
          && KotlinStdlib.durationCompare(KotlinStdlib.instantMinus(System.INSTANCE.now(), activeLastTriggeredAt), DurationKt.toDuration(1000, DurationUnit.MILLISECONDS))
             > 0) {
@@ -64,7 +63,7 @@ public final class DianaEchoPredictor {
    }
 
    @Subscribe
-   private void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
+   public final void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
       LocalPlayer player = MinecraftAccessor.getPlayer();
       if (player != null) {
          Inventory inventory = player.getInventory();
@@ -91,7 +90,7 @@ public final class DianaEchoPredictor {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       ITEMS.clear();
       burrowChainEstimator.updateChainEstimator();
    }
@@ -140,32 +139,12 @@ public final class DianaEchoPredictor {
       return null;
    }
 
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-   }
-
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfd57a0}
-    * JNI Export: {@code Java_zip_nebula_client_lllIlIIlIIlIlllIIllIlIllIlIlIIlIIlIlIIlIIllIlIIlllIlIIIlIIIlIIll__00024obliqa}
-    * Original Class: {@code zip/nebula/client/lllIlIIlIIlIlllIIllIlIllIlIlIIlIIlIlIIlIIllIlIIlllIlIIIlIIIlIIll}
-    */
-   private static native void $obliqa();
-
-   public static final void handlePosition(Vec3 vec, Instant instant) {
+public static final void handlePosition(Vec3 vec, Instant instant) {
       INSTANCE.executeEchoPredictorNative(vec, instant);
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfd57a0} ({@code Java_zip_nebula_client_lllIlIIlIIlIlllIIllIlIllIlIlIIlIIlIlIIlIIllIlIIlllIlIIIlIIIlIIll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lllIlIIlIIlIlllIIllIlIllIlIlIIlIIlIlIIlIIllIlIIlllIlIIIlIIIlIIll}
-    * @jniSymbol {@code IlllllllIlllIIIIllllIlIlllIIIllIIIlIlIllIIllllIIlIlIIIIlIIIlIlIl}
-    */
-   private final native void executeEchoPredictorNative(Vec3 vec, Instant instant);
+   private final void executeEchoPredictorNative(Vec3 vec, Instant instant) {
+   }
 
    public final Instant getActiveLastTriggeredAt() {
       return activeLastTriggeredAt;
@@ -185,14 +164,9 @@ public final class DianaEchoPredictor {
          label = str;
       }
 
-      /**
-       * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-       * DLL: {@code candidate.native.dll}
-       * Bootstrap RVA: {@code 0xf9ab70} ({@code Java_zip_nebula_client_IlIIlIIllllllIIllIlIlIlIlllIlIIllllllIIlIlIlIIlIIIlIIllIllllllII__00024obliqa})
-       * Original Class: {@code zip/nebula/client/IlIIlIIllllllIIllIlIlIlIlllIlIIllllllIIlIlIlIIlIIIlIIllIllllllII}
-       * @jniSymbol {@code lIllIlIIlIIIIIIlIllIllllIIIIlIIllIllIIllIlIlIIlIlIIlIllIlIIllIIl}
-       */
-      public final native Vec3 computePositionNative();
+      public final Vec3 computePositionNative() {
+         return null;
+      }
 
       public final Vec3 getPosition() {
          return this.particleFilter.getPosition();
@@ -215,18 +189,8 @@ public final class DianaEchoPredictor {
       }
 
       static {
-         ObliqaBootstrapGuard.ensureBootstrapped();
-         $obliqa();
          setLabel(null);
       }
 
-      /**
-       * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-       * DLL: {@code candidate.native.dll}
-       * RVA: {@code 0xf9ab70}
-       * JNI Export: {@code Java_zip_nebula_client_IlIIlIIllllllIIllIlIlIlIlllIlIIllllllIIlIlIlIIlIIIlIIllIllllllII__00024obliqa}
-       * Original Class: {@code zip/nebula/client/IlIIlIIllllllIIllIlIlIlIlllIlIIllllllIIlIlIlIIlIIIlIIllIllllllII}
-       */
-      private static native void $obliqa();
-   }
+}
 }

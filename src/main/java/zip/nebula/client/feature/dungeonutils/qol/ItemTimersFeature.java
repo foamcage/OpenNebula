@@ -88,7 +88,7 @@ public final class ItemTimersFeature implements FeatureBase, SettingsOwner {
 
     public static final ItemTimersFeature INSTANCE = new ItemTimersFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(ItemTimersFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(ItemTimersFeature.class, "announceProcs", "getAnnounceProcs()Z", 0), new PropertyReference1Impl(ItemTimersFeature.class, "showHud", "getShowHud()Z", 0), new PropertyReference1Impl(ItemTimersFeature.class, "hudOnlyInBoss", "getHudOnlyInBoss()Z", 0), new PropertyReference1Impl(ItemTimersFeature.class, "autoMaskSwap", "getAutoMaskSwap()Z", 0), new PropertyReference1Impl(ItemTimersFeature.class, "autoRodSwap", "getAutoRodSwap()Z", 0), new PropertyReference1Impl(ItemTimersFeature.class, "textSize", "getTextSize()Ljava/lang/Number;", 0) };
 
     public static final SettingCategory itemTimersCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonUtilsModule.INSTANCE.getConfigManager(), "Item Timers", null, 2, null);
 
@@ -193,13 +193,13 @@ public final class ItemTimersFeature implements FeatureBase, SettingsOwner {
     }
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         this.updateTimeoutDuration();
         active = false;
     }
 
     @Subscribe
-    private void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         if (this.getEnabled() && SkyBlockProfileTracker.INSTANCE.isSecondaryActive()) {
             String str;
             label43: {
@@ -247,7 +247,7 @@ public final class ItemTimersFeature implements FeatureBase, SettingsOwner {
 
 
     @Subscribe
-    private void onRender2DEvent(Render2DEvent render2DEvent) {
+    public final void onRender2DEvent(Render2DEvent render2DEvent) {
         if (this.getEnabled() && count > 0) {
             if (text == null) {
                 ScreenTitleManager.INSTANCE.removeTitle(this);
@@ -366,11 +366,6 @@ public final class ItemTimersFeature implements FeatureBase, SettingsOwner {
         return Unit.INSTANCE;
     }
 
-    static {
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(ItemTimersFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(ItemTimersFeature.class, "announceProcs", "getAnnounceProcs()Z", 0), new PropertyReference1Impl(ItemTimersFeature.class, "showHud", "getShowHud()Z", 0), new PropertyReference1Impl(ItemTimersFeature.class, "hudOnlyInBoss", "getHudOnlyInBoss()Z", 0), new PropertyReference1Impl(ItemTimersFeature.class, "autoMaskSwap", "getAutoMaskSwap()Z", 0), new PropertyReference1Impl(ItemTimersFeature.class, "autoRodSwap", "getAutoRodSwap()Z", 0), new PropertyReference1Impl(ItemTimersFeature.class, "textSize", "getTextSize()Ljava/lang/Number;", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-    }
-
     public static final Unit resolveSecondaryActiveAlt(boolean flag) {
         if (!flag) {
             INSTANCE.updateEntry();
@@ -415,7 +410,7 @@ public final class ItemTimersFeature implements FeatureBase, SettingsOwner {
     }
 
     @Subscribe
-    private void onRenderScreenEvent(RenderScreenEvent renderScreenEvent) {
+    public final void onRenderScreenEvent(RenderScreenEvent renderScreenEvent) {
         Screen screen = renderScreenEvent.getScreen();
         if (this.getEnabled() && SkyBlockProfileTracker.INSTANCE.isSecondaryActive() && screen instanceof AbstractContainerScreen) {
             for (Slot slot : ((AbstractContainerScreen) screen).getMenu().slots) {
@@ -487,7 +482,7 @@ public final class ItemTimersFeature implements FeatureBase, SettingsOwner {
     }
 
     @Subscribe
-    private void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
+    public final void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
         if (entry != null) {
             ItemTimersFeature.BonzoKind bonzoKind = entry;
             if (this.getEnabled() && this.getAutoMaskSwap()) {
@@ -547,7 +542,7 @@ public final class ItemTimersFeature implements FeatureBase, SettingsOwner {
     }
 
     @Subscribe
-    private void onPre(MinecraftTickEvent.Pre pre) {
+    public final void onPre(MinecraftTickEvent.Pre pre) {
         if (SkyBlockProfileTracker.INSTANCE.isSecondaryActive()) {
             if (count > 0) {
                 int idx = count;

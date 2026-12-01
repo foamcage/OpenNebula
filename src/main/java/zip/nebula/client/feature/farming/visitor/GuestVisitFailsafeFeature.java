@@ -60,7 +60,13 @@ import zip.nebula.client.util.text.NebulaChatLogger;
 
 public final class GuestVisitFailsafeFeature implements FailsafeDetector, FeatureBase {
    public static final GuestVisitFailsafeFeature INSTANCE = new GuestVisitFailsafeFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(GuestVisitFailsafeFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(GuestVisitFailsafeFeature.class, "flash", "getFlash()Z", 0),
+         new PropertyReference1Impl(GuestVisitFailsafeFeature.class, "sound", "getSound()Z", 0),
+         new PropertyReference1Impl(GuestVisitFailsafeFeature.class, "notification", "getNotification()Z", 0),
+         new PropertyReference1Impl(GuestVisitFailsafeFeature.class, "ignoredGuests", "getIgnoredGuests()Ljava/util/List;", 0)
+      };
    public static final String GUEST_VISIT = "Guest Visit";
    public static final SettingCategory guestVisitFailsafeCategory = ConfigManager.getOrCreateCategoryWithDefaults(FarmingModule.INSTANCE.getConfigManager(), "Guest Visit Failsafe", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
@@ -131,7 +137,7 @@ public final class GuestVisitFailsafeFeature implements FailsafeDetector, Featur
 
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       MatchResult match = MATCH_PATTERN.matchEntire(NebulaRuntime.parseTextSecondary(receive.getMessage().getString()));
       if (match != null) {
          List groups = match.getGroupValues();
@@ -159,7 +165,7 @@ public final class GuestVisitFailsafeFeature implements FailsafeDetector, Featur
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       MacroBase activeMacro = MacroLifecycleManager.INSTANCE.getActiveMacro();
       if (activeMacro != null) {
          MacroBase macroBase = activeMacro;
@@ -271,17 +277,6 @@ public final class GuestVisitFailsafeFeature implements FailsafeDetector, Featur
 
    public static final boolean isInactiveFallback() {
       return !INSTANCE.getEnabled();
-   }
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(GuestVisitFailsafeFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(GuestVisitFailsafeFeature.class, "flash", "getFlash()Z", 0),
-         new PropertyReference1Impl(GuestVisitFailsafeFeature.class, "sound", "getSound()Z", 0),
-         new PropertyReference1Impl(GuestVisitFailsafeFeature.class, "notification", "getNotification()Z", 0),
-         new PropertyReference1Impl(GuestVisitFailsafeFeature.class, "ignoredGuests", "getIgnoredGuests()Ljava/util/List;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
    }
 
    private boolean getSound() {

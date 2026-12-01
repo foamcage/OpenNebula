@@ -95,8 +95,6 @@ public interface RiftZoneRoute {
             return (this == other) || (other instanceof RiftZoneRoute.TransitionStatus.Running);
          }
 
-         static {
-         }
 
 
 

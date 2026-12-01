@@ -55,8 +55,6 @@ public final class BehaviorTreeWarpActions {
       updateEntry(behaviorTreeBuilder, stage, longVal);
    }
 
-   static {
-   }
 
    public static void applyWithDefaults(BehaviorTreeBuilder behaviorTreeBuilder, SkyBlockProfileTracker.Stage stage, long longVal, long longVal2, int idx, Object obj) {
       if ((idx & 2) != 0) {

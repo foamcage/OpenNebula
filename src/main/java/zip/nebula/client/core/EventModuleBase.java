@@ -25,6 +25,4 @@ public abstract class EventModuleBase extends ModuleBase {
       super(str, str2, str3);
    }
 
-   static {
-   }
 }

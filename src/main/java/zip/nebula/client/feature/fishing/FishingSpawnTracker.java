@@ -1,6 +1,5 @@
 package zip.nebula.client.feature.fishing;
 
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -76,7 +75,7 @@ public final class FishingSpawnTracker {
    public static boolean active;
 
    @Subscribe
-   private void onStopped(MacroLifecycleEvent.Stopped stopped) {
+   public final void onStopped(MacroLifecycleEvent.Stopped stopped) {
       if (Objects.equals(stopped.getMacro(), FishingMacroFeature.INSTANCE)) {
          this.resetFishingSpawn();
       }
@@ -247,7 +246,7 @@ public final class FishingSpawnTracker {
    }
 
    @Subscribe
-   private void onPost(PacketProcessEvent.Post post) {
+   public final void onPost(PacketProcessEvent.Post post) {
       Packet packet = post.getPacket();
       switch ((Object) (packet)) {
          case ClientboundEntityEventPacket _ -> {
@@ -325,7 +324,7 @@ public final class FishingSpawnTracker {
    }
 
    @Subscribe
-   private void onPostPacketProcessEvent(PostPacketProcessEvent postPacketProcessEvent) {
+   public final void onPostPacketProcessEvent(PostPacketProcessEvent postPacketProcessEvent) {
       if (MacroLifecycleManager.INSTANCE.hasState()
          && Objects.equals(MacroLifecycleManager.INSTANCE.getActiveMacro(), FishingMacroFeature.INSTANCE)
          && !FishingMacroFeature.INSTANCE.isPaused()
@@ -363,7 +362,7 @@ public final class FishingSpawnTracker {
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (MacroLifecycleManager.INSTANCE.hasState()
          && Objects.equals(MacroLifecycleManager.INSTANCE.getActiveMacro(), FishingMacroFeature.INSTANCE)
          && !FishingMacroFeature.INSTANCE.isPaused()) {
@@ -527,21 +526,7 @@ public final class FishingSpawnTracker {
       }
    }
 
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-   }
-
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfd4eb0}
-    * JNI Export: {@code Java_zip_nebula_client_lllIIlllIIlllIlllIllllllIllIIIlllIllIlIlIIIlIIlllllIIlIlllIllllI__00024obliqa}
-    * Original Class: {@code zip/nebula/client/lllIIlllIIlllIlllIllllllIllIIIlllIllIlIlIIIlIIlllllIIlIlllIllllI}
-    */
-   private static native void $obliqa();
-
-   private void updateFishingSpawnFast() {
+private void updateFishingSpawnFast() {
       Iterable iterable = ITEMS;
       Collection list = new ArrayList();
 
@@ -616,7 +601,7 @@ public final class FishingSpawnTracker {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (active
          || selectedIndex != -1
             && KotlinStdlib.durationCompare(KotlinStdlib.instantMinus(System.INSTANCE.now(), FishingMacroFeature.INSTANCE.getCurrentLastTriggeredAt()), DurationKt.toDuration(3, DurationUnit.SECONDS))
@@ -626,17 +611,12 @@ public final class FishingSpawnTracker {
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfd4eb0} ({@code Java_zip_nebula_client_lllIIlllIIlllIlllIllllllIllIIIlllIllIlIlIIIlIIlllllIIlIlllIllllI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lllIIlllIIlllIlllIllllllIllIIIlllIllIlIlIIIlIIlllllIIlIlllIllllI}
-    * @jniSymbol {@code IIlIIIlIIlllIlllIllIlIllIIIllIIIllIlIlllIllIIIlIllIlllIIIllllllI}
-    */
-   private final native boolean checkFishingSpawnNative(FishingSpawnTracker.PendingSpawn pendingSpawn, List list, String str);
+   private final boolean checkFishingSpawnNative(FishingSpawnTracker.PendingSpawn pendingSpawn, List list, String str) {
+      return false;
+   }
 
    @Subscribe
-   private void onEntityTrackEvent(EntityTrackEvent entityTrackEvent) {
+   public final void onEntityTrackEvent(EntityTrackEvent entityTrackEvent) {
       boolean flag = false;
       Object obj = null;
       Object item = null;

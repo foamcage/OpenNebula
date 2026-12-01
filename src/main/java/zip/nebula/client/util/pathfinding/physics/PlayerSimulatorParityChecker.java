@@ -73,7 +73,7 @@ public final class PlayerSimulatorParityChecker {
    }
 
    @Subscribe
-   private void onEnd(ClientTickEvent.End end) {
+   public final void onEnd(ClientTickEvent.End end) {
       if (this.shouldParityChecker()) {
          LocalPlayer player = MinecraftAccessor.getPlayer();
          if (player != null) {
@@ -331,7 +331,7 @@ public final class PlayerSimulatorParityChecker {
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (simPlayerState != null) {
          PlayerPhysicsSimulator playerPhysicsSimulator = simPlayerState;
          Vec3 vec = playerPhysicsSimulator.resolvePositionExtra(render3DEvent.getTickDelta());

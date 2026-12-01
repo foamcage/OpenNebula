@@ -2,7 +2,6 @@ package zip.nebula.client.feature.failsafes;
 
 import androidx.compose.runtime.internal.StabilityInferred;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.Collection;
 import java.util.Iterator;
@@ -110,7 +109,7 @@ public final class FakeVoidFailsafeFeature implements FailsafeDetector, FeatureB
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       ALT_TIMEOUT_DURATION.reset();
    }
 
@@ -119,14 +118,9 @@ public final class FakeVoidFailsafeFeature implements FailsafeDetector, FeatureB
       FailsafeGeneralFeature.applyWithDefaults(FailsafeGeneralFeature.INSTANCE, this, 70, null, 4, null);
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf97050} ({@code Java_zip_nebula_client_IlIIIIIIlIIllllIIllIlIlIIllIlIIIlllllllllllIllIllIIIllIlIIlIIllI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlIIIIIIlIIllllIIllIlIlIIllIlIIIlllllllllllIllIllIIIllIlIIlIIllI}
-    * @jniSymbol {@code lllIllIlIIlllllIlIIlllIIIlllIllIIllIllIIIIIIIlIIIIIIIlIllIIlIIlI}
-    */
-   public final native boolean isFakeVoidPosition(Vec3 vec);
+   public final boolean isFakeVoidPosition(Vec3 vec) {
+      return false;
+   }
 
 
 
@@ -147,18 +141,8 @@ public final class FakeVoidFailsafeFeature implements FailsafeDetector, FeatureB
 
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
       Object[] objs = new Object[]{DwarvenCommissionsMacroFeature.INSTANCE, MiningMacroFeature.INSTANCE};
       entries = SetsKt.setOf(objs);
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xf97050}
-    * JNI Export: {@code Java_zip_nebula_client_IlIIIIIIlIIllllIIllIlIlIIllIlIIIlllllllllllIllIllIIIllIlIIlIIllI__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IlIIIIIIlIIllllIIllIlIlIIllIlIIIlllllllllllIllIllIIIllIlIIlIIllI}
-    */
-   private static native void $obliqa();
 }

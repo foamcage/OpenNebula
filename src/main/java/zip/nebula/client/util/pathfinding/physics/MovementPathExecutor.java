@@ -116,7 +116,7 @@ public final class MovementPathExecutor extends SubTaskBase {
     }
 
     @Subscribe
-    private void onPost(PacketProcessEvent.Post post) {
+    public final void onPost(PacketProcessEvent.Post post) {
         if (post.getPacket() instanceof ClientboundPlayerPositionPacket) {
             if (this.isRunning() && walkSessionContext != null) {
                 if (cachedActive) {
@@ -345,7 +345,7 @@ public final class MovementPathExecutor extends SubTaskBase {
     }
 
     @Subscribe(priority = -20)
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         int idx = ((int)(currentLastTimestamp++));
         this.updatePathExecutor();
         WalkSessionContext walkSessionContext2 = walkSessionContext;
@@ -466,7 +466,7 @@ public final class MovementPathExecutor extends SubTaskBase {
     }
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         factor = null;
         if (this.isRunning()) {
             this.stopTask();
@@ -503,7 +503,7 @@ public final class MovementPathExecutor extends SubTaskBase {
     }
 
     @Subscribe
-    private void onPre(PacketProcessEvent.Pre pre) {
+    public final void onPre(PacketProcessEvent.Pre pre) {
         Packet packet = pre.getPacket();
         if (packet instanceof ClientboundPlayerPositionPacket) {
             ClientboundPlayerPositionPacket clientboundPlayerPositionPacket = (packet instanceof ClientboundPlayerPositionPacket ? (ClientboundPlayerPositionPacket) packet : null);
@@ -1117,8 +1117,6 @@ public final class MovementPathExecutor extends SubTaskBase {
          return thread;
       }
 
-      static {
-      }
 
       public static final void handleItems(List list) {
          try {

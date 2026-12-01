@@ -72,7 +72,7 @@ public final class DungeonRouteEditorManager {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       Iterable values = entriesMap.values();
 
       for (Object item : values) {
@@ -107,7 +107,7 @@ public final class DungeonRouteEditorManager {
    @Subscribe(
       priority = Integer.MAX_VALUE
    )
-   private void onContinueAttack(ClickInteractionEvent.ContinueAttack continueAttack) {
+   public final void onContinueAttack(ClickInteractionEvent.ContinueAttack continueAttack) {
       this.updateEntry(continueAttack);
    }
 
@@ -163,7 +163,7 @@ public final class DungeonRouteEditorManager {
    @Subscribe(
       priority = Integer.MAX_VALUE
    )
-   private void onStartAttack(ClickInteractionEvent.StartAttack startAttack) {
+   public final void onStartAttack(ClickInteractionEvent.StartAttack startAttack) {
       this.updateEntry(startAttack);
       if (altActive) {
          this.updateAltActiveAlt(startAttack);
@@ -396,7 +396,7 @@ public final class DungeonRouteEditorManager {
    @Subscribe(
       priority = Integer.MAX_VALUE
    )
-   private void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
+   public final void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
       this.updateEntry(startUseItem);
       if (secondaryActive) {
          this.updateSecondaryActive();
@@ -444,7 +444,7 @@ public final class DungeonRouteEditorManager {
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (altActive) {
          Iterable iterable = pendingQueue;
 

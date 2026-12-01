@@ -1,6 +1,5 @@
 package zip.nebula.client.feature.mining;
 
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
@@ -84,18 +83,12 @@ public final class HeatManagementTask extends SubTaskBase {
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfcdbb0} ({@code Java_zip_nebula_client_llIllIIIIIIllIIIlIlllllIIIlIllIllIIllllllllIIIllIIlllIIIIllllIIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/llIllIIIIIIllIIIlIlllllIIIlIllIllIIllllllllIIIllIIlllIIIIllllIIl}
-    * @jniSymbol {@code IllIlIlIllllIIllllllIIllIIIIIlIIIlIlIIlIlllllllllllIIlIIIlIlIlII}
-    */
    @Override
-   public native void startTask(Object obj, Object obj2);
+   public void startTask(Object obj, Object obj2) {
+   }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.isRunning()) {
          switch (currentBuyOption) {
             case BUY:
@@ -152,7 +145,7 @@ public final class HeatManagementTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (this.isRunning()) {
          if (NebulaRuntime.parseTextSecondary(receive.getMessage().getString()).contains("You have not added this Contact to your Abiphone!")) {
             this.handleHeatManagement("Alchemist not in Abiphone contacts!");
@@ -184,7 +177,7 @@ public final class HeatManagementTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
+   public final void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
       if (this.isRunning() && enabled) {
          if (currentBuyOption == HeatManagementTask.BuyOption.SELL
             && !NebulaRuntime.parseTextSecondary(inventoryOpened.getInventory().getText()).contains("Trades")) {
@@ -240,7 +233,7 @@ public final class HeatManagementTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onInventoryClosed(InventoryEvent.InventoryClosed inventoryClosed) {
+   public final void onInventoryClosed(InventoryEvent.InventoryClosed inventoryClosed) {
       if (this.isRunning() && !enabled) {
          switch (currentBuyOption) {
             case BUY:
@@ -265,37 +258,17 @@ public final class HeatManagementTask extends SubTaskBase {
       this.updateStatePrimary();
    }
 
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-   }
-
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfcdbb0}
-    * JNI Export: {@code Java_zip_nebula_client_llIllIIIIIIllIIIlIlllllIIIlIllIllIIllllllllIIIllIIlllIIIIllllIIl__00024obliqa}
-    * Original Class: {@code zip/nebula/client/llIllIIIIIIllIIIlIlllllIIIlIllIllIIllllllllIIIllIIlllIIIIllllIIl}
-    */
-   private static native void $obliqa();
-
-   @Subscribe(
+@Subscribe(
       priority = 100
    )
-   private void onFailsafeAlertEvent(FailsafeAlertEvent failsafeAlertEvent) {
+   public final void onFailsafeAlertEvent(FailsafeAlertEvent failsafeAlertEvent) {
       if (!failsafeAlertEvent.isCancelled() && failsafeAlertEvent.getSeverity() != FailsafeAlertEvent.Severity.Griefing) {
          this.stopIfRunning();
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfcdbb0} ({@code Java_zip_nebula_client_llIllIIIIIIllIIIlIlllllIIIlIllIllIIllllllllIIIllIIlllIIIIllllIIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/llIllIIIIIIllIIIlIlllllIIIlIllIllIIllllllllIIIllIIlllIIIIllllIIl}
-    * @jniSymbol {@code IlIllllIlIlllIllllllIlIlIIlIllIlllIllIlIlllIllIIIlIlIIlllIlIIIII}
-    */
-   public native void executeNativeUnit(Unit unit, HeatManagementTask.Settings settings2);
+   public void executeNativeUnit(Unit unit, HeatManagementTask.Settings settings2) {
+   }
 
    private void updateStateFallback() {
       if (CooldownTimer.hasElapsedWithDefaults(context, false, 1, null)) {

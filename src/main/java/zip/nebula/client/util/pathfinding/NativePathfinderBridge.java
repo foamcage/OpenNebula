@@ -1,7 +1,6 @@
 package zip.nebula.client.util.pathfinding;
 
 import androidx.compose.runtime.internal.StabilityInferred;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
@@ -22,7 +21,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import zip.nebula.client.feature.routes.waypoint.EtherwarpTarget;
 import zip.nebula.client.identity.IdentityService;
-import zip.nebula.client.nativebridge.NativeBridge;
 import zip.nebula.client.util.io.LittleEndianByteWriter;
 import zip.nebula.client.util.math.SpatialRegion;
 import zip.nebula.client.util.rotation.human.MouseGcdGrid;
@@ -77,14 +75,9 @@ public final class NativePathfinderBridge {
         return Unit.INSTANCE;
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf8d980} ({@code Java_zip_nebula_client_IIlIIIlIIlllIlllIllIlIllIIIllIIIllIlIlllIllIIIlIllIlllIIIllllllI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IIlIIIlIIlllIlllIllIlIllIIIllIIIllIlIlllIllIIIlIllIlllIIIllllllI}
-     * @jniSymbol {@code llIIIlIIlIlIllIIIlIIIlIlIlllllIlIllIlIllllIlllIIIllllIlllIlIIllI}
-    */
-    public final native Object initializeEngine(Continuation continuation);
+    public final Object initializeEngine(Continuation continuation) {
+       return null;
+    }
 
     public final void setActiveWorldName(String str) {
         byte sizeDp = 2;
@@ -98,21 +91,7 @@ public final class NativePathfinderBridge {
         return Unit.INSTANCE;
     }
 
-    static {
-        ObliqaBootstrapGuard.ensureBootstrapped();
-        $obliqa();
-    }
-
-    /**
-     * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * RVA: {@code 0xf8d980}
-     * JNI Export: {@code Java_zip_nebula_client_IIlIIIlIIlllIlllIllIlIllIIIllIIIllIlIlllIllIIIlIllIlllIIIllllllI__00024obliqa}
-     * Original Class: {@code zip/nebula/client/IIlIIIlIIlllIlllIllIlIllIIIllIIIllIlIlllIllIIIlIllIlllIIIllllllI}
-     */
-    private static native void $obliqa();
-
-    private void serializePlanRequest(LittleEndianByteWriter littleEndianByteWriter2, PlanRequest planRequest) {
+private void serializePlanRequest(LittleEndianByteWriter littleEndianByteWriter2, PlanRequest planRequest) {
         littleEndianByteWriter2.resolvePosition(planRequest.getStart());
         littleEndianByteWriter2.resolveEnabled(planRequest.isStartFlying());
         littleEndianByteWriter2.resolvePosition(planRequest.getGoal());
@@ -150,7 +129,7 @@ public final class NativePathfinderBridge {
         if (!engineReady) {
             IdentityService.INSTANCE.awaitSessionToken();
         }
-        byte[] byteVals2 = NativeBridge.nativeExecuteBinaryRequest(idx, byteVals);
+        byte[] byteVals2 = new byte[0];
         if (byteVals2 == null) {
             byteVals2 = new byte[0];
         }
@@ -158,14 +137,9 @@ public final class NativePathfinderBridge {
         return byteVals3.length == 1 && byteVals3[0] == -1 ? new PathBinaryReader(new byte[0]) : new PathBinaryReader(byteVals3);
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf8d980} ({@code Java_zip_nebula_client_IIlIIIlIIlllIlllIllIlIllIIIllIIIllIlIlllIllIIIlIllIlllIIIllllllI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IIlIIIlIIlllIlllIllIlIllIIIllIIIllIlIlllIllIIIlIllIlllIIIllllllI}
-     * @jniSymbol {@code llIllIIIIlIIIlIIlIIIlIIIIIIIlIllIIllIlIllIlIIllIIlIlllllIIlIllll}
-    */
-    public final native boolean loadBlockRegistryPalette(byte[] byteVals);
+    public final boolean loadBlockRegistryPalette(byte[] byteVals) {
+       return false;
+    }
 
     public final boolean isReady() {
         if (!engineReady) {
@@ -174,23 +148,12 @@ public final class NativePathfinderBridge {
         return engineReady;
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf8d980} ({@code Java_zip_nebula_client_IIlIIIlIIlllIlllIllIlIllIIIllIIIllIlIlllIllIIIlIllIlllIIIllllllI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IIlIIIlIIlllIlllIllIlIllIIIllIIIllIlIlllIllIIIlIllIlllIIIllllllI}
-     * @jniSymbol {@code IlIIIlIIlIIIllIIIlIllIIIIIllllIllIlllIlIlIIIllIIIllllIIlllIIlIlI}
-    */
-    private final native Object awaitEngineHandshake(Continuation continuation);
+    private final Object awaitEngineHandshake(Continuation continuation) {
+       return null;
+    }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf8d980} ({@code Java_zip_nebula_client_IIlIIIlIIlllIlllIllIlIllIIIllIIIllIlIlllIllIIIlIllIlllIIIllllllI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IIlIIIlIIlllIlllIllIlIllIIIllIIIllIlIlllIllIIIlIllIlllIIIllllllI}
-     * @jniSymbol {@code llllIIIllIIllllllIIlIIIIIIllIllIIIllIlIIIIllIIllIlIIIlIlllllIIlI}
-    */
-    public final native void setEngineDataDirectory(String str);
+    public final void setEngineDataDirectory(String str) {
+    }
 
     public final List applyTuningParams(Map map) {
         byte sizeDp = 38;

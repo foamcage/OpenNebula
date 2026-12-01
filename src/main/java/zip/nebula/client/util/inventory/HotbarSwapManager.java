@@ -131,7 +131,7 @@ public final class HotbarSwapManager {
     }
 
     @Subscribe(priority = Integer.MIN_VALUE)
-    private void onPre(MinecraftTickEvent.Pre pre) {
+    public final void onPre(MinecraftTickEvent.Pre pre) {
         if (MinecraftAccessor.getInstance().gui.screen() == null || MinecraftAccessor.getInstance().gui.screen() instanceof ChatScreen || this.isStatePrimary()) {
             this.processTarget();
         }

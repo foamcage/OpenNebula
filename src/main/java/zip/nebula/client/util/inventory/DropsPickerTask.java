@@ -110,7 +110,7 @@ public final class DropsPickerTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.isRunning()) {
          if (primaryNestedState != null) {
             DropsPickerTask.DropsPickerSettings dropsPickerSettings = primaryNestedState;
@@ -265,7 +265,7 @@ public final class DropsPickerTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onPre(PacketProcessEvent.Pre pre) {
+   public final void onPre(PacketProcessEvent.Pre pre) {
       if (this.isRunning()) {
          Packet packet = pre.getPacket();
          Object clientboundTakeItemEntityPacket = packet instanceof ClientboundTakeItemEntityPacket ? packet : null;
@@ -405,7 +405,7 @@ public final class DropsPickerTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (this.isRunning() && nestedState != null) {
          for (ItemEntity itemEntity2 : ((Iterable<ItemEntity>)(nestedState.getItems()))) {
             if (MinecraftAccessor.getLevel().getEntity(itemEntity2.getId()) != null) {

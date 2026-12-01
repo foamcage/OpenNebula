@@ -30,7 +30,6 @@ import zip.nebula.client.config.setting.TextSetting;
 import zip.nebula.client.config.setting.ToggleSetting;
 import zip.nebula.client.feature.mining.commissions.ForgeSetup;
 import zip.nebula.client.model.Role;
-import zip.nebula.restoration.OfflineFeatureAvailability;
 
 public interface FeatureBase {
    static boolean defaultSliderNotHidden() {
@@ -666,7 +665,6 @@ public interface FeatureBase {
    }
 
    default boolean hasRequiredRole() {
-      boolean flag = this.lacksRequiredRoleLocal();
-      return !(OfflineFeatureAvailability.isInstalledFeature(this)) && (flag);
+      return false;
    }
 }

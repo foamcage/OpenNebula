@@ -53,7 +53,7 @@ import org.joml.Quaternionf;
 import org.joml.Vector4f;
 import org.lwjgl.system.MemoryStack;
 import zip.nebula.client.feature.visuals.overlay.EntityOutlineCollector;
-import zip.nebula.client.mixins.duck.EntityOutlineStateAccess;
+import zip.nebula.client.duck.EntityOutlineStateAccess;
 import zip.nebula.client.ui.render.world.EntityOutlineEffect;
 import zip.nebula.client.ui.render.world.EntityOutlineStyle;
 import zip.nebula.client.ui.render.world.InterceptingNodeCollector;

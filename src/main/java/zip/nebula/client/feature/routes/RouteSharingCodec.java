@@ -27,7 +27,6 @@ import androidx.compose.ui.layout.MeasurePolicy;
 import androidx.compose.ui.text.TextStyle;
 import androidx.compose.ui.text.style.TextOverflow;
 import androidx.compose.ui.unit.TextUnitKt;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -455,32 +454,15 @@ public final class RouteSharingCodec {
         }
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfa0aa0} ({@code Java_zip_nebula_client_IlIlllllIlllIlIIIIIlIIlIIlIIIllllllIIllllIIlIIIIlIIIllIIlIllIlIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IlIlllllIlllIlIIIIIlIIlIIlIIIllllllIIllllIIlIIIIlIIIllIIlIllIlIl}
-     * @jniSymbol {@code IIIIlIllIIlIlIIlIIllIIIIIllIlIlIlIllllIlIlIlllIIIllIlIllIlIIIlII}
-    */
-    private static final native void exportRoutesToClipboard(List list);
+    private static final void exportRoutesToClipboard(List list) {
+    }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfa0aa0} ({@code Java_zip_nebula_client_IlIlllllIlllIlIIIIIlIIlIIlIIIllllllIIllllIIlIIIIlIIIllIIlIllIlIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IlIlllllIlllIlIIIIIlIIlIIlIIIllllllIIllllIIlIIIIlIIIllIIlIllIlIl}
-     * @jniSymbol {@code lllllIlIIllIIIIllIIllIIIIlIIIlIlIIIIllIlIIllllIIlIIllllIllllIlII}
-    */
-    private static final native void importDecodedRoutes(List list);
+    private static final void importDecodedRoutes(List list) {
+    }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfa0aa0} ({@code Java_zip_nebula_client_IlIlllllIlllIlIIIIIlIIlIIlIIIllllllIIllllIIlIIIIlIIIllIIlIllIlIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IlIlllllIlllIlIIIIIlIIlIIlIIIllllllIIllllIIlIIIIlIIIllIIlIllIlIl}
-     * @jniSymbol {@code lIlIIllIIllllIIlIlIllllIlIIlIIIIlIIllllllllllIIllIIIIIlIIIlIIIII}
-    */
-    public static final native List decodeRouteShareString(String str);
+    public static final List decodeRouteShareString(String str) {
+       return java.util.Collections.emptyList();
+    }
 
     public static final int resolveCount(SnapshotStateMap snapshotStateMap) {
         Map map = snapshotStateMap;
@@ -635,21 +617,7 @@ public final class RouteSharingCodec {
         renderSectionAlt(rowScope, sharingEntry, composer, idx);
     }
 
-    static {
-        ObliqaBootstrapGuard.ensureBootstrapped();
-        $obliqa();
-    }
-
-    /**
-     * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * RVA: {@code 0xfa0aa0}
-     * JNI Export: {@code Java_zip_nebula_client_IlIlllllIlllIlIIIIIlIIlIIlIIIllllllIIllllIIlIIIIlIIIllIIlIllIlIl__00024obliqa}
-     * Original Class: {@code zip/nebula/client/IlIlllllIlllIlIIIIIlIIlIIlIIIllllllIIllllIIlIIIIlIIIllIIlIllIlIl}
-     */
-    private static native void $obliqa();
-
-    public static final class RouteShareSummary {
+public static final class RouteShareSummary {
        public final RouteBase route;
        public final String typeName;
        public final int waypointCount;

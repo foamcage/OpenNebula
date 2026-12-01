@@ -46,7 +46,11 @@ import zip.nebula.client.util.text.NebulaChatLogger;
 
 public final class StashPickerFeature implements FeatureBase {
    public static final StashPickerFeature INSTANCE = new StashPickerFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(
+            StashPickerFeature.class, "keybind", "getKeybind()Lzip/nebula/client/config/setting/Keybind;", 0
+         )
+      };
    public static final SettingCategory stashPickerCategory = ConfigManager.getOrCreateCategoryWithDefaults(QolModule.INSTANCE.getConfigManager(), "Stash Picker", null, 2, null);
    public static final KeybindSetting toggleStashPickerSetting = FeatureBase.keybindSettingWithDefaults(
       INSTANCE, InputConstants.UNKNOWN, "Toggle Stash Picker", null, ((kotlin.jvm.functions.Function1) boolVal -> StashPickerFeature.resolveEnabled(((java.lang.Boolean) boolVal).booleanValue())), null, null, 52, null
@@ -67,7 +71,7 @@ public final class StashPickerFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (active && MinecraftAccessor.getPlayer() != null && MinecraftAccessor.getLevel() != null) {
          String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
          if (str.startsWith("You picked up all items from your material stash!")
@@ -79,7 +83,7 @@ public final class StashPickerFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (active && MinecraftAccessor.getInstance().gui.screen() == null && TIMEOUT_DURATION.hasElapsed(true)) {
          NebulaChatLogger.valueWithDefaults("/pickupstash", false, 2, null);
       }
@@ -139,17 +143,8 @@ public final class StashPickerFeature implements FeatureBase {
 
 
 
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(
-            StashPickerFeature.class, "keybind", "getKeybind()Lzip/nebula/client/config/setting/Keybind;", 0
-         )
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-   }
-
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.updateStashPickerSecondary();
    }
 

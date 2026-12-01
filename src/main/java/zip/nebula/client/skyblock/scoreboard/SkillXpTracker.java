@@ -65,7 +65,7 @@ public final class SkillXpTracker {
    public static final Integer[] indexArray;
 
    @Subscribe
-   private void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
+   public final void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
       String str = NebulaRuntime.parseTextSecondary(inventoryOpened.getInventory().getText());
       if (!Objects.equals(str, "Your Skills")) {
          enabledPrimary = false;
@@ -99,7 +99,7 @@ public final class SkillXpTracker {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       enabled = false;
       tickCounter = 0;
       ENABLED = false;
@@ -183,14 +183,14 @@ public final class SkillXpTracker {
    }
 
    @Subscribe
-   private void onInventoryClosed(InventoryEvent.InventoryClosed inventoryClosed) {
+   public final void onInventoryClosed(InventoryEvent.InventoryClosed inventoryClosed) {
       enabledPrimary = false;
    }
 
    @Subscribe(
       priority = Integer.MAX_VALUE
    )
-   private void onActionBarTitle(OverlayTitleEvent.ActionBarTitle actionBarTitle) {
+   public final void onActionBarTitle(OverlayTitleEvent.ActionBarTitle actionBarTitle) {
       String text = actionBarTitle.getText().getString();
       MatchResult match = MATCH_PATTERN.matchEntire(text);
       if (match != null) {
@@ -587,14 +587,14 @@ public final class SkillXpTracker {
    }
 
    @Subscribe
-   private void onPauseChanged(MacroLifecycleEvent.PauseChanged pauseChanged) {
+   public final void onPauseChanged(MacroLifecycleEvent.PauseChanged pauseChanged) {
       if (pauseChanged.getPreviousReason() == MacroInterruptType.SKILL_CHECK) {
          ENABLED = false;
       }
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       String str = StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString();
       if (str.startsWith("SKILL LEVEL UP")) {
          Object match = MATCH_PATTERN_SECONDARY.matchEntire(str);

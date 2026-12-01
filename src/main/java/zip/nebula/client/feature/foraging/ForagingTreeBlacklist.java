@@ -296,7 +296,7 @@ public final class ForagingTreeBlacklist {
     }
 
     @Subscribe
-    private void onRender3DEvent(Render3DEvent render3DEvent) {
+    public final void onRender3DEvent(Render3DEvent render3DEvent) {
         for (ForagingTreeBlacklist.FigOption figOption : ((Iterable<ForagingTreeBlacklist.FigOption>)(ForagingTreeBlacklist.FigOption.getEntries()))) {
             if (figOption.getFigOption() == SkyBlockProfileTracker.INSTANCE.getEntry()) {
                 List list = (List) lookupMap.get(figOption.getForagingBlock().getText());
@@ -356,7 +356,7 @@ public final class ForagingTreeBlacklist {
     }
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         this.applyEnabled(false);
     }
 

@@ -55,7 +55,19 @@ import zip.nebula.client.feature.dungeonutils.room.DungeonListener;
 import zip.nebula.client.feature.dungeonutils.room.DungeonPlayer;
 public final class M7DragonSplitsFeature implements FeatureBase {
    public static final M7DragonSplitsFeature INSTANCE = new M7DragonSplitsFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(M7DragonSplitsFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(M7DragonSplitsFeature.class, "tieOrder", "getTieOrder()Ljava/lang/String;", 0),
+         new PropertyReference1Impl(M7DragonSplitsFeature.class, "soloClass", "getSoloClass()I", 0),
+         new PropertyReference1Impl(M7DragonSplitsFeature.class, "soloFirstOnly", "getSoloFirstOnly()Z", 0),
+         new PropertyReference1Impl(M7DragonSplitsFeature.class, "classOverride", "getClassOverride()I", 0),
+         new PropertyReference1Impl(M7DragonSplitsFeature.class, "alert", "getAlert()Z", 0),
+         new PropertyReference1Impl(M7DragonSplitsFeature.class, "laterAlerts", "getLaterAlerts()Z", 0),
+         new PropertyReference1Impl(M7DragonSplitsFeature.class, "alertSound", "getAlertSound()Z", 0),
+         new PropertyReference1Impl(M7DragonSplitsFeature.class, "alertDuration", "getAlertDuration()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(M7DragonSplitsFeature.class, "textSize", "getTextSize()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(M7DragonSplitsFeature.class, "decisionHud", "getDecisionHud()Z", 0)
+      };
    public static final SettingCategory m7DragonSplitsCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonUtilsModule.INSTANCE.getConfigManager(), "M7 Dragon Splits", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, false, "Enable M7 Dragon Splits", null, null, null, 28, null);
    public static final TextSetting tieOrderSetting = FeatureBase.textSettingWithDefaults(
@@ -132,7 +144,7 @@ public final class M7DragonSplitsFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onRender2DEvent(Render2DEvent render2DEvent) {
+   public final void onRender2DEvent(Render2DEvent render2DEvent) {
       if (this.getEnabled() && this.getAlert() && DungeonListener.INSTANCE.isHealth() && System.nanoTime() < timestamp) {
          ScreenTitleManager.showTitleDefault(
             ScreenTitleManager.INSTANCE,
@@ -217,21 +229,7 @@ public final class M7DragonSplitsFeature implements FeatureBase {
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(M7DragonSplitsFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(M7DragonSplitsFeature.class, "tieOrder", "getTieOrder()Ljava/lang/String;", 0),
-         new PropertyReference1Impl(M7DragonSplitsFeature.class, "soloClass", "getSoloClass()I", 0),
-         new PropertyReference1Impl(M7DragonSplitsFeature.class, "soloFirstOnly", "getSoloFirstOnly()Z", 0),
-         new PropertyReference1Impl(M7DragonSplitsFeature.class, "classOverride", "getClassOverride()I", 0),
-         new PropertyReference1Impl(M7DragonSplitsFeature.class, "alert", "getAlert()Z", 0),
-         new PropertyReference1Impl(M7DragonSplitsFeature.class, "laterAlerts", "getLaterAlerts()Z", 0),
-         new PropertyReference1Impl(M7DragonSplitsFeature.class, "alertSound", "getAlertSound()Z", 0),
-         new PropertyReference1Impl(M7DragonSplitsFeature.class, "alertDuration", "getAlertDuration()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(M7DragonSplitsFeature.class, "textSize", "getTextSize()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(M7DragonSplitsFeature.class, "decisionHud", "getDecisionHud()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"None", "Healer", "Tank"};
       soloClassDelegate = FeatureBase.selectorSettingWithDefaults(
          featureBase, 0, "Solo Class", "This class takes the dragon that spawns later instead.", strs, ((kotlin.jvm.functions.Function0) M7DragonSplitsFeature::shouldSplitsReadyPending), null, 32, null
@@ -255,7 +253,7 @@ public final class M7DragonSplitsFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.getEnabled() && DungeonListener.INSTANCE.isHealth()) {
          M7DragonDeathTracker health = DungeonListener.INSTANCE.getHealth();
          String str = KotlinStdlib.joinToString(health.getOrderedMap().values(), null, null, null, 0, null, ((kotlin.jvm.functions.Function1) m7DragonAttempt -> M7DragonSplitsFeature.resolveTextSecondary((M7DragonAttempt) m7DragonAttempt)), 31);
@@ -396,7 +394,7 @@ public final class M7DragonSplitsFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.updateRed();
    }
 

@@ -58,7 +58,10 @@ import zip.nebula.client.util.world.WorldUtils;
 import net.minecraft.world.entity.Display;
 public final class MudwormEspFeature implements FeatureBase {
    public static final MudwormEspFeature INSTANCE = new MudwormEspFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(MudwormEspFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(MudwormEspFeature.class, "showTracers", "getShowTracers()Z", 0)
+      };
    public static final SettingCategory helpersCategory = ConfigManager.getOrCreateCategoryWithDefaults(HuntingModule.INSTANCE.getConfigManager(), "Helpers", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, false, "Mudworm ESP", null, null, null, 28, null);
    public static final ToggleSetting showTracersSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, false, "Mudworm Tracers", null, null, null, 28, null);
@@ -123,7 +126,7 @@ public final class MudwormEspFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.updateMudwormEsp();
    }
 
@@ -161,16 +164,8 @@ public final class MudwormEspFeature implements FeatureBase {
       return WorldUtils.toBlockPos(itemDisplay.position());
    }
 
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(MudwormEspFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(MudwormEspFeature.class, "showTracers", "getShowTracers()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-   }
-
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (this.shouldMudwormEsp()) {
          Iterable iterable = trackedSet;
 
@@ -201,7 +196,7 @@ public final class MudwormEspFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.shouldMudwormEsp()
          && (
             SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.GALATEA

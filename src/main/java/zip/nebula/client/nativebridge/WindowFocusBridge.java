@@ -1,7 +1,6 @@
 package zip.nebula.client.nativebridge;
 
 import androidx.compose.runtime.internal.StabilityInferred;
-import dev.obliqa.ObliqaBootstrapGuard;
 import zip.nebula.client.NebulaClient;
 import zip.nebula.client.core.NebulaRuntime;
 import zip.nebula.client.util.player.MinecraftAccessor;
@@ -18,32 +17,14 @@ public final class WindowFocusBridge {
       return MinecraftAccessor.getInstance().isWindowActive();
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfaae40} ({@code Java_zip_nebula_client_IlllIIlIIlIllIlIlIIIlIIIIllIIlIIIIllIIIIIlIIllIlIlIIlllllllllIll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlllIIlIIlIllIlIlIIIlIIIIllIIlIIIIllIIIIIlIIllIlIlIIlllllllllIll}
-    * @jniSymbol {@code IIIllIlIllIIIlIlllIIIlIlIlIIlIllllllIIIIllllIIIllllIllIIIIIIIIIl}
-    */
-   public final native void bringWindowToFront();
+   public final void bringWindowToFront() {
+   }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfaae40} ({@code Java_zip_nebula_client_IlllIIlIIlIllIlIlIIIlIIIIllIIlIIIIllIIIIIlIIllIlIlIIlllllllllIll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlllIIlIIlIllIlIlIIIlIIIIllIIlIIIIllIIIIIlIIllIlIlIIlllllllllIll}
-    * @jniSymbol {@code IIIIIlIlIlllllllIIIIlllllllllllIIlIlIllIIIlllIIIlIIIllIlllIIlIlI}
-    */
-   private final native void bringWindowToFrontPrimaryOs();
+   private final void bringWindowToFrontPrimaryOs() {
+   }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfaae40} ({@code Java_zip_nebula_client_IlllIIlIIlIllIlIlIIIlIIIIllIIlIIIIllIIIIIlIIllIlIlIIlllllllllIll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlllIIlIIlIllIlIlIIIlIIIIllIIlIIIIllIIIIIlIIllIlIlIIlllllllllIll}
-    * @jniSymbol {@code IIllIlllIIIlIIllIIIIllIIlllIIIlIlIllIIlllIlllIlIlIllllIIlIllIIll}
-    */
-   private final native void bringWindowToFrontFallbackOs();
+   private final void bringWindowToFrontFallbackOs() {
+   }
 
    private static final void executeBringToFront() {
       try {
@@ -62,8 +43,6 @@ public final class WindowFocusBridge {
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
       setGuardToken(0);
    }
 
@@ -79,12 +58,4 @@ public final class WindowFocusBridge {
       return 18;
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfaae40}
-    * JNI Export: {@code Java_zip_nebula_client_IlllIIlIIlIllIlIlIIIlIIIIllIIlIIIIllIIIIIlIIllIlIlIIlllllllllIll__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IlllIIlIIlIllIlIlIIIlIIIIllIIlIIIIllIIIIIlIIllIlIlIIlllllllllIll}
-    */
-   private static native void $obliqa();
 }

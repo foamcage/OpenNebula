@@ -303,7 +303,7 @@ public final class DungeonTabTracker {
     }
 
     @Subscribe
-    private void onEntityDeathEvent(EntityDeathEvent entityDeathEvent) {
+    public final void onEntityDeathEvent(EntityDeathEvent entityDeathEvent) {
         if (MimicDetectorFeature.INSTANCE.isDetectorReady() && !this.isSecondaryUi()) {
             if (MimicDetectorFeature.INSTANCE.canHandleEntity(entityDeathEvent.getEntity())) {
                 MimicDetectorFeature.INSTANCE.updateMimicDetector();
@@ -358,7 +358,7 @@ public final class DungeonTabTracker {
     }
 
     @Subscribe
-    private void onScoreboardUpdateEvent(ScoreboardUpdateEvent scoreboardUpdateEvent) {
+    public final void onScoreboardUpdateEvent(ScoreboardUpdateEvent scoreboardUpdateEvent) {
         if (DungeonBossPhaseTracker.INSTANCE.isActive() && DungeonBossPhaseTracker.INSTANCE.getText() != null) {
             Iterable items2 = scoreboardUpdateEvent.getItems();
             for (Object item : items2) {
@@ -374,7 +374,7 @@ public final class DungeonTabTracker {
     }
 
     @Subscribe
-    private void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         DungeonGridCell dungeonGridCell = null;
         boolean flag = false;
         if (DungeonBossPhaseTracker.INSTANCE.isActive()) {
@@ -553,7 +553,7 @@ public final class DungeonTabTracker {
     }
 
     @Subscribe
-    private void onTabListUpdateEvent(TabListUpdateEvent tabListUpdateEvent) {
+    public final void onTabListUpdateEvent(TabListUpdateEvent tabListUpdateEvent) {
         if (DungeonBossPhaseTracker.INSTANCE.isActive() && DungeonBossPhaseTracker.INSTANCE.getText() != null && tabListUpdateEvent.isState()) {
             Iterable items2 = tabListUpdateEvent.getItems();
             Collection list = new ArrayList(CollectionsKt.collectionSizeOrDefault(items2, 10));
@@ -592,7 +592,7 @@ public final class DungeonTabTracker {
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         String text2 = DungeonBossPhaseTracker.INSTANCE.getText();
         String str = DungeonBossPhaseTracker.INSTANCE.isActive() ? text2 : null;
         if (str != null) {

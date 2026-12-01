@@ -206,7 +206,7 @@ public final class ContainerOverlayRegistry {
    }
 
    @Subscribe
-   private void onScreenRenderPreEvent(ScreenRenderPreEvent screenRenderPreEvent) {
+   public final void onScreenRenderPreEvent(ScreenRenderPreEvent screenRenderPreEvent) {
       Screen screen = screenRenderPreEvent.getScreen();
       if (screen instanceof AbstractContainerScreen) {
          AbstractContainerScreen abstractContainerScreen = (screen instanceof AbstractContainerScreen ? (AbstractContainerScreen)screen : null);

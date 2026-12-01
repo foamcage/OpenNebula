@@ -133,8 +133,6 @@ public final class TelemetryPackets {
           return byteArrayOutputStream.toByteArray();
        }
 
-       static {
-       }
 
 
 

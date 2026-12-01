@@ -10,7 +10,11 @@ import zip.nebula.client.config.setting.SliderSetting;
 import zip.nebula.client.config.setting.ToggleSetting;
 
 public final class HealingSettings {
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(HealingSettings.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(HealingSettings.class, "healBelow", "getHealBelow()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(HealingSettings.class, "emergencyBelow", "getEmergencyBelow()Ljava/lang/Number;", 0)
+      };
    public final ToggleSetting enabledDelegate;
    public final SliderSetting healBelowDelegate;
    public final SliderSetting emergencyBelowDelegate;
@@ -97,15 +101,6 @@ public final class HealingSettings {
       }
 
       this(settingCategory, flag, str, str2, flag2, action);
-   }
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(HealingSettings.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(HealingSettings.class, "healBelow", "getHealBelow()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(HealingSettings.class, "emergencyBelow", "getEmergencyBelow()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
    }
 
    public static final boolean canHandleCallbackSecondary(Function0 action, HealingSettings healingSettings) {

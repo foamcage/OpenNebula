@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composer;
 import androidx.compose.runtime.MutableState;
 import androidx.compose.runtime.State;
 import androidx.compose.runtime.internal.ComposableLambdaKt;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -113,7 +112,7 @@ public final class FishingMacroFeature extends SkyblockMacroBase implements Feat
 
     public static final FishingMacroFeature INSTANCE = new FishingMacroFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new MutablePropertyReference1Impl(FishingMacroFeature.class, "fishingType", "getFishingType()I", 0), new PropertyReference1Impl(FishingMacroFeature.class, "sneakWhileFishing", "getSneakWhileFishing()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "swimUpForAir", "getSwimUpForAir()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "teleportOutOfPool", "getTeleportOutOfPool()Z", 0), new MutablePropertyReference1Impl(FishingMacroFeature.class, "useBlackHole", "getUseBlackHole()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "useAxeOnMobsBelowHp", "getUseAxeOnMobsBelowHp()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "excludedBlackHoleMobs", "getExcludedBlackHoleMobs()Ljava/util/List;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "hotspotChangerTarget", "getHotspotChangerTarget()I", 0), new PropertyReference1Impl(FishingMacroFeature.class, "hotspotChangerPosition", "getHotspotChangerPosition()I", 0), new PropertyReference1Impl(FishingMacroFeature.class, "hotspotChangeDelay", "getHotspotChangeDelay()Lzip/nebula/client/config/setting/MinMaxValue;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "catchGoldenFish", "getCatchGoldenFish()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "goldenFishPredictionDistance", "getGoldenFishPredictionDistance()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "trashRemoval", "getTrashRemoval()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "customTrashItems", "getCustomTrashItems()Ljava/util/List;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "dropTrashEnchantedBooks", "getDropTrashEnchantedBooks()Ljava/util/List;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "trophyJumpOnReel", "getTrophyJumpOnReel()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "configuredReturnBackRoute", "getConfiguredReturnBackRoute()Lzip/nebula/client/config/setting/NamedSettingOption;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "setFallDownPosition", "getSetFallDownPosition()Lkotlin/jvm/functions/Function0;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "barnFishingAttackConditions", "getBarnFishingAttackConditions()I", 0), new PropertyReference1Impl(FishingMacroFeature.class, "barnFishingScThreshold", "getBarnFishingScThreshold()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "notEnoughManaRetryDelay", "getNotEnoughManaRetryDelay()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "trophyMinimumWaitTime", "getTrophyMinimumWaitTime()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "wormFishingAttackConditions", "getWormFishingAttackConditions()I", 0), new PropertyReference1Impl(FishingMacroFeature.class, "wormFishingScThreshold", "getWormFishingScThreshold()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "lootShareMode", "getLootShareMode()I", 0), new PropertyReference1Impl(FishingMacroFeature.class, "stridersurferFishingAttackConditions", "getStridersurferFishingAttackConditions()I", 0), new PropertyReference1Impl(FishingMacroFeature.class, "stridersurferFishingScThreshold", "getStridersurferFishingScThreshold()Ljava/lang/Number;", 0), new MutablePropertyReference1Impl(FishingMacroFeature.class, "weaponType", "getWeaponType()I", 0), new MutablePropertyReference1Impl(FishingMacroFeature.class, "forceFlayOnMobsHPAbove", "getForceFlayOnMobsHPAbove()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "switchFromFlayBelowHP", "getSwitchFromFlayBelowHP()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "weaponSlot", "getWeaponSlot()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "attackDelay", "getAttackDelay()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "combatRotationDurationMultiplier", "getCombatRotationDurationMultiplier()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "useRodForAttacking", "getUseRodForAttacking()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "attackSquids", "getAttackSquids()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "pullBlazesWithGrappleshot", "getPullBlazesWithGrappleshot()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "useEtherwarpForDodgingThunder", "getUseEtherwarpForDodgingThunder()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "forceAttackSeaCreatures", "getForceAttackSeaCreatures()[I", 0), new PropertyReference1Impl(FishingMacroFeature.class, "ignoreTargetsInLava", "getIgnoreTargetsInLava()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "dontAttackAfterReelingIn", "getDontAttackAfterReelingIn()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "dontAttackAfterTakingDamage", "getDontAttackAfterTakingDamage()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "dontAttackMobsWithLowerHP", "getDontAttackMobsWithLowerHP()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "waitForReeledInTargetToLand", "getWaitForReeledInTargetToLand()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "dontMoveAfterReelingInFor", "getDontMoveAfterReelingInFor()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "avoidMovementWhileTargetIsReachable", "getAvoidMovementWhileTargetIsReachable()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "loadoutSwaps", "getLoadoutSwaps()[I", 0), new PropertyReference1Impl(FishingMacroFeature.class, "wardrobeSlotFishing", "getWardrobeSlotFishing()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "wardrobeSlotThunder", "getWardrobeSlotThunder()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "wardrobeSlotVanquisher", "getWardrobeSlotVanquisher()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "wardrobeSlotLordJawbus", "getWardrobeSlotLordJawbus()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "wardrobeSlotTitanoboa", "getWardrobeSlotTitanoboa()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "wardrobeSlotWikiTiki", "getWardrobeSlotWikiTiki()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "wardrobeSlotReindrake", "getWardrobeSlotReindrake()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "wardrobeSlotNessie", "getWardrobeSlotNessie()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "setupSlotWormAttack", "getSetupSlotWormAttack()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "petOnReel", "getPetOnReel()Ljava/lang/String;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "notifyOnSpawn", "getNotifyOnSpawn()[I", 0), new PropertyReference1Impl(FishingMacroFeature.class, "altTabOnNotification", "getAltTabOnNotification()Z", 0), new MutablePropertyReference1Impl(FishingMacroFeature.class, "autoBait", "getAutoBait()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "baitType", "getBaitType()I", 0), new PropertyReference1Impl(FishingMacroFeature.class, "autoRain", "getAutoRain()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "rainPurchaseAmount", "getRainPurchaseAmount()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "autoEater", "getAutoEater()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "heatManagement", "getHeatManagement()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "heatTrigger", "getHeatTrigger()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "heatBottleCount", "getHeatBottleCount()Ljava/lang/Number;", 0), new MutablePropertyReference1Impl(FishingMacroFeature.class, "pondSelection", "getPondSelection()I", 0), new PropertyReference1Impl(FishingMacroFeature.class, "pondEdgeThreshold", "getPondEdgeThreshold()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "maximumRotationDistanceAllowed", "getMaximumRotationDistanceAllowed()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "randomizeAim", "getRandomizeAim()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "showHud", "getShowHud()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "highlightCurrentTarget", "getHighlightCurrentTarget()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "highlightAllTargets", "getHighlightAllTargets()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "fishingRodPrediction", "getFishingRodPrediction()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "fishingRodPredictionTracerColor", "getFishingRodPredictionTracerColor()Ljava/awt/Color;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "fishingRodPredictionHitColor", "getFishingRodPredictionHitColor()Ljava/awt/Color;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "highlightHotspotRings", "getHighlightHotspotRings()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "highlightThunderRings", "getHighlightThunderRings()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "disablePowerOrbAfterReelingIn", "getDisablePowerOrbAfterReelingIn()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "dontPutPowerOrbIfMobHasLowerHP", "getDontPutPowerOrbIfMobHasLowerHP()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "disablePowerOrbOnBossSpawn", "getDisablePowerOrbOnBossSpawn()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "antiStuckDelay", "getAntiStuckDelay()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "antiAfk", "getAntiAfk()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "recastDelay", "getRecastDelay()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "resetProfitCalculator", "getResetProfitCalculator()Lkotlin/jvm/functions/Function0;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "lavaWormFinder", "getLavaWormFinder()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "galateaEntityHider", "getGalateaEntityHider()Z", 0), new MutablePropertyReference1Impl(FishingMacroFeature.class, "fallDownPosX", "getFallDownPosX()Ljava/lang/Number;", 0), new MutablePropertyReference1Impl(FishingMacroFeature.class, "fallDownPosY", "getFallDownPosY()Ljava/lang/Number;", 0), new MutablePropertyReference1Impl(FishingMacroFeature.class, "fallDownPosZ", "getFallDownPosZ()Ljava/lang/Number;", 0) };
 
     public static final SettingCategory mainCategory = ConfigManager.getOrCreateCategoryWithDefaults(INSTANCE.getParentModule().getConfigManager(), INSTANCE.getMacroName(), null, 2, null);
 
@@ -467,14 +466,8 @@ public final class FishingMacroFeature extends SkyblockMacroBase implements Feat
         return ((Number) wormFishingAttackConditionsDelegate.getValueDelegate(this, DELEGATED_PROPERTIES[22])).intValue();
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfb6bb0} ({@code Java_zip_nebula_client_lIIlIlIIlIlllIlllIllIlIlllIlIIIlIlIIIlIlIIIIIllIlIlIllIllllIlIlI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lIIlIlIIlIlllIlllIllIlIlllIlIIIlIlIIIlIlIIIIIllIlIlIllIllllIlIlI}
-     * @jniSymbol {@code IlllIlIllIlIlIlIIIIlIIllIIIlIllllIllIlIlIIIlIIIllIIlllIIlllIIllI}
-    */
-    final native void executeFishingMacroNative(PredictedHotspotOverlay.RadarSignalPacket radarSignalPacket);
+    final void executeFishingMacroNative(PredictedHotspotOverlay.RadarSignalPacket radarSignalPacket) {
+    }
 
     public final void setFallDownPosY(Number number) { fallDownPosYSetting.setValueDelegate(this, DELEGATED_PROPERTIES[88], number); }
     public static final void handleClientboundLevelParticlesPacket(ClientboundLevelParticlesPacket clientboundLevelParticlesPacket) { FishingMacroTasks.handleClientboundLevelParticlesPacket(clientboundLevelParticlesPacket); }
@@ -502,47 +495,25 @@ public final class FishingMacroFeature extends SkyblockMacroBase implements Feat
     public final void setFallDownPosZ(Number number) { fallDownPosZSetting.setValueDelegate(this, DELEGATED_PROPERTIES[89], number); }
     public final void setAutoBait(boolean flag) { autoBaitSetting.setValueDelegate(this, DELEGATED_PROPERTIES[58], Boolean.valueOf(flag)); }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfb6bb0} ({@code Java_zip_nebula_client_lIIlIlIIlIlllIlllIllIlIlllIlIIIlIlIIIlIlIIIIIllIlIlIllIllllIlIlI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lIIlIlIIlIlllIlllIllIlIlllIlIIIlIlIIIlIlIIIIIllIlIlIllIllllIlIlI}
-     * @jniSymbol {@code lIlIIIlIIIlIlIIIIIIlIIlIllIIllIIlIllIIlIIlIIlIIIlllIlIllIlIIlIll}
-    */
     @Override
-    public native boolean onFailsafeResume();
+    public boolean onFailsafeResume() {
+       return false;
+    }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfb6bb0} ({@code Java_zip_nebula_client_lIIlIlIIlIlllIlllIllIlIlllIlIIIlIlIIIlIlIIIIIllIlIlIllIllllIlIlI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lIIlIlIIlIlllIlllIllIlIlllIlIIIlIlIIIlIlIIIIIllIlIlIllIllllIlIlI}
-     * @jniSymbol {@code lIIIlIlllIlllIIlIllIlIlllIIlllIIIIllIIIllIlIIlIIlllllIlIllIllIll}
-    */
     @Override
-    public native void resetTransientState();
+    public void resetTransientState() {
+    }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfb6bb0} ({@code Java_zip_nebula_client_lIIlIlIIlIlllIlllIllIlIlllIlIIIlIlIIIlIlIIIIIllIlIlIllIllllIlIlI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lIIlIlIIlIlllIlllIllIlIlllIlIIIlIlIIIlIlIIIIIllIlIlIllIllllIlIlI}
-     * @jniSymbol {@code llIIIlIlIIIllllllIIIIlIIIIIIIIIllllIIlIlIllIlIIIIIIIlIlllIIlllIl}
-    */
-    final native void executeFishingMacroNative(FishingHotspotPredictor.PredictionResult.Found found, PredictedHotspotOverlay.RadarSignalPacket radarSignalPacket);
+    final void executeFishingMacroNative(FishingHotspotPredictor.PredictionResult.Found found, PredictedHotspotOverlay.RadarSignalPacket radarSignalPacket) {
+    }
 
     @Override
     public AreaRequirement getOverlayHud() { return FishingMacroTasks.getOverlayHud(this); }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfb6bb0} ({@code Java_zip_nebula_client_lIIlIlIIlIlllIlllIllIlIlllIlIIIlIlIIIlIlIIIIIllIlIlIllIllllIlIlI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lIIlIlIIlIlllIlllIllIlIlllIlIIIlIlIIIlIlIIIIIllIlIlIllIllllIlIlI}
-     * @jniSymbol {@code llllllllIllIIIIIIIlIIllIIIIIIllIlllIlllIlIllllIllIllIIlIIIIllIlI}
-    */
     @Override
-    public native boolean isBusy();
+    public boolean isBusy() {
+       return false;
+    }
 
     public final void setCounter(int idx) {
         counter = idx;
@@ -592,7 +563,7 @@ public final class FishingMacroFeature extends SkyblockMacroBase implements Feat
     }
 
     @Subscribe
-    void onRender3DEvent(Render3DEvent render3DEvent) { FishingMacroTasks.onRender3DEvent(this, render3DEvent); }
+    public final void onRender3DEvent(Render3DEvent render3DEvent) { FishingMacroTasks.onRender3DEvent(this, render3DEvent); }
     public final Vec3 getTargetPosition() {
         return targetPosition;
     }
@@ -681,15 +652,9 @@ public final class FishingMacroFeature extends SkyblockMacroBase implements Feat
     }
 
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfb6bb0} ({@code Java_zip_nebula_client_lIIlIlIIlIlllIlllIllIlIlllIlIIIlIlIIIlIlIIIIIllIlIlIllIllllIlIlI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lIIlIlIIlIlllIlllIllIlIlllIlIIIlIlIIIlIlIIIIIllIlIlIllIllllIlIlI}
-     * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
     @Override
-    public native void onDisable();
+    public void onDisable() {
+    }
 
 
     public final boolean getHighlightCurrentTarget() {
@@ -803,15 +768,9 @@ public final class FishingMacroFeature extends SkyblockMacroBase implements Feat
 
     public static final void handleArrivedAt(boolean flag) { FishingMacroHelpers.handleArrivedAt(flag); }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfb6bb0} ({@code Java_zip_nebula_client_lIIlIlIIlIlllIlllIllIlIlllIlIIIlIlIIIlIlIIIIIllIlIlIllIllllIlIlI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lIIlIlIIlIlllIlllIllIlIlllIlIIIlIlIIIlIlIIIIIllIlIlIllIllllIlIlI}
-     * @jniSymbol {@code llIIIIIlIlIllllIIIIIIIllIIIlllllIIlIlIIIlIIlIIIlIIllIIIlIIIlIlIl}
-    */
     @Override
-    public native void onReturned();
+    public void onReturned() {
+    }
 
     public final void setFishingMacroAlt(long longVal) {
         cooldownTimer.setBaseDuration(DurationKt.toDuration(longVal, DurationUnit.MILLISECONDS));
@@ -848,22 +807,17 @@ public final class FishingMacroFeature extends SkyblockMacroBase implements Feat
 
     boolean canFishingMacro(int creatureCount, int requiredCount) { return FishingMacroTasks.canFishingMacro(this, creatureCount, requiredCount); }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfb6bb0} ({@code Java_zip_nebula_client_lIIlIlIIlIlllIlllIllIlIlllIlIIIlIlIIIlIlIIIIIllIlIlIllIllllIlIlI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lIIlIlIIlIlllIlllIllIlIlllIlIIIlIlIIIlIlIIIIIllIlIlIllIllllIlIlI}
-     * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
     @Override
-    public native boolean onEnable();
+    public boolean onEnable() {
+       return false;
+    }
 
     public final boolean getIgnoreTargetsInLava() {
         return (Boolean) ignoreTargetsInLavaSetting.getValueDelegate(this, DELEGATED_PROPERTIES[38]);
     }
 
     @Subscribe
-    void onSend(PacketEvent.Send send) { FishingMacroTasks.onSend(this, send); }
+    public final void onSend(PacketEvent.Send send) { FishingMacroTasks.onSend(this, send); }
     public final Number getAttackDelay() {
         return (Number) attackDelaySetting.getValueDelegate(this, DELEGATED_PROPERTIES[31]);
     }
@@ -880,15 +834,9 @@ public final class FishingMacroFeature extends SkyblockMacroBase implements Feat
         return ((Number) fishingTypeDelegate.getValueDelegate(this, DELEGATED_PROPERTIES[0])).intValue();
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfb6bb0} ({@code Java_zip_nebula_client_lIIlIlIIlIlllIlllIllIlIlllIlIIIlIlIIIlIlIIIIIllIlIlIllIllllIlIlI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lIIlIlIIlIlllIlllIllIlIlllIlIIIlIlIIIlIlIIIIIllIlIlIllIllllIlIlI}
-     * @jniSymbol {@code lIllIlllIIIllIlIlIIlIllllIIIlllIllIIIIIllIIlllllllIllllIIlIIIIIl}
-    */
     @Subscribe
-    final native void onReceiveMessageEvent(ReceiveMessageEvent receiveMessageEvent);
+    public final void onReceiveMessageEvent(ReceiveMessageEvent receiveMessageEvent) {
+    }
 
     public final Number getPondEdgeThreshold() {
         return (Number) pondEdgeThresholdSetting.getValueDelegate(this, DELEGATED_PROPERTIES[67]);
@@ -907,7 +855,7 @@ public final class FishingMacroFeature extends SkyblockMacroBase implements Feat
     }
 
     @Subscribe
-    void onReceive(ChatEvent.Receive receive) { FishingMacroTasks.onReceive(this, receive); }
+    public final void onReceive(ChatEvent.Receive receive) { FishingMacroTasks.onReceive(this, receive); }
     public final boolean getSwimUpForAir() {
         return (Boolean) swimUpForAirSetting.getValueDelegate(this, DELEGATED_PROPERTIES[2]);
     }
@@ -925,14 +873,8 @@ public final class FishingMacroFeature extends SkyblockMacroBase implements Feat
         return (int[]) loadoutSwapsDelegate.getValueDelegate(this, DELEGATED_PROPERTIES[45]);
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfb6bb0} ({@code Java_zip_nebula_client_lIIlIlIIlIlllIlllIllIlIlllIlIIIlIlIIIlIlIIIIIllIlIlIllIllllIlIlI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lIIlIlIIlIlllIlllIllIlIlllIlIIIlIlIIIlIlIIIIIllIlIlIllIllllIlIlI}
-     * @jniSymbol {@code IIIIIIllIlIlIIIllllllIIlIIlIllIIIIIlIlllllIIIlllllllllIIIllIIlll}
-    */
-    final native void executeFishingMacroNative();
+    final void executeFishingMacroNative() {
+    }
 
     public final Number getWardrobeSlotThunder() {
         return (Number) wardrobeSlotThunderSetting.getValueDelegate(this, DELEGATED_PROPERTIES[47]);
@@ -946,15 +888,9 @@ public final class FishingMacroFeature extends SkyblockMacroBase implements Feat
         return (Boolean) useEtherwarpForDodgingThunderSetting.getValueDelegate(this, DELEGATED_PROPERTIES[36]);
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfb6bb0} ({@code Java_zip_nebula_client_lIIlIlIIlIlllIlllIllIlIlllIlIIIlIlIIIlIlIIIIIllIlIlIllIllllIlIlI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lIIlIlIIlIlllIlllIllIlIlllIlIIIlIlIIIlIlIIIIIllIlIlIllIllllIlIlI}
-     * @jniSymbol {@code lIIIlIIIIIIIIllIIlIlllIlIlIlIlIlIIIllIlIlIllIIlIIIllIIIllIllIlII}
-    */
     @Override
-    public native void onSchedulerBreakStart();
+    public void onSchedulerBreakStart() {
+    }
 
     public static final boolean shouldFishingMacroOnce() {
         int weaponType = INSTANCE.getWeaponType();
@@ -973,7 +909,7 @@ public final class FishingMacroFeature extends SkyblockMacroBase implements Feat
     }
 
     @Subscribe
-    void onStart(ClientTickEvent.Start start) { FishingMacroTasks.onStart(this, start); }
+    public final void onStart(ClientTickEvent.Start start) { FishingMacroTasks.onStart(this, start); }
     public static final boolean shouldFishingMacroAgain() {
         return true;
     }
@@ -989,32 +925,20 @@ public final class FishingMacroFeature extends SkyblockMacroBase implements Feat
     }
 
     @Subscribe
-    void onReceiveAlt(PacketEvent.Receive receive) { FishingMacroHelpers.onReceiveAlt(this, receive); }
+    public final void onReceiveAlt(PacketEvent.Receive receive) { FishingMacroHelpers.onReceiveAlt(this, receive); }
 
     @Override
     public SettingCategory getSettingCategory() {
         return mainCategory;
     }
 
-    /** @jniSymbol {@code llIlIlIllIlIIlIllIlIIllllIIlIIlIIlIlllIlIIIIIIlllIllllIIlIlIIIlI} */
     @Subscribe(priority = 100)
-    final native /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfb6bb0} ({@code Java_zip_nebula_client_lIIlIlIIlIlllIlllIllIlIlllIlIIIlIlIIIlIlIIIIIllIlIlIllIllllIlIlI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lIIlIlIIlIlllIlllIllIlIlllIlIIIlIlIIIlIlIIIIIllIlIlIllIllllIlIlI}
-     */
-    void onPlayerDeathFailsafeEvent(PlayerDeathFailsafeEvent playerDeathFailsafeEvent);
+    public final void onPlayerDeathFailsafeEvent(PlayerDeathFailsafeEvent playerDeathFailsafeEvent) {
+    }
 
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfb6bb0} ({@code Java_zip_nebula_client_lIIlIlIIlIlllIlllIllIlIlllIlIIIlIlIIIlIlIIIIIllIlIlIllIllllIlIlI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lIIlIlIIlIlllIlllIllIlIlllIlIIIlIlIIIlIlIIIIIllIlIlIllIllllIlIlI}
-     * @jniSymbol {@code IIIIIIlllIIlIlIllIlllIlllIIIIIlIllIllIlIIIIllllIlIlIIIllllllIIII}
-    */
-    public final native void executeFishingMacroNativeAlt(FishingMacroFeature.MacroState macroState, Long longVal);
+    public final void executeFishingMacroNativeAlt(FishingMacroFeature.MacroState macroState, Long longVal) {
+    }
 
 
 
@@ -1092,11 +1016,7 @@ public final class FishingMacroFeature extends SkyblockMacroBase implements Feat
     }
 
     static {
-        ObliqaBootstrapGuard.ensureBootstrapped();
-        $obliqa();
-        KProperty[] kPropertys = new KProperty[] { new MutablePropertyReference1Impl(FishingMacroFeature.class, "fishingType", "getFishingType()I", 0), new PropertyReference1Impl(FishingMacroFeature.class, "sneakWhileFishing", "getSneakWhileFishing()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "swimUpForAir", "getSwimUpForAir()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "teleportOutOfPool", "getTeleportOutOfPool()Z", 0), new MutablePropertyReference1Impl(FishingMacroFeature.class, "useBlackHole", "getUseBlackHole()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "useAxeOnMobsBelowHp", "getUseAxeOnMobsBelowHp()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "excludedBlackHoleMobs", "getExcludedBlackHoleMobs()Ljava/util/List;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "hotspotChangerTarget", "getHotspotChangerTarget()I", 0), new PropertyReference1Impl(FishingMacroFeature.class, "hotspotChangerPosition", "getHotspotChangerPosition()I", 0), new PropertyReference1Impl(FishingMacroFeature.class, "hotspotChangeDelay", "getHotspotChangeDelay()Lzip/nebula/client/config/setting/MinMaxValue;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "catchGoldenFish", "getCatchGoldenFish()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "goldenFishPredictionDistance", "getGoldenFishPredictionDistance()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "trashRemoval", "getTrashRemoval()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "customTrashItems", "getCustomTrashItems()Ljava/util/List;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "dropTrashEnchantedBooks", "getDropTrashEnchantedBooks()Ljava/util/List;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "trophyJumpOnReel", "getTrophyJumpOnReel()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "configuredReturnBackRoute", "getConfiguredReturnBackRoute()Lzip/nebula/client/config/setting/NamedSettingOption;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "setFallDownPosition", "getSetFallDownPosition()Lkotlin/jvm/functions/Function0;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "barnFishingAttackConditions", "getBarnFishingAttackConditions()I", 0), new PropertyReference1Impl(FishingMacroFeature.class, "barnFishingScThreshold", "getBarnFishingScThreshold()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "notEnoughManaRetryDelay", "getNotEnoughManaRetryDelay()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "trophyMinimumWaitTime", "getTrophyMinimumWaitTime()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "wormFishingAttackConditions", "getWormFishingAttackConditions()I", 0), new PropertyReference1Impl(FishingMacroFeature.class, "wormFishingScThreshold", "getWormFishingScThreshold()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "lootShareMode", "getLootShareMode()I", 0), new PropertyReference1Impl(FishingMacroFeature.class, "stridersurferFishingAttackConditions", "getStridersurferFishingAttackConditions()I", 0), new PropertyReference1Impl(FishingMacroFeature.class, "stridersurferFishingScThreshold", "getStridersurferFishingScThreshold()Ljava/lang/Number;", 0), new MutablePropertyReference1Impl(FishingMacroFeature.class, "weaponType", "getWeaponType()I", 0), new MutablePropertyReference1Impl(FishingMacroFeature.class, "forceFlayOnMobsHPAbove", "getForceFlayOnMobsHPAbove()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "switchFromFlayBelowHP", "getSwitchFromFlayBelowHP()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "weaponSlot", "getWeaponSlot()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "attackDelay", "getAttackDelay()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "combatRotationDurationMultiplier", "getCombatRotationDurationMultiplier()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "useRodForAttacking", "getUseRodForAttacking()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "attackSquids", "getAttackSquids()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "pullBlazesWithGrappleshot", "getPullBlazesWithGrappleshot()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "useEtherwarpForDodgingThunder", "getUseEtherwarpForDodgingThunder()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "forceAttackSeaCreatures", "getForceAttackSeaCreatures()[I", 0), new PropertyReference1Impl(FishingMacroFeature.class, "ignoreTargetsInLava", "getIgnoreTargetsInLava()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "dontAttackAfterReelingIn", "getDontAttackAfterReelingIn()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "dontAttackAfterTakingDamage", "getDontAttackAfterTakingDamage()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "dontAttackMobsWithLowerHP", "getDontAttackMobsWithLowerHP()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "waitForReeledInTargetToLand", "getWaitForReeledInTargetToLand()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "dontMoveAfterReelingInFor", "getDontMoveAfterReelingInFor()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "avoidMovementWhileTargetIsReachable", "getAvoidMovementWhileTargetIsReachable()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "loadoutSwaps", "getLoadoutSwaps()[I", 0), new PropertyReference1Impl(FishingMacroFeature.class, "wardrobeSlotFishing", "getWardrobeSlotFishing()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "wardrobeSlotThunder", "getWardrobeSlotThunder()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "wardrobeSlotVanquisher", "getWardrobeSlotVanquisher()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "wardrobeSlotLordJawbus", "getWardrobeSlotLordJawbus()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "wardrobeSlotTitanoboa", "getWardrobeSlotTitanoboa()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "wardrobeSlotWikiTiki", "getWardrobeSlotWikiTiki()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "wardrobeSlotReindrake", "getWardrobeSlotReindrake()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "wardrobeSlotNessie", "getWardrobeSlotNessie()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "setupSlotWormAttack", "getSetupSlotWormAttack()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "petOnReel", "getPetOnReel()Ljava/lang/String;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "notifyOnSpawn", "getNotifyOnSpawn()[I", 0), new PropertyReference1Impl(FishingMacroFeature.class, "altTabOnNotification", "getAltTabOnNotification()Z", 0), new MutablePropertyReference1Impl(FishingMacroFeature.class, "autoBait", "getAutoBait()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "baitType", "getBaitType()I", 0), new PropertyReference1Impl(FishingMacroFeature.class, "autoRain", "getAutoRain()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "rainPurchaseAmount", "getRainPurchaseAmount()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "autoEater", "getAutoEater()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "heatManagement", "getHeatManagement()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "heatTrigger", "getHeatTrigger()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "heatBottleCount", "getHeatBottleCount()Ljava/lang/Number;", 0), new MutablePropertyReference1Impl(FishingMacroFeature.class, "pondSelection", "getPondSelection()I", 0), new PropertyReference1Impl(FishingMacroFeature.class, "pondEdgeThreshold", "getPondEdgeThreshold()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "maximumRotationDistanceAllowed", "getMaximumRotationDistanceAllowed()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "randomizeAim", "getRandomizeAim()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "showHud", "getShowHud()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "highlightCurrentTarget", "getHighlightCurrentTarget()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "highlightAllTargets", "getHighlightAllTargets()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "fishingRodPrediction", "getFishingRodPrediction()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "fishingRodPredictionTracerColor", "getFishingRodPredictionTracerColor()Ljava/awt/Color;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "fishingRodPredictionHitColor", "getFishingRodPredictionHitColor()Ljava/awt/Color;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "highlightHotspotRings", "getHighlightHotspotRings()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "highlightThunderRings", "getHighlightThunderRings()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "disablePowerOrbAfterReelingIn", "getDisablePowerOrbAfterReelingIn()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "dontPutPowerOrbIfMobHasLowerHP", "getDontPutPowerOrbIfMobHasLowerHP()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "disablePowerOrbOnBossSpawn", "getDisablePowerOrbOnBossSpawn()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "antiStuckDelay", "getAntiStuckDelay()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "antiAfk", "getAntiAfk()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "recastDelay", "getRecastDelay()Ljava/lang/Number;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "resetProfitCalculator", "getResetProfitCalculator()Lkotlin/jvm/functions/Function0;", 0), new PropertyReference1Impl(FishingMacroFeature.class, "lavaWormFinder", "getLavaWormFinder()Z", 0), new PropertyReference1Impl(FishingMacroFeature.class, "galateaEntityHider", "getGalateaEntityHider()Z", 0), new MutablePropertyReference1Impl(FishingMacroFeature.class, "fallDownPosX", "getFallDownPosX()Ljava/lang/Number;", 0), new MutablePropertyReference1Impl(FishingMacroFeature.class, "fallDownPosY", "getFallDownPosY()Ljava/lang/Number;", 0), new MutablePropertyReference1Impl(FishingMacroFeature.class, "fallDownPosZ", "getFallDownPosZ()Ljava/lang/Number;", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-        String[] fishingTypeOptions = new String[] { "Normal", "Barn", "Trophy", "Worm", "Stridersurfer", "Hotspot/Wormhole" };
+String[] fishingTypeOptions = new String[] { "Normal", "Barn", "Trophy", "Worm", "Stridersurfer", "Hotspot/Wormhole" };
         fishingTypeDelegate = FeatureBase.selectorSettingWithDefaults(INSTANCE, 0, "Fishing Type", null, fishingTypeOptions, null, null, 52, null);
         String[] hotspotTargetOptions = new String[] { "Hotspots", "Wormholes" };
         hotspotChangerTargetDelegate = FeatureBase.selectorSettingWithDefaults(INSTANCE, 0, "Hotspot Changer Target", null, hotspotTargetOptions, ((kotlin.jvm.functions.Function0) FishingMacroFeature::shouldFishingMacroEpsilon), null, 36, null);
@@ -1131,16 +1051,7 @@ public final class FishingMacroFeature extends SkyblockMacroBase implements Feat
         TRACKED_SET = SetsKt.setOf(macroStates);
     }
 
-    /**
-     * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * RVA: {@code 0xfb6bb0}
-     * JNI Export: {@code Java_zip_nebula_client_lIIlIlIIlIlllIlllIllIlIlllIlIIIlIlIIIlIlIIIIIllIlIlIllIllllIlIlI__00024obliqa}
-     * Original Class: {@code zip/nebula/client/lIIlIlIIlIlllIlllIllIlIlllIlIIIlIlIIIlIlIIIIIllIlIlIllIllllIlIlI}
-     */
-    private static native void $obliqa();
-
-    public static final boolean shouldFishingMacroCurrent() {
+public static final boolean shouldFishingMacroCurrent() {
         return false;
     }
 
@@ -1311,7 +1222,7 @@ public final class FishingMacroFeature extends SkyblockMacroBase implements Feat
     public static final void updateFishingMacroAlt() { FishingMacroHelpers.updateFishingMacroAlt(); }
 
     @Subscribe
-    void onFailsafeAlertEvent(FailsafeAlertEvent failsafeAlertEvent) { FishingMacroHelpers.onFailsafeAlertEvent(this, failsafeAlertEvent); }
+    public final void onFailsafeAlertEvent(FailsafeAlertEvent failsafeAlertEvent) { FishingMacroHelpers.onFailsafeAlertEvent(this, failsafeAlertEvent); }
     public static final boolean shouldFishingMacroBeta() {
         int fishingType = INSTANCE.getFishingType();
         return (!(0 <= fishingType) || (fishingType >= 2)) && !INSTANCE.isFishingMode(FishingMacroFeature.FishingMode.HOTSPOT_WORMHOLE);
@@ -1455,36 +1366,19 @@ public final class FishingMacroFeature extends SkyblockMacroBase implements Feat
         rotationHandle = null;
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfb6bb0} ({@code Java_zip_nebula_client_lIIlIlIIlIlllIlllIllIlIlllIlIIIlIlIIIlIlIIIIIllIlIlIllIllllIlIlI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lIIlIlIIlIlllIlllIllIlIlllIlIIIlIlIIIlIlIIIIIllIlIlIllIllllIlIlI}
-     * @jniSymbol {@code llllIlIlIIIlllIIIlIlIllIlIIIlIlIlllIllllllIIIIIlIIlIIIIIIIlIIIIl}
-    */
-    final native void executeFishingMacroNativeNow();
+    final void executeFishingMacroNativeNow() {
+    }
 
     public static final boolean shouldFishingMacroPi() {
         return INSTANCE.getFishingType() != 2;
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfb6bb0} ({@code Java_zip_nebula_client_lIIlIlIIlIlllIlllIllIlIlllIlIIIlIlIIIlIlIIIIIllIlIlIllIllllIlIlI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lIIlIlIIlIlllIlllIllIlIlllIlIIIlIlIIIlIlIIIIIllIlIlIllIllllIlIlI}
-     * @jniSymbol {@code llIIIlIIllIllIIllIIIIlIIIIlIIlIIllllIllIIlIlIIlIlIlIIlIllIIlIlII}
-    */
-    public final native void executeFishingMacroNativeSafe();
+    public final void executeFishingMacroNativeSafe() {
+    }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfb6bb0} ({@code Java_zip_nebula_client_lIIlIlIIlIlllIlllIllIlIlllIlIIIlIlIIIlIlIIIIIllIlIlIllIllllIlIlI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lIIlIlIIlIlllIlllIllIlIlllIlIIIlIlIIIlIlIIIIIllIlIlIllIllllIlIlI}
-     * @jniSymbol {@code lllIIIIlIlIlIIIlIlllIllIIlllIIIllllllIllIlIIllIIIllIllIlllIlIllI}
-    */
-    public final native boolean checkFishingMacroNative(Vec3 vec, boolean flag);
+    public final boolean checkFishingMacroNative(Vec3 vec, boolean flag) {
+       return false;
+    }
 
     public final int getWeaponType() {
         return ((Number) weaponTypeDelegate.getValueDelegate(this, DELEGATED_PROPERTIES[27])).intValue();
@@ -1569,11 +1463,7 @@ public final class FishingMacroFeature extends SkyblockMacroBase implements Feat
 
 
 
-        static {
-        }
-
-
-    }
+}
 
     public static enum FishingGearSlot {
 
@@ -1792,14 +1682,9 @@ public final class FishingMacroFeature extends SkyblockMacroBase implements Feat
          );
       }
 
-      /**
-       * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-       * DLL: {@code candidate.native.dll}
-       * Bootstrap RVA: {@code 0xfba690} ({@code Java_zip_nebula_client_lIIllIllIlIIlIllIlIlIllllIlllIIlllllllIIllIIlllIIlIllIlIIlIIIIlI__00024obliqa})
-       * Original Class: {@code zip/nebula/client/lIIllIllIlIIlIllIlIlIllllIlllIIlllllllIIllIIlllIIlIllIlIIlIIIIlI}
-       * @jniSymbol {@code IllllIIllIllIlllIlIlllIllIlIIIlIIIlIlllllllIllIlllllIIlIIIlIllIl}
-       */
-      public final native Rotation computeRotationNative();
+      public final Rotation computeRotationNative() {
+         return null;
+      }
 
       public final Rotation getRotation() {
          if (!FishingMacroFeature.INSTANCE.getCatchGoldenFish()) {
@@ -1836,8 +1721,6 @@ public final class FishingMacroFeature extends SkyblockMacroBase implements Feat
       }
 
       static {
-         ObliqaBootstrapGuard.ensureBootstrapped();
-         $obliqa();
          BlockPos[] posArr = new BlockPos[]{
             new BlockPos(0, 0, 1),
             new BlockPos(0, 1, 1),
@@ -1855,13 +1738,5 @@ public final class FishingMacroFeature extends SkyblockMacroBase implements Feat
          ITEMS = CollectionsKt.listOf(posArr);
       }
 
-      /**
-       * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-       * DLL: {@code candidate.native.dll}
-       * RVA: {@code 0xfba690}
-       * JNI Export: {@code Java_zip_nebula_client_lIIllIllIlIIlIllIlIlIllllIlllIIlllllllIIllIIlllIIlIllIlIIlIIIIlI__00024obliqa}
-       * Original Class: {@code zip/nebula/client/lIIllIllIlIIlIllIlIlIllllIlllIIlllllllIIllIIlllIIlIllIlIIlIIIIlI}
-       */
-      private static native void $obliqa();
-   }
+}
 }

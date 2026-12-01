@@ -3,7 +3,6 @@ package zip.nebula.client.feature.foraging;
 import zip.nebula.client.util.pathfinding.settings.WalkSettings;
 import androidx.compose.runtime.internal.StabilityInferred;
 import com.github.benmanes.caffeine.cache.Caffeine;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -570,14 +569,9 @@ public final class FigTreeHarvester extends AbstractTreeChopper {
         }
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfc9f60} ({@code Java_zip_nebula_client_llIIlllIlllIlIIIIIllIIlIIllIlIIllllllllIlllIlIllIIIlIlIIlIlIllIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/llIIlllIlllIlIIIIIllIIlIIllIlIIllllllllIlllIlIllIIIlIlIIlIlIllIl}
-     * @jniSymbol {@code IIlllIlIllllllIIllllIIIIlIIIIIIllllIIlIlIllIlIIlllllIIllIllllllI}
-    */
-    final native BlockPos findNextReachableLog();
+    final BlockPos findNextReachableLog() {
+       return null;
+    }
 
     void processTargetSecondary() {
         if (this.blockPos == null) {
@@ -718,14 +712,9 @@ public final class FigTreeHarvester extends AbstractTreeChopper {
         }
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfc9f60} ({@code Java_zip_nebula_client_llIIlllIlllIlIIIIIllIIlIIllIlIIllllllllIlllIlIllIIIlIlIIlIlIllIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/llIIlllIlllIlIIIIIllIIlIIllIlIIllllllllIlllIlIllIIIlIlIIlIlIllIl}
-     * @jniSymbol {@code llIIIllllIIIIllIIIlIIlllIlIIllIlIIllIIlllIIlIIIIIIIIlllIIIllIIll}
-    */
-    final native FigTreeHarvester.PrimaryPositionEntry selectFigStandPosition();
+    final FigTreeHarvester.PrimaryPositionEntry selectFigStandPosition() {
+       return null;
+    }
 
     void processTargetFallback() {
         List targetClusterLogs = this.getTargetClusterLogs();
@@ -1000,14 +989,9 @@ public final class FigTreeHarvester extends AbstractTreeChopper {
         }
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfc9f60} ({@code Java_zip_nebula_client_llIIlllIlllIlIIIIIllIIlIIllIlIIllllllllIlllIlIllIIIlIlIIlIlIllIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/llIIlllIlllIlIIIIIllIIlIIllIlIIllllllllIlllIlIllIIIlIlIIlIlIllIl}
-     * @jniSymbol {@code lIIllIllllllIlIllIIlIlIIIIlIllIllllllIIIIlIlIllIIIIllllIIllIlIll}
-    */
-    final native BlockPos findBestRootBreakPos();
+    final BlockPos findBestRootBreakPos() {
+       return null;
+    }
 
     BlockPos resolveBlockPosSecondary() {
         Object activeTreeTarget = this.getActiveTreeTarget();
@@ -1367,14 +1351,9 @@ public final class FigTreeHarvester extends AbstractTreeChopper {
         }
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfc9f60} ({@code Java_zip_nebula_client_llIIlllIlllIlIIIIIllIIlIIllIlIIllllllllIlllIlIllIIIlIlIIlIlIllIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/llIIlllIlllIlIIIIIllIIlIIllIlIIllllllllIlllIlIllIIIlIlIIlIlIllIl}
-     * @jniSymbol {@code IlIllllIlIlllIllllllIlIlIIlIllIlllIllIlIlllIllIIIlIlIIlllIlIIIII}
-    */
-    final native boolean hasRemainingFigTargets();
+    final boolean hasRemainingFigTargets() {
+       return false;
+    }
 
     static final List resolveItems(List list, double doubleVal, Vec3 vec) {
         Iterable iterable = list;
@@ -1477,8 +1456,6 @@ public final class FigTreeHarvester extends AbstractTreeChopper {
     }
 
     static {
-        ObliqaBootstrapGuard.ensureBootstrapped();
-        $obliqa();
         Set set = SetsKt.createSetBuilder();
         Set set2 = set;
         for (int i = -606; i < -595; i++) {
@@ -1491,16 +1468,7 @@ public final class FigTreeHarvester extends AbstractTreeChopper {
         primaryItemSet = SetsKt.build(set);
     }
 
-    /**
-     * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * RVA: {@code 0xfc9f60}
-     * JNI Export: {@code Java_zip_nebula_client_llIIlllIlllIlIIIIIllIIlIIllIlIIllllllllIlllIlIllIIIlIlIIlIlIllIl__00024obliqa}
-     * Original Class: {@code zip/nebula/client/llIIlllIlllIlIIIIIllIIlIIllIlIIllllllllIlllIlIllIIIlIlIIlIlIllIl}
-     */
-    private static native void $obliqa();
-
-    public static final class StateData {
+public static final class StateData {
 
         public static final int[] COUNT_ARRAY;
 

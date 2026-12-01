@@ -43,7 +43,7 @@ public final class WaterSubmergeRecoveryTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (MacroLifecycleManager.INSTANCE.hasState()
          && Objects.equals(MacroLifecycleManager.INSTANCE.getActiveMacro(), FishingMacroFeature.INSTANCE)
          && !FishingMacroFeature.INSTANCE.isPaused()

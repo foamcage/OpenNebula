@@ -316,7 +316,7 @@ public final class TempleSkipController {
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (altActive) {
          String str = StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString();
          if (str.startsWith("[NPC] Kalhuiki Door Guardian:")) {
@@ -385,7 +385,7 @@ public final class TempleSkipController {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       trackedSet.clear();
       entriesMap.clear();
       active = false;
@@ -397,7 +397,7 @@ public final class TempleSkipController {
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (altActive || secondaryActive || LobbySetupFeature.INSTANCE.isSetupReady() && AutoNucleusFeature.INSTANCE.getTempleSkip()) {
          BlockPos pos = this.resolveBlockPos();
          Iterable entries2 = TempleSkipController.FirstKind.getEntries();
@@ -600,7 +600,7 @@ public final class TempleSkipController {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (altActive) {
          idle.processTargetSecondary();
       }

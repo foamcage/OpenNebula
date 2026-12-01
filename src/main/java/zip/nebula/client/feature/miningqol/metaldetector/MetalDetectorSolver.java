@@ -96,7 +96,7 @@ public final class MetalDetectorSolver {
    }
 
    @Subscribe
-   private void onEnd(ClientTickEvent.End end) {
+   public final void onEnd(ClientTickEvent.End end) {
       if (this.isMetalDetectorNow() && SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.CRYSTAL_HOLLOWS) {
          DivanChestRepository.INSTANCE.updateChestRepositorySafe();
          if (!Objects.equals(DivanChestRepository.INSTANCE.getTargetPos(), targetPos)) {
@@ -316,7 +316,7 @@ public final class MetalDetectorSolver {
    }
 
    @Subscribe
-   private void onChanged(BlockUpdateEvent.Changed changed) {
+   public final void onChanged(BlockUpdateEvent.Changed changed) {
       if (this.shouldMetalDetectorNow()) {
          boolean flag = changed.getNewState().getBlock() instanceof ChestBlock;
          if (changed.getOldState().getBlock() instanceof ChestBlock != flag) {
@@ -336,7 +336,7 @@ public final class MetalDetectorSolver {
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (this.isMetalDetectorNow() && this.isMetalDetector()) {
          LocalPlayer player = MinecraftAccessor.getPlayer();
          if (player != null) {
@@ -400,7 +400,7 @@ public final class MetalDetectorSolver {
    }
 
    @Subscribe
-   private void onActionBarTitle(OverlayTitleEvent.ActionBarTitle actionBarTitle) {
+   public final void onActionBarTitle(OverlayTitleEvent.ActionBarTitle actionBarTitle) {
       if (this.shouldMetalDetectorNow()) {
          MatchResult match = KotlinStringUtils.regexFind(MATCH_REGEX, NebulaRuntime.parseTextSecondary(actionBarTitle.getText().getString()));
          if (match != null) {
@@ -426,7 +426,7 @@ public final class MetalDetectorSolver {
 
    // $VF: Extended synchronized range to monitorexit
    @Subscribe
-   private void onSend(PacketEvent.Send send) {
+   public final void onSend(PacketEvent.Send send) {
       Packet packet = send.getPacket();
       if (packet instanceof ServerboundMovePlayerPacket) {
          ServerboundMovePlayerPacket serverboundMovePlayerPacket = (packet instanceof ServerboundMovePlayerPacket ? (ServerboundMovePlayerPacket)packet : null);
@@ -496,7 +496,7 @@ public final class MetalDetectorSolver {
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (this.isMetalDetector() && ACTIVE_MATCH_REGEX.matches(StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString())) {
          this.updateMetalDetectorSafe();
       }
@@ -607,7 +607,7 @@ public final class MetalDetectorSolver {
 
    // $VF: Extended synchronized range to monitorexit
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       ITEMS.clear();
       orderedSet.clear();
       triangulationEstimate = new MetalDetectorSolver.TriangulationEstimate(MetalDetectorSolver.EstimateConfidence.NO_DATA);

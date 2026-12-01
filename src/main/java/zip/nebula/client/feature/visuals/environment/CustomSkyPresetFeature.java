@@ -35,7 +35,22 @@ import zip.nebula.client.module.general.VisualsModule;
 
 import net.minecraft.world.level.dimension.DimensionType;
 public final class CustomSkyPresetFeature implements FeatureBase {
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(CustomSkyPresetFeature.class, "starDensity", "getStarDensity()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CustomSkyPresetFeature.class, "feature", "getFeature()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CustomSkyPresetFeature.class, "effect", "getEffect()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CustomSkyPresetFeature.class, "clouds", "getClouds()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CustomSkyPresetFeature.class, "motionSpeed", "getMotionSpeed()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CustomSkyPresetFeature.class, "haze", "getHaze()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CustomSkyPresetFeature.class, "flash", "getFlash()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CustomSkyPresetFeature.class, "color1", "getColor1()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(CustomSkyPresetFeature.class, "color2", "getColor2()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(CustomSkyPresetFeature.class, "color3", "getColor3()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(CustomSkyPresetFeature.class, "color4", "getColor4()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(CustomSkyPresetFeature.class, "color5", "getColor5()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(CustomSkyPresetFeature.class, "color6", "getColor6()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(CustomSkyPresetFeature.class, "color7", "getColor7()Ljava/awt/Color;", 0)
+      };
    public final Skybox skybox;
    public final int count;
    public final int countPrimary;
@@ -367,26 +382,6 @@ public final class CustomSkyPresetFeature implements FeatureBase {
       }
 
       this.color7Delegate = FeatureBase.colorSettingWithDefaults(featureBase, color7, text, null, ((kotlin.jvm.functions.Function0) () -> CustomSkyPresetFeature.matchesLabelArray(strs)), null, 20, null);
-   }
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(CustomSkyPresetFeature.class, "starDensity", "getStarDensity()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CustomSkyPresetFeature.class, "feature", "getFeature()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CustomSkyPresetFeature.class, "effect", "getEffect()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CustomSkyPresetFeature.class, "clouds", "getClouds()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CustomSkyPresetFeature.class, "motionSpeed", "getMotionSpeed()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CustomSkyPresetFeature.class, "haze", "getHaze()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CustomSkyPresetFeature.class, "flash", "getFlash()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CustomSkyPresetFeature.class, "color1", "getColor1()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(CustomSkyPresetFeature.class, "color2", "getColor2()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(CustomSkyPresetFeature.class, "color3", "getColor3()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(CustomSkyPresetFeature.class, "color4", "getColor4()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(CustomSkyPresetFeature.class, "color5", "getColor5()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(CustomSkyPresetFeature.class, "color6", "getColor6()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(CustomSkyPresetFeature.class, "color7", "getColor7()Ljava/awt/Color;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
    }
 
    public final Color getColor1() {

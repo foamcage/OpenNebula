@@ -49,7 +49,18 @@ import zip.nebula.client.util.text.NebulaChatLogger;
 import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 public final class MacroBreaksFeature implements FeatureBase {
    public static final MacroBreaksFeature INSTANCE = new MacroBreaksFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(MacroBreaksFeature.class, "macroBreaks", "getMacroBreaks()Z", 0),
+         new PropertyReference1Impl(
+            MacroBreaksFeature.class,
+            "breakCooldown",
+            "getBreakCooldown()Lzip/nebula/client/config/setting/MinMaxValue;",
+            0
+         ),
+         new PropertyReference1Impl(
+            MacroBreaksFeature.class, "breakTime", "getBreakTime()Lzip/nebula/client/config/setting/MinMaxValue;", 0
+         )
+      };
    public static final SettingCategory detectionMitigationCategory = ConfigManager.getOrCreateCategoryWithDefaults(MiscModule.INSTANCE.getConfigManager(), "Detection Mitigation", null, 2, null);
    public static final ToggleSetting macroBreaksSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, true, "Random Macro Breaks", "Pauses macros for a random amount of time every few minutes to avoid detection", null, null, 24, null
@@ -86,7 +97,7 @@ public final class MacroBreaksFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onResumed(MacroLifecycleEvent.Resumed resumed) {
+   public final void onResumed(MacroLifecycleEvent.Resumed resumed) {
       lastTriggeredAt = Instant.Companion.getDISTANT_PAST();
       activeLastTriggeredAt = Instant.Companion.getDISTANT_PAST();
    }
@@ -97,28 +108,12 @@ public final class MacroBreaksFeature implements FeatureBase {
       return (Boolean)macroBreaksSetting.getValueDelegate(this, DELEGATED_PROPERTIES[0]);
    }
 
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(MacroBreaksFeature.class, "macroBreaks", "getMacroBreaks()Z", 0),
-         new PropertyReference1Impl(
-            MacroBreaksFeature.class,
-            "breakCooldown",
-            "getBreakCooldown()Lzip/nebula/client/config/setting/MinMaxValue;",
-            0
-         ),
-         new PropertyReference1Impl(
-            MacroBreaksFeature.class, "breakTime", "getBreakTime()Lzip/nebula/client/config/setting/MinMaxValue;", 0
-         )
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-   }
-
    private MinMaxValue getBreakTime() {
       return (MinMaxValue)breakTimeSetting.getValueDelegate(this, DELEGATED_PROPERTIES[2]);
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.getMacroBreaks() && MacroLifecycleManager.INSTANCE.hasState()) {
          Instant instant = System.INSTANCE.now();
          if (lastTriggeredAt.compareTo(Instant.Companion.getDISTANT_PAST()) <= 0 && activeLastTriggeredAt.compareTo(Instant.Companion.getDISTANT_PAST()) <= 0) {
@@ -162,7 +157,7 @@ public final class MacroBreaksFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onPauseChanged(MacroLifecycleEvent.PauseChanged pauseChanged) {
+   public final void onPauseChanged(MacroLifecycleEvent.PauseChanged pauseChanged) {
       if (pauseChanged.getPreviousReason() == MacroInterruptType.BREAK) {
          NebulaChatLogger.logText("Break interrupted by " + pauseChanged.getNewReason().name() + ", treating it as finished");
          activeLastTriggeredAt = Instant.Companion.getDISTANT_PAST();

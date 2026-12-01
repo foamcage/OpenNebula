@@ -231,6 +231,10 @@ public abstract class MacroBase implements SettingsOwner {
       return this.eventSubscribers;
    }
 
+   public List getBaseEventSubscribers() {
+      return this.eventSubscribers;
+   }
+
    public boolean shouldRegisterFailsafes() {
       return this.registerFailsafes;
    }
@@ -447,7 +451,7 @@ public abstract class MacroBase implements SettingsOwner {
    public abstract boolean onEnable();
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onMacroBaseTickStart(ClientTickEvent.Start start) {
       this.sessionStats.processTarget();
    }
 
@@ -680,19 +684,19 @@ public abstract class MacroBase implements SettingsOwner {
       public final MacroBase this$0;
 
       @Subscribe
-      private void onKeyPressedEvent(KeyPressedEvent keyPressedEvent) {
+      public final void onKeyPressedEvent(KeyPressedEvent keyPressedEvent) {
          MacroBase.invokeGuardInputKey(this.this$0, keyPressedEvent.getKey(), keyPressedEvent);
       }
 
       @Subscribe
-      private void onKeyStateEvent(KeyStateEvent keyStateEvent) {
+      public final void onKeyStateEvent(KeyStateEvent keyStateEvent) {
          if (keyStateEvent.isState()) {
             MacroBase.invokeGuardInputKey(this.this$0, keyStateEvent.getKey(), keyStateEvent);
          }
       }
 
       @Subscribe
-      private void onChatSend(ChatEvent.ChatSend chatSend) {
+      public final void onChatSend(ChatEvent.ChatSend chatSend) {
          if (chatSend.getMessage().startsWith("/")
             && !MacroBase.getAllowedCommands(this.this$0)
                .contains(KotlinStringUtils.substringBefore(StringsKt.removePrefix(chatSend.getMessage(), "/"), " "))) {
@@ -702,7 +706,7 @@ public abstract class MacroBase implements SettingsOwner {
       }
 
       @Subscribe
-      private void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
+      public final void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
          String str = NebulaRuntime.parseTextSecondary(inventoryOpened.getInventory().getText());
          if (str.endsWith("'s Profile")
             || str.endsWith("' Profile")

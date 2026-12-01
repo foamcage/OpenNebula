@@ -1,4 +1,4 @@
-package zip.nebula.client.mixins.duck;
+package zip.nebula.client.duck;
 
 import zip.nebula.client.feature.visuals.NickProtectFormatter;
 import zip.nebula.client.ui.text.DynamicTextEffect;

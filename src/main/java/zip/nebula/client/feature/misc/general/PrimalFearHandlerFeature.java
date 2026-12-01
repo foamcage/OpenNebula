@@ -105,7 +105,10 @@ import zip.nebula.client.util.text.NebulaChatLogger;
 import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 public final class PrimalFearHandlerFeature implements FeatureBase {
    public static final PrimalFearHandlerFeature INSTANCE = new PrimalFearHandlerFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(PrimalFearHandlerFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(PrimalFearHandlerFeature.class, "whenSummoned", "getWhenSummoned()I", 0)
+      };
    public static final SettingCategory primalFearHandlerCategory = ConfigManager.getOrCreateCategoryWithDefaults(MiscModule.INSTANCE.getConfigManager(), "Primal Fear Handler", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, true, "Attack Primal Fears", null, null, null, 28, null);
    public static final DropdownSetting whenSummonedDelegate;
@@ -233,7 +236,7 @@ public final class PrimalFearHandlerFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onPre(PacketProcessEvent.Pre pre) {
+   public final void onPre(PacketProcessEvent.Pre pre) {
       if (cooldownTimer != null && targetPosition == null) {
          Packet packet = pre.getPacket();
          if (packet instanceof ClientboundLevelParticlesPacket) {
@@ -274,7 +277,7 @@ public final class PrimalFearHandlerFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onHypixelMobSpawnEvent(HypixelMobSpawnEvent hypixelMobSpawnEvent) {
+   public final void onHypixelMobSpawnEvent(HypixelMobSpawnEvent hypixelMobSpawnEvent) {
       if (this.getEnabled() && MacroLifecycleManager.INSTANCE.hasState() && this.matchesEntity(hypixelMobSpawnEvent.getEntity())) {
          NebulaChatLogger.logText("Primal Fear Handler", "Own Primal Fear spawned: " + hypixelMobSpawnEvent.getEntity().getName().getString());
          waitingForPrimalFear = hypixelMobSpawnEvent.getEntity();
@@ -283,7 +286,7 @@ public final class PrimalFearHandlerFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onPreAlt(PacketProcessEvent.Pre pre) {
+   public final void onPreAlt(PacketProcessEvent.Pre pre) {
       if (active) {
          Packet packet = pre.getPacket();
          if (packet instanceof ClientboundSetTitleTextPacket) {
@@ -351,7 +354,7 @@ public final class PrimalFearHandlerFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       waitingForPrimalFear = null;
       cooldownTimer = null;
       label = null;
@@ -413,7 +416,7 @@ public final class PrimalFearHandlerFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (this.getEnabled() && MacroLifecycleManager.INSTANCE.hasState() && MinecraftAccessor.getPlayer() != null) {
          String str = StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString();
          if (str.startsWith("FEAR. A Primal Fear has been summoned")) {
@@ -447,7 +450,7 @@ public final class PrimalFearHandlerFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (cooldownTimer != null) {
          CooldownTimer cooldownTimer2 = cooldownTimer;
          if ((CooldownTimer.hasElapsedWithDefaults(cooldownTimer2, false, 1, null) ? cooldownTimer2 : null) != null) {
@@ -495,12 +498,7 @@ public final class PrimalFearHandlerFeature implements FeatureBase {
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(PrimalFearHandlerFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(PrimalFearHandlerFeature.class, "whenSummoned", "getWhenSummoned()I", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"Fight When Nearby", "Wait for It"};
       whenSummonedDelegate = FeatureBase.selectorSettingWithDefaults(
          featureBase,
@@ -651,7 +649,7 @@ public final class PrimalFearHandlerFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onStopped(MacroLifecycleEvent.Stopped stopped) {
+   public final void onStopped(MacroLifecycleEvent.Stopped stopped) {
       this.updateFearHandlerCached();
       waitingForPrimalFear = null;
       cooldownTimer = null;
@@ -740,7 +738,7 @@ public final class PrimalFearHandlerFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onPauseChanged(MacroLifecycleEvent.PauseChanged pauseChanged) {
+   public final void onPauseChanged(MacroLifecycleEvent.PauseChanged pauseChanged) {
       if (pauseChanged.getPreviousReason() == MacroInterruptType.PRIMAL_FEAR) {
          this.updateFearHandlerCached();
       }

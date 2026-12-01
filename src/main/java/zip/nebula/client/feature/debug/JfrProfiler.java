@@ -1,7 +1,6 @@
 package zip.nebula.client.feature.debug;
 
 import androidx.compose.runtime.internal.StabilityInferred;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.io.File;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -64,14 +63,8 @@ public final class JfrProfiler {
       return activeLabel + "-" + str + ".jfr";
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfaeb90} ({@code Java_zip_nebula_client_IllllIIllIlllIIIIlIlIlllllIIIlIIIlllIlllIIlllllIlIIlIIlIllIllIll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllllIIllIlllIIIIlIlIlllllIIIlIIIlllIlllIIlllllIlIIlIIlIllIllIll}
-    * @jniSymbol {@code IllIllllIlIIIIlllIIIlIIIlIIIIIIlIlllIIIllIIllIllllIlIIllIIllllIl}
-    */
-   public final native void startRecording(JfrProfiler.ProfilerConfig profilerConfig);
+   public final void startRecording(JfrProfiler.ProfilerConfig profilerConfig) {
+   }
 
    public static void startRecordingDefault(JfrProfiler jfrProfiler, JfrProfiler.ProfilerConfig profilerConfig, int idx, Object obj) {
       if ((idx & 1) != 0) {
@@ -81,43 +74,21 @@ public final class JfrProfiler {
       jfrProfiler.startRecording(profilerConfig);
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfaeb90} ({@code Java_zip_nebula_client_IllllIIllIlllIIIIlIlIlllllIIIlIIIlllIlllIIlllllIlIIlIIlIllIllIll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllllIIllIlllIIIIlIlIlllllIIIlIIIlllIlllIIlllllIlIIlIIlIllIllIll}
-    * @jniSymbol {@code llllllllIllllIIllIllIIIIlIIllIIIlIlllllllIlIlllIIlllllIIIIlIlIll}
-    */
-   public final native Path stopAndSaveRecording(Path path, Function2 block);
+   public final Path stopAndSaveRecording(Path path, Function2 block) {
+      return null;
+   }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfaeb90} ({@code Java_zip_nebula_client_IllllIIllIlllIIIIlIlIlllllIIIlIIIlllIlllIIlllllIlIIlIIlIllIllIll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllllIIllIlllIIIIlIlIlllllIIIlIIIlllIlllIIlllllIlIIlIIlIllIllIll}
-    * @jniSymbol {@code lIIIIIIllIllIIlIllllllIIIIIlIlllIIlIllIIIlIIIlllIIllIlIIIlIIllII}
-    */
-   public final native void encryptStream(InputStream inputStream, OutputStream outputStream, SecretKey secretKey);
+   public final void encryptStream(InputStream inputStream, OutputStream outputStream, SecretKey secretKey) {
+   }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
       byte[] byteVals = new byte[]{
          78, 101, 98, 117, 108, 97, 74, 70, 82, 80, 114, 111, 102, 105, 108, 101, 114, 75, 101, 121, 50, 48, 50, 54, 33, 64, 35, 36, 37, 94, 38, 42
       };
       AES_KEY = new SecretKeySpec(byteVals, "AES");
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfaeb90}
-    * JNI Export: {@code Java_zip_nebula_client_IllllIIllIlllIIIIlIlIlllllIIIlIIIlllIlllIIlllllIlIIlIIlIllIllIll__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IllllIIllIlllIIIIlIlIlllllIIIlIIIlllIlllIIlllllIlIIlIIlIllIllIll}
-    */
-   private static native void $obliqa();
-
-   public static final class ProfilerConfig {
+public static final class ProfilerConfig {
       public final Duration cpuSampleInterval;
       public final Duration lockThreshold;
       public final Duration ioThreshold;

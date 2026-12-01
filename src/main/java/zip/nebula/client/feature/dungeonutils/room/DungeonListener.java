@@ -79,7 +79,7 @@ public final class DungeonListener {
     public static Set entries = SetsKt.emptySet();
 
     @Subscribe(priority = 100)
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         int idx = ((int)(timestamp++));
         if (this.isListenerReadySecondary() && MinecraftAccessor.getPlayer() != null) {
             Object altUi = DungeonBossPhaseTracker.INSTANCE.getAltUi();
@@ -280,7 +280,7 @@ public final class DungeonListener {
     }
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         this.updateItems();
     }
 
@@ -360,7 +360,7 @@ public final class DungeonListener {
     }
 
     @Subscribe(priority = Integer.MAX_VALUE)
-    private void onPre(PacketProcessEvent.Pre pre) {
+    public final void onPre(PacketProcessEvent.Pre pre) {
         if (this.isHealth()) {
             Packet packet = pre.getPacket();
             if (packet instanceof ClientboundLevelParticlesPacket) {
@@ -403,7 +403,7 @@ public final class DungeonListener {
     }
 
     @Subscribe(priority = 100)
-    private void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         if (this.isListenerReadySecondary()) {
             String str;
             label53: {
@@ -463,7 +463,7 @@ public final class DungeonListener {
     }
 
     @Subscribe
-    private void onPost(PacketProcessEvent.Post post) {
+    public final void onPost(PacketProcessEvent.Post post) {
         Object obj = null;
         if (this.isHealth()) {
             Packet packet = post.getPacket();

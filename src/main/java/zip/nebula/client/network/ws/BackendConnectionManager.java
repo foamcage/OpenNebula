@@ -1,6 +1,5 @@
 package zip.nebula.client.network.ws;
 
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -59,14 +58,8 @@ public final class BackendConnectionManager {
    public static Instant lastUpdateInstant = Instant.Companion.getDISTANT_PAST();
    public static int count;
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf9b950} ({@code Java_zip_nebula_client_IlIlIIIIIllIllllllIllIlllIllIIlllllIlIlIlllIIlIIIllIIIlllIlIIIIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlIlIIIIIllIllllllIllIlllIllIIlllllIlIlIlllIIlIIIllIIIlllIlIIIIl}
-    * @jniSymbol {@code llIllllIllllllIIIlIIllIIllIIIIIlIIIllIlIIlIlllIIlIIllIlIIlllIIIl}
-    */
-   public final native void handleBackendReconnect();
+   public final void handleBackendReconnect() {
+   }
 
    private static final void processTarget() {
       DisconnectFailsafeFeature.INSTANCE.setActive(true);
@@ -85,14 +78,8 @@ public final class BackendConnectionManager {
       ConnectScreen.startConnecting(screen, MinecraftAccessor.getInstance(), ServerAddress.parseString(serverData.ip), serverData, false, null);
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf9b950} ({@code Java_zip_nebula_client_IlIlIIIIIllIllllllIllIlllIllIIlllllIlIlIlllIIlIIIllIIIlllIlIIIIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlIlIIIIIllIllllllIllIlllIllIIlllllIlIlIlllIIlIIIllIIIlllIlIIIIl}
-    * @jniSymbol {@code IlIlIlIlIIIlllIlIIIIlIlIIlIlllllIlIIIlIIIlIIlIllIlIlllIlllIIIlIl}
-    */
-   private final native void sendBackendPacket(BinaryPacket binaryPacket);
+   private final void sendBackendPacket(BinaryPacket binaryPacket) {
+   }
 
    private void processItems(List list) {
       Iterable iterable = list;
@@ -130,37 +117,13 @@ public final class BackendConnectionManager {
       CosmeticArmorTrimManager.INSTANCE.syncPlayerCosmetics((List)list2);
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf9b950} ({@code Java_zip_nebula_client_IlIlIIIIIllIllllllIllIlllIllIIlllllIlIlIlllIIlIIIllIIIlllIlIIIIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlIlIIIIIllIllllllIllIlllIllIIlllllIlIlIlllIIlIIIllIIIlllIlIIIIl}
-    * @jniSymbol {@code IlIlIIIlIIlIllIlIlIlllIIllIllllIllllIIIllllIllIlllllIlIIIIllIlIl}
-    */
-   public final native void dispatchIncomingPacket(BinaryPacket binaryPacket);
-
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
+   public final void dispatchIncomingPacket(BinaryPacket binaryPacket) {
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xf9b950}
-    * JNI Export: {@code Java_zip_nebula_client_IlIlIIIIIllIllllllIllIlllIllIIlllllIlIlIlllIIlIIIllIIIlllIlIIIIl__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IlIlIIIIIllIllllllIllIlllIllIIlllllIlIlIlllIIlIIIllIIIlllIlIIIIl}
-    */
-   private static native void $obliqa();
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf9b950} ({@code Java_zip_nebula_client_IlIlIIIIIllIllllllIllIlllIllIIlllllIlIlIlllIIlIIIllIIIlllIlIIIIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlIlIIIIIllIllllllIllIlllIllIIlllllIlIlIlllIIlIIIllIIIlllIlIIIIl}
-    * @jniSymbol {@code llIllIIIIlllIllIIIIIIlllIlIIlIIlIlIIllIlllIlllIIIlIlIllIlIlllIll}
-    */
-   public final native void handleIncomingBinaryFrame(byte[] byteVals);
+
+   public final void handleIncomingBinaryFrame(byte[] byteVals) {
+   }
 
    public final void processTargetPrimary() {
       DuelSessionManager.INSTANCE.registerEnabled(true);
@@ -193,14 +156,9 @@ public final class BackendConnectionManager {
       workerExecutor.execute(task);
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf9b950} ({@code Java_zip_nebula_client_IlIlIIIIIllIllllllIllIlllIllIIlllllIlIlIlllIIlIIIllIIIlllIlIIIIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlIlIIIIIllIllllllIllIlllIllIIlllllIlIlIlllIIlIIIllIIIlllIlIIIIl}
-    * @jniSymbol {@code IlIlIIIIlIlIlIIllIIIlIlIllIllllllIIlIllIlIIIlllllIIlIIllIlIlllll}
-    */
-   public final native boolean isBackendAuthenticated();
+   public final boolean isBackendAuthenticated() {
+      return false;
+   }
 
    private static final Unit resolveTarget(BinaryPacket binaryPacket) {
       Unit unit;
@@ -233,14 +191,9 @@ public final class BackendConnectionManager {
       return unit;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf9b950} ({@code Java_zip_nebula_client_IlIlIIIIIllIllllllIllIlllIllIIlllllIlIlIlllIIlIIIllIIIlllIlIIIIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlIlIIIIIllIllllllIllIlllIllIIlllllIlIlIlllIIlIIIllIIIlllIlIIIIl}
-    * @jniSymbol {@code IlIIIllIIIlIlIllIIIIllIIlIlIIIIIllIlllllIIlIIlIIIIIlIIllllllIlll}
-    */
-   public final native boolean isBackendConnected();
+   public final boolean isBackendConnected() {
+      return false;
+   }
 
    private void processCosmeticDTO(CosmeticDTO cosmeticDTO, boolean flag) {
       switch ((Object) (cosmeticDTO.getData())) {
@@ -271,19 +224,13 @@ public final class BackendConnectionManager {
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf9b950} ({@code Java_zip_nebula_client_IlIlIIIIIllIllllllIllIlllIllIIlllllIlIlIlllIIlIIIllIIIlllIlIIIIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlIlIIIIIllIllllllIllIlllIllIIlllllIlIlIlllIIlIIIllIIIlllIlIIIIl}
-    * @jniSymbol {@code lIlIlIllIIIIllIIlIllIIlIIlIIlllIlIlllIlIllIlIIlIllIlIlllIIlIlIll}
-    */
-   public final native void startBackendSession();
+   public final void startBackendSession() {
+   }
 
    @Subscribe(
       priority = 100
    )
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (!Objects.equals(lastUpdateInstant, Instant.Companion.getDISTANT_PAST()) && !primaryEnabled) {
          if (KotlinStdlib.durationCompare(KotlinStdlib.instantMinus(System.INSTANCE.now(), lastUpdateInstant), DurationKt.toDuration(5, DurationUnit.MINUTES))
             > 0) {

@@ -96,7 +96,7 @@ public abstract class MixinMultiPlayerGameModeActions {
       }
    }
 
-   public static Packet getNetworkPacket(PredictiveAction predictiveAction, MutableObject mutableObject, LocalPlayer player, InteractionHand interactionHand, int idx) {
+   private static Packet getNetworkPacket(PredictiveAction predictiveAction, MutableObject mutableObject, LocalPlayer player, InteractionHand interactionHand, int idx) {
       Packet packet = predictiveAction.predict(idx);
       if (mutableObject.get() == InteractionResult.PASS && HyperionNoTpFeature.INSTANCE.canHandlePlayer(player, interactionHand)) {
          mutableObject.setValue(InteractionResult.CONSUME);

@@ -4,7 +4,6 @@ import androidx.compose.ui.graphics.Color;
 import zip.nebula.client.NebulaClient;
 import zip.nebula.client.config.ConfigManager;
 import zip.nebula.client.model.Role;
-import zip.nebula.restoration.OfflineModuleAvailability;
 
 public abstract class ModuleBase {
    public final String categoryName;
@@ -52,10 +51,10 @@ public abstract class ModuleBase {
 
    public abstract void unregisterFeatures();
 
-   public ModuleBase(String categoryName2, String moduleName2, String description2) {
-      this.categoryName = categoryName2;
-      this.moduleName = moduleName2;
-      this.description = description2;
+   public ModuleBase(String categoryName, String moduleName, String description) {
+      this.categoryName = categoryName;
+      this.moduleName = moduleName;
+      this.description = description;
       this.configManager = new ConfigManager(this.moduleName);
       this.requiredRole = Role.User;
       this.iconName = null;
@@ -63,7 +62,6 @@ public abstract class ModuleBase {
    }
 
    public final boolean isAccessible() {
-      boolean flag = this.checkRoleAccessLocal();
-      return (OfflineModuleAvailability.isInstalledModule(this)) || (flag);
+      return this.checkRoleAccessLocal();
    }
 }

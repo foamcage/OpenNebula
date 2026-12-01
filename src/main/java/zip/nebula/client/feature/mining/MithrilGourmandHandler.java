@@ -2,7 +2,6 @@ package zip.nebula.client.feature.mining;
 
 import androidx.compose.runtime.internal.StabilityInferred;
 import com.github.benmanes.caffeine.cache.Caffeine;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
@@ -173,15 +172,9 @@ public final class MithrilGourmandHandler extends SubTaskBase {
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfc7510} ({@code Java_zip_nebula_client_lIllllllIlIIIlllIIIlIlIIIllIIIlIIIIIIIIlllllIIIIIlIlIllIlIIIIIIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIllllllIlIIIlllIIIlIlIIIllIIIlIIIIIIIIlllllIIIIIlIlIllIlIIIIIIl}
-    * @jniSymbol {@code IllIlIlIllllIIllllllIIllIIIIIlIIIlIlIIlIlllllllllllIIlIIIlIlIlII}
-    */
    @Override
-   public native void startTask(Object obj, Object obj2);
+   public void startTask(Object obj, Object obj2) {
+   }
 
    private void updateStatePrimary() {
       int pickaxeSlot = settings.getPickaxeSlot();
@@ -225,14 +218,8 @@ public final class MithrilGourmandHandler extends SubTaskBase {
       return Unit.INSTANCE;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfc7510} ({@code Java_zip_nebula_client_lIllllllIlIIIlllIIIlIlIIIllIIIlIIIIIIIIlllllIIIIIlIlIllIlIIIIIIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIllllllIlIIIlllIIIlIlIIIllIIIlIIIIIIIIlllllIIIIIlIlIllIlIIIIIIl}
-    * @jniSymbol {@code IIllIIIllIllIllIIlIIlIIIlIllIIIllllIlIIllIllIIlIllllIlIIIlIIllIl}
-    */
-   public native void executeNativeUnit(Unit unit, MithrilGourmandHandler.Settings settings2);
+   public void executeNativeUnit(Unit unit, MithrilGourmandHandler.Settings settings2) {
+   }
 
    private boolean canHandleMithrilGourmandEntryPrimary(MithrilGourmandHandler.MithrilGourmandEntry mithrilGourmandEntry) {
       return label != null && KotlinStdlib.durationCompare(context.getRemainingDuration(), mithrilGourmandEntry.getTimestamp()) <= 0;
@@ -400,7 +387,7 @@ public final class MithrilGourmandHandler extends SubTaskBase {
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.DWARVEN_MINES) {
          String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
          if (!str.contains(":")) {
@@ -535,8 +522,6 @@ public final class MithrilGourmandHandler extends SubTaskBase {
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
       String[] strs = new String[]{"Dwarven Base Camp", "Glacite Tunnels", "Fossil Research Center", "Great Glacite Lake"};
       itemSet = SetsKt.setOf(strs);
       SubTaskBase[] subTaskBases = new SubTaskBase[]{BazaarInstantSeller.INSTANCE, InventoryTaskManager.INSTANCE, AutoDrillRefuelTask.INSTANCE};
@@ -557,16 +542,7 @@ public final class MithrilGourmandHandler extends SubTaskBase {
       }
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfc7510}
-    * JNI Export: {@code Java_zip_nebula_client_lIllllllIlIIIlllIIIlIlIIIllIIIlIIIIIIIIlllllIIIIIlIlIllIlIIIIIIl__00024obliqa}
-    * Original Class: {@code zip/nebula/client/lIllllllIlIIIlllIIIlIlIIIllIIIlIIIIIIIIlllllIIIIIlIlIllIlIIIIIIl}
-    */
-   private static native void $obliqa();
-
-   private boolean canHandleBlockPos(BlockPos pos, BlockState blockState) {
+private boolean canHandleBlockPos(BlockPos pos, BlockState blockState) {
       BlockMiningController.MiningSettings mining = settings.getMining();
       if (cache.getIfPresent(pos) == null) {
          double value = (double)pos.getY() - MinecraftAccessor.getPlayer().getEyeY();
@@ -588,14 +564,8 @@ public final class MithrilGourmandHandler extends SubTaskBase {
       this.updateStateNext();
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfc7510} ({@code Java_zip_nebula_client_lIllllllIlIIIlllIIIlIlIIIllIIIlIIIIIIIIlllllIIIIIlIlIllIlIIIIIIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIllllllIlIIIlllIIIlIlIIIllIIIlIIIIIIIIlllllIIIIIlIlIllIlIIIIIIl}
-    * @jniSymbol {@code IIlIlIIllIIlIIIIIIllllIIIlIIIIlIIIIllIlIIIlllllllIllIIIllIllIIII}
-    */
-   private final native void runNativeAction();
+   private final void runNativeAction() {
+   }
 
    public static final void updateStateInitial() {
       VEC = null;
@@ -722,7 +692,7 @@ public final class MithrilGourmandHandler extends SubTaskBase {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       label = null;
       enabled = false;
    }
@@ -772,7 +742,7 @@ public final class MithrilGourmandHandler extends SubTaskBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.DWARVEN_MINES) {
          this.updateStateFinal();
       }
@@ -803,7 +773,7 @@ public final class MithrilGourmandHandler extends SubTaskBase {
    }
 
    @Subscribe
-   private void onStopped(MacroLifecycleEvent.Stopped stopped) {
+   public final void onStopped(MacroLifecycleEvent.Stopped stopped) {
       VEC = null;
       itemStack = null;
       ENABLED_PRIMARY = false;
@@ -1243,7 +1213,11 @@ public final class MithrilGourmandHandler extends SubTaskBase {
 }
 
    public static final class MithrilGourmandEntry {
-      public static final KProperty[] DELEGATED_PROPERTIES;
+      public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+            new PropertyReference1Impl(MithrilGourmandHandler.MithrilGourmandEntry.class, "participate", "getParticipate()Z", 0),
+            new PropertyReference1Impl(MithrilGourmandHandler.MithrilGourmandEntry.class, "turnInTime", "getTurnInTime()I", 0),
+            new PropertyReference1Impl(MithrilGourmandHandler.MithrilGourmandEntry.class, "sellInventory", "getSellInventory()Z", 0)
+         };
       public final SettingCategory mithrilGourmand;
       public final Function0 function;
       public final ToggleSetting participateDelegate;
@@ -1320,15 +1294,6 @@ public final class MithrilGourmandHandler extends SubTaskBase {
          this(featureBase, action);
       }
 
-      static {
-         KProperty[] kPropertys = new KProperty[]{
-            new PropertyReference1Impl(MithrilGourmandHandler.MithrilGourmandEntry.class, "participate", "getParticipate()Z", 0),
-            new PropertyReference1Impl(MithrilGourmandHandler.MithrilGourmandEntry.class, "turnInTime", "getTurnInTime()I", 0),
-            new PropertyReference1Impl(MithrilGourmandHandler.MithrilGourmandEntry.class, "sellInventory", "getSellInventory()Z", 0)
-         };
-         DELEGATED_PROPERTIES = kPropertys;
-      }
-
       public final boolean isReady() {
          return this.getParticipate() && !(Boolean)this.function.invoke();
       }
@@ -1394,12 +1359,12 @@ public final class MithrilGourmandHandler extends SubTaskBase {
       }
 
       @Subscribe
-      private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+      public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
          lookupMap.clear();
       }
 
       @Subscribe
-      private void onPost(PacketProcessEvent.Post post) {
+      public final void onPost(PacketProcessEvent.Post post) {
          Packet packet = post.getPacket();
          if (packet instanceof ClientboundBossEventPacket) {
             (packet instanceof ClientboundBossEventPacket ? (ClientboundBossEventPacket)packet : null).dispatch(holder);

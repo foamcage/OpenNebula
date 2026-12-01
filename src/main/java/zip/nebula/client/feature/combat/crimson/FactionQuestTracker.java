@@ -193,7 +193,7 @@ public final class FactionQuestTracker {
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         if (activeItems != null) {
             List list = activeItems;
             activeCounter++;
@@ -270,7 +270,7 @@ public final class FactionQuestTracker {
     }
 
     @Subscribe
-    private void onTabListUpdateEvent(TabListUpdateEvent tabListUpdateEvent) {
+    public final void onTabListUpdateEvent(TabListUpdateEvent tabListUpdateEvent) {
         if (tabListUpdateEvent.isState() && SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.CRIMSON_ISLE) {
             List strippedLines = TabListManager.INSTANCE.getStrippedLines();
             this.handleItems(strippedLines);
@@ -491,7 +491,7 @@ public final class FactionQuestTracker {
     }
 
     @Subscribe
-    private void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         String str = StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString();
         this.handleText(str);
         this.handleTextDirect(str);
@@ -812,7 +812,7 @@ public final class FactionQuestTracker {
     }
 
     @Subscribe
-    private void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
+    public final void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
         if (SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.CRIMSON_ISLE) {
             CrimsonFactionQuest crimsonFactionQuest = this.resolveQuestEntry(inventoryOpened.getInventory());
             if (crimsonFactionQuest != null) {
@@ -827,7 +827,7 @@ public final class FactionQuestTracker {
     }
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         if (active) {
             NebulaChatLogger.logText("Faction Quests", "A new world, tab isn't read yet");
         }

@@ -63,7 +63,13 @@ import zip.nebula.client.util.player.MinecraftAccessor;
 import zip.nebula.client.util.text.NebulaChatLogger;
 public final class FairySoulAuraFeature implements FeatureBase {
    public static final FairySoulAuraFeature INSTANCE = new FairySoulAuraFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new MutablePropertyReference1Impl(FairySoulAuraFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(
+            FairySoulAuraFeature.class, "keybind", "getKeybind()Lzip/nebula/client/config/setting/Keybind;", 0
+         ),
+         new PropertyReference1Impl(FairySoulAuraFeature.class, "playSound", "getPlaySound()Z", 0)
+      };
    public static final SettingCategory fairySoulAuraCategory = ConfigManager.getOrCreateCategoryWithDefaults(QolModule.INSTANCE.getConfigManager(), "Fairy Soul Aura", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, false, "Enable Fairy Soul Aura", null, null, null, 28, null);
    public static final KeybindSetting toggleFairySoulAuraKeybindSetting = FeatureBase.keybindSettingWithDefaults(
@@ -108,7 +114,7 @@ public final class FairySoulAuraFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onPre(HandleKeybindsEvent.Pre pre) {
+   public final void onPre(HandleKeybindsEvent.Pre pre) {
       if (this.getEnabled()
          && MinecraftAccessor.getPlayer() != null
          && MinecraftAccessor.getLevel() != null
@@ -179,7 +185,7 @@ public final class FairySoulAuraFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       entriesMap.clear();
    }
 
@@ -259,17 +265,6 @@ public final class FairySoulAuraFeature implements FeatureBase {
 
    public static final boolean canHandleArmorStandAlt(ArmorStand armorStand) {
       return MinecraftAccessor.getLevel().getWorldBorder().isWithinBounds(armorStand.blockPosition());
-   }
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new MutablePropertyReference1Impl(FairySoulAuraFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(
-            FairySoulAuraFeature.class, "keybind", "getKeybind()Lzip/nebula/client/config/setting/Keybind;", 0
-         ),
-         new PropertyReference1Impl(FairySoulAuraFeature.class, "playSound", "getPlaySound()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
    }
 
    private boolean getPlaySound() {

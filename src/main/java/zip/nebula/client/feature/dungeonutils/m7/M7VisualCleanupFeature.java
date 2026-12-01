@@ -54,7 +54,7 @@ import zip.nebula.client.event.RenderEvents.EntityRenderStateEvent;
 import zip.nebula.client.event.PacketEvents.PacketProcessEvent;
 import zip.nebula.client.feature.FeatureBase;
 import zip.nebula.client.feature.mining.commissions.ForgeSetup;
-import zip.nebula.client.mixins.duck.DragonRenderStateAccess;
+import zip.nebula.client.duck.DragonRenderStateAccess;
 import zip.nebula.client.model.Role;
 import zip.nebula.client.module.dungeons.DungeonUtilsModule;
 import zip.nebula.client.util.entity.MobHeadTextureUtil;
@@ -65,7 +65,7 @@ public final class M7VisualCleanupFeature implements FeatureBase {
 
     public static final M7VisualCleanupFeature INSTANCE = new M7VisualCleanupFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(M7VisualCleanupFeature.class, "dying", "getDying()Z", 0), new PropertyReference1Impl(M7VisualCleanupFeature.class, "king", "getKing()Z", 0), new PropertyReference1Impl(M7VisualCleanupFeature.class, "tentacles", "getTentacles()Z", 0), new PropertyReference1Impl(M7VisualCleanupFeature.class, "particles", "getParticles()Z", 0) };
 
     public static final SettingCategory m7VisualCleanupCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonUtilsModule.INSTANCE.getConfigManager(), "M7 Visual Cleanup", null, 2, null);
 
@@ -88,7 +88,7 @@ public final class M7VisualCleanupFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onEntityRenderStateEvent(EntityRenderStateEvent entityRenderStateEvent) {
+    public final void onEntityRenderStateEvent(EntityRenderStateEvent entityRenderStateEvent) {
         EntityRenderState renderState = entityRenderStateEvent.getRenderState();
         if (renderState instanceof DragonRenderStateAccess) {
             DragonRenderStateAccess dragonRenderStateAccess = (renderState instanceof DragonRenderStateAccess ? (DragonRenderStateAccess) renderState : null);
@@ -139,7 +139,7 @@ public final class M7VisualCleanupFeature implements FeatureBase {
 
 
     @Subscribe(priority = -100)
-    private void onPre(PacketProcessEvent.Pre pre) {
+    public final void onPre(PacketProcessEvent.Pre pre) {
         boolean flag = false;
         if (DungeonListener.INSTANCE.isHealth()) {
             Packet packet = pre.getPacket();
@@ -177,11 +177,6 @@ public final class M7VisualCleanupFeature implements FeatureBase {
 
     private boolean getKing() {
         return (Boolean) kingSetting.getValueDelegate(this, DELEGATED_PROPERTIES[1]);
-    }
-
-    static {
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(M7VisualCleanupFeature.class, "dying", "getDying()Z", 0), new PropertyReference1Impl(M7VisualCleanupFeature.class, "king", "getKing()Z", 0), new PropertyReference1Impl(M7VisualCleanupFeature.class, "tentacles", "getTentacles()Z", 0), new PropertyReference1Impl(M7VisualCleanupFeature.class, "particles", "getParticles()Z", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
     }
 
     private boolean getDying() {

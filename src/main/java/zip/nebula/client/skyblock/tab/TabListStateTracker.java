@@ -48,7 +48,7 @@ public final class TabListStateTracker {
    @Subscribe(
       priority = Integer.MAX_VALUE
    )
-   private void onPostPacketProcessEvent(PostPacketProcessEvent postPacketProcessEvent) {
+   public final void onPostPacketProcessEvent(PostPacketProcessEvent postPacketProcessEvent) {
       if (ENABLED) {
          ENABLED = false;
          TabListStateTracker.Sidebar sidebar = this.resolveTarget();
@@ -95,7 +95,7 @@ public final class TabListStateTracker {
    }
 
    @Subscribe
-   private void onPost(PacketProcessEvent.Post post) {
+   public final void onPost(PacketProcessEvent.Post post) {
       {
          Object _swTarget = post.getPacket();
          if (_swTarget instanceof ClientboundSetObjectivePacket || _swTarget instanceof ClientboundSetDisplayObjectivePacket || _swTarget instanceof ClientboundSetScorePacket || _swTarget instanceof ClientboundResetScorePacket || _swTarget instanceof ClientboundSetPlayerTeamPacket) {
@@ -111,7 +111,7 @@ public final class TabListStateTracker {
    @Subscribe(
       priority = Integer.MAX_VALUE
    )
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       primaryEnabled = true;
       enabled = enabled || !items.isEmpty();
       items = CollectionsKt.emptyList();
@@ -123,7 +123,7 @@ public final class TabListStateTracker {
    @Subscribe(
       priority = 2147483646
    )
-   private void onPostPacketProcessEventAlt(PostPacketProcessEvent postPacketProcessEvent) {
+   public final void onPostPacketProcessEventAlt(PostPacketProcessEvent postPacketProcessEvent) {
       if (enabled) {
          enabled = false;
          List list = primaryItems;

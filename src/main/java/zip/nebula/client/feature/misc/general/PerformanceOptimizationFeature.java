@@ -34,7 +34,12 @@ import zip.nebula.client.module.misc.MiscModule;
 
 public final class PerformanceOptimizationFeature implements FeatureBase {
    public static final PerformanceOptimizationFeature INSTANCE = new PerformanceOptimizationFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(PerformanceOptimizationFeature.class, "optimizationMode", "getOptimizationMode()Z", 0),
+         new PropertyReference1Impl(PerformanceOptimizationFeature.class, "optimizationRenderDistance", "getOptimizationRenderDistance()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(PerformanceOptimizationFeature.class, "optimizationFpsLimit", "getOptimizationFpsLimit()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(PerformanceOptimizationFeature.class, "stopRenderingWorld", "getStopRenderingWorld()Z", 0)
+      };
    public static final SettingCategory optimizationCategory = ConfigManager.getOrCreateCategoryWithDefaults(MiscModule.INSTANCE.getConfigManager(), "Optimization", null, 2, null);
    public static final ToggleSetting optimizationModeSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Optimization Mode", "Reduce render distance and FPS while a macro is running to improve performance", null, null, 24, null
@@ -88,16 +93,6 @@ public final class PerformanceOptimizationFeature implements FeatureBase {
 
 
 
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(PerformanceOptimizationFeature.class, "optimizationMode", "getOptimizationMode()Z", 0),
-         new PropertyReference1Impl(PerformanceOptimizationFeature.class, "optimizationRenderDistance", "getOptimizationRenderDistance()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(PerformanceOptimizationFeature.class, "optimizationFpsLimit", "getOptimizationFpsLimit()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(PerformanceOptimizationFeature.class, "stopRenderingWorld", "getStopRenderingWorld()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-   }
 
    public final Number getOptimizationRenderDistance() {
       return (Number)optimizationRenderDistanceSetting.getValueDelegate(this, DELEGATED_PROPERTIES[1]);

@@ -108,7 +108,7 @@ public final class AutoForgeFeature implements FeatureBase {
 
     public static final AutoForgeFeature INSTANCE = new AutoForgeFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(AutoForgeFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(AutoForgeFeature.class, "setup", "getSetup()Lzip/nebula/client/feature/mining/ForgeSetup;", 0), new PropertyReference1Impl(AutoForgeFeature.class, "buyMissing", "getBuyMissing()Z", 0) };
 
     public static final long SESSION_DURATION = DurationKt.toDuration(2, DurationUnit.MINUTES);
 
@@ -316,14 +316,14 @@ public final class AutoForgeFeature implements FeatureBase {
     }
 
     @Subscribe
-    void onInventoryUpdated(InventoryEvent.InventoryUpdated inventoryUpdated) {
+    public final void onInventoryUpdated(InventoryEvent.InventoryUpdated inventoryUpdated) {
         if (active && forgeState == AutoForgeFeature.ForgeState.CLAIMING && inventoryUpdated.getInventory() == ingredientQuote) {
             this.updateAutoForgeSafe();
         }
     }
 
     @Subscribe
-    void onInventoryClosed(InventoryEvent.InventoryClosed inventoryClosed) {
+    public final void onInventoryClosed(InventoryEvent.InventoryClosed inventoryClosed) {
         ScreenSyncTracker.NamedEntry oldInventory = inventoryClosed.getOldInventory();
         if (oldInventory == ingredientQuote) {
             ingredientQuote = null;
@@ -567,7 +567,7 @@ public final class AutoForgeFeature implements FeatureBase {
     }
 
     @Subscribe
-    void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
+    public final void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
         ScreenSyncTracker.NamedEntry inventory = inventoryOpened.getInventory();
         if (!active) {
             if (Objects.equals(inventory.getText(), "The Forge")) {
@@ -606,7 +606,7 @@ public final class AutoForgeFeature implements FeatureBase {
     }
 
     @Subscribe
-    void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         if (active) {
             String text = receive.getMessage().getString();
             String str = NebulaRuntime.parseTextSecondary(text);
@@ -963,9 +963,7 @@ public final class AutoForgeFeature implements FeatureBase {
     }
 
     static {
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(AutoForgeFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(AutoForgeFeature.class, "setup", "getSetup()Lzip/nebula/client/feature/mining/ForgeSetup;", 0), new PropertyReference1Impl(AutoForgeFeature.class, "buyMissing", "getBuyMissing()Z", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-        SkyBlockProfileTracker.Stage[] stages = new SkyBlockProfileTracker.Stage[] { SkyBlockProfileTracker.Stage.THE_RIFT, SkyBlockProfileTracker.Stage.DUNGEON, SkyBlockProfileTracker.Stage.KUUDRAS_HOLLOW };
+SkyBlockProfileTracker.Stage[] stages = new SkyBlockProfileTracker.Stage[] { SkyBlockProfileTracker.Stage.THE_RIFT, SkyBlockProfileTracker.Stage.DUNGEON, SkyBlockProfileTracker.Stage.KUUDRAS_HOLLOW };
         TRACKED_SET = SetsKt.setOf(stages);
         Pair[] pairs = new Pair[] { TuplesKt.to("You must have an Abiphone in your inventory to use this command!", "Auto Forge needs an Abiphone in your inventory."), TuplesKt.to("You have not added this Contact to your Abiphone!", LABEL), TuplesKt.to("Unknown Abiphone Contact!", LABEL) };
         ENTRIES_BY_KEY = MapsKt.mapOf(pairs);
@@ -1007,7 +1005,7 @@ public final class AutoForgeFeature implements FeatureBase {
     }
 
     @Subscribe
-    void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         activeTimeoutTimer.reset();
         ingredientQuote = null;
         this.resetText("world changed", false);
@@ -1118,14 +1116,14 @@ public final class AutoForgeFeature implements FeatureBase {
     }
 
     @Subscribe
-    void onPauseChanged(MacroLifecycleEvent.PauseChanged pauseChanged) {
+    public final void onPauseChanged(MacroLifecycleEvent.PauseChanged pauseChanged) {
         if (pauseChanged.getPreviousReason() == MacroInterruptType.AUTO_FORGE) {
             handleAutoForgeFeatureNow(this, "pause interrupted by " + pauseChanged.getNewReason().name(), false, 2, null);
         }
     }
 
     @Subscribe
-    void onStopped(MacroLifecycleEvent.Stopped stopped) {
+    public final void onStopped(MacroLifecycleEvent.Stopped stopped) {
         if (stopped.getMacro() == statusTracker) {
             statusTracker = null;
             handleAutoForgeFeatureNow(this, stopped.getMacro().getMacroName() + " stopped", false, 2, null);
@@ -1177,7 +1175,7 @@ public final class AutoForgeFeature implements FeatureBase {
     }
 
     @Subscribe
-    void onResumed(MacroLifecycleEvent.Resumed resumed) {
+    public final void onResumed(MacroLifecycleEvent.Resumed resumed) {
         activeLabel = null;
         ACTIVE_TRACKED_SET.clear();
     }
@@ -1215,7 +1213,7 @@ public final class AutoForgeFeature implements FeatureBase {
     }
 
     @Subscribe
-    void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         if (active) {
             this.updateAutoForgeCached();
         } else if (this.getEnabled() || cachedActive) {

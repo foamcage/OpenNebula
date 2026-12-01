@@ -49,7 +49,7 @@ import zip.nebula.client.util.render.ColorUtil;
 import zip.nebula.client.util.render.WorldRender3D;
 public final class LavaMazeFeature implements FeatureBase {
    public static final LavaMazeFeature INSTANCE = new LavaMazeFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(LavaMazeFeature.class, "enabled", "getEnabled()Z", 0)};
    public static final SettingCategory lavaMazeCategory = ConfigManager.getOrCreateCategoryWithDefaults(RiftModule.INSTANCE.getConfigManager(), "Lava Maze", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Lava Maze Helper", "Renders mirrored iron block positions in the lava maze", null, null, 24, null
@@ -65,7 +65,7 @@ public final class LavaMazeFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (this.getEnabled()
          && SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.THE_RIFT
          && MinecraftAccessor.getLevel() != null
@@ -83,7 +83,7 @@ public final class LavaMazeFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onEnd(ClientTickEvent.End end) {
+   public final void onEnd(ClientTickEvent.End end) {
       if (this.getEnabled() && SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.THE_RIFT && StringsKt.contains(SkyBlockProfileTracker.INSTANCE.getDEFERRED_TEXT(), "Mirrorverse", true)) {
          Pair pair = new Pair(new BlockPos(-105, 51, -105), new BlockPos(-82, 51, -95));
          int x = ((BlockPos)pair.getFirst()).getX();
@@ -123,10 +123,5 @@ public final class LavaMazeFeature implements FeatureBase {
 
 
 
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(LavaMazeFeature.class, "enabled", "getEnabled()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
-   }
 
 }

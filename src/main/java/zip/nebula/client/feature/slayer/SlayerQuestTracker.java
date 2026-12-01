@@ -4,7 +4,6 @@ import androidx.compose.runtime.MutableState;
 import androidx.compose.runtime.SnapshotStateKt;
 import androidx.compose.runtime.internal.StabilityInferred;
 import androidx.compose.runtime.snapshots.SnapshotStateMap;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -160,14 +159,9 @@ public final class SlayerQuestTracker {
       return list;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa5290} ({@code Java_zip_nebula_client_IllIIllIlIllllllIlllIlllllIIIlIIIlIIlIlIIlllIlIlIlIllllIIlllIIII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIIllIlIllllllIlllIlllllIIIlIIIlIIlIlIIlllIlIlIlIllllIIlllIIII}
-    * @jniSymbol {@code IIlllllIlIIlllIIIlIlIIIIlIIIlllIIIIIlIlIlllIlIlllIllllIlIIllIIlI}
-    */
-   public final native boolean matchesSlayerQuestLine(SlayerQuestStage slayerQuestStage, String str);
+   public final boolean matchesSlayerQuestLine(SlayerQuestStage slayerQuestStage, String str) {
+      return false;
+   }
 
    public final SlayerQuestStage resolveNone(SkyblockRealm skyblockRealm) {
       return skyblockRealm == this.getOverworldSecondary() && skyblockRealm == this.getOverworld() ? this.getUiState() : SlayerQuestStage.None;
@@ -281,14 +275,9 @@ public final class SlayerQuestTracker {
       altInstant = null;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa5290} ({@code Java_zip_nebula_client_IllIIllIlIllllllIlllIlllllIIIlIIIlIIlIlIIlllIlIlIlIllllIIlllIIII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIIllIlIllllllIlllIlllllIIIlIIIlIIlIlIIlllIlIlIlIllllIIlllIIII}
-    * @jniSymbol {@code IIIlIlIIIIlIIlIlllIlIIlIIIIIIIlIllIlIlIlIIlIIllIlIIlllIlIIllllII}
-    */
-   private final native boolean matchesQuestState(SlayerQuestTracker.SlayerSection slayerSection, String str);
+   private final boolean matchesQuestState(SlayerQuestTracker.SlayerSection slayerSection, String str) {
+      return false;
+   }
 
    public final SkyblockRealm getOverworldSecondary() {
       MacroBase activeMacro = MacroLifecycleManager.INSTANCE.getActiveMacro();
@@ -320,7 +309,7 @@ public final class SlayerQuestTracker {
    }
 
    @Subscribe
-   private void onScoreboardUpdateEvent(ScoreboardUpdateEvent scoreboardUpdateEvent) {
+   public final void onScoreboardUpdateEvent(ScoreboardUpdateEvent scoreboardUpdateEvent) {
       enabled = true;
    }
 
@@ -348,8 +337,6 @@ public final class SlayerQuestTracker {
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
       Pair[] pairs = new Pair[5];
       pairs[0] = TuplesKt.to(SlayerQuestStage.None, SetsKt.setOf(SlayerQuestStage.Started));
       SlayerQuestStage Started = SlayerQuestStage.Started;
@@ -367,16 +354,7 @@ public final class SlayerQuestTracker {
       entries = MapsKt.mapOf(pairs);
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfa5290}
-    * JNI Export: {@code Java_zip_nebula_client_IllIIllIlIllllllIlllIlllllIIIlIIIlIIlIlIIlllIlIlIlIllllIIlllIIII__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IllIIllIlIllllllIlllIlllllIIIlIIIlIIlIlIIlllIlIlIlIllllIIlllIIII}
-    */
-   private static native void $obliqa();
-
-   public final boolean isActive() {
+public final boolean isActive() {
       return active;
    }
 
@@ -477,7 +455,7 @@ public final class SlayerQuestTracker {
    }
 
    @Subscribe
-   private void onTabListUpdateEvent(TabListUpdateEvent tabListUpdateEvent) {
+   public final void onTabListUpdateEvent(TabListUpdateEvent tabListUpdateEvent) {
       if (tabListUpdateEvent.isState()) {
          enabled = true;
       }
@@ -549,24 +527,13 @@ public final class SlayerQuestTracker {
       state.setValue(val);
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa5290} ({@code Java_zip_nebula_client_IllIIllIlIllllllIlllIlllllIIIlIIIlIIlIlIIlllIlIlIlIllllIIlllIIII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIIllIlIllllllIlllIlllllIIIlIIIlIIlIlIIlllIlIlIlIllllIIlllIIII}
-    * @jniSymbol {@code IIIIIlIllIlIlIIlIlIIIlIlllIIIIIlIIIIIIlllIlIIIlIIlIIIlIlIlllIIIl}
-    */
-   private final native SlayerQuestTracker.SlayerSection parseQuestScoreboard(List list, String str);
+   private final SlayerQuestTracker.SlayerSection parseQuestScoreboard(List list, String str) {
+      return null;
+   }
 
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa5290} ({@code Java_zip_nebula_client_IllIIllIlIllllllIlllIlllllIIIlIIIlIIlIlIIlllIlIlIlIllllIIlllIIII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIIllIlIllllllIlllIlllllIIIlIIIlIIlIlIIlllIlIlIlIllllIIlllIIII}
-    * @jniSymbol {@code lllIIlllIIlIIllIIIllIIIlIlIIIlllIlIllllIlIIlllIIllIIIllIIIIIIlII}
-    */
-   private final native void onSlayerChatMessage(String str);
+   private final void onSlayerChatMessage(String str) {
+   }
 
    public static final class SlayerLine {
       public final Pair progress;

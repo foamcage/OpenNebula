@@ -19,7 +19,7 @@ public final class SeaCreatureOverlayRenderer {
    public static final SeaCreatureOverlayRenderer INSTANCE = new SeaCreatureOverlayRenderer();
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       MacroBase activeMacro = MacroLifecycleManager.INSTANCE.getActiveMacro();
       if ((activeMacro != null) && (!activeMacro.isPaused())) {
          if (MinecraftAccessor.getPlayer() != null && MinecraftAccessor.getLevel() != null) {

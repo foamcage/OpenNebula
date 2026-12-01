@@ -56,7 +56,13 @@ import zip.nebula.client.util.player.MinecraftAccessor;
 import zip.nebula.client.util.text.NebulaChatLogger;
 public final class AutoRendFeature implements FeatureBase {
    public static final AutoRendFeature INSTANCE = new AutoRendFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(
+            AutoRendFeature.class, "keybind", "getKeybind()Lzip/nebula/client/config/setting/Keybind;", 0
+         ),
+         new PropertyReference1Impl(AutoRendFeature.class, "wardrobeSlot", "getWardrobeSlot()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(AutoRendFeature.class, "wardrobeSlotSwitchBack", "getWardrobeSlotSwitchBack()Ljava/lang/Number;", 0)
+      };
    public static final SettingCategory autoRendCategory = ConfigManager.getOrCreateCategoryWithDefaults(KuudraUtilsModule.INSTANCE.getConfigManager(), "Auto Rend", null, 2, null);
    public static final KeybindSetting autoRendSetting = FeatureBase.keybindSettingWithDefaults(
       INSTANCE,
@@ -92,7 +98,7 @@ public final class AutoRendFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (active) {
          if (!this.hasKeybind()) {
             this.handleAutoRend("Disabled");
@@ -286,17 +292,6 @@ public final class AutoRendFeature implements FeatureBase {
 
 
 
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(
-            AutoRendFeature.class, "keybind", "getKeybind()Lzip/nebula/client/config/setting/Keybind;", 0
-         ),
-         new PropertyReference1Impl(AutoRendFeature.class, "wardrobeSlot", "getWardrobeSlot()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(AutoRendFeature.class, "wardrobeSlotSwitchBack", "getWardrobeSlotSwitchBack()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-   }
 
    public static final boolean isKeybind() {
       return INSTANCE.getWardrobeSlot().intValue() == 0;

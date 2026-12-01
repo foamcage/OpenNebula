@@ -38,7 +38,7 @@ import zip.nebula.client.util.player.MinecraftAccessor;
 
 public final class MovementFeature implements FeatureBase {
    public static final MovementFeature INSTANCE = new MovementFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(MovementFeature.class, "enabled", "getEnabled()Z", 0)};
    public static final SettingCategory movementCategory = ConfigManager.getOrCreateCategoryWithDefaults(QolModule.INSTANCE.getConfigManager(), "Movement", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, false, "Auto Sprint", null, null, null, 28, null);
 
@@ -67,15 +67,10 @@ public final class MovementFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.getEnabled()) {
          InputController.INSTANCE.pressKey(MinecraftAccessor.getInstance().options.keySprint);
       }
-   }
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(MovementFeature.class, "enabled", "getEnabled()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
    }
 
 }

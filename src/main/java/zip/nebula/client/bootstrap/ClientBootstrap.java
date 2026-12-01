@@ -34,12 +34,11 @@ import org.lwjgl.glfw.GLFWWindowPosCallbackI;
 import org.lwjgl.glfw.GLFWWindowSizeCallbackI;
 import zip.nebula.client.NebulaClient;
 import zip.nebula.client.mixins.accessor.RenderSystemAccessor;
+import zip.nebula.client.ui.ComposePlatformInit;
 import zip.nebula.client.ui.render.gpu.GlfwWindowStateTracker;
 import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 import zip.nebula.client.util.kotlin.KotlinResultUtils;
 import zip.nebula.client.util.player.MinecraftAccessor;
-import zip.nebula.restoration.OfflineComposePlatform;
-import zip.nebula.restoration.OfflineIdentity;
 import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 public final class ClientBootstrap {
    public static final ClientBootstrap INSTANCE = new ClientBootstrap();
@@ -527,8 +526,7 @@ public final class ClientBootstrap {
    }
 
    public static final Minecraft resolveMinecraftForGameConfig(GameConfig gameConfig) {
-      OfflineComposePlatform.initialize();
-      OfflineIdentity.publishFromConfig(gameConfig);
+      ComposePlatformInit.INSTANCE.drawPlatformInit();
       return resolveMinecraftForGameConfigPrimary(gameConfig);
    }
 

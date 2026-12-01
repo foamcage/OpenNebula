@@ -50,9 +50,8 @@ import zip.nebula.client.util.text.NebulaChatLogger;
 public final class DebugModule extends FeatureModule {
    public static final DebugModule INSTANCE = new DebugModule();
    public static final String TERMINAL = "terminal";
-   public static final List items;
-   public static final List itemsPrimary;
-
+   public static List items;
+   public static List itemsPrimary;
    @Override
    public String getIconName() {
       return TERMINAL;
@@ -60,6 +59,7 @@ public final class DebugModule extends FeatureModule {
 
    @Override
    public List getEventListeners() {
+      ensureListsInitialized();
       return items;
    }
 
@@ -70,6 +70,7 @@ public final class DebugModule extends FeatureModule {
 
    @Override
    public List getFeatures() {
+      ensureListsInitialized();
       return itemsPrimary;
    }
 
@@ -77,23 +78,6 @@ public final class DebugModule extends FeatureModule {
       super("Dev", "Debug Module", "Packet logging and capture, item and inventory dumps, dev commands.");
    }
 
-   static {
-      Object[] objs = new Object[]{
-         PacketDumpFormatter.INSTANCE,
-         PacketLoggerFeature.INSTANCE,
-         InventoryDumperFeature.INSTANCE,
-         ItemMetadataCopierFeature.INSTANCE,
-         ChatClickDumperFeature.INSTANCE,
-         TickLoggerFeature.INSTANCE,
-         DebugBoundsOverlay.INSTANCE,
-         MineshaftCaptureFeature.INSTANCE,
-         RescueCaptureFeature.INSTANCE,
-         MiningStopsFeature.INSTANCE
-      };
-      items = CollectionsKt.listOf(objs);
-      objs = new Object[]{DebugCommandHandler.INSTANCE, DebugModule.RotationCommandHandler.INSTANCE};
-      itemsPrimary = CollectionsKt.listOf(objs);
-   }
 
    @Command(
       name = "nebula rotations"
@@ -309,7 +293,7 @@ public final class DebugModule extends FeatureModule {
          }
 
          @Subscribe
-         private void onStart(ClientTickEvent.Start start) {
+         public final void onStart(ClientTickEvent.Start start) {
             if (this.isReady()) {
                double distance2 = this.getDistance();
                RotationHandle rotationHandle = context;
@@ -362,5 +346,29 @@ public final class DebugModule extends FeatureModule {
             return count > 0 || context != null;
          }
       }
+   }
+
+   private static volatile boolean listsInitialized = false;
+
+   private static synchronized void ensureListsInitialized() {
+      if (listsInitialized) {
+         return;
+      }
+         Object[] objs = new Object[]{
+            PacketDumpFormatter.INSTANCE,
+            PacketLoggerFeature.INSTANCE,
+            InventoryDumperFeature.INSTANCE,
+            ItemMetadataCopierFeature.INSTANCE,
+            ChatClickDumperFeature.INSTANCE,
+            TickLoggerFeature.INSTANCE,
+            DebugBoundsOverlay.INSTANCE,
+            MineshaftCaptureFeature.INSTANCE,
+            RescueCaptureFeature.INSTANCE,
+            MiningStopsFeature.INSTANCE
+         };
+         items = CollectionsKt.listOf(objs);
+         objs = new Object[]{DebugCommandHandler.INSTANCE, DebugModule.RotationCommandHandler.INSTANCE};
+         itemsPrimary = CollectionsKt.listOf(objs);
+      listsInitialized = true;
    }
 }

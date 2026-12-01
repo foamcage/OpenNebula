@@ -112,7 +112,7 @@ public final class SafariTracersFeature implements FeatureBase {
 
     public static final SafariTracersFeature INSTANCE = new SafariTracersFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(SafariTracersFeature.class, "selectedCavern", "getSelectedCavern()[I", 0), new PropertyReference1Impl(SafariTracersFeature.class, "selectedForest", "getSelectedForest()[I", 0), new PropertyReference1Impl(SafariTracersFeature.class, "selectedHaunted", "getSelectedHaunted()[I", 0), new PropertyReference1Impl(SafariTracersFeature.class, "selectedIcy", "getSelectedIcy()[I", 0), new PropertyReference1Impl(SafariTracersFeature.class, "selectedOther", "getSelectedOther()[I", 0), new PropertyReference1Impl(SafariTracersFeature.class, "showTracers", "getShowTracers()Z", 0) };
 
     public static final SettingCategory helpersCategory = ConfigManager.getOrCreateCategoryWithDefaults(HuntingModule.INSTANCE.getConfigManager(), "Helpers", null, 2, null);
 
@@ -149,7 +149,7 @@ public final class SafariTracersFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onEntityRenderStateEvent(EntityRenderStateEvent entityRenderStateEvent) {
+    public final void onEntityRenderStateEvent(EntityRenderStateEvent entityRenderStateEvent) {
         if (this.shouldSelectedCavern()) {
             Color color = (Color) entriesByKey.get(entityRenderStateEvent.getEntity());
             if (color != null) {
@@ -196,9 +196,7 @@ public final class SafariTracersFeature implements FeatureBase {
 
 
     static {
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(SafariTracersFeature.class, "selectedCavern", "getSelectedCavern()[I", 0), new PropertyReference1Impl(SafariTracersFeature.class, "selectedForest", "getSelectedForest()[I", 0), new PropertyReference1Impl(SafariTracersFeature.class, "selectedHaunted", "getSelectedHaunted()[I", 0), new PropertyReference1Impl(SafariTracersFeature.class, "selectedIcy", "getSelectedIcy()[I", 0), new PropertyReference1Impl(SafariTracersFeature.class, "selectedOther", "getSelectedOther()[I", 0), new PropertyReference1Impl(SafariTracersFeature.class, "showTracers", "getShowTracers()Z", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-        String[] strs = new String[] { "Cavernfish", "Flitter", "Shyworm", "Driftling", "Chuckwalla", "Rockmite", "Scrappy", "Snoozle", "Gemzie" };
+String[] strs = new String[] { "Cavernfish", "Flitter", "Shyworm", "Driftling", "Chuckwalla", "Rockmite", "Scrappy", "Snoozle", "Gemzie" };
         TEXT_ARRAY = strs;
         String[] strs2 = new String[] { "Foxtrot", "Bluebird", "Honeybug", "Treefrog", "Woodchucker", "Fluffling", "Hideonfloor", "Parakeet", "Macaw" };
         ACTIVE_TEXT_ARRAY = strs2;
@@ -222,7 +220,7 @@ public final class SafariTracersFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onRender3DEvent(Render3DEvent render3DEvent) {
+    public final void onRender3DEvent(Render3DEvent render3DEvent) {
         if (this.shouldSelectedCavern()) {
             Map map = entriesByKey;
             for (Entry entry : ((Iterable<java.util.Map.Entry>)(map.entrySet()))) {
@@ -264,7 +262,7 @@ public final class SafariTracersFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         boolean flag = false;
         boolean matched = false;
         String str = null;
@@ -831,7 +829,7 @@ public final class SafariTracersFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         this.updateSelectedCavern();
     }
 

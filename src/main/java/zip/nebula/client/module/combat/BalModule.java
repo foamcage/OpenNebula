@@ -15,8 +15,7 @@ public final class BalModule extends FeatureModule {
    public static final String FLAME = "flame";
    public static final long LAST_TIMESTAMP = ColorKt.Color(4294937149L);
    public static final Role role = Role.Alpha;
-   public static final List ITEMS = CollectionsKt.listOf(BalBossFightTask.INSTANCE);
-
+   public static List ITEMS;
    public long getLAST_TIMESTAMP() {
       return LAST_TIMESTAMP;
    }
@@ -33,6 +32,7 @@ public final class BalModule extends FeatureModule {
 
    @Override
    public List getEventListeners() {
+      ensureListsInitialized();
       return ITEMS;
    }
 
@@ -48,5 +48,15 @@ public final class BalModule extends FeatureModule {
 
    public BalModule() {
       super("Combat", "Bal", "Kills Bal in Khazad-d\u00fbm on a loop from on top of the Topaz pedestal.");
+   }
+
+   private static volatile boolean listsInitialized = false;
+
+   private static synchronized void ensureListsInitialized() {
+      if (listsInitialized) {
+         return;
+      }
+         ITEMS = CollectionsKt.listOf(BalBossFightTask.INSTANCE);
+      listsInitialized = true;
    }
 }

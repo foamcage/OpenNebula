@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import zip.nebula.client.feature.visuals.NickProtectFormatter;
 import zip.nebula.client.ui.text.DynamicTextEffect;
 
-import zip.nebula.client.mixins.duck.StyleTextEffectAccess;
+import zip.nebula.client.duck.StyleTextEffectAccess;
 @Mixin({Style.class})
 public abstract class MixinStyle implements StyleTextEffectAccess {
    @Unique

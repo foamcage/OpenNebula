@@ -300,8 +300,6 @@ public final class DungeonRoutesCommand {
         }
     }
 
-    static {
-    }
 
 
     @dev.rollczi.litecommands.annotations.execute.Execute(name = "editor")

@@ -34,7 +34,7 @@ import zip.nebula.client.module.general.VisualsModule;
 
 public final class HideParticlesFeature implements FeatureBase {
    public static final HideParticlesFeature INSTANCE = new HideParticlesFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(HideParticlesFeature.class, "enabled", "getEnabled()Z", 0)};
    public static final SettingCategory hideParticlesCategory = ConfigManager.getOrCreateCategoryWithDefaults(VisualsModule.INSTANCE.getConfigManager(), "Hide Particles", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Hide Particles", "Stops all particles from rendering.", null, null, 24, null
@@ -63,10 +63,5 @@ public final class HideParticlesFeature implements FeatureBase {
 
 
 
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(HideParticlesFeature.class, "enabled", "getEnabled()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
-   }
 
 }

@@ -15,8 +15,7 @@ import zip.nebula.client.module.FeatureModule;
 public final class InventoryQolModule extends FeatureModule {
    public static final InventoryQolModule INSTANCE = new InventoryQolModule();
    public static final String BACKPACK = "backpack";
-   public static final List items;
-
+   public static List items;
    @Override
    public String getIconName() {
       return BACKPACK;
@@ -24,6 +23,7 @@ public final class InventoryQolModule extends FeatureModule {
 
    @Override
    public List getEventListeners() {
+      ensureListsInitialized();
       return items;
    }
 
@@ -31,17 +31,25 @@ public final class InventoryQolModule extends FeatureModule {
       super("General", "Inventory QoL", "UIs and helpers for items in your inventory and menus.");
    }
 
-   static {
-      Object[] objs = new Object[]{
-         ItemPricesFeature.INSTANCE,
-         CustomInventoryFeature.INSTANCE,
-         WornEquipmentTracker.INSTANCE,
-         WardrobeFeature.INSTANCE,
-         EquipmentSetsFeature.INSTANCE,
-         PetsFeature.INSTANCE,
-         StoragePresetsFeature.INSTANCE,
-         InventorySearchFeature.INSTANCE
-      };
-      items = CollectionsKt.listOf(objs);
+
+
+   private static volatile boolean listsInitialized = false;
+
+   private static synchronized void ensureListsInitialized() {
+      if (listsInitialized) {
+         return;
+      }
+         Object[] objs = new Object[]{
+            ItemPricesFeature.INSTANCE,
+            CustomInventoryFeature.INSTANCE,
+            WornEquipmentTracker.INSTANCE,
+            WardrobeFeature.INSTANCE,
+            EquipmentSetsFeature.INSTANCE,
+            PetsFeature.INSTANCE,
+            StoragePresetsFeature.INSTANCE,
+            InventorySearchFeature.INSTANCE
+         };
+         items = CollectionsKt.listOf(objs);
+      listsInitialized = true;
    }
 }

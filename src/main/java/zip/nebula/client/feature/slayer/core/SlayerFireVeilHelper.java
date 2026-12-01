@@ -38,7 +38,7 @@ public final class SlayerFireVeilHelper {
    }
 
    @Subscribe
-   private void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
+   public final void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
       String str;
       label23: {
          LocalPlayer player = MinecraftAccessor.getPlayer();
@@ -64,12 +64,12 @@ public final class SlayerFireVeilHelper {
    }
 
    @Subscribe
-   private void onFallbackEntityAttack(PlayerInteractionEvent.FallbackEntityAttack fallbackEntityAttack) {
+   public final void onFallbackEntityAttack(PlayerInteractionEvent.FallbackEntityAttack fallbackEntityAttack) {
       entryCache.put(fallbackEntityAttack.getTargetEntity(), fallbackEntityAttack.getTargetEntity().position());
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (count > 0) {
          secondaryCount += -1;
          if (secondaryCount <= 0) {
@@ -82,7 +82,7 @@ public final class SlayerFireVeilHelper {
    }
 
    @Subscribe
-   private void onStartAttack(ClickInteractionEvent.StartAttack startAttack) {
+   public final void onStartAttack(ClickInteractionEvent.StartAttack startAttack) {
       Entity entity2;
       label50: {
          HitResult hitResult = startAttack.getHitResult();

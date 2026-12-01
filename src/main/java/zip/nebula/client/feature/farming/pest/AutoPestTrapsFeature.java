@@ -100,7 +100,12 @@ import zip.nebula.client.feature.farming.route.FarmRouteUtils;
 import zip.nebula.client.feature.farming.route.FarmingPosition;
 public final class AutoPestTrapsFeature extends SubTaskBase implements FeatureBase {
    public static final AutoPestTrapsFeature INSTANCE = new AutoPestTrapsFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(AutoPestTrapsFeature.class, "emptyTraps", "getEmptyTraps()Z", 0),
+         new PropertyReference1Impl(AutoPestTrapsFeature.class, "refillBait", "getRefillBait()Z", 0),
+         new PropertyReference1Impl(AutoPestTrapsFeature.class, "baitSetting", "getBaitSetting()I", 0),
+         new PropertyReference1Impl(AutoPestTrapsFeature.class, "buyAmount", "getBuyAmount()Ljava/lang/Number;", 0)
+      };
    public static final Regex PEST_MOUSE_PATTERN = new Regex("^(?:PEST|MOUSE|VERMIN) TRAP #(\\d+)$");
    public static final Regex MATCH_PATTERN = new Regex("#(\\d+)");
    public static final List items;
@@ -211,7 +216,7 @@ public final class AutoPestTrapsFeature extends SubTaskBase implements FeatureBa
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.GARDEN && context.hasElapsed(true)) {
          Map lookupMap = this.getLookupMap();
 
@@ -288,7 +293,7 @@ public final class AutoPestTrapsFeature extends SubTaskBase implements FeatureBa
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.stopIfRunning();
    }
 
@@ -306,7 +311,7 @@ public final class AutoPestTrapsFeature extends SubTaskBase implements FeatureBa
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (this.isRunning()
          && buyOption == AutoPestTrapsFeature.BuyOption.WAIT_TELEPORT
          && NebulaRuntime.parseTextSecondary(receive.getMessage().getString()).startsWith("Teleported you to Plot")) {
@@ -587,14 +592,7 @@ public final class AutoPestTrapsFeature extends SubTaskBase implements FeatureBa
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(AutoPestTrapsFeature.class, "emptyTraps", "getEmptyTraps()Z", 0),
-         new PropertyReference1Impl(AutoPestTrapsFeature.class, "refillBait", "getRefillBait()Z", 0),
-         new PropertyReference1Impl(AutoPestTrapsFeature.class, "baitSetting", "getBaitSetting()I", 0),
-         new PropertyReference1Impl(AutoPestTrapsFeature.class, "buyAmount", "getBuyAmount()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      Double[] doubleVals = new Double[]{0.0, -0.3, 0.3};
+Double[] doubleVals = new Double[]{0.0, -0.3, 0.3};
       items = CollectionsKt.listOf(doubleVals);
       FeatureBase featureBase = INSTANCE;
       Iterable entries = PestTrapBaitType.getEntries();
@@ -696,7 +694,7 @@ public final class AutoPestTrapsFeature extends SubTaskBase implements FeatureBa
    }
 
    @Subscribe
-   private void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
+   public final void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
       if (this.isRunning()
          && buyOption == AutoPestTrapsFeature.BuyOption.WAIT_MENU
          && inventoryOpened.getInventory().getText().endsWith("Trap")) {

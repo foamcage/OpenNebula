@@ -63,7 +63,14 @@ import zip.nebula.client.util.world.WorldUtils;
 import zip.nebula.client.feature.routes.waypoint.RouteWaypoint;
 public final class ObstacleRenderingFeature implements FeatureBase {
    public static final ObstacleRenderingFeature INSTANCE = new ObstacleRenderingFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(ObstacleRenderingFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(ObstacleRenderingFeature.class, "onlyCurrentSegment", "getOnlyCurrentSegment()Z", 0),
+         new PropertyReference1Impl(ObstacleRenderingFeature.class, "fillColor", "getFillColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(ObstacleRenderingFeature.class, "outlineColor", "getOutlineColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(ObstacleRenderingFeature.class, "edgeWidth", "getEdgeWidth()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(ObstacleRenderingFeature.class, "tunnelWidth", "getTunnelWidth()Ljava/lang/Number;", 0)
+      };
    public static final SettingCategory obstacleRenderingCategory = ConfigManager.getOrCreateCategoryWithDefaults(RoutesModule.INSTANCE.getConfigManager(), "Obstacle Rendering", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, true, "Enable Obstacle Rendering", null, null, null, 28, null);
    public static final ToggleSetting onlyCurrentSegmentSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, false, "Only Current Segment", null, null, null, 28, null);
@@ -101,7 +108,7 @@ public final class ObstacleRenderingFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.getEnabled()) {
          MiningRoute miningRoute = this.resolveTarget();
          if (miningRoute != null && miningRoute.getWaypoints().size() >= 2) {
@@ -218,7 +225,7 @@ public final class ObstacleRenderingFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onChanged(BlockUpdateEvent.Changed changed) {
+   public final void onChanged(BlockUpdateEvent.Changed changed) {
       if (changed.getNewState().isAir()) {
          primaryItemSet.add(changed.getPos().immutable());
       }
@@ -242,7 +249,7 @@ public final class ObstacleRenderingFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (this.getEnabled()) {
          List list = this.getOnlyCurrentSegment() ? primaryItems : items;
          if (!list.isEmpty()) {
@@ -408,16 +415,7 @@ public final class ObstacleRenderingFeature implements FeatureBase {
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(ObstacleRenderingFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(ObstacleRenderingFeature.class, "onlyCurrentSegment", "getOnlyCurrentSegment()Z", 0),
-         new PropertyReference1Impl(ObstacleRenderingFeature.class, "fillColor", "getFillColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(ObstacleRenderingFeature.class, "outlineColor", "getOutlineColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(ObstacleRenderingFeature.class, "edgeWidth", "getEdgeWidth()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(ObstacleRenderingFeature.class, "tunnelWidth", "getTunnelWidth()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      Block[] blocks = new Block[]{
+Block[] blocks = new Block[]{
          Blocks.STONE,
          Blocks.EMERALD_ORE,
          Blocks.LAPIS_ORE,

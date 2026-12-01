@@ -60,7 +60,31 @@ import zip.nebula.client.util.player.MinecraftAccessor;
 
 public final class CrosshairIndicatorFeature implements FeatureBase {
    public static final CrosshairIndicatorFeature INSTANCE = new CrosshairIndicatorFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(CrosshairIndicatorFeature.class, "targetEntityIndicator", "getTargetEntityIndicator()Z", 0),
+         new PropertyReference1Impl(CrosshairIndicatorFeature.class, "onlyHittableEntities", "getOnlyHittableEntities()Z", 0),
+         new PropertyReference1Impl(CrosshairIndicatorFeature.class, "targetEntityIndicatorColor", "getTargetEntityIndicatorColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(CrosshairIndicatorFeature.class, "revealTransparentTarget", "getRevealTransparentTarget()Z", 0),
+         new PropertyReference1Impl(CrosshairIndicatorFeature.class, "targetEntityOutline", "getTargetEntityOutline()Z", 0),
+         new PropertyReference1Impl(CrosshairIndicatorFeature.class, "targetEntityOutlineColor", "getTargetEntityOutlineColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(
+            CrosshairIndicatorFeature.class, "targetEntityOutlineThickness", "getTargetEntityOutlineThickness()Ljava/lang/Number;", 0
+         ),
+         new PropertyReference1Impl(
+            CrosshairIndicatorFeature.class, "targetEntityOutlineInnerThickness", "getTargetEntityOutlineInnerThickness()Ljava/lang/Number;", 0
+         ),
+         new PropertyReference1Impl(CrosshairIndicatorFeature.class, "targetEntityOutlineThroughWalls", "getTargetEntityOutlineThroughWalls()Z", 0),
+         new PropertyReference1Impl(CrosshairIndicatorFeature.class, "targetBlockIndicator", "getTargetBlockIndicator()Z", 0),
+         new PropertyReference1Impl(CrosshairIndicatorFeature.class, "onlyHittableBlocks", "getOnlyHittableBlocks()Z", 0),
+         new PropertyReference1Impl(CrosshairIndicatorFeature.class, "targetBlockIndicatorColor", "getTargetBlockIndicatorColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(CrosshairIndicatorFeature.class, "entityHitIndicator", "getEntityHitIndicator()Z", 0),
+         new PropertyReference1Impl(CrosshairIndicatorFeature.class, "hitIndicatorColor", "getHitIndicatorColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(CrosshairIndicatorFeature.class, "hitIndicatorSize", "getHitIndicatorSize()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CrosshairIndicatorFeature.class, "hitIndicatorGapSize", "getHitIndicatorGapSize()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CrosshairIndicatorFeature.class, "hitIndicatorThickness", "getHitIndicatorThickness()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CrosshairIndicatorFeature.class, "hitIndicatorDuration", "getHitIndicatorDuration()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CrosshairIndicatorFeature.class, "hitIndicatorFadeOut", "getHitIndicatorFadeOut()Z", 0)
+      };
    public static final SettingCategory crosshairIndicatorCategory = ConfigManager.getOrCreateCategoryWithDefaults(VisualsModule.INSTANCE.getConfigManager(), "Crosshair Indicator", null, 2, null);
    public static final ToggleSetting targetEntityIndicatorSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, false, "Target Entity Indicator", null, null, null, 28, null);
    public static final ToggleSetting onlyHittableEntitiesSetting = FeatureBase.booleanSettingWithDefaults(
@@ -254,7 +278,7 @@ public final class CrosshairIndicatorFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onEntityRenderStateEvent(EntityRenderStateEvent entityRenderStateEvent) {
+   public final void onEntityRenderStateEvent(EntityRenderStateEvent entityRenderStateEvent) {
       HitResult hitResult = MinecraftAccessor.getInstance().hitResult;
       if ((
             hitResult instanceof EntityHitResult
@@ -278,7 +302,7 @@ public final class CrosshairIndicatorFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onRender2DEvent(Render2DEvent render2DEvent) {
+   public final void onRender2DEvent(Render2DEvent render2DEvent) {
       if (this.getEntityHitIndicator() && lastTimestampMs != 0L && this.isReady()) {
          long val = this.getHitIndicatorDuration().longValue() * 1000000L;
          long val2 = System.nanoTime() - lastTimestampMs;
@@ -440,35 +464,6 @@ public final class CrosshairIndicatorFeature implements FeatureBase {
          && !MinecraftAccessor.getInstance().gui.hud.isHidden()
          && MinecraftAccessor.getInstance().options.getCameraType().isFirstPerson()
          && !MinecraftAccessor.getInstance().debugEntries.isCurrentlyEnabled(DebugScreenEntries.THREE_DIMENSIONAL_CROSSHAIR);
-   }
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(CrosshairIndicatorFeature.class, "targetEntityIndicator", "getTargetEntityIndicator()Z", 0),
-         new PropertyReference1Impl(CrosshairIndicatorFeature.class, "onlyHittableEntities", "getOnlyHittableEntities()Z", 0),
-         new PropertyReference1Impl(CrosshairIndicatorFeature.class, "targetEntityIndicatorColor", "getTargetEntityIndicatorColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(CrosshairIndicatorFeature.class, "revealTransparentTarget", "getRevealTransparentTarget()Z", 0),
-         new PropertyReference1Impl(CrosshairIndicatorFeature.class, "targetEntityOutline", "getTargetEntityOutline()Z", 0),
-         new PropertyReference1Impl(CrosshairIndicatorFeature.class, "targetEntityOutlineColor", "getTargetEntityOutlineColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(
-            CrosshairIndicatorFeature.class, "targetEntityOutlineThickness", "getTargetEntityOutlineThickness()Ljava/lang/Number;", 0
-         ),
-         new PropertyReference1Impl(
-            CrosshairIndicatorFeature.class, "targetEntityOutlineInnerThickness", "getTargetEntityOutlineInnerThickness()Ljava/lang/Number;", 0
-         ),
-         new PropertyReference1Impl(CrosshairIndicatorFeature.class, "targetEntityOutlineThroughWalls", "getTargetEntityOutlineThroughWalls()Z", 0),
-         new PropertyReference1Impl(CrosshairIndicatorFeature.class, "targetBlockIndicator", "getTargetBlockIndicator()Z", 0),
-         new PropertyReference1Impl(CrosshairIndicatorFeature.class, "onlyHittableBlocks", "getOnlyHittableBlocks()Z", 0),
-         new PropertyReference1Impl(CrosshairIndicatorFeature.class, "targetBlockIndicatorColor", "getTargetBlockIndicatorColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(CrosshairIndicatorFeature.class, "entityHitIndicator", "getEntityHitIndicator()Z", 0),
-         new PropertyReference1Impl(CrosshairIndicatorFeature.class, "hitIndicatorColor", "getHitIndicatorColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(CrosshairIndicatorFeature.class, "hitIndicatorSize", "getHitIndicatorSize()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CrosshairIndicatorFeature.class, "hitIndicatorGapSize", "getHitIndicatorGapSize()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CrosshairIndicatorFeature.class, "hitIndicatorThickness", "getHitIndicatorThickness()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CrosshairIndicatorFeature.class, "hitIndicatorDuration", "getHitIndicatorDuration()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CrosshairIndicatorFeature.class, "hitIndicatorFadeOut", "getHitIndicatorFadeOut()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
    }
 
    private boolean getRevealTransparentTarget() {

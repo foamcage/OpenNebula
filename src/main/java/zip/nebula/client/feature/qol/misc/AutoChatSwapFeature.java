@@ -39,7 +39,7 @@ import zip.nebula.client.util.text.NebulaChatLogger;
 
 public final class AutoChatSwapFeature implements FeatureBase {
    public static final AutoChatSwapFeature INSTANCE = new AutoChatSwapFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(AutoChatSwapFeature.class, "enabled", "getEnabled()Z", 0)};
    public static final SettingCategory autoChatSwapCategory = ConfigManager.getOrCreateCategoryWithDefaults(QolModule.INSTANCE.getConfigManager(), "Auto Chat Swap", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Auto Chat Swap", "Automatically swaps to the appropriate chat channel based on current party status.", null, null, 24, null
@@ -56,7 +56,7 @@ public final class AutoChatSwapFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.getEnabled() && SkyBlockProfileTracker.INSTANCE.isActive()) {
          if (!active && SkyBlockPartyTracker.INSTANCE.getEntriesList() > 0) {
             NebulaChatLogger.valueWithDefaults("/chat p", false, 2, null);
@@ -82,10 +82,5 @@ public final class AutoChatSwapFeature implements FeatureBase {
 
 
 
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(AutoChatSwapFeature.class, "enabled", "getEnabled()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
-   }
 
 }

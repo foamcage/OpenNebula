@@ -10,7 +10,6 @@ import androidx.compose.runtime.internal.StabilityInferred;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -179,7 +178,7 @@ public final class DianaMacroFeature extends SkyblockMacroBase implements Featur
 
     public static final DianaMacroFeature INSTANCE = new DianaMacroFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(DianaMacroFeature.class, "showHud", "getShowHud()Z", 0), new PropertyReference1Impl(DianaMacroFeature.class, "followBurrowChain", "getFollowBurrowChain()Z", 0), new MutablePropertyReference1Impl(DianaMacroFeature.class, "weaponType", "getWeaponType()I", 0), new PropertyReference1Impl(DianaMacroFeature.class, "weaponSlot", "getWeaponSlot()Ljava/lang/Number;", 0), new PropertyReference1Impl(DianaMacroFeature.class, "secondaryWeaponType", "getSecondaryWeaponType()I", 0), new PropertyReference1Impl(DianaMacroFeature.class, "secondaryWeaponSlot", "getSecondaryWeaponSlot()Ljava/lang/Number;", 0), new PropertyReference1Impl(DianaMacroFeature.class, "secondaryWeaponMobs", "getSecondaryWeaponMobs()[I", 0), new PropertyReference1Impl(DianaMacroFeature.class, "kingMinosSecondaryMode", "getKingMinosSecondaryMode()I", 0), new PropertyReference1Impl(DianaMacroFeature.class, "prefire", "getPrefire()I", 0), new PropertyReference1Impl(DianaMacroFeature.class, "blackHoleOnMinos", "getBlackHoleOnMinos()Z", 0), new PropertyReference1Impl(DianaMacroFeature.class, "dodgeIronBlocks", "getDodgeIronBlocks()Z", 0), new PropertyReference1Impl(DianaMacroFeature.class, "aotvToAirborneMobs", "getAotvToAirborneMobs()Z", 0), new PropertyReference1Impl(DianaMacroFeature.class, "notifyOnMobSpawn", "getNotifyOnMobSpawn()[I", 0), new PropertyReference1Impl(DianaMacroFeature.class, "rotationDurationMultiplier", "getRotationDurationMultiplier()Ljava/lang/Number;", 0), new PropertyReference1Impl(DianaMacroFeature.class, "loadoutSwaps", "getLoadoutSwaps()[I", 0), new PropertyReference1Impl(DianaMacroFeature.class, "attackWardrobeSlot", "getAttackWardrobeSlot()Ljava/lang/Number;", 0), new PropertyReference1Impl(DianaMacroFeature.class, "restoreWardrobeSlot", "getRestoreWardrobeSlot()Ljava/lang/Number;", 0), new PropertyReference1Impl(DianaMacroFeature.class, "swapWardrobeDuringFight", "getSwapWardrobeDuringFight()Z", 0), new PropertyReference1Impl(DianaMacroFeature.class, "wardrobeSwapMobs", "getWardrobeSwapMobs()[I", 0), new MutablePropertyReference1Impl(DianaMacroFeature.class, "unlockedWarps", "getUnlockedWarps()[I", 0) };
 
     public static final SettingCategory mainCategory = ConfigManager.getOrCreateCategoryWithDefaults(INSTANCE.getParentModule().getConfigManager(), INSTANCE.getMacroName(), null, 2, null);
 
@@ -423,15 +422,10 @@ public final class DianaMacroFeature extends SkyblockMacroBase implements Featur
         return component;
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfc3750} ({@code Java_zip_nebula_client_lIllIllIllIlIIlllIIIIIlllllIllIIllllllllIIIIIIlllllllllllIIIIIll__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lIllIllIllIlIIlllIIIIIlllllIllIIllllllllIIIIIIlllllllllllIIIIIll}
-     * @jniSymbol {@code llllllllIllIIIIIIIlIIllIIIIIIllIlllIlllIlIllllIllIllIIlIIIIllIlI}
-    */
     @Override
-    public native boolean isBusy();
+    public boolean isBusy() {
+       return false;
+    }
 
     boolean isLivingEntity(LivingEntity livingEntity2) {
         return DianaMacroTasks.isLivingEntity(this, livingEntity2);
@@ -504,14 +498,8 @@ public final class DianaMacroFeature extends SkyblockMacroBase implements Featur
         dianaMacroFeature.updateDianaMacroStep();
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfc3750} ({@code Java_zip_nebula_client_lIllIllIllIlIIlllIIIIIlllllIllIIllllllllIIIIIIlllllllllllIIIIIll__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lIllIllIllIlIIlllIIIIIlllllIllIIllllllllIIIIIIlllllllllllIIIIIll}
-     * @jniSymbol {@code lIllIllllIIlIllIlIIllllIlllIlIllIlIIllIIIlIIllllIllIIlIllIlllIIl}
-    */
-    final native void executeDianaMacroNative(BlockPos pos);
+    final void executeDianaMacroNative(BlockPos pos) {
+    }
 
     public final boolean shouldDianaMacroNow() {
         return !WardrobeSwapperTask.INSTANCE.isRunning() && !LoadoutSwapperTask.INSTANCE.isRunning() && !ActionLockRegistry.INSTANCE.isAnyLockActive() && !HotbarSwapManager.INSTANCE.isState() && HotbarSlotStack.INSTANCE.getPrimaryTaskQueue().isEmpty() && HotbarSlotStack.INSTANCE.getTaskQueue().isEmpty();
@@ -523,15 +511,9 @@ public final class DianaMacroFeature extends SkyblockMacroBase implements Featur
     }
 
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfc3750} ({@code Java_zip_nebula_client_lIllIllIllIlIIlllIIIIIlllllIllIIllllllllIIIIIIlllllllllllIIIIIll__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lIllIllIllIlIIlllIIIIIlllllIllIIllllllllIIIIIIlllllllllllIIIIIll}
-     * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
     @Override
-    public native void onDisable();
+    public void onDisable() {
+    }
 
 
 
@@ -582,7 +564,7 @@ public final class DianaMacroFeature extends SkyblockMacroBase implements Featur
     }
 
     @Subscribe
-    void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         activeTargetPos = null;
         targetPos = null;
         DianaBurrowParticleTracker.INSTANCE.resetBurrowParticle();
@@ -593,15 +575,10 @@ public final class DianaMacroFeature extends SkyblockMacroBase implements Featur
         primaryLookupCache.invalidateAll();
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfc3750} ({@code Java_zip_nebula_client_lIllIllIllIlIIlllIIIIIlllllIllIIllllllllIIIIIIlllllllllllIIIIIll__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lIllIllIllIlIIlllIIIIIlllllIllIIllllllllIIIIIIlllllllllllIIIIIll}
-     * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
     @Override
-    public native boolean onEnable();
+    public boolean onEnable() {
+       return false;
+    }
 
     public static final Unit updateDianaMacroActive() {
         if (INSTANCE.getRestoreWardrobeSlot().intValue() != 0) {
@@ -611,7 +588,7 @@ public final class DianaMacroFeature extends SkyblockMacroBase implements Featur
     }
 
     @Subscribe
-    void onReceive(PacketEvent.Receive receive) {
+    public final void onReceive(PacketEvent.Receive receive) {
         if (MacroLifecycleManager.INSTANCE.hasState()) {
             Packet packet = receive.getPacket();
             switch ((Object) (packet)) {
@@ -685,25 +662,13 @@ public final class DianaMacroFeature extends SkyblockMacroBase implements Featur
         return DianaMacroTasks.collectBlockPos(this, pos2);
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfc3750} ({@code Java_zip_nebula_client_lIllIllIllIlIIlllIIIIIlllllIllIIllllllllIIIIIIlllllllllllIIIIIll__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lIllIllIllIlIIlllIIIIIlllllIllIIllllllllIIIIIIlllllllllllIIIIIll}
-     * @jniSymbol {@code lIIIlIIIIIIIIllIIlIlllIlIlIlIlIlIIIllIlIlIllIIlIIIllIIIllIllIlII}
-    */
     @Override
-    public native void onSchedulerBreakStart();
+    public void onSchedulerBreakStart() {
+    }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfc3750} ({@code Java_zip_nebula_client_lIllIllIllIlIIlllIIIIIlllllIllIIllllllllIIIIIIlllllllllllIIIIIll__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lIllIllIllIlIIlllIIIIIlllllIllIIllllllllIIIIIIlllllllllllIIIIIll}
-     * @jniSymbol {@code llIlllIIIllIIlIlllIllllllIlIlIlllIIlIlIllIIIlllIllIIllIlIIIllIll}
-    */
     @Subscribe
-    final native void onHypixelMobSpawnEvent(HypixelMobSpawnEvent hypixelMobSpawnEvent);
+    public final void onHypixelMobSpawnEvent(HypixelMobSpawnEvent hypixelMobSpawnEvent) {
+    }
 
     public final void updateDianaMacroHelper() {
         BlockPos pos = activeTargetPos;
@@ -795,11 +760,7 @@ public final class DianaMacroFeature extends SkyblockMacroBase implements Featur
     }
 
     static {
-        ObliqaBootstrapGuard.ensureBootstrapped();
-        $obliqa();
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(DianaMacroFeature.class, "showHud", "getShowHud()Z", 0), new PropertyReference1Impl(DianaMacroFeature.class, "followBurrowChain", "getFollowBurrowChain()Z", 0), new MutablePropertyReference1Impl(DianaMacroFeature.class, "weaponType", "getWeaponType()I", 0), new PropertyReference1Impl(DianaMacroFeature.class, "weaponSlot", "getWeaponSlot()Ljava/lang/Number;", 0), new PropertyReference1Impl(DianaMacroFeature.class, "secondaryWeaponType", "getSecondaryWeaponType()I", 0), new PropertyReference1Impl(DianaMacroFeature.class, "secondaryWeaponSlot", "getSecondaryWeaponSlot()Ljava/lang/Number;", 0), new PropertyReference1Impl(DianaMacroFeature.class, "secondaryWeaponMobs", "getSecondaryWeaponMobs()[I", 0), new PropertyReference1Impl(DianaMacroFeature.class, "kingMinosSecondaryMode", "getKingMinosSecondaryMode()I", 0), new PropertyReference1Impl(DianaMacroFeature.class, "prefire", "getPrefire()I", 0), new PropertyReference1Impl(DianaMacroFeature.class, "blackHoleOnMinos", "getBlackHoleOnMinos()Z", 0), new PropertyReference1Impl(DianaMacroFeature.class, "dodgeIronBlocks", "getDodgeIronBlocks()Z", 0), new PropertyReference1Impl(DianaMacroFeature.class, "aotvToAirborneMobs", "getAotvToAirborneMobs()Z", 0), new PropertyReference1Impl(DianaMacroFeature.class, "notifyOnMobSpawn", "getNotifyOnMobSpawn()[I", 0), new PropertyReference1Impl(DianaMacroFeature.class, "rotationDurationMultiplier", "getRotationDurationMultiplier()Ljava/lang/Number;", 0), new PropertyReference1Impl(DianaMacroFeature.class, "loadoutSwaps", "getLoadoutSwaps()[I", 0), new PropertyReference1Impl(DianaMacroFeature.class, "attackWardrobeSlot", "getAttackWardrobeSlot()Ljava/lang/Number;", 0), new PropertyReference1Impl(DianaMacroFeature.class, "restoreWardrobeSlot", "getRestoreWardrobeSlot()Ljava/lang/Number;", 0), new PropertyReference1Impl(DianaMacroFeature.class, "swapWardrobeDuringFight", "getSwapWardrobeDuringFight()Z", 0), new PropertyReference1Impl(DianaMacroFeature.class, "wardrobeSwapMobs", "getWardrobeSwapMobs()[I", 0), new MutablePropertyReference1Impl(DianaMacroFeature.class, "unlockedWarps", "getUnlockedWarps()[I", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-        String[] strs = new String[] { "Minos Hunter", "Siamese Lynxes", "Stranded Nymph", "Cretan Bull", "Harpy", "Gaia Construct", "Minotaur", "Minos Champion", "Sphinx", "Minos Inquisitor", "Manticore", "King Minos" };
+String[] strs = new String[] { "Minos Hunter", "Siamese Lynxes", "Stranded Nymph", "Cretan Bull", "Harpy", "Gaia Construct", "Minotaur", "Minos Champion", "Sphinx", "Minos Inquisitor", "Manticore", "King Minos" };
         TEXT_ARRAY = strs;
         SettingCategory settingCategory = combatCategory;
         String[] strs2 = new String[] { "Melee", "Bow", "Ability", "Flay", "Wither Impact" };
@@ -870,16 +831,7 @@ public final class DianaMacroFeature extends SkyblockMacroBase implements Featur
         this.setMacroState(DianaMacroFeature.MacroState.WALK_TO_BURROW);
     }
 
-    /**
-     * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * RVA: {@code 0xfc3750}
-     * JNI Export: {@code Java_zip_nebula_client_lIllIllIllIlIIlllIIIIIlllllIllIIllllllllIIIIIIlllllllllllIIIIIll__00024obliqa}
-     * Original Class: {@code zip/nebula/client/lIllIllIllIlIIlllIIIIIlllllIllIIllllllllIIIIIIlllllllllllIIIIIll}
-     */
-    private static native void $obliqa();
-
-    @Override
+@Override
     public MacroTravelSettings getTravelConfig() {
         return travelController;
     }
@@ -931,7 +883,7 @@ public final class DianaMacroFeature extends SkyblockMacroBase implements Featur
     }
 
     @Subscribe(priority = 100)
-    void onPlayerDeathFailsafeEvent(PlayerDeathFailsafeEvent playerDeathFailsafeEvent) {
+    public final void onPlayerDeathFailsafeEvent(PlayerDeathFailsafeEvent playerDeathFailsafeEvent) {
         playerDeathFailsafeEvent.cancel();
         this.updateDianaMacroFallback();
         this.resetTransientState();
@@ -946,7 +898,7 @@ public final class DianaMacroFeature extends SkyblockMacroBase implements Featur
     }
 
     @Subscribe
-    void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         DianaMacroTasks.onStart(this, start);
     }
 
@@ -1041,7 +993,7 @@ public final class DianaMacroFeature extends SkyblockMacroBase implements Featur
     }
 
     @Subscribe
-    void onRender3DEvent(Render3DEvent render3DEvent) {
+    public final void onRender3DEvent(Render3DEvent render3DEvent) {
         if (targetPos != null) {
             BlockPos pos = targetPos;
             WorldRender3D.handleWorldRender(WorldRender3D.INSTANCE, render3DEvent, new AABB(pos), new Color(0, 170, 255, 160), new Color(0, 120, 220), 0.0, false, false, 56, null);
@@ -1454,9 +1406,7 @@ public final class DianaMacroFeature extends SkyblockMacroBase implements Featur
 
 
 
-        static {
-        }
-    }
+}
 
     public static final class ConditionPredicate implements Function1 {
 

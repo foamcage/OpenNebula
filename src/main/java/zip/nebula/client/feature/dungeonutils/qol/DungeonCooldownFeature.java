@@ -51,7 +51,7 @@ import zip.nebula.client.util.math.CooldownTimer;
 import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 public final class DungeonCooldownFeature implements FeatureBase, SettingsOwner {
    public static final DungeonCooldownFeature INSTANCE = new DungeonCooldownFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(DungeonCooldownFeature.class, "enabled", "getEnabled()Z", 0)};
    public static final SettingCategory dungeonCooldownCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonUtilsModule.INSTANCE.getConfigManager(), "Dungeon Cooldown", null, 2, null);
    public static final List ITEMS = CollectionsKt.listOf(
       new HudPanelEntry("Dungeon Cooldown", ((kotlin.jvm.functions.Function0) DungeonCooldownFeature::shouldCooldownReady), ((kotlin.jvm.functions.Function0) DungeonCooldownFeature::shouldCooldownReadySecondary), DungeonCooldownFeature.HudContentHolder.INSTANCE.getComposableContent())
@@ -101,11 +101,6 @@ public final class DungeonCooldownFeature implements FeatureBase, SettingsOwner 
       return ITEMS;
    }
 
-   static {
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(DungeonCooldownFeature.class, "enabled", "getEnabled()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
-   }
-
    public static final boolean shouldCooldownReadySecondary() {
       return INSTANCE.getCooldownTimer() > 0L;
    }
@@ -116,7 +111,7 @@ public final class DungeonCooldownFeature implements FeatureBase, SettingsOwner 
    }
 
    @Subscribe
-   private void onPre(MinecraftTickEvent.Pre pre) {
+   public final void onPre(MinecraftTickEvent.Pre pre) {
       if (cooldownTimer != null) {
          CooldownTimer cooldownTimer2 = cooldownTimer;
          this.updateMutableLong(KotlinStdlib.durationInWholeMillis(cooldownTimer2.getRemainingDuration()));
@@ -127,7 +122,7 @@ public final class DungeonCooldownFeature implements FeatureBase, SettingsOwner 
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (this.getEnabled() && MATCH_PATTERN.matches(NebulaRuntime.parseTextSecondary(receive.getMessage().getString()))) {
          cooldownTimer = new CooldownTimer(DurationKt.toDuration(30, DurationUnit.SECONDS));
          this.updateMutableLong(KotlinStdlib.durationInWholeMillis(DurationKt.toDuration(30, DurationUnit.SECONDS)));

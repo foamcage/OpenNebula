@@ -19,8 +19,6 @@ public final class FossilTile {
       this.y = y2;
    }
 
-   static {
-   }
 
    @Override
    public boolean equals(Object other) {

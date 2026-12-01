@@ -1,6 +1,5 @@
 package zip.nebula.client.feature.slayer;
 
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.Collection;
 import java.util.EnumMap;
 import java.util.EnumSet;
@@ -139,14 +138,8 @@ public final class InfernoBossController {
         return secondaryEntry;
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfce440} ({@code Java_zip_nebula_client_llIllIIIlIlllllIlIIllIlllIIllIIIIIIIIIIlIlIIIlIlIIlIlIIIIIIIIllI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/llIllIIIlIlllllIlIIllIlllIIllIIIIIIIIIIlIlIIIlIlIIlIlIIIIIIIIllI}
-     * @jniSymbol {@code lIIIlIllIIlllIIIllIlIIIllIlIllllIIlIIlllIIlllIlIllIIllIllIlIIlll}
-    */
-    private final native void updateBossPrediction(LivingEntity livingEntity2);
+    private final void updateBossPrediction(LivingEntity livingEntity2) {
+    }
 
     public final long getTimestamp() {
         return timestamp;
@@ -365,8 +358,6 @@ public final class InfernoBossController {
     }
 
     static {
-        ObliqaBootstrapGuard.ensureBootstrapped();
-        $obliqa();
         Double[] doubleVals = new Double[] { 0.6666666666666666, 0.3333333333333333 };
         items = CollectionsKt.listOf(doubleVals);
     }
@@ -390,17 +381,8 @@ public final class InfernoBossController {
         }
     }
 
-    /**
-     * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * RVA: {@code 0xfce440}
-     * JNI Export: {@code Java_zip_nebula_client_llIllIIIlIlllllIlIIllIlllIIllIIIIIIIIIIlIlIIIlIlIIlIlIIIIIIIIllI__00024obliqa}
-     * Original Class: {@code zip/nebula/client/llIllIIIlIlllllIlIIllIlllIIllIIIIIIIIIIlIlIIIlIlIIlIlIIIIIIIIllI}
-     */
-    private static native void $obliqa();
-
-    @Subscribe(priority = 1)
-    private void onStart(ClientTickEvent.Start start) {
+@Subscribe(priority = 1)
+    public final void onStart(ClientTickEvent.Start start) {
         boolean flag = false;
         String str = null;
         int idx = ((int)(timestamp++));

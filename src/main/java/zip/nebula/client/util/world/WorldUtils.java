@@ -94,8 +94,6 @@ public final class WorldUtils {
       return Math.sqrt(value * value + value2 * value2 + value3 * value3);
    }
 
-   static {
-   }
 
 
    public static final Vec3 lowerCornerOf(BlockPos pos) {

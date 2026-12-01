@@ -78,7 +78,7 @@ public final class DungeonScannerFeature implements FeatureBase {
 
     public static final DungeonScannerFeature INSTANCE = new DungeonScannerFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(DungeonScannerFeature.class, "printDungeonInfo", "getPrintDungeonInfo()Z", 0), new PropertyReference1Impl(DungeonScannerFeature.class, "printTeamInfo", "getPrintTeamInfo()Z", 0) };
 
     public static final SettingCategory dungeonScannerCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonUtilsModule.INSTANCE.getConfigManager(), "Dungeon Scanner", null, 2, null);
 
@@ -95,12 +95,12 @@ public final class DungeonScannerFeature implements FeatureBase {
     public static final List secondaryItems;
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         this.updateDungeonScanner();
     }
 
     @Subscribe
-    private void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         if (DungeonBossPhaseTracker.INSTANCE.isActive()) {
             if ((Boolean) receive.getMessage().visit(new FormattedText.StyledContentConsumer() {
          @Override
@@ -246,9 +246,7 @@ public final class DungeonScannerFeature implements FeatureBase {
     }
 
     static {
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(DungeonScannerFeature.class, "printDungeonInfo", "getPrintDungeonInfo()Z", 0), new PropertyReference1Impl(DungeonScannerFeature.class, "printTeamInfo", "getPrintTeamInfo()Z", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-        Regex[] regexs = new Regex[] { new Regex(".+ has obtained .+ Key!"), new Regex("A .+ Key was picked up!") };
+Regex[] regexs = new Regex[] { new Regex(".+ has obtained .+ Key!"), new Regex("A .+ Key was picked up!") };
         items = CollectionsKt.listOf(regexs);
         Regex[] regexs2 = new Regex[] { new Regex("The BLOOD DOOR has been opened!"), new Regex(".+ opened a WITHER door!") };
         secondaryItems = CollectionsKt.listOf(regexs2);
@@ -270,7 +268,7 @@ public final class DungeonScannerFeature implements FeatureBase {
 
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         if (SkyBlockProfileTracker.INSTANCE.isSecondaryActive() && !DungeonBossPhaseTracker.INSTANCE.isActive() && BrushFeature.INSTANCE.getEnabled() && BrushFeature.INSTANCE.getGlobal()) {
             BrushFeature.INSTANCE.updateCountSecondary();
         }

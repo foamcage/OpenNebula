@@ -17,7 +17,6 @@ import zip.nebula.client.ui.hud.core.MacroHudComponents;
 import androidx.compose.runtime.Composer;
 import androidx.compose.runtime.internal.ComposableLambdaKt;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
@@ -137,7 +136,7 @@ public final class AntMacroFeature extends MacroBase implements FeatureBase {
 
     public static final AntMacroFeature INSTANCE = new AntMacroFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(AntMacroFeature.class, "showHud", "getShowHud()Z", 0) };
 
     public static final Role role = Role.Premium;
 
@@ -269,15 +268,9 @@ public final class AntMacroFeature extends MacroBase implements FeatureBase {
     }
 
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfd7fd0} ({@code Java_zip_nebula_client_lllIlllllllIlIIllIlIlIIlllIIlIIIllllllllIlllIlIlllIlllllIIlllllI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lllIlllllllIlIIllIlIlIIlllIIlIIIllllllllIlllIlIlllIlllllIIlllllI}
-     * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
     @Override
-    public native void onDisable();
+    public void onDisable() {
+    }
 
 
 
@@ -470,15 +463,10 @@ public final class AntMacroFeature extends MacroBase implements FeatureBase {
         return toggleAntMacroSetting;
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfd7fd0} ({@code Java_zip_nebula_client_lllIlllllllIlIIllIlIlIIlllIIlIIIllllllllIlllIlIlllIlllllIIlllllI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lllIlllllllIlIIllIlIlIIlllIIlIIIllllllllIlllIlIlllIlllllIIlllllI}
-     * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
     @Override
-    public native boolean onEnable();
+    public boolean onEnable() {
+       return false;
+    }
 
     public static final boolean shouldAntMacro() {
         return INSTANCE.getShowHud();
@@ -550,7 +538,7 @@ public final class AntMacroFeature extends MacroBase implements FeatureBase {
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         Object obj = null;
         boolean flag = false;
         Object player = MinecraftAccessor.getPlayer();
@@ -884,23 +872,7 @@ public final class AntMacroFeature extends MacroBase implements FeatureBase {
         super("Ant Macro", HuntingModule.INSTANCE, null, 0L, 12, null);
     }
 
-    static {
-        ObliqaBootstrapGuard.ensureBootstrapped();
-        $obliqa();
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(AntMacroFeature.class, "showHud", "getShowHud()Z", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-    }
-
-    /**
-     * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * RVA: {@code 0xfd7fd0}
-     * JNI Export: {@code Java_zip_nebula_client_lllIlllllllIlIIllIlIlIIlllIIlIIIllllllllIlllIlIlllIlllllIIlllllI__00024obliqa}
-     * Original Class: {@code zip/nebula/client/lllIlllllllIlIIllIlIlIIlllIIlIIIllllllllIlllIlIlllIlllllIIlllllI}
-     */
-    private static native void $obliqa();
-
-    private boolean computePosition(Vec3 vec, Vec3 vec2) {
+private boolean computePosition(Vec3 vec, Vec3 vec2) {
         Vec3 vec3 = vec.add(vec2.subtract(vec).normalize().scale(Math.min(vec.distanceTo(vec2), MinecraftAccessor.getPlayer().entityInteractionRange())));
         Sequence sequence = MobHeadTextureUtil.resolveSequenceForBounds(new AABB(vec, vec3).inflate(1.0));
         Iterator it = sequence.iterator();
@@ -1146,7 +1118,7 @@ public final class AntMacroFeature extends MacroBase implements FeatureBase {
     }
 
     @Subscribe
-    private void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
         if (!this.isPaused()) {
             MatchResult match = DURATION_SECONDS_REGEX.matchEntire(str);

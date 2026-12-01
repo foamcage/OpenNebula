@@ -68,7 +68,7 @@ public final class DungeonRoomTravelController {
     }
 
     @Subscribe(priority = Integer.MAX_VALUE)
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         if (this.isEntry()) {
             if (this.shouldTravelReady() && this.shouldActive()) {
                 this.canHandleEnabled(true);
@@ -79,7 +79,7 @@ public final class DungeonRoomTravelController {
     }
 
     @Subscribe(priority = Integer.MIN_VALUE)
-    private void onScreenOpenEvent(ScreenOpenEvent screenOpenEvent) {
+    public final void onScreenOpenEvent(ScreenOpenEvent screenOpenEvent) {
         if (!screenOpenEvent.isCancelled()) {
             if (screenOpenEvent.getScreen() == DungeonRoomSelectorScreen.INSTANCE) {
                 applyWithDefaults(this, null, 1, null);
@@ -105,7 +105,7 @@ public final class DungeonRoomTravelController {
     }
 
     @Subscribe(priority = Integer.MAX_VALUE)
-    private void onPre(HandleKeybindsEvent.Pre pre) {
+    public final void onPre(HandleKeybindsEvent.Pre pre) {
         if (this.isEntry()) {
             if (!this.shouldTravelReady() || !this.shouldActive()) {
                 this.setTimestamp("A required feature was disabled");
@@ -432,13 +432,13 @@ public final class DungeonRoomTravelController {
     }
 
     @Subscribe(priority = Integer.MAX_VALUE)
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         applyWithDefaults(this, null, 1, null);
         trackedSet.clear();
     }
 
     @Subscribe
-    private void onRender2DEvent(Render2DEvent render2DEvent) {
+    public final void onRender2DEvent(Render2DEvent render2DEvent) {
         if (visitedRoomTracker == null) {
             ScreenTitleManager.INSTANCE.removeTitle(this);
         } else {

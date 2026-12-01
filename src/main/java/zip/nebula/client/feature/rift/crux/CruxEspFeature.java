@@ -50,7 +50,17 @@ import zip.nebula.client.util.render.WorldRender3D;
 
 public final class CruxEspFeature implements FeatureBase {
    public static final CruxEspFeature INSTANCE = new CruxEspFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(CruxEspFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(CruxEspFeature.class, "tracers", "getTracers()Z", 0),
+         new PropertyReference1Impl(CruxEspFeature.class, "shyColor", "getShyColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(CruxEspFeature.class, "shadowColor", "getShadowColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(CruxEspFeature.class, "voltColor", "getVoltColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(CruxEspFeature.class, "scribeColor", "getScribeColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(CruxEspFeature.class, "frozilleColor", "getFrozilleColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(CruxEspFeature.class, "splatterColor", "getSplatterColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(CruxEspFeature.class, "puffColor", "getPuffColor()Ljava/awt/Color;", 0)
+      };
    public static final SettingCategory cruxEspCategory = ConfigManager.getOrCreateCategoryWithDefaults(RiftModule.INSTANCE.getConfigManager(), "Crux ESP", null, 2, null);
    public static final Set TRACKED_SET = CollectionsKt.toSet(RiftCruxMobType.getEntries());
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
@@ -123,7 +133,7 @@ public final class CruxEspFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (this.getEnabled()) {
          Iterable iterable = items;
 
@@ -177,28 +187,13 @@ public final class CruxEspFeature implements FeatureBase {
       return !INSTANCE.getEnabled();
    }
 
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(CruxEspFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(CruxEspFeature.class, "tracers", "getTracers()Z", 0),
-         new PropertyReference1Impl(CruxEspFeature.class, "shyColor", "getShyColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(CruxEspFeature.class, "shadowColor", "getShadowColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(CruxEspFeature.class, "voltColor", "getVoltColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(CruxEspFeature.class, "scribeColor", "getScribeColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(CruxEspFeature.class, "frozilleColor", "getFrozilleColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(CruxEspFeature.class, "splatterColor", "getSplatterColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(CruxEspFeature.class, "puffColor", "getPuffColor()Ljava/awt/Color;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-   }
-
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       items = CollectionsKt.emptyList();
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       items = this.getEnabled() && SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.THE_RIFT
          ? CruxMobScanner.INSTANCE.scanNearbyCruxMobs(128.0, TRACKED_SET)
          : CollectionsKt.emptyList();

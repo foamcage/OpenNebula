@@ -55,7 +55,7 @@ public final class ForagingStatsFetcher {
     public static int count;
 
     @Subscribe
-    private void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         String text = receive.getMessage().getString();
         MatchResult match = KotlinStringUtils.regexFind(PATTERN_PRIMARY, text);
         if (match != null && noneOption != ForagingStatsFetcher.NoneOption.None) {
@@ -75,7 +75,7 @@ public final class ForagingStatsFetcher {
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         if (noneOption != ForagingStatsFetcher.NoneOption.None && context.hasElapsed(true)) {
             switch(noneOption) {
                 case None:
@@ -108,7 +108,7 @@ public final class ForagingStatsFetcher {
     }
 
     @Subscribe
-    private void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
+    public final void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
         Double value = null;
         Double value2 = null;
         enabledPrimary = true;
@@ -174,7 +174,7 @@ public final class ForagingStatsFetcher {
     }
 
     @Subscribe
-    private void onSend(PacketEvent.Send send) {
+    public final void onSend(PacketEvent.Send send) {
         if (send.getPacket() instanceof ServerboundSetCarriedItemPacket) {
             context.reset();
         }

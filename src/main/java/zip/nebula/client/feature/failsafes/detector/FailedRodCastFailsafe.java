@@ -98,8 +98,6 @@ public final class FailedRodCastFailsafe implements FailsafeDetector {
 
 
 
-    static {
-    }
 
     private boolean isCastFailsafe() {
         boolean flag = false;
@@ -129,7 +127,7 @@ public final class FailedRodCastFailsafe implements FailsafeDetector {
     }
 
     @Subscribe
-    private void onPost(PacketProcessEvent.Post post) {
+    public final void onPost(PacketProcessEvent.Post post) {
         Packet packet = post.getPacket();
         if (packet instanceof ClientboundAddEntityPacket) {
             ClientboundAddEntityPacket clientboundAddEntityPacket = (packet instanceof ClientboundAddEntityPacket ? (ClientboundAddEntityPacket) packet : null);

@@ -43,7 +43,7 @@ import zip.nebula.client.util.player.InputController;
 import zip.nebula.client.util.player.MinecraftAccessor;
 public final class PearlSwapFeature implements FeatureBase {
    public static final PearlSwapFeature INSTANCE = new PearlSwapFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(PearlSwapFeature.class, "enabled", "getEnabled()Z", 0)};
    public static final SettingCategory pearlSwapCategory = ConfigManager.getOrCreateCategoryWithDefaults(KuudraUtilsModule.INSTANCE.getConfigManager(), "Pearl Swap", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Pearl Swap on Crate Right Click", null, null, null, 28, null
@@ -74,13 +74,8 @@ public final class PearlSwapFeature implements FeatureBase {
 
 
 
-   static {
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(PearlSwapFeature.class, "enabled", "getEnabled()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
-   }
-
    @Subscribe
-   private void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
+   public final void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
       if (this.getEnabled() && MinecraftAccessor.getPlayer() != null && SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.KUUDRAS_HOLLOW) {
          ItemStack mainHandItem = MinecraftAccessor.getPlayer().getMainHandItem();
          if (!mainHandItem.isEmpty() && Objects.equals(NebulaRuntime.parseTextSecondary(mainHandItem.getHoverName().getString()), "Elle's Supplies")) {

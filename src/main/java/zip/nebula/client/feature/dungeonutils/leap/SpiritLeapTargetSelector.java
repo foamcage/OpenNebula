@@ -50,8 +50,6 @@ public final class SpiritLeapTargetSelector {
       return (List)list2;
    }
 
-   static {
-   }
 
    public final String resolveZaPattern(String str) {
       MatchResult match = ZA_PATTERN.matchEntire(StringsKt.trim(str).toString());

@@ -156,7 +156,7 @@ public final class MiningStatsFetcher {
 
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         if (noneOption != MiningStatsFetcher.NoneOption.None) {
             int idx = count;
             count = idx + -1;
@@ -298,7 +298,7 @@ public final class MiningStatsFetcher {
     }
 
     @Subscribe
-    private void onInventoryUpdated(InventoryEvent.InventoryUpdated inventoryUpdated) {
+    public final void onInventoryUpdated(InventoryEvent.InventoryUpdated inventoryUpdated) {
         if (Objects.equals(inventoryUpdated.getInventory().getText(), "Heart of the Mountain")) {
             this.applyNoneOption(inventoryUpdated.getInventory());
         }
@@ -377,7 +377,7 @@ public final class MiningStatsFetcher {
     }
 
     @Subscribe
-    private void onStopped(MacroLifecycleEvent.Stopped stopped) {
+    public final void onStopped(MacroLifecycleEvent.Stopped stopped) {
         this.setNoneOption(MiningStatsFetcher.NoneOption.None);
         if (enabledAlt) {
             enabledAlt = false;
@@ -386,7 +386,7 @@ public final class MiningStatsFetcher {
     }
 
     @Subscribe
-    private void onCountHolder(PickaxeAbilityEvent.CountHolder countHolder) {
+    public final void onCountHolder(PickaxeAbilityEvent.CountHolder countHolder) {
         switch(countHolder.getMiningAbilityKind()) {
             case MiningSpeedBoost:
                 enabledAux = true;
@@ -415,7 +415,7 @@ public final class MiningStatsFetcher {
     }
 
     @Subscribe
-    private void onStartAlt(ClientTickEvent.Start start) {
+    public final void onStartAlt(ClientTickEvent.Start start) {
         boolean flag;
         label68: {
             LocalPlayer player = MinecraftAccessor.getPlayer();
@@ -469,7 +469,7 @@ public final class MiningStatsFetcher {
     }
 
     @Subscribe
-    private void onContinueAttack(ClickInteractionEvent.ContinueAttack continueAttack) {
+    public final void onContinueAttack(ClickInteractionEvent.ContinueAttack continueAttack) {
         if (continueAttack.getHitResult() instanceof BlockHitResult && !Objects.equals(WorldUtils.getBlockStateOrCached(((BlockHitResult) continueAttack.getHitResult()).getBlockPos()).getBlock(), Blocks.BEDROCK)) {
             cache.put(((BlockHitResult) continueAttack.getHitResult()).getBlockPos(), Unit.INSTANCE);
         }
@@ -521,7 +521,7 @@ public final class MiningStatsFetcher {
     }
 
     @Subscribe
-    private void onStartExtra(ClientTickEvent.Start start) {
+    public final void onStartExtra(ClientTickEvent.Start start) {
         Iterable activeEffects = MinecraftAccessor.getPlayer().getActiveEffects();
         boolean flag = false;
         boolean matched;
@@ -581,7 +581,7 @@ public final class MiningStatsFetcher {
 
 
     @Subscribe
-    private void onPre(PacketProcessEvent.Pre pre) {
+    public final void onPre(PacketProcessEvent.Pre pre) {
         boolean flag;
         label81: {
             LocalPlayer player = MinecraftAccessor.getPlayer();
@@ -626,7 +626,7 @@ public final class MiningStatsFetcher {
     }
 
     @Subscribe
-    private void onStartAttack(ClickInteractionEvent.StartAttack startAttack) {
+    public final void onStartAttack(ClickInteractionEvent.StartAttack startAttack) {
         if (startAttack.getHitResult() instanceof BlockHitResult && !Objects.equals(WorldUtils.getBlockStateOrCached(((BlockHitResult) startAttack.getHitResult()).getBlockPos()).getBlock(), Blocks.BEDROCK)) {
             cache.put(((BlockHitResult) startAttack.getHitResult()).getBlockPos(), Unit.INSTANCE);
         }
@@ -647,7 +647,7 @@ public final class MiningStatsFetcher {
     }
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         enabledExtra = false;
     }
 
@@ -661,7 +661,7 @@ public final class MiningStatsFetcher {
     }
 
     @Subscribe
-    private void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         String text = receive.getMessage().getString();
         MatchResult match = KotlinStringUtils.regexFind(PATTERN, text);
         if (match != null) {
@@ -700,7 +700,7 @@ public final class MiningStatsFetcher {
     }
 
     @Subscribe
-    private void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
+    public final void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
         Object obj = null;
         int idx = 0;
         enabledSecondary = true;
@@ -802,7 +802,7 @@ public final class MiningStatsFetcher {
     }
 
     @Subscribe
-    private void onCountHolderPrimary(PickaxeAbilityEvent.CountHolderPrimary countHolderPrimary) {
+    public final void onCountHolderPrimary(PickaxeAbilityEvent.CountHolderPrimary countHolderPrimary) {
         switch(countHolderPrimary.getMiningAbilityKind()) {
             case MiningSpeedBoost:
                 enabledAux = false;
@@ -1024,7 +1024,7 @@ public final class MiningStatsFetcher {
     }
 
     @Subscribe
-    private void onInventoryClosed(InventoryEvent.InventoryClosed inventoryClosed) {
+    public final void onInventoryClosed(InventoryEvent.InventoryClosed inventoryClosed) {
         enabledSecondary = false;
     }
 

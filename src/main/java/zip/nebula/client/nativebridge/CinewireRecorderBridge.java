@@ -1,6 +1,5 @@
 package zip.nebula.client.nativebridge;
 
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.io.File;
 import java.nio.file.Path;
 import java.util.Objects;
@@ -17,63 +16,33 @@ public final class CinewireRecorderBridge {
       return label;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf95390} ({@code Java_zip_nebula_client_IIlllllIlIIIIIIlIIllllllIIlllllllIIlIIllIllIlllllllIIlllIIIIIlII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIlllllIlIIIIIIlIIllllllIIlllllllIIlIIllIllIlllllllIIlllIIIIIlII}
-    * @jniSymbol {@code llIlIIIIlllllIlIIIllIllIIIlIIIlllIIlIIIIIIIlllIIIIlIIlIllIlIllll}
-    */
-   private final native Object computeNativeContinuation(Continuation continuation);
+   private final Object computeNativeContinuation(Continuation continuation) {
+      return null;
+   }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf95390} ({@code Java_zip_nebula_client_IIlllllIlIIIIIIlIIllllllIIlllllllIIlIIllIllIlllllllIIlllIIIIIlII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIlllllIlIIIIIIlIIllllllIIlllllllIIlIIllIllIlllllllIIlllIIIIIlII}
-    * @jniSymbol {@code llIllIIlIIIlIIIIIIllIIIIIIlIllIlIIIlIllIIllIIIlIllIlllllIIIlIlll}
-    */
-   public final native boolean checkNativeCount(int idx, int index);
+   public final boolean checkNativeCount(int idx, int index) {
+      return false;
+   }
 
    public static final Object executeAsync(CinewireRecorderBridge cinewireRecorderBridge, Continuation continuation) {
       return cinewireRecorderBridge.computeNativeContinuation(continuation);
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf95390} ({@code Java_zip_nebula_client_IIlllllIlIIIIIIlIIllllllIIlllllllIIlIIllIllIlllllllIIlllIIIIIlII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIlllllIlIIIIIIlIIllllllIIlllllllIIlIIllIllIlllllllIIlllIIIIIlII}
-    * @jniSymbol {@code lIIIIlllIllIIllIIlllIIIIIIIIIlIllIIIlIlIllIlIIIllIllIIlIIIIIIlIl}
-    */
-   public final native String computeNativeLabel(String str);
+   public final String computeNativeLabel(String str) {
+      return "";
+   }
 
    public static void setLabel(String str) {
       label = str;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf95390} ({@code Java_zip_nebula_client_IIlllllIlIIIIIIlIIllllllIIlllllllIIlIIllIllIlllllllIIlllIIIIIlII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIlllllIlIIIIIIlIIllllllIIlllllllIIlIIllIllIlllllllIIlllIIIIIlII}
-    * @jniSymbol {@code lIlIlIIIIIllIllIIllIIllIIlIllIlIlIIlIlllIlIIlllIIIIlIllIlllIlIIl}
-    */
-   public final native void runNativeAction();
+   public final void runNativeAction() {
+   }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf95390} ({@code Java_zip_nebula_client_IIlllllIlIIIIIIlIIllllllIIlllllllIIlIIllIllIlllllllIIlllIIIIIlII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIlllllIlIIIIIIlIIllllllIIlllllllIIlIIllIllIlllllllIIlllIIIIIlII}
-    * @jniSymbol {@code IlIIlllIllIllIIlIIlIIlIIllIlIlIIllIlIlllIlllIllIIlIlIIIlIIIllIlI}
-    */
-   private final native void executeNativePath(Path path, Path path2, String str);
+   private final void executeNativePath(Path path, Path path2, String str) {
+   }
 
    public final void applyTimestamp(long longVal) {
-      if (this.isEnabled()) {
-         NativeBridge.nativeNotifySessionEpoch(longVal);
-      }
    }
 
    public final boolean isEnabled() {
@@ -89,37 +58,15 @@ public final class CinewireRecorderBridge {
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
       setLabel("xb34z");
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xf95390}
-    * JNI Export: {@code Java_zip_nebula_client_IIlllllIlIIIIIIlIIllllllIIlllllllIIlIIllIllIlllllllIIlllIIIIIlII__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IIlllllIlIIIIIIlIIllllllIIlllllllIIlIIllIllIlllllllIIlllIIIIIlII}
-    */
-   private static native void $obliqa();
+public final Object computeNativeContinuationPrimary(Continuation continuation) {
+   return null;
+}
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf95390} ({@code Java_zip_nebula_client_IIlllllIlIIIIIIlIIllllllIIlllllllIIlIIllIllIlllllllIIlllIIIIIlII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIlllllIlIIIIIIlIIllllllIIlllllllIIlIIllIllIlllllllIIlllIIIIIlII}
-    * @jniSymbol {@code llIlIIIlIIIlIlllIllIIlIIIIIllIlllIIIllIlIllIlIIlIlIIIlIlllIlIIll}
-    */
-   public final native Object computeNativeContinuationPrimary(Continuation continuation);
-
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf95390} ({@code Java_zip_nebula_client_IIlllllIlIIIIIIlIIllllllIIlllllllIIlIIllIllIlllllllIIlllIIIIIlII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIlllllIlIIIIIIlIIllllllIIlllllllIIlIIllIllIlllllllIIlllIIIIIlII}
-    * @jniSymbol {@code lIlllIllllIlIIlllIIllIlIlllllIllllllIIlIIlIlllIIIIllllIIlIIIllIl}
-    */
-   public final native void executeNativeLabel(String str);
+   public final void executeNativeLabel(String str) {
+   }
 
    public static final class AsyncTask extends ContinuationImpl {
       public Object coroutineSlot;

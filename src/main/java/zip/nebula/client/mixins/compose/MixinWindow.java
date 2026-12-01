@@ -129,7 +129,7 @@ public class MixinWindow {
       callbackInfoReturnable.setReturnValue(false);
    }
 
-   public static void processCountAlt(int idx, String str, String str2) {
+   private static void processCountAlt(int idx, String str, String str2) {
       logGL(idx, str, str2);
    }
 }

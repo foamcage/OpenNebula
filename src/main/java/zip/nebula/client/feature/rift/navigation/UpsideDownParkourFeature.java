@@ -54,7 +54,10 @@ import zip.nebula.client.util.player.MinecraftAccessor;
 import zip.nebula.client.util.render.WorldRender3D;
 public final class UpsideDownParkourFeature implements FeatureBase {
    public static final UpsideDownParkourFeature INSTANCE = new UpsideDownParkourFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(UpsideDownParkourFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(UpsideDownParkourFeature.class, "autoParkour", "getAutoParkour()Z", 0)
+      };
    public static final BlockPos ANCHOR_POS = new BlockPos(-223, 42, -104);
    public static final SettingCategory upsideDownParkourCategory = ConfigManager.getOrCreateCategoryWithDefaults(RiftModule.INSTANCE.getConfigManager(), "Upside Down Parkour", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
@@ -68,7 +71,7 @@ public final class UpsideDownParkourFeature implements FeatureBase {
    public static final RiftParkourNavigator riftParkourNavigator;
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (Objects.equals(receive.getMessage().getString(), "OH NO! THE LAVA OOFED YOU BACK TO THE START!")) {
          riftParkourNavigator.updateParkourNavigatorSafe();
       }
@@ -83,7 +86,7 @@ public final class UpsideDownParkourFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (this.getEnabled() && this.matchesDownParkour()) {
          Color color = new Color(0, 255, 255, 60);
          Color color2 = new Color(0, 255, 255);
@@ -97,7 +100,7 @@ public final class UpsideDownParkourFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       riftParkourNavigator.updateParkourNavigatorSafe();
    }
 
@@ -127,12 +130,7 @@ public final class UpsideDownParkourFeature implements FeatureBase {
 
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(UpsideDownParkourFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(UpsideDownParkourFeature.class, "autoParkour", "getAutoParkour()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      BlockPos[] posArr = new BlockPos[]{
+BlockPos[] posArr = new BlockPos[]{
          new BlockPos(-121, 38, -108),
          new BlockPos(-125, 38, -108),
          new BlockPos(-129, 38, -108),
@@ -368,7 +366,7 @@ public final class UpsideDownParkourFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.getAutoParkour()
          && this.matchesDownParkour()
          && MinecraftAccessor.getPlayer() != null

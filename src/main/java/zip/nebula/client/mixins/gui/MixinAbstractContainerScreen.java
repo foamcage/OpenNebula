@@ -245,7 +245,7 @@ public class MixinAbstractContainerScreen {
       }
    }
 
-   public static void processOperation(Operation operation, GuiGraphicsExtractor graphics, Font font, List list, Optional optional, int idx, int index, Identifier identifier) {
+   private static void processOperation(Operation operation, GuiGraphicsExtractor graphics, Font font, List list, Optional optional, int idx, int index, Identifier identifier) {
       operation.call(graphics, font, list, optional, idx, index, identifier);
    }
 }

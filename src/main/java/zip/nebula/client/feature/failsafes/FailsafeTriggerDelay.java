@@ -1,6 +1,5 @@
 package zip.nebula.client.feature.failsafes;
 
-import dev.obliqa.ObliqaBootstrapGuard;
 import kotlin.ResultKt;
 import kotlin.Unit;
 import kotlin.coroutines.Continuation;
@@ -84,32 +83,12 @@ public final class FailsafeTriggerDelay {
       this.onTriggered = ((kotlin.jvm.functions.Function0) FailsafeTriggerDelay::noopOnCancelled);
    }
 
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-   }
-
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfc5cb0}
-    * JNI Export: {@code Java_zip_nebula_client_lIllllIIllIlllIIllIIIlIlIIlllIlllIllllIlIIIIIlIIlllIlIllIIlllllI__00024obliqa}
-    * Original Class: {@code zip/nebula/client/lIllllIIllIlllIIllIIIlIlIIlllIlllIllllIlIIIIIlIIlllIlIllIIlllllI}
-    */
-   private static native void $obliqa();
-
-   public final boolean isPending() {
+public final boolean isPending() {
       return (this.pendingJob != null) && (this.pendingJob.isActive());
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfc5cb0} ({@code Java_zip_nebula_client_lIllllIIllIlllIIllIIIlIlIIlllIlllIllllIlIIIIIlIIlllIlIllIIlllllI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIllllIIllIlllIIllIIIlIlIIlllIlllIllllIlIIIIIlIIlllIlIllIIlllllI}
-    * @jniSymbol {@code lllllIlIlIIIlIIIlIlIIllIllIIlIIIllIIlIlllllIllllIIIlIIIIIIllllII}
-    */
-   public final native void schedule(int idx, long longVal, Function0 action);
+   public final void schedule(int idx, long longVal, Function0 action) {
+   }
 
    public static final Unit noopOnTriggered() {
       return Unit.INSTANCE;

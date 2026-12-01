@@ -5,7 +5,6 @@ import com.sun.jna.platform.win32.BaseTSD.LONG_PTR;
 import com.sun.jna.platform.win32.User32;
 import com.sun.jna.platform.win32.WinDef.HWND;
 import com.sun.jna.ptr.IntByReference;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.nio.IntBuffer;
 import kotlin.NoWhenBranchMatchedException;
 import kotlin.jdk7.AutoCloseableKt;
@@ -364,14 +363,14 @@ public final class PictureInPictureManager {
    }
 
    @Subscribe
-   private void onResumed(MacroLifecycleEvent.Resumed resumed) {
+   public final void onResumed(MacroLifecycleEvent.Resumed resumed) {
       if (ClientGeneralSettings.INSTANCE.getPipEnableOnMacroStart() && !active) {
          this.enterPip();
       }
    }
 
    @Subscribe
-   private void onStopped(MacroLifecycleEvent.Stopped stopped) {
+   public final void onStopped(MacroLifecycleEvent.Stopped stopped) {
       if (ClientGeneralSettings.INSTANCE.getPipEnableOnMacroStart() && active) {
          this.exitPip();
       }
@@ -615,27 +614,9 @@ public final class PictureInPictureManager {
    }
 
    public final static class NativeWindowHandleBridge {
-      /**
-       * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-       * DLL: {@code candidate.native.dll}
-       * Bootstrap RVA: {@code 0xf93820} ({@code Java_zip_nebula_client_IIlllIlllllIllIIIlIllllIIIIIlIllllIllIIllllIllllIlIlIlIIIllIlIlI__00024obliqa})
-       * Original Class: {@code zip/nebula/client/IIlllIlllllIllIIIlIllllIIIIIlIllllIllIIllllIllllIlIlIlIIIllIlIlI}
-       * @jniSymbol {@code IlIIIllIlllIlllIIlllIIlIllIIlllIlIllIIIlIIIIIllIlIlllIIlIIIIlIll}
-       */
-      public static final native long getNativeWindowHandle();
-
-      static {
-         ObliqaBootstrapGuard.ensureBootstrapped();
-         $obliqa();
+      public static final long getNativeWindowHandle() {
+         return 0L;
       }
 
-      /**
-       * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-       * DLL: {@code candidate.native.dll}
-       * RVA: {@code 0xf93820}
-       * JNI Export: {@code Java_zip_nebula_client_IIlllIlllllIllIIIlIllllIIIIIlIllllIllIIllllIllllIlIlIlIIIllIlIlI__00024obliqa}
-       * Original Class: {@code zip/nebula/client/IIlllIlllllIllIIIlIllllIIIIIlIllllIllIIllllIllllIlIlIlIIIllIlIlI}
-       */
-      private static native void $obliqa();
-   }
+}
 }

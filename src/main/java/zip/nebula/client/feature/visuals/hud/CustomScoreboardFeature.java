@@ -56,7 +56,37 @@ import zip.nebula.client.util.kotlin.ComposeStateUtils;
 import zip.nebula.client.util.player.MinecraftAccessor;
 public final class CustomScoreboardFeature implements FeatureBase, SettingsOwner {
    public static final CustomScoreboardFeature INSTANCE = new CustomScoreboardFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(CustomScoreboardFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(CustomScoreboardFeature.class, "resetPosition", "getResetPosition()Lkotlin/jvm/functions/Function0;", 0),
+         new PropertyReference1Impl(CustomScoreboardFeature.class, "titleMode", "getTitleMode()I", 0),
+         new PropertyReference1Impl(CustomScoreboardFeature.class, "customTitle", "getCustomTitle()Ljava/lang/String;", 0),
+         new PropertyReference1Impl(CustomScoreboardFeature.class, "titleAlignment", "getTitleAlignment()I", 0),
+         new PropertyReference1Impl(CustomScoreboardFeature.class, "titleDivider", "getTitleDivider()Z", 0),
+         new PropertyReference1Impl(CustomScoreboardFeature.class, "serverId", "getServerId()I", 0),
+         new PropertyReference1Impl(CustomScoreboardFeature.class, "footer", "getFooter()I", 0),
+         new PropertyReference1Impl(CustomScoreboardFeature.class, "footerText", "getFooterText()Ljava/lang/String;", 0),
+         new PropertyReference1Impl(CustomScoreboardFeature.class, "footerAlignment", "getFooterAlignment()I", 0),
+         new PropertyReference1Impl(CustomScoreboardFeature.class, "blankLines", "getBlankLines()I", 0),
+         new PropertyReference1Impl(CustomScoreboardFeature.class, "abbreviateNumbers", "getAbbreviateNumbers()Z", 0),
+         new PropertyReference1Impl(CustomScoreboardFeature.class, "hideScores", "getHideScores()Z", 0),
+         new PropertyReference1Impl(CustomScoreboardFeature.class, "themeColors", "getThemeColors()Z", 0),
+         new PropertyReference1Impl(CustomScoreboardFeature.class, "lineAlignment", "getLineAlignment()I", 0),
+         new PropertyReference1Impl(CustomScoreboardFeature.class, "font", "getFont()I", 0),
+         new PropertyReference1Impl(CustomScoreboardFeature.class, "fontSize", "getFontSize()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CustomScoreboardFeature.class, "lineSpacing", "getLineSpacing()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CustomScoreboardFeature.class, "padding", "getPadding()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CustomScoreboardFeature.class, "minWidth", "getMinWidth()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CustomScoreboardFeature.class, "textShadow", "getTextShadow()Z", 0),
+         new PropertyReference1Impl(CustomScoreboardFeature.class, "backgroundOpacity", "getBackgroundOpacity()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CustomScoreboardFeature.class, "blur", "getBlur()Z", 0),
+         new PropertyReference1Impl(CustomScoreboardFeature.class, "cornerRadius", "getCornerRadius()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CustomScoreboardFeature.class, "border", "getBorder()I", 0),
+         new PropertyReference1Impl(CustomScoreboardFeature.class, "shadow", "getShadow()Z", 0),
+         new PropertyReference1Impl(CustomScoreboardFeature.class, "shadowSize", "getShadowSize()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CustomScoreboardFeature.class, "shadowOpacity", "getShadowOpacity()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CustomScoreboardFeature.class, "animations", "getAnimations()Z", 0)
+      };
    public static final SettingCategory customScoreboardCategory = ConfigManager.getOrCreateCategoryWithDefaults(VisualsModule.INSTANCE.getConfigManager(), "Custom Scoreboard", null, 2, null);
    public static final String[] labelArray;
    public static final MutableState uiState = ComposeStateUtils.mutableStateOf(new CustomScoreboardFeature.Style(
@@ -288,7 +318,7 @@ public final class CustomScoreboardFeature implements FeatureBase, SettingsOwner
    // $VF: Could not verify finally blocks. A semaphore variable has been added to preserve control flow.
    // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
    @Subscribe
-   private void onPostPacketProcessEvent(PostPacketProcessEvent postPacketProcessEvent) {
+   public final void onPostPacketProcessEvent(PostPacketProcessEvent postPacketProcessEvent) {
       TabListStateTracker.Sidebar nestedState = TabListStateTracker.INSTANCE.getNestedState();
       if (nestedState != this.getUiStatePrimary()) {
          Companion Companion = Snapshot.Companion;
@@ -605,39 +635,7 @@ public final class CustomScoreboardFeature implements FeatureBase, SettingsOwner
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(CustomScoreboardFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(CustomScoreboardFeature.class, "resetPosition", "getResetPosition()Lkotlin/jvm/functions/Function0;", 0),
-         new PropertyReference1Impl(CustomScoreboardFeature.class, "titleMode", "getTitleMode()I", 0),
-         new PropertyReference1Impl(CustomScoreboardFeature.class, "customTitle", "getCustomTitle()Ljava/lang/String;", 0),
-         new PropertyReference1Impl(CustomScoreboardFeature.class, "titleAlignment", "getTitleAlignment()I", 0),
-         new PropertyReference1Impl(CustomScoreboardFeature.class, "titleDivider", "getTitleDivider()Z", 0),
-         new PropertyReference1Impl(CustomScoreboardFeature.class, "serverId", "getServerId()I", 0),
-         new PropertyReference1Impl(CustomScoreboardFeature.class, "footer", "getFooter()I", 0),
-         new PropertyReference1Impl(CustomScoreboardFeature.class, "footerText", "getFooterText()Ljava/lang/String;", 0),
-         new PropertyReference1Impl(CustomScoreboardFeature.class, "footerAlignment", "getFooterAlignment()I", 0),
-         new PropertyReference1Impl(CustomScoreboardFeature.class, "blankLines", "getBlankLines()I", 0),
-         new PropertyReference1Impl(CustomScoreboardFeature.class, "abbreviateNumbers", "getAbbreviateNumbers()Z", 0),
-         new PropertyReference1Impl(CustomScoreboardFeature.class, "hideScores", "getHideScores()Z", 0),
-         new PropertyReference1Impl(CustomScoreboardFeature.class, "themeColors", "getThemeColors()Z", 0),
-         new PropertyReference1Impl(CustomScoreboardFeature.class, "lineAlignment", "getLineAlignment()I", 0),
-         new PropertyReference1Impl(CustomScoreboardFeature.class, "font", "getFont()I", 0),
-         new PropertyReference1Impl(CustomScoreboardFeature.class, "fontSize", "getFontSize()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CustomScoreboardFeature.class, "lineSpacing", "getLineSpacing()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CustomScoreboardFeature.class, "padding", "getPadding()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CustomScoreboardFeature.class, "minWidth", "getMinWidth()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CustomScoreboardFeature.class, "textShadow", "getTextShadow()Z", 0),
-         new PropertyReference1Impl(CustomScoreboardFeature.class, "backgroundOpacity", "getBackgroundOpacity()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CustomScoreboardFeature.class, "blur", "getBlur()Z", 0),
-         new PropertyReference1Impl(CustomScoreboardFeature.class, "cornerRadius", "getCornerRadius()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CustomScoreboardFeature.class, "border", "getBorder()I", 0),
-         new PropertyReference1Impl(CustomScoreboardFeature.class, "shadow", "getShadow()Z", 0),
-         new PropertyReference1Impl(CustomScoreboardFeature.class, "shadowSize", "getShadowSize()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CustomScoreboardFeature.class, "shadowOpacity", "getShadowOpacity()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CustomScoreboardFeature.class, "animations", "getAnimations()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      String[] strs = new String[]{"Left", "Center", "Right"};
+String[] strs = new String[]{"Left", "Center", "Right"};
       labelArray = strs;
       CustomScoreboardFeature customScoreboardFeature = INSTANCE;
       FeatureBase featureBase = INSTANCE;

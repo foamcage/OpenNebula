@@ -75,7 +75,12 @@ import zip.nebula.client.util.rotation.core.RotationController;
 import zip.nebula.client.util.text.NebulaChatLogger;
 public final class PeltEspFeature implements FeatureBase {
    public static final PeltEspFeature INSTANCE = new PeltEspFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(PeltEspFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(PeltEspFeature.class, "showTraces", "getShowTraces()Z", 0),
+         new PropertyReference1Impl(PeltEspFeature.class, "autoAccept", "getAutoAccept()Z", 0),
+         new PropertyReference1Impl(PeltEspFeature.class, "afterHuntAction", "getAfterHuntAction()I", 0)
+      };
    public static final SettingCategory peltEspCategory = ConfigManager.getOrCreateCategoryWithDefaults(PeltHunterModule.INSTANCE.getConfigManager(), "Pelt ESP", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, true, "Pelt ESP", null, null, null, 28, null);
    public static final ToggleSetting showTracesSetting = FeatureBase.booleanSettingWithDefaults(
@@ -116,7 +121,7 @@ public final class PeltEspFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (MacroLifecycleManager.INSTANCE.getActiveMacro() != null) {
          cooldownTimer = null;
       }
@@ -161,7 +166,7 @@ public final class PeltEspFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (this.getEnabled() && SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.THE_FARMING_ISLAND) {
          Animal animal2 = animal;
          if (peltRarity != null) {
@@ -204,7 +209,7 @@ public final class PeltEspFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       try {
       if (SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.THE_FARMING_ISLAND) {
          String str = StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString();
@@ -372,14 +377,7 @@ public final class PeltEspFeature implements FeatureBase {
 
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(PeltEspFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(PeltEspFeature.class, "showTraces", "getShowTraces()Z", 0),
-         new PropertyReference1Impl(PeltEspFeature.class, "autoAccept", "getAutoAccept()Z", 0),
-         new PropertyReference1Impl(PeltEspFeature.class, "afterHuntAction", "getAfterHuntAction()I", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"None", "Warp to Trapper", "Call Trapper"};
       afterHuntActionDelegate = FeatureBase.selectorSettingWithDefaults(featureBase, 0, "After Hunt Action", null, strs, null, ((kotlin.jvm.functions.Function1) number -> PeltEspFeature.handlePeltEsp(((java.lang.Number) number).intValue())), 20, null);
    }
@@ -389,12 +387,12 @@ public final class PeltEspFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onResumed(MacroLifecycleEvent.Resumed resumed) {
+   public final void onResumed(MacroLifecycleEvent.Resumed resumed) {
       cooldownTimer = null;
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.updatePeltEsp();
    }
 

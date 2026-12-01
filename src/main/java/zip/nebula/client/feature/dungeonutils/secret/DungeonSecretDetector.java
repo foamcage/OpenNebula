@@ -76,7 +76,7 @@ public final class DungeonSecretDetector {
    }
 
    @Subscribe
-   private void onPre(PacketProcessEvent.Pre pre) {
+   public final void onPre(PacketProcessEvent.Pre pre) {
       if (DungeonBossPhaseTracker.INSTANCE.isActive() && !pre.isCancelled()) {
          Packet packet = pre.getPacket();
          switch ((Object) (packet)) {
@@ -202,7 +202,7 @@ public final class DungeonSecretDetector {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (DungeonBossPhaseTracker.INSTANCE.isActive()) {
          Object player = MinecraftAccessor.getPlayer();
          if (player != null) {
@@ -269,7 +269,7 @@ public final class DungeonSecretDetector {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       trackedSet.clear();
       secondaryTrackedSet.clear();
    }

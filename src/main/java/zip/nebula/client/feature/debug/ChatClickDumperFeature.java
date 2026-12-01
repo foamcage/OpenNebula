@@ -46,7 +46,7 @@ import zip.nebula.client.util.text.NebulaChatLogger;
 import net.minecraft.network.chat.HoverEvent;
 public final class ChatClickDumperFeature implements FeatureBase {
    public static final ChatClickDumperFeature INSTANCE = new ChatClickDumperFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(ChatClickDumperFeature.class, "enabled", "getEnabled()Z", 0)};
    public static final SettingCategory chatClickDumperCategory = ConfigManager.getOrCreateCategoryWithDefaults(DebugModule.INSTANCE.getConfigManager(), "Chat Click Dumper", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE,
@@ -68,7 +68,7 @@ public final class ChatClickDumperFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (this.getEnabled()) {
          List list = NebulaChatLogger.resolveItems(receive.getMessage());
          if (!list.isEmpty()) {
@@ -109,10 +109,5 @@ public final class ChatClickDumperFeature implements FeatureBase {
 
 
 
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(ChatClickDumperFeature.class, "enabled", "getEnabled()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
-   }
 
 }

@@ -1,6 +1,5 @@
 package zip.nebula.client.feature.combat;
 
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
@@ -254,21 +253,7 @@ public final class CombatWeaponHelper {
         }
     }
 
-    static {
-        ObliqaBootstrapGuard.ensureBootstrapped();
-        $obliqa();
-    }
-
-    /**
-     * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * RVA: {@code 0xfcc330}
-     * JNI Export: {@code Java_zip_nebula_client_llIlIIlllIlIIlIIlIIIlIIlllllIIIlIIIlIllIllllIIllllIllIIIIlIllllI__00024obliqa}
-     * Original Class: {@code zip/nebula/client/llIlIIlllIlIIlIIlIIIlIIlllllIIIlIIIlIllIllllIIllllIllIIIIlIllllI}
-     */
-    private static native void $obliqa();
-
-    public final boolean isWeaponReadySecondary() {
+public final boolean isWeaponReadySecondary() {
         LocalPlayer player = MinecraftAccessor.getPlayer();
         if (player == null) {
             return false;
@@ -359,14 +344,9 @@ public final class CombatWeaponHelper {
         }
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfcc330} ({@code Java_zip_nebula_client_llIlIIlllIlIIlIIlIIIlIIlllllIIIlIIIlIllIllllIIllllIllIIIIlIllllI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/llIlIIlllIlIIlIIlIIIlIIlllllIIIlIIIlIllIllllIIllllIllIIIIlIllllI}
-     * @jniSymbol {@code llIIIlIllllIllIlIIlIIlIIllIllIIIlIIIIlIIIlllIlIIIIlIlIllIlIIIlIl}
-    */
-    public final native boolean isWitherImpactWeapon(ItemStack stack);
+    public final boolean isWitherImpactWeapon(ItemStack stack) {
+       return false;
+    }
 
     public final Integer getCount() {
         LocalPlayer player = MinecraftAccessor.getPlayer();

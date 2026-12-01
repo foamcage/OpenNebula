@@ -125,7 +125,7 @@ public final class LowBpsFailsafe implements FailsafeDetector {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       MacroBase activeMacro = MacroLifecycleManager.INSTANCE.getActiveMacro();
       if (activeMacro != null) {
          MacroBase macroBase = activeMacro;

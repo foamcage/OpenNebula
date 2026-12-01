@@ -65,7 +65,7 @@ public final class DungeonBossPhaseTracker {
    public static Long secondaryTimestamp;
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       Object obj = null;
       if (active) {
          String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
@@ -354,7 +354,7 @@ public final class DungeonBossPhaseTracker {
    }
 
    @Subscribe
-   private void onPost(PacketProcessEvent.Post post) {
+   public final void onPost(PacketProcessEvent.Post post) {
       Packet packet = post.getPacket();
       if (packet instanceof ClientboundSoundPacket) {
          ClientboundSoundPacket clientboundSoundPacket = (packet instanceof ClientboundSoundPacket ? (ClientboundSoundPacket)packet : null);
@@ -414,7 +414,7 @@ public final class DungeonBossPhaseTracker {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.updateActive(false);
       this.setText(null);
       this.updateSecondaryUi(null);
@@ -431,7 +431,7 @@ public final class DungeonBossPhaseTracker {
 
 
    @Subscribe
-   private void onPre(PacketProcessEvent.Pre pre) {
+   public final void onPre(PacketProcessEvent.Pre pre) {
       if (!pre.isCancelled() && active && secondaryActive && altActive) {
          Packet packet = pre.getPacket();
          switch ((Object) (packet)) {
@@ -453,7 +453,7 @@ public final class DungeonBossPhaseTracker {
    @Subscribe(
       priority = 100
    )
-   private void onScoreboardUpdateEvent(ScoreboardUpdateEvent scoreboardUpdateEvent) {
+   public final void onScoreboardUpdateEvent(ScoreboardUpdateEvent scoreboardUpdateEvent) {
       boolean flag = active;
       this.updateActive(SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.DUNGEON);
       DungeonBossPhaseTracker dungeonBossPhaseTracker = this;
@@ -560,7 +560,7 @@ public final class DungeonBossPhaseTracker {
    @Subscribe(
       priority = 100
    )
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       boolean flag = active;
       this.updateActive(SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.DUNGEON);
       if (active && !flag) {
@@ -591,7 +591,7 @@ public final class DungeonBossPhaseTracker {
    }
 
    @Subscribe
-   private void onBossBarUpdateEvent(BossBarUpdateEvent bossBarUpdateEvent) {
+   public final void onBossBarUpdateEvent(BossBarUpdateEvent bossBarUpdateEvent) {
       if (active) {
          Integer secondaryUi = this.getSecondaryUi();
          byte sizeDp = 7;

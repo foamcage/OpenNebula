@@ -10,7 +10,6 @@ import javax.crypto.spec.SecretKeySpec;
 import kotlin.collections.ArraysKt;
 import kotlin.collections.IntIterator;
 import kotlin.jvm.JvmField;
-import dev.obliqa.ObliqaBootstrapGuard;
 import io.ktor.client.HttpClient;
 import io.ktor.client.plugins.HttpTimeoutConfig;
 import io.ktor.client.plugins.HttpTimeoutKt;
@@ -79,8 +78,6 @@ import zip.nebula.client.network.dto.feature.AssetGrant;
 import zip.nebula.client.util.kotlin.CoroutineUtils;
 import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 import zip.nebula.client.util.kotlin.KotlinResultUtils;
-import zip.nebula.restoration.LocalAudioAssetInputs;
-import zip.nebula.restoration.LocalNativeAssetInputs;
 import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 public final class AssetRepository {
 
@@ -308,14 +305,9 @@ public final class AssetRepository {
         }
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfc8510} ({@code Java_zip_nebula_client_llIIlIIIIIIllIlllIIlllIIIIIIlllIIIIIIIlIIlIlIIllIllIlIIIIIlIIlIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/llIIlIIIIIIllIlllIIlllIIIIIIlllIIIIIIIlIIlIlIIllIllIlIIIIIlIIlIl}
-     * @jniSymbol {@code IIllIIIIlIllIlIlIllllIllllllIllllIlIIIlIllIllIlIlIlIlIIllIlIlIIl}
-    */
-    public final native Deferred prefetchAssetsAsync(CoroutineScope scope, String... strs);
+    public final Deferred prefetchAssetsAsync(CoroutineScope scope, String... strs) {
+       return null;
+    }
 
     private Object executeAsyncSecondary(String str, Continuation continuation) {
         AssetRepository.ExtraAsyncContinuation extraAsyncContinuation;
@@ -671,9 +663,7 @@ public final class AssetRepository {
 
     public final Object executeAsyncAlt(String str, Continuation continuation) {
       try {
-        Object obj = LocalNativeAssetInputs.tryComponent(str);
-        return obj != null ? obj : this.fetchAssetComponentLocal(str, continuation);
-    
+        return this.fetchAssetComponentLocal(str, continuation);
       } catch (Throwable _sneaky) { throw KotlinResultUtils.sneakyThrow(_sneaky); }
    }
 
@@ -729,14 +719,9 @@ public final class AssetRepository {
         return Unit.INSTANCE;
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfc8510} ({@code Java_zip_nebula_client_llIIlIIIIIIllIlllIIlllIIIIIIlllIIIIIIIlIIlIlIIllIllIlIIIIIlIIlIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/llIIlIIIIIIllIlllIIlllIIIIIIlllIIIIIIIlIIlIlIIllIllIlIIIIIlIIlIl}
-     * @jniSymbol {@code IIIlIlIlIIlIIlIIllIIIIlIlllIIIllIIlIIIllIlIlIIlllIllIIIIllIIllll}
-    */
-    public final native Object fetchAssetRemote(String str, Continuation continuation);
+    public final Object fetchAssetRemote(String str, Continuation continuation) {
+       return null;
+    }
 
     public static Object invokeWithDefaults(AssetRepository assetRepository, String str, AssetGrant assetGrant, Continuation continuation, int idx, Object obj) {
         if ((idx & 2) != 0) {
@@ -747,9 +732,14 @@ public final class AssetRepository {
 
     private Object executeAsyncFallback(String str, Continuation continuation) {
       try {
-        Object obj = LocalAudioAssetInputs.tryBytes(str);
-        return obj != null ? obj : this.fetchAudioBytesLocal(str, continuation);
-    
+        if (str != null) {
+          try (java.io.InputStream in = AssetRepository.class.getResourceAsStream("/assets/nebula/audio/" + str)) {
+            if (in != null) {
+              return in.readAllBytes();
+            }
+          }
+        }
+        return this.fetchAudioBytesLocal(str, continuation);
       } catch (Throwable _sneaky) { throw KotlinResultUtils.sneakyThrow(_sneaky); }
    }
 
@@ -791,8 +781,6 @@ public final class AssetRepository {
     }
 
     static {
-        ObliqaBootstrapGuard.ensureBootstrapped();
-        $obliqa();
         File file2;
         if (SystemUtils.IS_OS_WINDOWS) {
             String str = System.getenv("APPDATA");
@@ -808,16 +796,7 @@ public final class AssetRepository {
         concurrentMap = new ConcurrentHashMap();
     }
 
-    /**
-     * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * RVA: {@code 0xfc8510}
-     * JNI Export: {@code Java_zip_nebula_client_llIIlIIIIIIllIlllIIlllIIIIIIlllIIIIIIIlIIlIlIIllIllIlIIIIIlIIlIl__00024obliqa}
-     * Original Class: {@code zip/nebula/client/llIIlIIIIIIllIlllIIlllIIIIIIlllIIIIIIIlIIlIlIIllIllIlIIIIIlIIlIl}
-     */
-    private static native void $obliqa();
-
-    public static final class AsyncContinuation extends ContinuationImpl {
+public static final class AsyncContinuation extends ContinuationImpl {
 
         public Object state;
 

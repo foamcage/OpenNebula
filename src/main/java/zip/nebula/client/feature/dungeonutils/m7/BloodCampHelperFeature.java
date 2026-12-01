@@ -112,7 +112,7 @@ public final class BloodCampHelperFeature implements FeatureBase {
 
     public static final BloodCampHelperFeature INSTANCE = new BloodCampHelperFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(BloodCampHelperFeature.class, "assist", "getAssist()Z", 0), new PropertyReference1Impl(BloodCampHelperFeature.class, "spawnColor", "getSpawnColor()Ljava/awt/Color;", 0), new PropertyReference1Impl(BloodCampHelperFeature.class, "finalColor", "getFinalColor()Ljava/awt/Color;", 0), new PropertyReference1Impl(BloodCampHelperFeature.class, "positionColor", "getPositionColor()Ljava/awt/Color;", 0), new PropertyReference1Impl(BloodCampHelperFeature.class, "boxSize", "getBoxSize()Ljava/lang/Number;", 0), new PropertyReference1Impl(BloodCampHelperFeature.class, "drawLine", "getDrawLine()Z", 0), new PropertyReference1Impl(BloodCampHelperFeature.class, "drawTime", "getDrawTime()Z", 0), new PropertyReference1Impl(BloodCampHelperFeature.class, "advanced", "getAdvanced()Z", 0), new PropertyReference1Impl(BloodCampHelperFeature.class, "offset", "getOffset()Ljava/lang/Number;", 0), new PropertyReference1Impl(BloodCampHelperFeature.class, "spawnTick", "getSpawnTick()Ljava/lang/Number;", 0), new PropertyReference1Impl(BloodCampHelperFeature.class, "interpolation", "getInterpolation()Z", 0), new PropertyReference1Impl(BloodCampHelperFeature.class, "pingOffset", "getPingOffset()Z", 0), new PropertyReference1Impl(BloodCampHelperFeature.class, "manualOffset", "getManualOffset()Ljava/lang/Number;", 0), new PropertyReference1Impl(BloodCampHelperFeature.class, "movePrediction", "getMovePrediction()Z", 0), new PropertyReference1Impl(BloodCampHelperFeature.class, "moveMessage", "getMoveMessage()Z", 0), new PropertyReference1Impl(BloodCampHelperFeature.class, "partyMoveMessage", "getPartyMoveMessage()Z", 0), new PropertyReference1Impl(BloodCampHelperFeature.class, "moveTimer", "getMoveTimer()Z", 0), new PropertyReference1Impl(BloodCampHelperFeature.class, "killTitle", "getKillTitle()Z", 0), new PropertyReference1Impl(BloodCampHelperFeature.class, "watcherBar", "getWatcherBar()Z", 0), new PropertyReference1Impl(BloodCampHelperFeature.class, "textSize", "getTextSize()Ljava/lang/Number;", 0), new PropertyReference1Impl(BloodCampHelperFeature.class, "auto", "getAuto()Z", 0), new PropertyReference1Impl(BloodCampHelperFeature.class, "oneTap", "getOneTap()Z", 0), new PropertyReference1Impl(BloodCampHelperFeature.class, "rotationDurationMultiplier", "getRotationDurationMultiplier()Ljava/lang/Number;", 0) };
 
     public static final SettingCategory bloodCampHelperCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonUtilsModule.INSTANCE.getConfigManager(), "Blood Camp Helper", null, 2, null);
 
@@ -195,7 +195,7 @@ public final class BloodCampHelperFeature implements FeatureBase {
     public static final Set secondaryEntries;
 
     @Subscribe
-    private void onPost(PacketProcessEvent.Post post) {
+    public final void onPost(PacketProcessEvent.Post post) {
         if ((this.getAssist() || this.getAuto()) && this.shouldCampReadyAlt()) {
             ClientLevel level = MinecraftAccessor.getLevel();
             if (level != null) {
@@ -337,7 +337,7 @@ public final class BloodCampHelperFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onBossBarRenderEvent(BossBarRenderEvent bossBarRenderEvent) {
+    public final void onBossBarRenderEvent(BossBarRenderEvent bossBarRenderEvent) {
         if (this.getWatcherBar() && this.shouldCampReadyAlt() && Objects.equals(NebulaRuntime.parseTextSecondary(bossBarRenderEvent.getComponent().getString()), "The Watcher")) {
             float progress = bossBarRenderEvent.getBossEvent().getProgress();
             if (!(progress < 0.05F)) {
@@ -360,7 +360,7 @@ public final class BloodCampHelperFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         this.updateLivingEntity();
         secondaryEntriesMap.clear();
         entriesMap.clear();
@@ -430,7 +430,7 @@ public final class BloodCampHelperFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onRender3DEvent(Render3DEvent render3DEvent) {
+    public final void onRender3DEvent(Render3DEvent render3DEvent) {
         if (this.getAssist() && this.shouldCampReadyAlt() && !entriesMap.isEmpty()) {
             long totalServerTicks = ServerTickTracker.INSTANCE.getTotalServerTicks();
             double value2 = this.getBoxSize().doubleValue();
@@ -475,7 +475,7 @@ public final class BloodCampHelperFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         if (this.shouldCampReadyAlt()) {
             String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
             if (!active && str.startsWith("[BOSS] The Watcher: ")) {
@@ -742,9 +742,7 @@ public final class BloodCampHelperFeature implements FeatureBase {
     }
 
     static {
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(BloodCampHelperFeature.class, "assist", "getAssist()Z", 0), new PropertyReference1Impl(BloodCampHelperFeature.class, "spawnColor", "getSpawnColor()Ljava/awt/Color;", 0), new PropertyReference1Impl(BloodCampHelperFeature.class, "finalColor", "getFinalColor()Ljava/awt/Color;", 0), new PropertyReference1Impl(BloodCampHelperFeature.class, "positionColor", "getPositionColor()Ljava/awt/Color;", 0), new PropertyReference1Impl(BloodCampHelperFeature.class, "boxSize", "getBoxSize()Ljava/lang/Number;", 0), new PropertyReference1Impl(BloodCampHelperFeature.class, "drawLine", "getDrawLine()Z", 0), new PropertyReference1Impl(BloodCampHelperFeature.class, "drawTime", "getDrawTime()Z", 0), new PropertyReference1Impl(BloodCampHelperFeature.class, "advanced", "getAdvanced()Z", 0), new PropertyReference1Impl(BloodCampHelperFeature.class, "offset", "getOffset()Ljava/lang/Number;", 0), new PropertyReference1Impl(BloodCampHelperFeature.class, "spawnTick", "getSpawnTick()Ljava/lang/Number;", 0), new PropertyReference1Impl(BloodCampHelperFeature.class, "interpolation", "getInterpolation()Z", 0), new PropertyReference1Impl(BloodCampHelperFeature.class, "pingOffset", "getPingOffset()Z", 0), new PropertyReference1Impl(BloodCampHelperFeature.class, "manualOffset", "getManualOffset()Ljava/lang/Number;", 0), new PropertyReference1Impl(BloodCampHelperFeature.class, "movePrediction", "getMovePrediction()Z", 0), new PropertyReference1Impl(BloodCampHelperFeature.class, "moveMessage", "getMoveMessage()Z", 0), new PropertyReference1Impl(BloodCampHelperFeature.class, "partyMoveMessage", "getPartyMoveMessage()Z", 0), new PropertyReference1Impl(BloodCampHelperFeature.class, "moveTimer", "getMoveTimer()Z", 0), new PropertyReference1Impl(BloodCampHelperFeature.class, "killTitle", "getKillTitle()Z", 0), new PropertyReference1Impl(BloodCampHelperFeature.class, "watcherBar", "getWatcherBar()Z", 0), new PropertyReference1Impl(BloodCampHelperFeature.class, "textSize", "getTextSize()Ljava/lang/Number;", 0), new PropertyReference1Impl(BloodCampHelperFeature.class, "auto", "getAuto()Z", 0), new PropertyReference1Impl(BloodCampHelperFeature.class, "oneTap", "getOneTap()Z", 0), new PropertyReference1Impl(BloodCampHelperFeature.class, "rotationDurationMultiplier", "getRotationDurationMultiplier()Ljava/lang/Number;", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-        int[] idxs = new int[] { 480, 600, 500, 500, 500, 470, 470, 420 };
+int[] idxs = new int[] { 480, 600, 500, 500, 500, 470, 470, 420 };
         stateIndices = idxs;
         Pair[] pairs = new Pair[] { TuplesKt.to(1, 0), TuplesKt.to(-1, 0), TuplesKt.to(0, 1), TuplesKt.to(0, -1) };
         items = CollectionsKt.listOf(pairs);
@@ -847,7 +845,7 @@ public final class BloodCampHelperFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onPre(HandleKeybindsEvent.Pre pre) {
+    public final void onPre(HandleKeybindsEvent.Pre pre) {
         LivingEntity livingEntity2 = null;
         DungeonRoom dungeonRoom = this.resolveEntry();
         if (dungeonRoom == null) {
@@ -940,7 +938,7 @@ public final class BloodCampHelperFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onPreAlt(MinecraftTickEvent.Pre pre) {
+    public final void onPreAlt(MinecraftTickEvent.Pre pre) {
         final kotlin.jvm.functions.Function1 captured2 = armorStand -> BloodCampHelperFeature.canHandleArmorStand((ArmorStand) armorStand);
         entriesMap.keySet().removeIf(((java.util.function.Predicate) arg -> BloodCampHelperFeature.canHandleHandlerSecondary(captured2, arg)));
         if ((zombie != null) && (zombie.isRemoved())) {
@@ -1038,7 +1036,7 @@ public final class BloodCampHelperFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onRender2DEvent(Render2DEvent render2DEvent) {
+    public final void onRender2DEvent(Render2DEvent render2DEvent) {
         if (!this.getMovePrediction() || !this.getKillTitle() || !this.shouldCampReadyAlt()) {
             ScreenTitleManager.INSTANCE.removeTitle(syncLock);
         }

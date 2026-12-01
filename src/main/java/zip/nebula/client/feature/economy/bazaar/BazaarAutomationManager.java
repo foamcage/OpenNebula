@@ -91,7 +91,7 @@ public final class BazaarAutomationManager extends SubTaskBase {
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         if (this.isRunning() && CooldownTimer.hasElapsedWithDefaults(ACTION_COOLDOWN, false, 1, null) && activeTarget != null) {
             if (retryCount >= 3) {
                 failActionDefault(this, "Failed to complete Bazaar action for " + activeTarget.getItemName() + " after multiple attempts.", null, false, 6, null);
@@ -417,7 +417,7 @@ public final class BazaarAutomationManager extends SubTaskBase {
     }
 
     @Subscribe
-    private void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         if (this.isRunning()) {
             String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
             NebulaChatLogger.logText("Bazaar", "Chat received: " + str);
@@ -696,7 +696,7 @@ public final class BazaarAutomationManager extends SubTaskBase {
     }
 
     @Subscribe
-    private void onScreenOpenEvent(ScreenOpenEvent screenOpenEvent) {
+    public final void onScreenOpenEvent(ScreenOpenEvent screenOpenEvent) {
         if (this.isRunning() && state != BazaarTaskPhase.NONE && state != BazaarTaskPhase.CLOSE_BZ && state != BazaarTaskPhase.WAITING_CONFIRMATION && screenOpenEvent.getScreen() == null && !(MinecraftAccessor.getInstance().gui.screen() instanceof AbstractSignEditScreen) && MinecraftAccessor.getInstance().gui.screen() != null) {
             String str;
             BazaarTaskPhase bazaarTaskPhase;

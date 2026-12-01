@@ -62,7 +62,19 @@ import zip.nebula.client.feature.dungeonutils.map.DungeonScannerFeature;
 import zip.nebula.client.feature.dungeonutils.room.DungeonBossPhaseTracker;
 public final class TickTimersFeature implements FeatureBase, SettingsOwner {
    public static final TickTimersFeature INSTANCE = new TickTimersFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(TickTimersFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(TickTimersFeature.class, "inTicks", "getInTicks()Z", 0),
+         new PropertyReference1Impl(TickTimersFeature.class, "prefix", "getPrefix()Z", 0),
+         new PropertyReference1Impl(TickTimersFeature.class, "suffix", "getSuffix()Z", 0),
+         new PropertyReference1Impl(TickTimersFeature.class, "maxor", "getMaxor()Z", 0),
+         new PropertyReference1Impl(TickTimersFeature.class, "storm", "getStorm()Z", 0),
+         new PropertyReference1Impl(TickTimersFeature.class, "goldor", "getGoldor()Z", 0),
+         new PropertyReference1Impl(TickTimersFeature.class, "necron", "getNecron()Z", 0),
+         new PropertyReference1Impl(TickTimersFeature.class, "goldorDeath", "getGoldorDeath()Z", 0),
+         new PropertyReference1Impl(TickTimersFeature.class, "pad", "getPad()Z", 0),
+         new PropertyReference1Impl(TickTimersFeature.class, "py", "getPy()Z", 0)
+      };
    public static final SettingCategory tickTimersCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonUtilsModule.INSTANCE.getConfigManager(), "Tick Timers", null, 2, null);
    public static final List ITEMS = CollectionsKt.listOf(
       new HudPanelEntry("Dungeon Tick Timers", ((kotlin.jvm.functions.Function0) TickTimersFeature::shouldTimersReadyAlt), ((kotlin.jvm.functions.Function0) TickTimersFeature::shouldTimersReadyNext), TickTimersFeature.HudContentHolder.INSTANCE.getComposableContent())
@@ -271,7 +283,7 @@ public final class TickTimersFeature implements FeatureBase, SettingsOwner {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.clearState();
    }
 
@@ -337,7 +349,7 @@ public final class TickTimersFeature implements FeatureBase, SettingsOwner {
    @Subscribe(
       priority = -100
    )
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (!this.shouldTimersReady()) {
          this.clearState();
       } else {
@@ -349,7 +361,7 @@ public final class TickTimersFeature implements FeatureBase, SettingsOwner {
    @Subscribe(
       priority = -100
    )
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (this.shouldTimersReady()) {
          Integer secondaryUi = DungeonBossPhaseTracker.INSTANCE.getSecondaryUi();
          byte sizeDp = 7;
@@ -392,23 +404,6 @@ public final class TickTimersFeature implements FeatureBase, SettingsOwner {
    @Override
    public List getFeatureSettings() {
       return ITEMS;
-   }
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(TickTimersFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(TickTimersFeature.class, "inTicks", "getInTicks()Z", 0),
-         new PropertyReference1Impl(TickTimersFeature.class, "prefix", "getPrefix()Z", 0),
-         new PropertyReference1Impl(TickTimersFeature.class, "suffix", "getSuffix()Z", 0),
-         new PropertyReference1Impl(TickTimersFeature.class, "maxor", "getMaxor()Z", 0),
-         new PropertyReference1Impl(TickTimersFeature.class, "storm", "getStorm()Z", 0),
-         new PropertyReference1Impl(TickTimersFeature.class, "goldor", "getGoldor()Z", 0),
-         new PropertyReference1Impl(TickTimersFeature.class, "necron", "getNecron()Z", 0),
-         new PropertyReference1Impl(TickTimersFeature.class, "goldorDeath", "getGoldorDeath()Z", 0),
-         new PropertyReference1Impl(TickTimersFeature.class, "pad", "getPad()Z", 0),
-         new PropertyReference1Impl(TickTimersFeature.class, "py", "getPy()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
    }
 
    public static final boolean shouldTimersReadyPending() {

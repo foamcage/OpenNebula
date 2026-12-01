@@ -1,7 +1,6 @@
 package zip.nebula.client.feature.farming;
 
 import androidx.compose.runtime.internal.StabilityInferred;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
@@ -112,15 +111,9 @@ public final class VisitorServiceTask extends SubTaskBase {
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa9e40} ({@code Java_zip_nebula_client_IllIllIIIIIIIIIlIllllIlllIIIIlllllIlIIIllIIlIllIIlIlIIIlIIlllIIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIllIIIIIIIIIlIllllIlllIIIIlllllIlIIIllIIlIllIIlIlIIIlIIlllIIl}
-    * @jniSymbol {@code IllIlIlIllllIIllllllIIllIIIIIlIIIlIlIIlIlllllllllllIIlIIIlIlIlII}
-    */
    @Override
-   public native void startTask(Object obj, Object obj2);
+   public void startTask(Object obj, Object obj2) {
+   }
 
    @Override
    public List getActiveListeners() {
@@ -420,22 +413,11 @@ public final class VisitorServiceTask extends SubTaskBase {
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
       SubTaskBase[] subTaskBases = new SubTaskBase[]{BazaarAutomationManager.INSTANCE, BazaarInstantSeller.INSTANCE, PersonalCompactorManager.INSTANCE};
       items = CollectionsKt.listOf(subTaskBases);
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfa9e40}
-    * JNI Export: {@code Java_zip_nebula_client_IllIllIIIIIIIIIlIllllIlllIIIIlllllIlIIIllIIlIllIIlIlIIIlIIlllIIl__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IllIllIIIIIIIIIlIllllIlllIIIIlllllIlIIIllIIlIllIIlIlIIIlIIlllIIl}
-    */
-   private static native void $obliqa();
-
-   private void updateStateFallback() {
+private void updateStateFallback() {
       if (this.isReady()) {
          Screen screen = MinecraftAccessor.getInstance().gui.screen();
          if (screen instanceof ContainerScreen) {
@@ -481,7 +463,7 @@ public final class VisitorServiceTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       boolean flag = false;
       if (this.isRunning() && CooldownTimer.hasElapsedWithDefaults(context, false, 1, null)) {
          if (CooldownTimer.hasElapsedWithDefaults(contextFallback, false, 1, null)) {
@@ -903,14 +885,8 @@ public final class VisitorServiceTask extends SubTaskBase {
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa9e40} ({@code Java_zip_nebula_client_IllIllIIIIIIIIIlIllllIlllIIIIlllllIlIIIllIIlIllIIlIlIIIlIIlllIIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIllIIIIIIIIIlIllllIlllIIIIlllllIlIIIllIIlIllIIlIlIIIlIIlllIIl}
-    * @jniSymbol {@code IllIIllIIIlIIllIIIllIIIIIlIIIIllIIIIllIllllIllIIIlIIIlIIlIlIIIIl}
-    */
-   public native void executeNativeUnit(Unit unit, VisitorServiceTask.VisitorSettings visitorSettings2);
+   public void executeNativeUnit(Unit unit, VisitorServiceTask.VisitorSettings visitorSettings2) {
+   }
 
    public static final Unit onEnabled(boolean flag, Function0 action) {
       ENABLED = !flag;
@@ -1173,11 +1149,7 @@ public final class VisitorServiceTask extends SubTaskBase {
          this(false, null, null, 7, null);
       }
 
-      static {
-      }
-
-
-   }
+}
 
    public final static class VisitorProfitEvaluator {
       public static final VisitorServiceTask.VisitorProfitEvaluator INSTANCE = new VisitorServiceTask.VisitorProfitEvaluator();
@@ -1238,32 +1210,11 @@ public final class VisitorServiceTask extends SubTaskBase {
          }
       }
 
-      /**
-       * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-       * DLL: {@code candidate.native.dll}
-       * Bootstrap RVA: {@code 0xfc66a0} ({@code Java_zip_nebula_client_lIlllllIIIlllIIlIIlIIllIIlIlIIIllIllIIllllIIIlIlIIlIlIIlIllllIlI__00024obliqa})
-       * Original Class: {@code zip/nebula/client/lIlllllIIIlllIIlIIlIIllIIlIlIIIllIllIIllllIIIlIlIIlIlIIlIllllIlI}
-       * @jniSymbol {@code llIllIlllllIIIllllIlIlIIIIlIIlIlllIlIIIIIIlIIIIIIIIlllIlllIIIIlI}
-       */
-      private final native VisitorServiceTask.VisitorProfitEvaluator.AcceptOption computeNativeVisitorRewardModel(VisitorRewardModel visitorRewardModel2, int idx);
-
-      static {
-         ObliqaBootstrapGuard.ensureBootstrapped();
-         $obliqa();
+      private final VisitorServiceTask.VisitorProfitEvaluator.AcceptOption computeNativeVisitorRewardModel(VisitorRewardModel visitorRewardModel2, int idx) {
+         return null;
       }
 
-      /**
-       * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-       * DLL: {@code candidate.native.dll}
-       * RVA: {@code 0xfc66a0}
-       * JNI Export: {@code Java_zip_nebula_client_lIlllllIIIlllIIlIIlIIllIIlIlIIIllIllIIllllIIIlIlIIlIlIIlIllllIlI__00024obliqa}
-       * Original Class: {@code zip/nebula/client/lIlllllIIIlllIIlIIlIIllIIlIlIIIllIllIIllllIIIlIlIIlIlIIlIllllIlI}
-       */
-      private static native void $obliqa();
-
-      
-
-      public static enum AcceptOption {
+public static enum AcceptOption {
          ACCEPT,
          REFUSE,
          IGNORE;

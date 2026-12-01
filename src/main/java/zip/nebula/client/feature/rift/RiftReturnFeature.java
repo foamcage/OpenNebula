@@ -104,7 +104,10 @@ import zip.nebula.client.feature.rift.navigation.StillgoreChateauReturnRoute;
 import zip.nebula.client.feature.rift.navigation.VillagePlazaReturnRoute;
 public final class RiftReturnFeature extends SubTaskBase implements FeatureBase {
    public static final RiftReturnFeature INSTANCE = new RiftReturnFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(RiftReturnFeature.class, "hasWarp", "getHasWarp()I", 0),
+         new PropertyReference1Impl(RiftReturnFeature.class, "purchaseType", "getPurchaseType()I", 0)
+      };
    public static final SettingCategory riftReturnCategory = ConfigManager.getOrCreateCategoryWithDefaults(RiftModule.INSTANCE.getConfigManager(), "Rift Return", null, 2, null);
    public static final List ITEMS = CollectionsKt.listOf(BazaarAutomationManager.INSTANCE);
    public static final DropdownSetting hasWarpDelegate;
@@ -420,7 +423,7 @@ public final class RiftReturnFeature extends SubTaskBase implements FeatureBase 
    }
 
    @Subscribe
-   private void onPre(MinecraftTickEvent.Pre pre) {
+   public final void onPre(MinecraftTickEvent.Pre pre) {
       if (this.isRunning()) {
          Instant instant = System.INSTANCE.now();
          if (riftReturnRoute != null) {
@@ -650,12 +653,7 @@ public final class RiftReturnFeature extends SubTaskBase implements FeatureBase 
 
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(RiftReturnFeature.class, "hasWarp", "getHasWarp()I", 0),
-         new PropertyReference1Impl(RiftReturnFeature.class, "purchaseType", "getPurchaseType()I", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"None", "Wizard", "Rift"};
       hasWarpDelegate = FeatureBase.selectorSettingWithDefaults(featureBase, 0, "Wizard Warp", "Have the rift warps unlocked.", strs, null, null, 48, null);
       featureBase = INSTANCE;
@@ -676,7 +674,7 @@ public final class RiftReturnFeature extends SubTaskBase implements FeatureBase 
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (this.isRunning()) {
          if (NebulaRuntime.parseTextSecondary(receive.getMessage().getString()).startsWith("This server is too laggy")) {
             MacroBase activeMacro = MacroLifecycleManager.INSTANCE.getActiveMacro();
@@ -722,7 +720,7 @@ public final class RiftReturnFeature extends SubTaskBase implements FeatureBase 
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       PathfindingEngine.INSTANCE.updatePathfindingEngineNow();
       RotationController.INSTANCE.stopIfRunning();
       if (riftReturnRoute != null) {
@@ -765,7 +763,7 @@ public final class RiftReturnFeature extends SubTaskBase implements FeatureBase 
    }
 
    @Subscribe
-   private void onWarpOutFailsafeEvent(WarpOutFailsafeEvent warpOutFailsafeEvent) {
+   public final void onWarpOutFailsafeEvent(WarpOutFailsafeEvent warpOutFailsafeEvent) {
       if (this.isRunning()
          && (
             travelState == RiftReturnFeature.TravelState.TELEPORTING

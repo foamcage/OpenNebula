@@ -53,7 +53,7 @@ import zip.nebula.client.util.kotlin.KotlinResultUtils;
 import zip.nebula.client.util.player.MinecraftAccessor;
 public final class MineshaftPortalHiderFeature implements FeatureBase {
    public static final MineshaftPortalHiderFeature INSTANCE = new MineshaftPortalHiderFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(MineshaftPortalHiderFeature.class, "enabled", "getEnabled()Z", 0)};
    public static final SettingCategory mineshaftPortalHiderCategory = ConfigManager.getOrCreateCategoryWithDefaults(MiningQolModule.INSTANCE.getConfigManager(), "Mineshaft Portal Hider", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, false, "Enable Portal Hider", null, null, null, 28, null);
 
@@ -66,7 +66,7 @@ public final class MineshaftPortalHiderFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.getEnabled()
          && SkyBlockProfileTracker.INSTANCE.isSecondaryActive()
          && (SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.GLACITE_MINESHAFT || SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.DWARVEN_MINES)) {
@@ -207,12 +207,6 @@ public final class MineshaftPortalHiderFeature implements FeatureBase {
 
 
 
-
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(MineshaftPortalHiderFeature.class, "enabled", "getEnabled()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
-   }
 
 
    public static final class ArmorStandFilter implements Function1 {

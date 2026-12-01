@@ -1,7 +1,6 @@
 package zip.nebula.client.feature.slayer;
 
 import zip.nebula.client.util.pathfinding.settings.WalkSettings;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.Objects;
 import kotlin.Unit;
 import kotlin.jvm.functions.Function0;
@@ -58,18 +57,12 @@ public final class BloodfiendOublietteTravel implements MacroTravelTask {
       return Unit.INSTANCE;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf88cc0} ({@code Java_zip_nebula_client_IIIlIlIIIIIlIIllllllIIlIIlllIIllIlllIlIlIllIllIlIllIIllIlIllllII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIIlIlIIIIIlIIllllllIIlIIlllIIllIlllIlIlIllIllIlIllIIllIlIllllII}
-    * @jniSymbol {@code IIlIIIllllIlIlllIllIlllIllllIIlIlllllIIllIIIIIllIlIIlllIlIIlIllI}
-    */
    @Override
-   public native void start(Function0 action, Function1 callback2);
+   public void start(Function0 action, Function1 callback2) {
+   }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       this.updateSecondaryCallback();
    }
 
@@ -204,21 +197,7 @@ public final class BloodfiendOublietteTravel implements MacroTravelTask {
       this.cooldownTimer = cooldownTimer2;
    }
 
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-   }
-
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xf88cc0}
-    * JNI Export: {@code Java_zip_nebula_client_IIIlIlIIIIIlIIllllllIIlIIlllIIllIlllIlIlIllIllIlIllIIllIlIllllII__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IIIlIlIIIIIlIIllllllIIlIIlllIIllIlllIlIlIllIllIlIllIIllIlIllllII}
-    */
-   private static native void $obliqa();
-
-   public static final boolean isDisabled() {
+public static final boolean isDisabled() {
       return false;
    }
 

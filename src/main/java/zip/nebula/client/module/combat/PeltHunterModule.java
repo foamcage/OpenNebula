@@ -15,8 +15,7 @@ public final class PeltHunterModule extends FeatureModule {
    public static final String PAW_PRINT = "paw-print";
    public static final long LAST_TIMESTAMP = ColorKt.Color(4290281551L);
    public static final Role role = Role.Premium;
-   public static final List ITEMS = CollectionsKt.listOf(PeltEspFeature.INSTANCE);
-
+   public static List ITEMS;
    @Override
    public Role getRequiredRole() {
       return role;
@@ -29,6 +28,7 @@ public final class PeltHunterModule extends FeatureModule {
 
    @Override
    public List getEventListeners() {
+      ensureListsInitialized();
       return ITEMS;
    }
 
@@ -48,5 +48,15 @@ public final class PeltHunterModule extends FeatureModule {
 
    public long getLAST_TIMESTAMP() {
       return LAST_TIMESTAMP;
+   }
+
+   private static volatile boolean listsInitialized = false;
+
+   private static synchronized void ensureListsInitialized() {
+      if (listsInitialized) {
+         return;
+      }
+         ITEMS = CollectionsKt.listOf(PeltEspFeature.INSTANCE);
+      listsInitialized = true;
    }
 }

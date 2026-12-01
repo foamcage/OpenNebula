@@ -20,7 +20,6 @@ import androidx.compose.runtime.Composer;
 import androidx.compose.runtime.internal.ComposableLambdaKt;
 import androidx.compose.runtime.internal.StabilityInferred;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -120,7 +119,7 @@ public final class AutoExperimentFeature extends MacroBase implements FeatureBas
 
     public static final AutoExperimentFeature INSTANCE = new AutoExperimentFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(AutoExperimentFeature.class, "addonGoal", "getAddonGoal()I", 0), new PropertyReference1Impl(AutoExperimentFeature.class, "maxTier", "getMaxTier()I", 0), new PropertyReference1Impl(AutoExperimentFeature.class, "bonusCharges", "getBonusCharges()Ljava/lang/Number;", 0), new PropertyReference1Impl(AutoExperimentFeature.class, "superpairsFocus", "getSuperpairsFocus()I", 0), new PropertyReference1Impl(AutoExperimentFeature.class, "valuablePrice", "getValuablePrice()Ljava/lang/Number;", 0), new PropertyReference1Impl(AutoExperimentFeature.class, "clickDelay", "getClickDelay()Lzip/nebula/client/config/setting/MinMaxValue;", 0), new PropertyReference1Impl(AutoExperimentFeature.class, "equipGuardian", "getEquipGuardian()Z", 0), new PropertyReference1Impl(AutoExperimentFeature.class, "showHud", "getShowHud()Z", 0) };
 
     public static final Regex MATCH_PATTERN = new Regex("(?:Chain|Series) of (\\d+): \\+(\\d+) Clicks?");
 
@@ -267,7 +266,7 @@ public final class AutoExperimentFeature extends MacroBase implements FeatureBas
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         if (!PetSwapperTask.INSTANCE.isRunning()) {
             String str;
             label153: {
@@ -550,15 +549,9 @@ public final class AutoExperimentFeature extends MacroBase implements FeatureBas
     }
 
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf90d40} ({@code Java_zip_nebula_client_IIlIlllIllIlIIIIllIlIIlIIIIIlIIlIlIIIlIlIlIlIIIlIlllIllIIllIllll__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IIlIlllIllIlIIIIllIlIIlIIIIIlIIlIlIIIlIlIlIlIIIlIlllIllIIllIllll}
-     * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
     @Override
-    public native void onDisable();
+    public void onDisable() {
+    }
 
 
 
@@ -732,18 +725,13 @@ public final class AutoExperimentFeature extends MacroBase implements FeatureBas
         return autoExperimentationSetting;
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf90d40} ({@code Java_zip_nebula_client_IIlIlllIllIlIIIIllIlIIlIIIIIlIIlIlIIIlIlIlIlIIIlIlllIllIIllIllll__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IIlIlllIllIlIIIIllIlIIlIIIIIlIIlIlIIIlIlIlIlIIIlIlllIllIIllIllll}
-     * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
     @Override
-    public native boolean onEnable();
+    public boolean onEnable() {
+       return false;
+    }
 
     @Subscribe
-    private void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         String str = StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString();
         if (str.startsWith("\u2615 You bought a bonus charge")) {
             NebulaChatLogger.processText(this.getMacroName(), "Bought a bonus charge.");
@@ -922,11 +910,7 @@ public final class AutoExperimentFeature extends MacroBase implements FeatureBas
     }
 
     static {
-        ObliqaBootstrapGuard.ensureBootstrapped();
-        $obliqa();
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(AutoExperimentFeature.class, "addonGoal", "getAddonGoal()I", 0), new PropertyReference1Impl(AutoExperimentFeature.class, "maxTier", "getMaxTier()I", 0), new PropertyReference1Impl(AutoExperimentFeature.class, "bonusCharges", "getBonusCharges()Ljava/lang/Number;", 0), new PropertyReference1Impl(AutoExperimentFeature.class, "superpairsFocus", "getSuperpairsFocus()I", 0), new PropertyReference1Impl(AutoExperimentFeature.class, "valuablePrice", "getValuablePrice()Ljava/lang/Number;", 0), new PropertyReference1Impl(AutoExperimentFeature.class, "clickDelay", "getClickDelay()Lzip/nebula/client/config/setting/MinMaxValue;", 0), new PropertyReference1Impl(AutoExperimentFeature.class, "equipGuardian", "getEquipGuardian()Z", 0), new PropertyReference1Impl(AutoExperimentFeature.class, "showHud", "getShowHud()Z", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-        FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
         String[] strs = new String[] { "Max Clicks", "Max XP" };
         addonGoalDelegate = FeatureBase.selectorSettingWithDefaults(featureBase, 0, "Add-on Goal", "Max Clicks closes each add-on once it gives the most Superpairs clicks. Max XP keeps playing for Enchanting Exp.", strs, null, null, 48, null);
         featureBase = INSTANCE;
@@ -962,17 +946,8 @@ public final class AutoExperimentFeature extends MacroBase implements FeatureBas
         altCooldownTimer = new CooldownTimer(DurationKt.toDuration(1500, DurationUnit.MILLISECONDS));
     }
 
-    /**
-     * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * RVA: {@code 0xf90d40}
-     * JNI Export: {@code Java_zip_nebula_client_IIlIlllIllIlIIIIllIlIIlIIIIIlIIlIlIIIlIlIlIlIIIlIlllIllIIllIllll__00024obliqa}
-     * Original Class: {@code zip/nebula/client/IIlIlllIllIlIIIIllIlIIlIIIIIlIIlIlIIIlIlIlIlIIIlIlllIllIIllIllll}
-     */
-    private static native void $obliqa();
-
-    @Subscribe
-    private void onPre(PacketProcessEvent.Pre pre) {
+@Subscribe
+    public final void onPre(PacketProcessEvent.Pre pre) {
         Packet packet = pre.getPacket();
         switch ((Object) (packet)) {
            case ClientboundOpenScreenPacket _ -> {

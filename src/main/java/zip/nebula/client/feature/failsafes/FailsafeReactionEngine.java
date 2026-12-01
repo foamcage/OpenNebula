@@ -1,6 +1,5 @@
 package zip.nebula.client.feature.failsafes;
 
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.Map;
 import java.util.concurrent.CancellationException;
 import kotlin.ExceptionsKt;
@@ -85,22 +84,16 @@ public final class FailsafeReactionEngine {
       failsafeReactionEngine.updateReactionEngine();
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf88f30} ({@code Java_zip_nebula_client_IIIlIlIIIlIIlllIIIllIlIIIIlIIIllIIlIIlIlIlIlIllllIIIIllIIIlllIII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIIlIlIIIlIIlllIIIllIlIIIIlIIIllIIlIIlIlIlIlIllllIIIIllIIIlllIII}
-    * @jniSymbol {@code lllIlIlllIIlIIIIlIllIIIIIIIllIIIIlllIlIllIIllIlIIIIlllIIlllIllIl}
-    */
    @Subscribe
-   private final native void onFailsafeAlertEvent(FailsafeAlertEvent failsafeAlertEvent);
+   public final void onFailsafeAlertEvent(FailsafeAlertEvent failsafeAlertEvent) {
+   }
 
    public static final void setCount(int idx) {
       count = idx;
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.updateReactionEngine();
    }
 
@@ -109,7 +102,7 @@ public final class FailsafeReactionEngine {
    }
 
    @Subscribe
-   private void onPauseChanged(MacroLifecycleEvent.PauseChanged pauseChanged) {
+   public final void onPauseChanged(MacroLifecycleEvent.PauseChanged pauseChanged) {
       if (pauseChanged.getPreviousReason() == MacroInterruptType.REACTION) {
          this.updateReactionEngine();
       }
@@ -179,21 +172,15 @@ public final class FailsafeReactionEngine {
       failsafeReactionEngine.startReactionPlayback(severity, rotation);
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf88f30} ({@code Java_zip_nebula_client_IIIlIlIIIlIIlllIIIllIlIIIIlIIIllIIlIIlIlIlIlIllllIIIIllIIIlllIII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIIlIlIIIlIIlllIIIllIlIIIIlIIIllIIlIIlIlIlIlIllllIIIIllIIIlllIII}
-    * @jniSymbol {@code lIllIIIIIIIlllIlllIlIlIIIlIlIIlIlllIIIlllIllIllIlllIIIlllllIIllI}
-    */
-   private final native void startReactionPlayback(FailsafeAlertEvent.Severity severity, Rotation rotation);
+   private final void startReactionPlayback(FailsafeAlertEvent.Severity severity, Rotation rotation) {
+   }
 
    public static final void updateFailsafeReactionSecondary(FailsafeReactionEngine failsafeReactionEngine) {
       failsafeReactionEngine.updateCriticalReactions();
    }
 
    @Subscribe
-   private void onPlayerDeathFailsafeEvent(PlayerDeathFailsafeEvent playerDeathFailsafeEvent) {
+   public final void onPlayerDeathFailsafeEvent(PlayerDeathFailsafeEvent playerDeathFailsafeEvent) {
       if (active || FailsafeReactionPlayer.INSTANCE.isActive()) {
          this.updateReactionEngine();
          MacroBase activeMacro = MacroLifecycleManager.INSTANCE.getActiveMacro();
@@ -209,44 +196,22 @@ public final class FailsafeReactionEngine {
       return secondaryActiveJob;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf88f30} ({@code Java_zip_nebula_client_IIIlIlIIIlIIlllIIIllIlIIIIlIIIllIIlIIlIlIlIlIllllIIIIllIIIlllIII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIIlIlIIIlIIlllIIIllIlIIIIlIIIllIIlIIlIlIlIlIllllIIIIllIIIlllIII}
-    * @jniSymbol {@code llIIIIIlIIIlIIIllIlllIIIlllIIIIIIllIIIlIIlIllIIlIIIIIIIIIlIlIIIl}
-    */
-   public final native boolean isReactionPathSafe(Rotation rotation, Vec3 vec);
+   public final boolean isReactionPathSafe(Rotation rotation, Vec3 vec) {
+      return false;
+   }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf88f30} ({@code Java_zip_nebula_client_IIIlIlIIIlIIlllIIIllIlIIIIlIIIllIIlIIlIlIlIlIllllIIIIllIIIlllIII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIIlIlIIIlIIlllIIIllIlIIIIlIIIllIIlIIlIlIlIlIllllIIIIllIIIlllIII}
-    * @jniSymbol {@code IllIIllllIlIIIllIIlIIllIIlIIIIIlIIllIIIIllllIlIIIlllIIllIIlllIll}
-    */
-   private final native Object awaitReactionCompletion(Deferred deferred, Continuation continuation);
+   private final Object awaitReactionCompletion(Deferred deferred, Continuation continuation) {
+      return null;
+   }
 
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-
       INSTANCE = new FailsafeReactionEngine();
       timestamp = DurationKt.toDuration(700, DurationUnit.MILLISECONDS);
       secondaryCount = -1;
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xf88f30}
-    * JNI Export: {@code Java_zip_nebula_client_IIIlIlIIIlIIlllIIIllIlIIIIlIIIllIIlIIlIlIlIlIllllIIIIllIIIlllIII__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IIIlIlIIIlIIlllIIIllIlIIIIlIIIllIIlIIlIlIlIlIllllIIIIllIIIlllIII}
-    */
-   private static native void $obliqa();
-
-   public static final Deferred resolvePendingTask(FailsafeReactionEngine failsafeReactionEngine, String str, FailsafeAlertEvent.Severity severity, boolean flag) {
+public static final Deferred resolvePendingTask(FailsafeReactionEngine failsafeReactionEngine, String str, FailsafeAlertEvent.Severity severity, boolean flag) {
       return failsafeReactionEngine.launchReactionAsync(str, severity, flag);
    }
 
@@ -255,21 +220,16 @@ public final class FailsafeReactionEngine {
    }
 
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf88f30} ({@code Java_zip_nebula_client_IIIlIlIIIlIIlllIIIllIlIIIIlIIIllIIlIIlIlIlIlIllllIIIIllIIIlllIII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIIlIlIIIlIIlllIIIllIlIIIIlIIIllIIlIIlIlIlIlIllllIIIIllIIIlllIII}
-    * @jniSymbol {@code llIIlIlIIIllIllIlIIIlIlIIIlIIlIlIlIIllIIlIIlIIlIllIlIlIllIlIIlIl}
-    */
-   private final native Deferred launchReactionAsync(String str, FailsafeAlertEvent.Severity severity, boolean flag);
+   private final Deferred launchReactionAsync(String str, FailsafeAlertEvent.Severity severity, boolean flag) {
+      return null;
+   }
 
    public static final void setCallback(Function0 action) {
       callback = action;
    }
 
    @Subscribe
-   private void onStopped(MacroLifecycleEvent.Stopped stopped) {
+   public final void onStopped(MacroLifecycleEvent.Stopped stopped) {
       this.updateReactionEngine();
    }
 

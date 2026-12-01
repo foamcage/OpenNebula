@@ -144,7 +144,7 @@ public abstract class SlayerConsumableRestocker extends SubTaskBase {
    }
 
    @Subscribe
-   private void onPauseChanged(MacroLifecycleEvent.PauseChanged pauseChanged) {
+   public final void onPauseChanged(MacroLifecycleEvent.PauseChanged pauseChanged) {
       if (pauseChanged.getPreviousReason() == this.bREAKItem) {
          this.stopIfRunning();
       }
@@ -200,14 +200,14 @@ public abstract class SlayerConsumableRestocker extends SubTaskBase {
    @Subscribe(
       priority = 100
    )
-   private void onFailsafeAlertEvent(FailsafeAlertEvent failsafeAlertEvent) {
+   public final void onFailsafeAlertEvent(FailsafeAlertEvent failsafeAlertEvent) {
       if (!failsafeAlertEvent.isCancelled() && failsafeAlertEvent.getSeverity() != FailsafeAlertEvent.Severity.Griefing) {
          this.stopIfRunning();
       }
    }
 
    @Subscribe
-   private void onStopped(MacroLifecycleEvent.Stopped stopped) {
+   public final void onSlayerRestockerStopped(MacroLifecycleEvent.Stopped stopped) {
       this.enabled = false;
       this.lastUpdateInstant = Instant.Companion.getDISTANT_PAST();
    }

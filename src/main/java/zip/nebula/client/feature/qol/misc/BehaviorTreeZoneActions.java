@@ -67,8 +67,6 @@ public final class BehaviorTreeZoneActions {
       behaviorTreeBuilder.appendChildNode(behaviorTreeSelectorBuilder.buildSelector());
    }
 
-   static {
-   }
 
    public static final void updateEntry(BehaviorTreeBuilder behaviorTreeBuilder, HubForestZone hubForestZone) {
       BehaviorTreeConditionDsl.addCondition(behaviorTreeBuilder, new BehaviorTreeZoneActions.AsyncTask(hubForestZone, null));

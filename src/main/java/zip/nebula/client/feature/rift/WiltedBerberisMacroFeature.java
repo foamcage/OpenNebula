@@ -5,7 +5,6 @@ import androidx.compose.runtime.internal.ComposableLambdaKt;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -126,7 +125,7 @@ public final class WiltedBerberisMacroFeature extends SkyblockMacroBase implemen
 
     public static final WiltedBerberisMacroFeature INSTANCE = new WiltedBerberisMacroFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(WiltedBerberisMacroFeature.class, "showHud", "getShowHud()Z", 0), new PropertyReference1Impl(WiltedBerberisMacroFeature.class, "turboModeSetting", "getTurboModeSetting()Z", 0), new PropertyReference1Impl(WiltedBerberisMacroFeature.class, "disableTurboModePlayerRange", "getDisableTurboModePlayerRange()Ljava/lang/Number;", 0), new PropertyReference1Impl(WiltedBerberisMacroFeature.class, "delayAfterBreakMs", "getDelayAfterBreakMs()Ljava/lang/Number;", 0), new PropertyReference1Impl(WiltedBerberisMacroFeature.class, "fieldSelection", "getFieldSelection()I", 0), new PropertyReference1Impl(WiltedBerberisMacroFeature.class, "occupiedFieldAction", "getOccupiedFieldAction()I", 0), new PropertyReference1Impl(WiltedBerberisMacroFeature.class, "rotationDurationMultiplier", "getRotationDurationMultiplier()Ljava/lang/Number;", 0) };
 
     public static final SettingCategory mainCategory = ConfigManager.getOrCreateCategoryWithDefaults(INSTANCE.getParentModule().getConfigManager(), INSTANCE.getMacroName(), null, 2, null);
 
@@ -759,7 +758,7 @@ public final class WiltedBerberisMacroFeature extends SkyblockMacroBase implemen
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         this.updateBerberisMacroMain();
         this.updateBerberisMacroHelper();
         switch(macroState) {
@@ -854,15 +853,9 @@ public final class WiltedBerberisMacroFeature extends SkyblockMacroBase implemen
     }
 
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfd85c0} ({@code Java_zip_nebula_client_llllIIIIIlllIlIlIIIllllIlIIIIllllIlllIIllIlIIIIIIIllIIllIIIIIlIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/llllIIIIIlllIlIlIIIllllIlIIIIllllIlllIIllIlIIIIIIIllIIllIIIIIlIl}
-     * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
     @Override
-    public native void onDisable();
+    public void onDisable() {
+    }
 
 
 
@@ -910,15 +903,10 @@ public final class WiltedBerberisMacroFeature extends SkyblockMacroBase implemen
         return toggleWiltedBerberisSetting;
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfd85c0} ({@code Java_zip_nebula_client_llllIIIIIlllIlIlIIIllllIlIIIIllllIlllIIllIlIIIIIIIllIIllIIIIIlIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/llllIIIIIlllIlIlIIIllllIlIIIIllllIlllIIllIlIIIIIIIllIIllIIIIIlIl}
-     * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
     @Override
-    public native boolean onEnable();
+    public boolean onEnable() {
+       return false;
+    }
 
     private void updateBerberisMacroInternal() {
         InputController.INSTANCE.releaseKey(MinecraftAccessor.getInstance().options.keyAttack);
@@ -1012,7 +1000,7 @@ public final class WiltedBerberisMacroFeature extends SkyblockMacroBase implemen
     }
 
     @Subscribe
-    private void onChanged(BlockUpdateEvent.Changed changed) {
+    public final void onChanged(BlockUpdateEvent.Changed changed) {
         if (this.isBlockPos(changed.getPos())) {
             Block block = changed.getOldState().getBlock();
             Block block2 = changed.getNewState().getBlock();
@@ -1032,15 +1020,9 @@ public final class WiltedBerberisMacroFeature extends SkyblockMacroBase implemen
     }
 
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfd85c0} ({@code Java_zip_nebula_client_llllIIIIIlllIlIlIIIllllIlIIIIllllIlllIIllIlIIIIIIIllIIllIIIIIlIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/llllIIIIIlllIlIlIIIllllIlIIIIllllIlllIIllIlIIIIIIIllIIllIIIIIlIl}
-     * @jniSymbol {@code lIIIlIIIIIIIIllIIlIlllIlIlIlIlIlIIIllIlIlIllIIlIIIllIIIllIllIlII}
-    */
     @Override
-    public native void onSchedulerBreakStart();
+    public void onSchedulerBreakStart() {
+    }
 
     private void updateBerberisMacroLocal() {
         final kotlin.jvm.functions.Function1 captured3 = pos -> WiltedBerberisMacroFeature.canBlockPos((BlockPos) pos);
@@ -1276,11 +1258,7 @@ public final class WiltedBerberisMacroFeature extends SkyblockMacroBase implemen
     }
 
     static {
-        ObliqaBootstrapGuard.ensureBootstrapped();
-        $obliqa();
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(WiltedBerberisMacroFeature.class, "showHud", "getShowHud()Z", 0), new PropertyReference1Impl(WiltedBerberisMacroFeature.class, "turboModeSetting", "getTurboModeSetting()Z", 0), new PropertyReference1Impl(WiltedBerberisMacroFeature.class, "disableTurboModePlayerRange", "getDisableTurboModePlayerRange()Ljava/lang/Number;", 0), new PropertyReference1Impl(WiltedBerberisMacroFeature.class, "delayAfterBreakMs", "getDelayAfterBreakMs()Ljava/lang/Number;", 0), new PropertyReference1Impl(WiltedBerberisMacroFeature.class, "fieldSelection", "getFieldSelection()I", 0), new PropertyReference1Impl(WiltedBerberisMacroFeature.class, "occupiedFieldAction", "getOccupiedFieldAction()I", 0), new PropertyReference1Impl(WiltedBerberisMacroFeature.class, "rotationDurationMultiplier", "getRotationDurationMultiplier()Ljava/lang/Number;", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-        FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
         String[] strs = new String[] { "Nearest", "Smallest", "Enabled In" };
         fieldSelectionDelegate = FeatureBase.selectorSettingWithDefaults(featureBase, 0, "Farm Land Priority", null, strs, null, null, 52, null);
         featureBase = INSTANCE;
@@ -1298,16 +1276,7 @@ public final class WiltedBerberisMacroFeature extends SkyblockMacroBase implemen
         return primaryActive && currentActive;
     }
 
-    /**
-     * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * RVA: {@code 0xfd85c0}
-     * JNI Export: {@code Java_zip_nebula_client_llllIIIIIlllIlIlIIIllllIlIIIIllllIlllIIllIlIIIIIIIllIIllIIIIIlIl__00024obliqa}
-     * Original Class: {@code zip/nebula/client/llllIIIIIlllIlIlIIIllllIlIIIIllllIlllIIllIlIIIIIIIllIIllIIIIIlIl}
-     */
-    private static native void $obliqa();
-
-    public static final boolean isClientboundTakeItemEntityPacket(ClientboundTakeItemEntityPacket clientboundTakeItemEntityPacket, ItemEntity itemEntity) {
+public static final boolean isClientboundTakeItemEntityPacket(ClientboundTakeItemEntityPacket clientboundTakeItemEntityPacket, ItemEntity itemEntity) {
         return itemEntity.getId() == clientboundTakeItemEntityPacket.getItemId();
     }
 
@@ -1374,7 +1343,7 @@ public final class WiltedBerberisMacroFeature extends SkyblockMacroBase implemen
     }
 
     @Subscribe
-    private void onEntityTrackEvent(EntityTrackEvent entityTrackEvent) {
+    public final void onEntityTrackEvent(EntityTrackEvent entityTrackEvent) {
         if (TRACKED_SET.contains(macroState)) {
             Entity entity = entityTrackEvent.getEntity();
             Object itemEntity = entity instanceof ItemEntity ? entity : null;
@@ -1572,7 +1541,7 @@ public final class WiltedBerberisMacroFeature extends SkyblockMacroBase implemen
     }
 
     @Subscribe
-    private void onStartAttack(ClickInteractionEvent.StartAttack startAttack) {
+    public final void onStartAttack(ClickInteractionEvent.StartAttack startAttack) {
         HitResult hitResult = startAttack.getHitResult();
         if (hitResult instanceof BlockHitResult) {
             BlockHitResult blockHitResult = (hitResult instanceof BlockHitResult ? (BlockHitResult) hitResult : null);
@@ -1604,7 +1573,7 @@ public final class WiltedBerberisMacroFeature extends SkyblockMacroBase implemen
     }
 
     @Subscribe
-    private void onPost(PacketProcessEvent.Post post) {
+    public final void onPost(PacketProcessEvent.Post post) {
         boolean hasBerberisMacro = this.hasBerberisMacro();
         if (hasBerberisMacro || macroState == WiltedBerberisMacroFeature.MacroState.FindTarget || macroState == WiltedBerberisMacroFeature.MacroState.MoveToParticle || macroState == WiltedBerberisMacroFeature.MacroState.CollectDrops) {
             if (macroState != WiltedBerberisMacroFeature.MacroState.CollectDrops || primaryActive && active) {
@@ -1698,7 +1667,7 @@ public final class WiltedBerberisMacroFeature extends SkyblockMacroBase implemen
     }
 
     @Subscribe
-    private void onPre(PacketProcessEvent.Pre pre) {
+    public final void onPre(PacketProcessEvent.Pre pre) {
         Packet packet = pre.getPacket();
         if (packet instanceof ClientboundTakeItemEntityPacket) {
             ClientboundTakeItemEntityPacket clientboundTakeItemEntityPacket = (packet instanceof ClientboundTakeItemEntityPacket ? (ClientboundTakeItemEntityPacket) packet : null);

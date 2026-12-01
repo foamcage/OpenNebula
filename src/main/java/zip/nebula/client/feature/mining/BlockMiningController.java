@@ -1,6 +1,5 @@
 package zip.nebula.client.feature.mining;
 
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -103,7 +102,7 @@ public final class BlockMiningController extends SubTaskBase {
    public static Instant startedAtSecondary;
 
    @Subscribe
-   private void onPre(HandleKeybindsEvent.Pre pre) {
+   public final void onPre(HandleKeybindsEvent.Pre pre) {
       if (this.isRunning()) {
          if (count > 0) {
             int idx = count;
@@ -148,27 +147,15 @@ public final class BlockMiningController extends SubTaskBase {
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfd5d20} ({@code Java_zip_nebula_client_lllIlIlllIIlllIlIIIIlIlIlIIIIIlIIIIIIllllIlIllIIllIIlIIIlllIlllI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lllIlIlllIIlllIlIIIIlIlIlIIIIIlIIIIIIllllIlIllIIllIIlIIIlllIlllI}
-    * @jniSymbol {@code IllIlIlIllllIIllllllIIllIIIIIlIIIlIlIIlIlllllllllllIIlIIIlIlIlII}
-    */
    @Override
-   public native void startTask(Object obj, Object obj2);
+   public void startTask(Object obj, Object obj2) {
+   }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfd5d20} ({@code Java_zip_nebula_client_lllIlIlllIIlllIlIIIIlIlIlIIIIIlIIIIIIllllIlIllIIllIIlIIIlllIlllI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lllIlIlllIIlllIlIIIIlIlIlIIIIIlIIIIIIllllIlIllIIllIIlIIIlllIlllI}
-    * @jniSymbol {@code IIllIlIIllllIlIIIlIIIlllIllllIlIlIlllllIIIllIllllIIIIllllIIIllIl}
-    */
-   public native void executeNativeBlockPos(BlockPos pos, BlockMiningController.MiningSettings miningSettings2);
+   public void executeNativeBlockPos(BlockPos pos, BlockMiningController.MiningSettings miningSettings2) {
+   }
 
    @Subscribe
-   private void onPreAlt(PacketProcessEvent.Pre pre) {
+   public final void onPreAlt(PacketProcessEvent.Pre pre) {
       if (this.isRunning()
          && MiningStatsFetcher.INSTANCE.isEnabledNext()
          && pre.getPacket() instanceof ClientboundLevelParticlesPacket
@@ -431,7 +418,7 @@ public final class BlockMiningController extends SubTaskBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.isRunning()) {
          if (this.canHandleBlockPos(blockPos)) {
             Runnable callback = miningSettings.getCallback();
@@ -445,7 +432,7 @@ public final class BlockMiningController extends SubTaskBase {
    }
 
    @Subscribe
-   private void onStopped(MacroLifecycleEvent.Stopped stopped) {
+   public final void onStopped(MacroLifecycleEvent.Stopped stopped) {
       this.updateStatePrimary();
       enabledFallback = false;
       startedAtSecondary = null;
@@ -540,12 +527,7 @@ public final class BlockMiningController extends SubTaskBase {
       return blockMiningController.resolveBlockAimForBlockPos(pos, vec2, doubleVal, doubleVal2);
    }
 
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-   }
-
-   private boolean canHandleRotation(Rotation rotation) {
+private boolean canHandleRotation(Rotation rotation) {
       BlockHitResult blockHitResult = RaycastUtil.raycastBlockByRotationDefault(
          RaycastUtil.INSTANCE,
          MinecraftAccessor.getPlayer().getEyePosition(),
@@ -579,16 +561,7 @@ public final class BlockMiningController extends SubTaskBase {
       }
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfd5d20}
-    * JNI Export: {@code Java_zip_nebula_client_lllIlIlllIIlllIlIIIIlIlIlIIIIIlIIIIIIllllIlIllIIllIIlIIIlllIlllI__00024obliqa}
-    * Original Class: {@code zip/nebula/client/lllIlIlllIIlllIlIIIIlIlIlIIIIIlIIIIIIllllIlIllIIllIIlIIIlllIlllI}
-    */
-   private static native void $obliqa();
-
-   private Rotation getRotation() {
+private Rotation getRotation() {
       if (!miningSettings.isPanePost()) {
          return null;
       } else {
@@ -975,7 +948,7 @@ public final class BlockMiningController extends SubTaskBase {
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (this.isRunning() && vec != null) {
          WorldRender3D.handleWorldRender(
             WorldRender3D.INSTANCE,
@@ -993,7 +966,7 @@ public final class BlockMiningController extends SubTaskBase {
    }
 
    @Subscribe
-   private void onFailsafeTriggerEvent(FailsafeTriggerEvent failsafeTriggerEvent) {
+   public final void onFailsafeTriggerEvent(FailsafeTriggerEvent failsafeTriggerEvent) {
       if ((this.isRunning() || enabledFallback) && MacroLifecycleManager.INSTANCE.hasState()) {
          if (failsafeTriggerEvent.getDetector() instanceof RotationFailsafeFeature || failsafeTriggerEvent.getDetector() instanceof GuiOpenFailsafeFeature) {
             NebulaRuntime.processCompletionCallbackSecondary(((Runnable) () -> BlockMiningController.processContext(failsafeTriggerEvent)));
@@ -1015,7 +988,7 @@ public final class BlockMiningController extends SubTaskBase {
    }
 
    @Subscribe
-   private void onSend(PacketEvent.Send send) {
+   public final void onSend(PacketEvent.Send send) {
       Packet packet = send.getPacket();
       if (packet instanceof ServerboundPlayerActionPacket) {
          ServerboundPlayerActionPacket serverboundPlayerActionPacket = (packet instanceof ServerboundPlayerActionPacket ? (ServerboundPlayerActionPacket)packet : null);

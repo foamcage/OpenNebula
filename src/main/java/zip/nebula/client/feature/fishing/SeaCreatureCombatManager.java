@@ -2,7 +2,6 @@ package zip.nebula.client.feature.fishing;
 
 import androidx.compose.runtime.MutableState;
 import com.mojang.authlib.GameProfile;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -247,7 +246,7 @@ public final class SeaCreatureCombatManager {
    }
 
    @Subscribe
-   private void onPre(PacketProcessEvent.Pre pre) {
+   public final void onPre(PacketProcessEvent.Pre pre) {
       if (Objects.equals(MacroLifecycleManager.INSTANCE.getActiveMacro(), FishingMacroFeature.INSTANCE)
          && (!FishingMacroFeature.INSTANCE.isPaused() || FishingMacroFeature.INSTANCE.isTravelling())) {
          Packet packet = pre.getPacket();
@@ -473,7 +472,7 @@ public final class SeaCreatureCombatManager {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.resetCreatureCombat(true);
    }
 
@@ -665,14 +664,8 @@ public final class SeaCreatureCombatManager {
       this.handleCreatureCombat(entries.size());
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfaf6d0} ({@code Java_zip_nebula_client_IllllIllIlllIIlllIIIIllllllIIlIlIIIlIIlIlIIIIIIlIIlIlIIIIlllIIII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllllIllIlllIIlllIIIIllllllIIlIlIIIlIIlIlIIIIIIlIIlIlIIIIlllIIII}
-    * @jniSymbol {@code IlIIIIIlIllllllIllllIlIllIllIIIlllIIlIIlIIlIIllIIIIlIllllIIlllIl}
-    */
-   private final native void executeCreatureCombatNative();
+   private final void executeCreatureCombatNative() {
+   }
 
    public final void updateCreatureCombatNow() {
       handleSeaCreatureCombatManager(this, false, true, 1, null);
@@ -692,7 +685,7 @@ public final class SeaCreatureCombatManager {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       int idx = ((int)(lastTimestamp++));
       if (MacroLifecycleManager.INSTANCE.hasState() && Objects.equals(MacroLifecycleManager.INSTANCE.getActiveMacro(), FishingMacroFeature.INSTANCE)) {
          this.updateCreatureCombatSafe();
@@ -1002,8 +995,6 @@ public final class SeaCreatureCombatManager {
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
       if (getCounter() != 0) {
          setCounter(122);
       }
@@ -1036,17 +1027,7 @@ public final class SeaCreatureCombatManager {
       concurrentMap.compute(livingEntity.getId(), ((java.util.function.BiFunction) (arg, obj) -> SeaCreatureCombatManager.dispatchCombatTargetSnapshot(captured3, arg, obj)));
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfaf6d0}
-    * JNI Export: {@code Java_zip_nebula_client_IllllIllIlllIIlllIIIIllllllIIlIlIIIlIIlIlIIIIIIlIIlIlIIIIlllIIII__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IllllIllIlllIIlllIIIIllllllIIlIlIIIlIIlIlIIIIIIlIIlIlIIIIlllIIII}
-    */
-   private static native void $obliqa();
-
-
-   public final boolean isCreatureCombatNow() {
+public final boolean isCreatureCombatNow() {
       handleSeaCreatureCombatManager(this, false, true, 1, null);
       if (this.getLivingEntity() == null) {
          return false;

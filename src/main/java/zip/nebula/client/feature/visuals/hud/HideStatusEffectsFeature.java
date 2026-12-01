@@ -34,7 +34,10 @@ import zip.nebula.client.module.general.VisualsModule;
 
 public final class HideStatusEffectsFeature implements FeatureBase {
    public static final HideStatusEffectsFeature INSTANCE = new HideStatusEffectsFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(HideStatusEffectsFeature.class, "hidePotionEffects", "getHidePotionEffects()Z", 0),
+         new PropertyReference1Impl(HideStatusEffectsFeature.class, "hideInventoryPotionEffects", "getHideInventoryPotionEffects()Z", 0)
+      };
    public static final SettingCategory hideStatusEffectsCategory = ConfigManager.getOrCreateCategoryWithDefaults(VisualsModule.INSTANCE.getConfigManager(), "Hide Status Effects", null, 2, null);
    public static final ToggleSetting hidePotionEffectsSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, true, "Hide Potion Effects", "Hides active potion effect icons from the in-game HUD.", null, null, 24, null
@@ -70,13 +73,5 @@ public final class HideStatusEffectsFeature implements FeatureBase {
 
 
 
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(HideStatusEffectsFeature.class, "hidePotionEffects", "getHidePotionEffects()Z", 0),
-         new PropertyReference1Impl(HideStatusEffectsFeature.class, "hideInventoryPotionEffects", "getHideInventoryPotionEffects()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-   }
 
 }

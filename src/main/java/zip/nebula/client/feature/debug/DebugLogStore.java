@@ -263,8 +263,6 @@ public final class DebugLogStore {
       }
    }
 
-   static {
-   }
 
    // $VF: Extended synchronized range to monitorexit
    public final String resolveText(long longVal) {

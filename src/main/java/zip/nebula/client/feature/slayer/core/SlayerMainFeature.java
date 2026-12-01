@@ -56,7 +56,52 @@ import zip.nebula.client.feature.slayer.VoidgloomSlayerMacroFeature;
 import zip.nebula.client.feature.slayer.hud.SlayerHudRenderer;
 public final class SlayerMainFeature implements FeatureBase, SettingsOwner {
    public static final SlayerMainFeature INSTANCE = new SlayerMainFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(SlayerMainFeature.class, "showHud", "getShowHud()Z", 0),
+         new PropertyReference1Impl(SlayerMainFeature.class, "autoRefillArrows", "getAutoRefillArrows()Z", 0),
+         new PropertyReference1Impl(SlayerMainFeature.class, "arrowType", "getArrowType()I", 0),
+         new PropertyReference1Impl(SlayerMainFeature.class, "arrowMaterialsFromSacks", "getArrowMaterialsFromSacks()Z", 0),
+         new PropertyReference1Impl(SlayerMainFeature.class, "changeSetup", "getChangeSetup()I", 0),
+         new PropertyReference1Impl(SlayerMainFeature.class, "setupSlotForSpawning", "getSetupSlotForSpawning()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(SlayerMainFeature.class, "setupSlotForKillingBoss", "getSetupSlotForKillingBoss()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(SlayerMainFeature.class, "swapSetupIfHealthUnder", "getSwapSetupIfHealthUnder()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(SlayerMainFeature.class, "setupSlotIfHealthUnder", "getSetupSlotIfHealthUnder()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(SlayerMainFeature.class, "mobsWeaponHeader", "getMobsWeaponHeader()Lkotlin/Unit;", 0),
+         new PropertyReference1Impl(SlayerMainFeature.class, "killingMobsWeaponSlot", "getKillingMobsWeaponSlot()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(SlayerMainFeature.class, "killingMobsWeaponType", "getKillingMobsWeaponType()I", 0),
+         new PropertyReference1Impl(SlayerMainFeature.class, "killingMobsOutOfManaWeaponSlot", "getKillingMobsOutOfManaWeaponSlot()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(SlayerMainFeature.class, "miniBossWeaponHeader", "getMiniBossWeaponHeader()Lkotlin/Unit;", 0),
+         new PropertyReference1Impl(SlayerMainFeature.class, "killingMiniBossWeaponSlot", "getKillingMiniBossWeaponSlot()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(SlayerMainFeature.class, "killingMiniBossWeaponType", "getKillingMiniBossWeaponType()I", 0),
+         new PropertyReference1Impl(
+            SlayerMainFeature.class, "killingMiniBossOutOfManaWeaponSlot", "getKillingMiniBossOutOfManaWeaponSlot()Ljava/lang/Number;", 0
+         ),
+         new PropertyReference1Impl(SlayerMainFeature.class, "targetInstantlyMiniBosses", "getTargetInstantlyMiniBosses()Z", 0),
+         new PropertyReference1Impl(SlayerMainFeature.class, "killVanquishers", "getKillVanquishers()Z", 0),
+         new PropertyReference1Impl(SlayerMainFeature.class, "bossWeaponHeader", "getBossWeaponHeader()Lkotlin/Unit;", 0),
+         new PropertyReference1Impl(SlayerMainFeature.class, "killingBossWeaponSlot", "getKillingBossWeaponSlot()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(SlayerMainFeature.class, "killingBossWeaponType", "getKillingBossWeaponType()I", 0),
+         new PropertyReference1Impl(SlayerMainFeature.class, "killingBossOutOfManaWeaponSlot", "getKillingBossOutOfManaWeaponSlot()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(SlayerMainFeature.class, "useShuriken", "getUseShuriken()Z", 0),
+         new PropertyReference1Impl(SlayerMainFeature.class, "autoBuyShurikens", "getAutoBuyShurikens()Z", 0),
+         new PropertyReference1Impl(SlayerMainFeature.class, "shurikenMaxPrice", "getShurikenMaxPrice()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(SlayerMainFeature.class, "autoTap", "getAutoTap()Z", 0),
+         new PropertyReference1Impl(SlayerMainFeature.class, "explosiveTap", "getExplosiveTap()Z", 0),
+         new PropertyReference1Impl(SlayerMainFeature.class, "tapAfterFirstHit", "getTapAfterFirstHit()Z", 0),
+         new PropertyReference1Impl(SlayerMainFeature.class, "reapplyTapAbove", "getReapplyTapAbove()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(SlayerMainFeature.class, "autoBuyTap", "getAutoBuyTap()Z", 0),
+         new PropertyReference1Impl(SlayerMainFeature.class, "tapMaxPrice", "getTapMaxPrice()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(SlayerMainFeature.class, "magicFindHeader", "getMagicFindHeader()Lkotlin/Unit;", 0),
+         new PropertyReference1Impl(SlayerMainFeature.class, "magicFindWeaponSlot", "getMagicFindWeaponSlot()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(SlayerMainFeature.class, "magicFindHealthThreshold", "getMagicFindHealthThreshold()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(SlayerMainFeature.class, "generalCombatHeader", "getGeneralCombatHeader()Lkotlin/Unit;", 0),
+         new PropertyReference1Impl(SlayerMainFeature.class, "oneTapMode", "getOneTapMode()Z", 0),
+         new PropertyReference1Impl(SlayerMainFeature.class, "rotationDurationMultiplier", "getRotationDurationMultiplier()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(SlayerMainFeature.class, "useAotvAbility", "getUseAotvAbility()Z", 0),
+         new PropertyReference1Impl(SlayerMainFeature.class, "fireVeilUsage", "getFireVeilUsage()Z", 0),
+         new PropertyReference1Impl(SlayerMainFeature.class, "fireVeilNearMobs", "getFireVeilNearMobs()Z", 0),
+         new PropertyReference1Impl(SlayerMainFeature.class, "healsFromInventory", "getHealsFromInventory()Z", 0)
+      };
    public static final SettingCategory mainCategory = ConfigManager.getOrCreateCategoryWithDefaults(SlayerModule.INSTANCE.getConfigManager(), "Main", null, 2, null);
    public static final KeybindSetting toggleSlayerMacroSetting = FeatureBase.keybindSettingWithDefaults(
       INSTANCE,
@@ -593,54 +638,7 @@ public final class SlayerMainFeature implements FeatureBase, SettingsOwner {
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(SlayerMainFeature.class, "showHud", "getShowHud()Z", 0),
-         new PropertyReference1Impl(SlayerMainFeature.class, "autoRefillArrows", "getAutoRefillArrows()Z", 0),
-         new PropertyReference1Impl(SlayerMainFeature.class, "arrowType", "getArrowType()I", 0),
-         new PropertyReference1Impl(SlayerMainFeature.class, "arrowMaterialsFromSacks", "getArrowMaterialsFromSacks()Z", 0),
-         new PropertyReference1Impl(SlayerMainFeature.class, "changeSetup", "getChangeSetup()I", 0),
-         new PropertyReference1Impl(SlayerMainFeature.class, "setupSlotForSpawning", "getSetupSlotForSpawning()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(SlayerMainFeature.class, "setupSlotForKillingBoss", "getSetupSlotForKillingBoss()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(SlayerMainFeature.class, "swapSetupIfHealthUnder", "getSwapSetupIfHealthUnder()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(SlayerMainFeature.class, "setupSlotIfHealthUnder", "getSetupSlotIfHealthUnder()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(SlayerMainFeature.class, "mobsWeaponHeader", "getMobsWeaponHeader()Lkotlin/Unit;", 0),
-         new PropertyReference1Impl(SlayerMainFeature.class, "killingMobsWeaponSlot", "getKillingMobsWeaponSlot()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(SlayerMainFeature.class, "killingMobsWeaponType", "getKillingMobsWeaponType()I", 0),
-         new PropertyReference1Impl(SlayerMainFeature.class, "killingMobsOutOfManaWeaponSlot", "getKillingMobsOutOfManaWeaponSlot()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(SlayerMainFeature.class, "miniBossWeaponHeader", "getMiniBossWeaponHeader()Lkotlin/Unit;", 0),
-         new PropertyReference1Impl(SlayerMainFeature.class, "killingMiniBossWeaponSlot", "getKillingMiniBossWeaponSlot()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(SlayerMainFeature.class, "killingMiniBossWeaponType", "getKillingMiniBossWeaponType()I", 0),
-         new PropertyReference1Impl(
-            SlayerMainFeature.class, "killingMiniBossOutOfManaWeaponSlot", "getKillingMiniBossOutOfManaWeaponSlot()Ljava/lang/Number;", 0
-         ),
-         new PropertyReference1Impl(SlayerMainFeature.class, "targetInstantlyMiniBosses", "getTargetInstantlyMiniBosses()Z", 0),
-         new PropertyReference1Impl(SlayerMainFeature.class, "killVanquishers", "getKillVanquishers()Z", 0),
-         new PropertyReference1Impl(SlayerMainFeature.class, "bossWeaponHeader", "getBossWeaponHeader()Lkotlin/Unit;", 0),
-         new PropertyReference1Impl(SlayerMainFeature.class, "killingBossWeaponSlot", "getKillingBossWeaponSlot()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(SlayerMainFeature.class, "killingBossWeaponType", "getKillingBossWeaponType()I", 0),
-         new PropertyReference1Impl(SlayerMainFeature.class, "killingBossOutOfManaWeaponSlot", "getKillingBossOutOfManaWeaponSlot()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(SlayerMainFeature.class, "useShuriken", "getUseShuriken()Z", 0),
-         new PropertyReference1Impl(SlayerMainFeature.class, "autoBuyShurikens", "getAutoBuyShurikens()Z", 0),
-         new PropertyReference1Impl(SlayerMainFeature.class, "shurikenMaxPrice", "getShurikenMaxPrice()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(SlayerMainFeature.class, "autoTap", "getAutoTap()Z", 0),
-         new PropertyReference1Impl(SlayerMainFeature.class, "explosiveTap", "getExplosiveTap()Z", 0),
-         new PropertyReference1Impl(SlayerMainFeature.class, "tapAfterFirstHit", "getTapAfterFirstHit()Z", 0),
-         new PropertyReference1Impl(SlayerMainFeature.class, "reapplyTapAbove", "getReapplyTapAbove()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(SlayerMainFeature.class, "autoBuyTap", "getAutoBuyTap()Z", 0),
-         new PropertyReference1Impl(SlayerMainFeature.class, "tapMaxPrice", "getTapMaxPrice()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(SlayerMainFeature.class, "magicFindHeader", "getMagicFindHeader()Lkotlin/Unit;", 0),
-         new PropertyReference1Impl(SlayerMainFeature.class, "magicFindWeaponSlot", "getMagicFindWeaponSlot()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(SlayerMainFeature.class, "magicFindHealthThreshold", "getMagicFindHealthThreshold()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(SlayerMainFeature.class, "generalCombatHeader", "getGeneralCombatHeader()Lkotlin/Unit;", 0),
-         new PropertyReference1Impl(SlayerMainFeature.class, "oneTapMode", "getOneTapMode()Z", 0),
-         new PropertyReference1Impl(SlayerMainFeature.class, "rotationDurationMultiplier", "getRotationDurationMultiplier()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(SlayerMainFeature.class, "useAotvAbility", "getUseAotvAbility()Z", 0),
-         new PropertyReference1Impl(SlayerMainFeature.class, "fireVeilUsage", "getFireVeilUsage()Z", 0),
-         new PropertyReference1Impl(SlayerMainFeature.class, "fireVeilNearMobs", "getFireVeilNearMobs()Z", 0),
-         new PropertyReference1Impl(SlayerMainFeature.class, "healsFromInventory", "getHealsFromInventory()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      SettingCategory settingCategory = swapperCategory;
+SettingCategory settingCategory = swapperCategory;
       String[] strs = new String[]{"None", "Wardrobe", "Loadout"};
       changeSetupDelegate = SettingCategory.invokeWithDefaultsExtra(
          settingCategory, 0, "Change Setup", "Automatically change your setup before and after boss.", strs, null, null, 48, null

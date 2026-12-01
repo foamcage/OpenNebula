@@ -202,7 +202,7 @@ public final class MineshaftCoordinatorFeature implements FeatureBase, SettingsO
     public static int altCount;
 
     @Subscribe(priority = 2147483646)
-    void onContinueAttack(ClickInteractionEvent.ContinueAttack continueAttack) {
+    public final void onContinueAttack(ClickInteractionEvent.ContinueAttack continueAttack) {
         this.updateAltEntry(continueAttack);
     }
 
@@ -392,7 +392,7 @@ public final class MineshaftCoordinatorFeature implements FeatureBase, SettingsO
     }
 
     @Subscribe
-    void onStopped(MacroLifecycleEvent.Stopped stopped) {
+    public final void onStopped(MacroLifecycleEvent.Stopped stopped) {
         if (secondaryEntry != null) {
             StateSnapshot stateSnapshot = secondaryEntry;
             if (!stateSnapshot.isEnabled() && !active) {
@@ -436,7 +436,7 @@ public final class MineshaftCoordinatorFeature implements FeatureBase, SettingsO
     }
 
     @Subscribe
-    void onChanged(BlockUpdateEvent.Changed changed) {
+    public final void onChanged(BlockUpdateEvent.Changed changed) {
         MineshaftController secondaryEntry2 = this.getSecondaryEntry();
         if (secondaryEntry2 != null) {
             MineshaftRunState mineshaftTracker = secondaryEntry2.getMineshaftTracker();
@@ -562,7 +562,7 @@ public final class MineshaftCoordinatorFeature implements FeatureBase, SettingsO
     }
 
     @Subscribe(priority = 2147483646)
-    void onStartAttack(ClickInteractionEvent.StartAttack startAttack) {
+    public final void onStartAttack(ClickInteractionEvent.StartAttack startAttack) {
         this.updateAltEntry(startAttack);
     }
 
@@ -664,7 +664,7 @@ public final class MineshaftCoordinatorFeature implements FeatureBase, SettingsO
     }
 
     @Subscribe(priority = -1)
-    void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         MineshaftCoordinatorTasks.onStart(this, start);
     }
 
@@ -690,7 +690,7 @@ public final class MineshaftCoordinatorFeature implements FeatureBase, SettingsO
     }
 
     @Subscribe
-    void onPre(HandleKeybindsEvent.Pre pre) {
+    public final void onPre(HandleKeybindsEvent.Pre pre) {
         MacroBase activeMacro = MacroLifecycleManager.INSTANCE.getActiveMacro();
         if (!(activeMacro != null) || (!activeMacro.isPaused())) {
             if (altEntry != null) {
@@ -1094,7 +1094,7 @@ public final class MineshaftCoordinatorFeature implements FeatureBase, SettingsO
     }
 
     @Subscribe
-    void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         if (secondaryEntry != null) {
             if (altEntry != null) {
                 altEntry.onChatMessage(StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString());

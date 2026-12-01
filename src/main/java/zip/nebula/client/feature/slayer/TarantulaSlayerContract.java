@@ -3,7 +3,6 @@ package zip.nebula.client.feature.slayer;
 import androidx.compose.runtime.internal.StabilityInferred;
 import com.mojang.authlib.properties.Property;
 import com.mojang.authlib.properties.PropertyMap;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collection;

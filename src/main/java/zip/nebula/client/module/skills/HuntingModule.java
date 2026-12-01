@@ -30,8 +30,7 @@ public final class HuntingModule extends FeatureModule {
    public static final String LASSO = "lasso";
    public static final long LAST_TIMESTAMP = ColorKt.Color(4294935552L);
    public static final Role role = Role.Premium;
-   public static final List ITEMS;
-
+   public static List ITEMS;
    @Override
    public Role getRequiredRole() {
       return role;
@@ -44,6 +43,7 @@ public final class HuntingModule extends FeatureModule {
 
    @Override
    public List getEventListeners() {
+      ensureListsInitialized();
       return ITEMS;
    }
 
@@ -73,16 +73,24 @@ public final class HuntingModule extends FeatureModule {
       super("Skills", "Hunting", "Shard hunting macros, auto lasso, critter ESP for every hunting island and attribute maxing.");
    }
 
-   static {
-      FeatureBase[] featureBases = new FeatureBase[]{
-         AutoLassoFeature.INSTANCE,
-         HelpersFeature.INSTANCE,
-         MoongladeMarshTracersFeature.INSTANCE,
-         LotusAtollTracersFeature.INSTANCE,
-         SafariTracersFeature.INSTANCE,
-         MudwormEspFeature.INSTANCE,
-         TorrhusCanyonTracersFeature.INSTANCE
-      };
-      ITEMS = CollectionsKt.listOf(featureBases);
+
+
+   private static volatile boolean listsInitialized = false;
+
+   private static synchronized void ensureListsInitialized() {
+      if (listsInitialized) {
+         return;
+      }
+         FeatureBase[] featureBases = new FeatureBase[]{
+            AutoLassoFeature.INSTANCE,
+            HelpersFeature.INSTANCE,
+            MoongladeMarshTracersFeature.INSTANCE,
+            LotusAtollTracersFeature.INSTANCE,
+            SafariTracersFeature.INSTANCE,
+            MudwormEspFeature.INSTANCE,
+            TorrhusCanyonTracersFeature.INSTANCE
+         };
+         ITEMS = CollectionsKt.listOf(featureBases);
+      listsInitialized = true;
    }
 }

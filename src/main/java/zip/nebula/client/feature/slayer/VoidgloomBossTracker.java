@@ -1,7 +1,6 @@
 package zip.nebula.client.feature.slayer;
 
 import androidx.compose.runtime.internal.StabilityInferred;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
@@ -312,16 +311,10 @@ public final class VoidgloomBossTracker {
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfd1620} ({@code Java_zip_nebula_client_lllIIIlIlIlllllllllIlllIllIllIIllIlIIllIIlIIIlIlIllIIIlllllIlllI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lllIIIlIlIlllllllllIlllIllIllIIllIlIIllIIlIIIlIlIllIIIlllllIlllI}
-    * @jniSymbol {@code IIIIllIIIIIlIllllIIIlIlIIIlIIllIllllIIlllIIlIlIlIIlIIlIlllIIIIlI}
-    */
-   public final native void executeNativeBlockPos(
+   public final void executeNativeBlockPos(
       BlockPos pos, BlockState blockState
-   );
+   ) {
+   }
 
    public final void updateStatePrimary() {
       if (!itemsPrimary.isEmpty()) {
@@ -676,23 +669,7 @@ public final class VoidgloomBossTracker {
       return false;
    }
 
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-   }
-
-
-
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfd1620}
-    * JNI Export: {@code Java_zip_nebula_client_lllIIIlIlIlllllllllIlllIllIllIIllIlIIllIIlIIIlIlIllIIIlllllIlllI__00024obliqa}
-    * Original Class: {@code zip/nebula/client/lllIIIlIlIlllllllllIlllIllIllIIllIlIIllIIlIIIlIlIllIIIlllllIlllI}
-    */
-   private static native void $obliqa();
-
-   public static enum UnknownOption {
+public static enum UnknownOption {
       UNKNOWN,
       SHIELD,
       DAMAGE,

@@ -4,7 +4,6 @@ import zip.nebula.client.util.pathfinding.settings.EtherwarpSettings;
 import zip.nebula.client.util.pathfinding.settings.PathRotationSettings;
 import zip.nebula.client.util.pathfinding.settings.WalkSettings;
 import androidx.compose.runtime.internal.StabilityInferred;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -841,14 +840,9 @@ public final class HelixTreeHarvester extends AbstractTreeChopper {
         }
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfc5ed0} ({@code Java_zip_nebula_client_lIlllllIIIlIlIIlIIlIlllIIIIIIIlIIllIllIIIIIllIllllIlllIIIllIIIIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lIlllllIIIlIlIIlIIlIlllIIIIIIIlIIllIllIIIIIllIllllIlllIIIllIIIIl}
-     * @jniSymbol {@code lIIIIIIIlIIIIIIIlIlIIIllIllllIIIIlIlIIIlllIlllIIllIllllIIIIlIIII}
-    */
-    private final native Pair selectOptimalHelixTarget(List list);
+    private final Pair selectOptimalHelixTarget(List list) {
+       return null;
+    }
 
     private void processPairPrimary(Pair pair) {
         this.onStrategyStop();
@@ -861,14 +855,9 @@ public final class HelixTreeHarvester extends AbstractTreeChopper {
         PathfindingEngine.handlePathfindingEngineAlt(PathfindingEngine.INSTANCE, spatialTarget, pathTravelModes, new PathfindingEngine.Settings(task, ((kotlin.jvm.functions.Function1) str -> HelixTreeHarvester.resolveHelixTreeHarvesterPrimary(this, pair, (java.lang.String) str)), etherwarpSettings), null, 8, null);
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfc5ed0} ({@code Java_zip_nebula_client_lIlllllIIIlIlIIlIIlIlllIIIIIIIlIIllIllIIIIIllIllllIlllIIIllIIIIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lIlllllIIIlIlIIlIIlIlllIIIIIIIlIIllIllIIIIIllIllllIlllIIIllIIIIl}
-     * @jniSymbol {@code IlIIIlIlIIlllIlIllIIIlllllIIIlIIlIlIllIllIlIIllIIlllIlIIllllIIlI}
-    */
-    private final native boolean evaluateHelixApproach(List list, Integer intVal);
+    private final boolean evaluateHelixApproach(List list, Integer intVal) {
+       return false;
+    }
 
     private void processTarget(ForagingAxeManager.HitPlan hitPlan) {
         ForagingTreeCluster activeTreeTarget = this.getActiveTreeTarget();
@@ -1448,28 +1437,7 @@ public final class HelixTreeHarvester extends AbstractTreeChopper {
         return helixTreeHarvester.itemSet;
     }
 
-    static {
-        ObliqaBootstrapGuard.ensureBootstrapped();
-        $obliqa();
-    }
-
-    /**
-     * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * RVA: {@code 0xfc5ed0}
-     * JNI Export: {@code Java_zip_nebula_client_lIlllllIIIlIlIIlIIlIlllIIIIIIIlIIllIllIIIIIllIllllIlllIIIllIIIIl__00024obliqa}
-     * Original Class: {@code zip/nebula/client/lIlllllIIIlIlIIlIIlIlllIIIIIIIlIIllIllIIIIIllIllllIlllIIIllIIIIl}
-     */
-    private static native void $obliqa();
-
-
-
-
-
-
-    
-
-    public static final class Holder implements Function1 {
+public static final class Holder implements Function1 {
 
         public static final HelixTreeHarvester.Holder INSTANCE = new HelixTreeHarvester.Holder();
 

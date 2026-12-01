@@ -1,7 +1,6 @@
 package zip.nebula.client.feature.failsafes;
 
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -77,7 +76,9 @@ import zip.nebula.client.feature.failsafes.reaction.FailsafeAlertsFeature;
 import zip.nebula.client.feature.failsafes.reaction.PlayerAlertFailsafeFeature;
 public final class FailsafeGeneralFeature implements FeatureBase {
    public static final FailsafeGeneralFeature INSTANCE = new FailsafeGeneralFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(FailsafeGeneralFeature.class, "failsafeTriggerAction", "getFailsafeTriggerAction()I", 0)
+      };
    public static final SettingCategory generalCategory = ConfigManager.getOrCreateCategoryWithDefaults(FailsafesModule.INSTANCE.getConfigManager(), "General", null, 2, null);
    public static final DropdownSetting failsafeTriggerActionDelegate;
    public static final CooldownTimer TIMEOUT_DURATION = new CooldownTimer(DurationKt.toDuration(10, DurationUnit.SECONDS));
@@ -130,7 +131,7 @@ public final class FailsafeGeneralFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onResumed(MacroLifecycleEvent.Resumed resumed) {
+   public final void onResumed(MacroLifecycleEvent.Resumed resumed) {
       if (resumed.getMacro().shouldAllowMovementKeys()) {
          Set set = SetsKt.plus(secondaryEntries, resumed.getMacro().getCustomFailsafes());
          Iterable iterable = set;
@@ -177,13 +178,7 @@ public final class FailsafeGeneralFeature implements FeatureBase {
 
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(FailsafeGeneralFeature.class, "failsafeTriggerAction", "getFailsafeTriggerAction()I", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"Alert, React & Continue", "Alert Only"};
       failsafeTriggerActionDelegate = FeatureBase.selectorSettingWithDefaults(
          featureBase, 0, "Failsafe Trigger Action", "What action to take when a failsafe is triggered.", strs, null, null, 48, null
@@ -218,28 +213,13 @@ public final class FailsafeGeneralFeature implements FeatureBase {
       secondaryEntries = SetsKt.setOf(failsafeDetectors);
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xf9c9f0}
-    * JNI Export: {@code Java_zip_nebula_client_IlIlIIIIlIIIIIIllIIlIIlIIIlIIIIIIIIllllIIIIIlllllIIllIlllIIIllII__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IlIlIIIIlIIIIIIllIIlIIlIIIlIIIIIIIIllllIIIIIlllllIIllIlllIIIllII}
-    */
-   private static native void $obliqa();
-
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf9c9f0} ({@code Java_zip_nebula_client_IlIlIIIIlIIIIIIllIIlIIlIIIlIIIIIIIIllllIIIIIlllllIIllIlllIIIllII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlIlIIIIlIIIIIIllIIlIIlIIIlIIIIIIIIllllIIIIIlllllIIllIlllIIIllII}
-    * @jniSymbol {@code IIIlIllllIllllIIIIIlllllIIIlIIllllIlIIlllllIIIllIIlIlIIlIllIllII}
-    */
-   public final native void triggerFailsafeAction(FailsafeDetector failsafeDetector, int idx, Object obj);
+public final void triggerFailsafeAction(FailsafeDetector failsafeDetector, int idx, Object obj) {
+}
 
    // $VF: Could not create synchronized statement, marking monitor enters and exits
    // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
    @Subscribe
-   private void onStopped(MacroLifecycleEvent.Stopped stopped) {
+   public final void onStopped(MacroLifecycleEvent.Stopped stopped) {
       FailsafeAlertsFeature.INSTANCE.updateFailsafeAlertsSecondary();
       Map map = entriesMap;
       synchronized (map){} // $VF: monitorenter 
@@ -263,14 +243,8 @@ public final class FailsafeGeneralFeature implements FeatureBase {
    }
 
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf9c9f0} ({@code Java_zip_nebula_client_IlIlIIIIlIIIIIIllIIlIIlIIIlIIIIIIIIllllIIIIIlllllIIllIlllIIIllII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlIlIIIIlIIIIIIllIIlIIlIIIlIIIIIIIIllllIIIIIlllllIIllIlllIIIllII}
-    * @jniSymbol {@code IIIIIlIllIIIllIIlIllIlllIIIIIlIlIIlIIlllIlIlIlIlIIllIllIIllIIlII}
-    */
-   public final native void resetFailsafeState();
+   public final void resetFailsafeState() {
+   }
 
    public static final class HeatTask extends SuspendLambda implements Function2<Object, Object, Object> {
       public int label;

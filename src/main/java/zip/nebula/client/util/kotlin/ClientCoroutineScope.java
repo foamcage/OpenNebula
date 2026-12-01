@@ -71,7 +71,7 @@ public final class ClientCoroutineScope {
        @Subscribe(
           priority = 1000
        )
-       private void onPre(MinecraftTickEvent.Pre pre) {
+       public final void onPre(MinecraftTickEvent.Pre pre) {
           int idx = ((int)(currentTick++));
           idx = dispatchQueue.size();
 

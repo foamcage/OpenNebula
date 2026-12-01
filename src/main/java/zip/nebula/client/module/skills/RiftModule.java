@@ -50,7 +50,7 @@ public final class RiftModule extends FeatureModule {
 
     public static final Role role = Role.Premium;
 
-    public static final List ITEMS;
+    public static List ITEMS;
 
     public final RiftZone getRiftZone() {
         Object obj = null;
@@ -89,6 +89,7 @@ public final class RiftModule extends FeatureModule {
 
     @Override
     public List getEventListeners() {
+        ensureListsInitialized();
         return ITEMS;
     }
 
@@ -118,9 +119,15 @@ public final class RiftModule extends FeatureModule {
         super("Skills", "Rift", "Rift farming macros, Vampire slayer helpers and Mirrorverse solvers.");
     }
 
-    static {
+    private static volatile boolean listsInitialized = false;
+
+    private static synchronized void ensureListsInitialized() {
+        if (listsInitialized) {
+            return;
+        }
         Object[] objs = new Object[] { AutoTubaFeature.INSTANCE, BacteArenaOverlayFeature.INSTANCE, CraftingRoomFeature.INSTANCE, CruxEspFeature.INSTANCE, HackingFeature.INSTANCE, PhotonPathwayFeature.INSTANCE, LavaMazeFeature.INSTANCE, LivingCaveSnakesFeature.INSTANCE, RiftStorageDepositTask.INSTANCE, RiftReturnFeature.INSTANCE, SunGeckoHelperFeature.INSTANCE, TimiteFeature.INSTANCE, TurbulatorParkourFeature.INSTANCE, UpsideDownParkourFeature.INSTANCE, VampireSlayerAutoImpelFeature.INSTANCE, VampireSlayerFeature.INSTANCE, RiftDropSellerTask.INSTANCE };
         ITEMS = CollectionsKt.listOf(objs);
+        listsInitialized = true;
     }
 
     public long getLAST_TIMESTAMP() {

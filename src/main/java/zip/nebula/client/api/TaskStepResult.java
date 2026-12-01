@@ -74,8 +74,6 @@ public interface TaskStepResult {
          return (this == other) || (other instanceof TaskStepResult.Running);
       }
 
-      static {
-      }
 
 
    }

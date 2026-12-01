@@ -84,7 +84,7 @@ public abstract class MixinLevelRendererSky {
       }
    }
 
-   public static void renderGpuBufferSlice(GpuBufferSlice gpuBufferSlice, RenderTarget renderTarget, SkyRenderState skyRenderState, SkyRenderer skyRenderer2) {
+   private static void renderGpuBufferSlice(GpuBufferSlice gpuBufferSlice, RenderTarget renderTarget, SkyRenderState skyRenderState, SkyRenderer skyRenderer2) {
       RenderSystem.setShaderFog(gpuBufferSlice);
       CustomSkyRenderer.processRenderTarget(renderTarget, skyRenderState, skyRenderer2);
    }

@@ -10,7 +10,7 @@ public final class MouseUngrabController {
    public static boolean mouseUngrabbed;
 
    @Subscribe
-   private void onStopped(MacroLifecycleEvent.Stopped stopped) {
+   public final void onStopped(MacroLifecycleEvent.Stopped stopped) {
       if (mouseUngrabbed) {
          this.requestRegrab();
       }
@@ -45,7 +45,7 @@ public final class MouseUngrabController {
    }
 
    @Subscribe
-   private void onResumed(MacroLifecycleEvent.Resumed resumed) {
+   public final void onResumed(MacroLifecycleEvent.Resumed resumed) {
       if (ClientGeneralSettings.INSTANCE.getMouseUngrabOnMacroStart() && !mouseUngrabbed) {
          this.requestUngrab();
       }

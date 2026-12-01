@@ -139,7 +139,7 @@ public final class WaterBoardSolverFeature implements FeatureBase {
 
     public static final WaterBoardSolverFeature INSTANCE = new WaterBoardSolverFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(WaterBoardSolverFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(WaterBoardSolverFeature.class, "solutionDataset", "getSolutionDataset()I", 0), new PropertyReference1Impl(WaterBoardSolverFeature.class, "auto", "getAuto()Z", 0), new PropertyReference1Impl(WaterBoardSolverFeature.class, "autoMode", "getAutoMode()I", 0), new PropertyReference1Impl(WaterBoardSolverFeature.class, "rotationDurationMultiplier", "getRotationDurationMultiplier()Ljava/lang/Number;", 0), new PropertyReference1Impl(WaterBoardSolverFeature.class, "nextColor", "getNextColor()Ljava/awt/Color;", 0), new PropertyReference1Impl(WaterBoardSolverFeature.class, "remainingColor", "getRemainingColor()Ljava/awt/Color;", 0), new PropertyReference1Impl(WaterBoardSolverFeature.class, "showLines", "getShowLines()Z", 0), new PropertyReference1Impl(WaterBoardSolverFeature.class, "lineWidth", "getLineWidth()Ljava/lang/Number;", 0), new PropertyReference1Impl(WaterBoardSolverFeature.class, "throughWalls", "getThroughWalls()Z", 0) };
 
     public static final SettingCategory waterBoardSolverCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonSolversModule.INSTANCE.getConfigManager(), "Water Board Solver", null, 2, null);
 
@@ -204,7 +204,7 @@ public final class WaterBoardSolverFeature implements FeatureBase {
     public static String label;
 
     @Subscribe
-    private void onPre(HandleKeybindsEvent.Pre pre) {
+    public final void onPre(HandleKeybindsEvent.Pre pre) {
         if (this.isBoardSolverNow() && MinecraftAccessor.getInstance().gui.screen() == null && MinecraftAccessor.getInstance().gui.overlay() == null) {
             if (action == null && targetPos == null && !DungeonSwapQueue.INSTANCE.isEntry() && !HotbarSwapManager.INSTANCE.isState()) {
                 if (!MinecraftAccessor.getInstance().gameMode.isDestroying() && !MinecraftAccessor.getPlayer().isHandsBusy()) {
@@ -523,7 +523,7 @@ public final class WaterBoardSolverFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onUnload(ChunkEvent.Unload unload) {
+    public final void onUnload(ChunkEvent.Unload unload) {
         Iterable keys = entriesByKey.keySet();
         boolean flag;
         if (keys instanceof Collection && ((Collection) keys).isEmpty()) {
@@ -548,7 +548,7 @@ public final class WaterBoardSolverFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onLoad(ChunkEvent.Load load) {
+    public final void onLoad(ChunkEvent.Load load) {
         Iterable keys = entriesByKey.keySet();
         boolean flag;
         if (keys instanceof Collection && ((Collection) keys).isEmpty()) {
@@ -789,9 +789,7 @@ public final class WaterBoardSolverFeature implements FeatureBase {
 
 
     static {
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(WaterBoardSolverFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(WaterBoardSolverFeature.class, "solutionDataset", "getSolutionDataset()I", 0), new PropertyReference1Impl(WaterBoardSolverFeature.class, "auto", "getAuto()Z", 0), new PropertyReference1Impl(WaterBoardSolverFeature.class, "autoMode", "getAutoMode()I", 0), new PropertyReference1Impl(WaterBoardSolverFeature.class, "rotationDurationMultiplier", "getRotationDurationMultiplier()Ljava/lang/Number;", 0), new PropertyReference1Impl(WaterBoardSolverFeature.class, "nextColor", "getNextColor()Ljava/awt/Color;", 0), new PropertyReference1Impl(WaterBoardSolverFeature.class, "remainingColor", "getRemainingColor()Ljava/awt/Color;", 0), new PropertyReference1Impl(WaterBoardSolverFeature.class, "showLines", "getShowLines()Z", 0), new PropertyReference1Impl(WaterBoardSolverFeature.class, "lineWidth", "getLineWidth()Ljava/lang/Number;", 0), new PropertyReference1Impl(WaterBoardSolverFeature.class, "throughWalls", "getThroughWalls()Z", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-        FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
         String[] strs = new String[] { "Desco1", "Efficient" };
         solutionDatasetDelegate = FeatureBase.selectorSettingWithDefaults(featureBase, 0, "Solution Dataset", null, strs, ((kotlin.jvm.functions.Function0) WaterBoardSolverFeature::shouldBoardSolver), null, 36, null);
         featureBase = INSTANCE;
@@ -808,7 +806,7 @@ public final class WaterBoardSolverFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onRender3DEvent(Render3DEvent render3DEvent) {
+    public final void onRender3DEvent(Render3DEvent render3DEvent) {
         if (aimState != null) {
             DungeonRoom dungeonRoom = aimState;
             if (roomTransform != null) {
@@ -943,7 +941,7 @@ public final class WaterBoardSolverFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         this.handleBoardSolverNow(false);
         this.updateBoardSolver();
         waterBoardRunner.updateBoardRunner();
@@ -955,7 +953,7 @@ public final class WaterBoardSolverFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         if ((action != null || targetPos != null) && CooldownTimer.hasElapsedWithDefaults(timeoutTimer, false, 1, null)) {
             this.handleText("No server confirmation within two seconds");
         }
@@ -1020,7 +1018,7 @@ public final class WaterBoardSolverFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onPost(PacketProcessEvent.Post post) {
+    public final void onPost(PacketProcessEvent.Post post) {
         if (post.getPacket() instanceof ClientboundPlayerPositionPacket && !active) {
             activeCount = null;
         }
@@ -1191,7 +1189,7 @@ public final class WaterBoardSolverFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onStartAlt(ClientTickEvent.Start start) {
+    public final void onStartAlt(ClientTickEvent.Start start) {
         if (this.hasBoardSolver() && (!(aimState != null) || (!this.isDungeonRoom(aimState)))) {
             DungeonRoom dungeonRoom = this.resolveAimState();
             if (dungeonRoom == null) {

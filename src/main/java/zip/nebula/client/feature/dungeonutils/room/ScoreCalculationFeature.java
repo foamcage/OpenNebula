@@ -53,7 +53,18 @@ import zip.nebula.client.util.text.NebulaChatLogger;
 import zip.nebula.client.feature.dungeonutils.map.DungeonScoreHud;
 public final class ScoreCalculationFeature implements FeatureBase, SettingsOwner {
    public static final ScoreCalculationFeature INSTANCE = new ScoreCalculationFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(ScoreCalculationFeature.class, "showScoreHud", "getShowScoreHud()Z", 0),
+         new PropertyReference1Impl(ScoreCalculationFeature.class, "advancedHudSetting", "getAdvancedHudSetting()Z", 0),
+         new PropertyReference1Impl(ScoreCalculationFeature.class, "showHudChromeSetting", "getShowHudChromeSetting()Z", 0),
+         new PropertyReference1Impl(ScoreCalculationFeature.class, "score300Title", "getScore300Title()Z", 0),
+         new PropertyReference1Impl(ScoreCalculationFeature.class, "score300Message", "getScore300Message()Z", 0),
+         new PropertyReference1Impl(ScoreCalculationFeature.class, "score300MessageText", "getScore300MessageText()Ljava/lang/String;", 0),
+         new PropertyReference1Impl(ScoreCalculationFeature.class, "score270Title", "getScore270Title()Z", 0),
+         new PropertyReference1Impl(ScoreCalculationFeature.class, "score270Message", "getScore270Message()Z", 0),
+         new PropertyReference1Impl(ScoreCalculationFeature.class, "score270MessageText", "getScore270MessageText()Ljava/lang/String;", 0),
+         new PropertyReference1Impl(ScoreCalculationFeature.class, "textSize", "getTextSize()Ljava/lang/Number;", 0)
+      };
    public static final SettingCategory scoreCalculationCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonUtilsModule.INSTANCE.getConfigManager(), "Score Calculation", null, 2, null);
    public static final List ITEMS = CollectionsKt.listOf(
       new HudPanelEntry("Dungeon Score", ((kotlin.jvm.functions.Function0) ScoreCalculationFeature::shouldCalculationReadyAlt), ((kotlin.jvm.functions.Function0) ScoreCalculationFeature::shouldCalculationReadyExtended), ScoreCalculationFeature.HudContentHolder.INSTANCE.getComposableContent())
@@ -370,22 +381,6 @@ public final class ScoreCalculationFeature implements FeatureBase, SettingsOwner
 
    public final int getCountSecondary() {
       return RangesKt.coerceAtLeast(DungeonTabTracker.INSTANCE.getMutableInt() * 2 - 1, 0);
-   }
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(ScoreCalculationFeature.class, "showScoreHud", "getShowScoreHud()Z", 0),
-         new PropertyReference1Impl(ScoreCalculationFeature.class, "advancedHudSetting", "getAdvancedHudSetting()Z", 0),
-         new PropertyReference1Impl(ScoreCalculationFeature.class, "showHudChromeSetting", "getShowHudChromeSetting()Z", 0),
-         new PropertyReference1Impl(ScoreCalculationFeature.class, "score300Title", "getScore300Title()Z", 0),
-         new PropertyReference1Impl(ScoreCalculationFeature.class, "score300Message", "getScore300Message()Z", 0),
-         new PropertyReference1Impl(ScoreCalculationFeature.class, "score300MessageText", "getScore300MessageText()Ljava/lang/String;", 0),
-         new PropertyReference1Impl(ScoreCalculationFeature.class, "score270Title", "getScore270Title()Z", 0),
-         new PropertyReference1Impl(ScoreCalculationFeature.class, "score270Message", "getScore270Message()Z", 0),
-         new PropertyReference1Impl(ScoreCalculationFeature.class, "score270MessageText", "getScore270MessageText()Ljava/lang/String;", 0),
-         new PropertyReference1Impl(ScoreCalculationFeature.class, "textSize", "getTextSize()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
    }
 
    private boolean getScore300Title() {

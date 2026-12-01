@@ -1,7 +1,6 @@
 package zip.nebula.client.feature.mining;
 
 import androidx.compose.runtime.internal.StabilityInferred;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -114,7 +113,7 @@ public final class AutoHotmUpgrader extends SubTaskBase {
    }
 
    @Subscribe
-   private void onInventoryClosed(InventoryEvent.InventoryClosed inventoryClosed) {
+   public final void onInventoryClosed(InventoryEvent.InventoryClosed inventoryClosed) {
       if (Objects.equals(NebulaRuntime.parseTextSecondary(inventoryClosed.getOldInventory().getText()), "Heart of the Mountain")) {
          secondaryNestedState = null;
          if (this.isRunning()
@@ -126,14 +125,8 @@ public final class AutoHotmUpgrader extends SubTaskBase {
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfbfba0} ({@code Java_zip_nebula_client_lIllIIlIIlIIIlIllIIlIIIlIIlllIIIIlllIlIIllIIlIIIIllllIlIIlIIlIII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIllIIlIIlIIIlIllIIlIIIlIIlllIIIIlllIlIIllIIlIIIIllllIlIIlIIlIII}
-    * @jniSymbol {@code IlIllIllIIlllIllllIIIIIIlIlIlIlllllIlIIllIllllIllllIlIIIllIllIIl}
-    */
-   private final native void advanceHotmUpgradeState(boolean flag);
+   private final void advanceHotmUpgradeState(boolean flag) {
+   }
 
    @Override
    public void stopTask() {
@@ -149,15 +142,9 @@ public final class AutoHotmUpgrader extends SubTaskBase {
       super.stopTask();
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfbfba0} ({@code Java_zip_nebula_client_lIllIIlIIlIIIlIllIIlIIIlIIlllIIIIlllIlIIllIIlIIIIllllIlIIlIIlIII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIllIIlIIlIIIlIllIIlIIIlIIlllIIIIlllIlIIllIIlIIIIllllIlIIlIIlIII}
-    * @jniSymbol {@code IllIlIlIllllIIllllllIIllIIIIIlIIIlIlIIlIlllllllllllIIlIIIlIlIlII}
-    */
    @Override
-   public native void startTask(Object obj, Object obj2);
+   public void startTask(Object obj, Object obj2) {
+   }
 
    public final void processTargetSecondary() {
       this.stopTask();
@@ -227,7 +214,7 @@ public final class AutoHotmUpgrader extends SubTaskBase {
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
       Integer intVal = HotmMenuParser.INSTANCE.parseText(str);
       if (intVal != null) {
@@ -250,7 +237,7 @@ public final class AutoHotmUpgrader extends SubTaskBase {
    }
 
    @Subscribe
-   private void onInventoryUpdated(InventoryEvent.InventoryUpdated inventoryUpdated) {
+   public final void onInventoryUpdated(InventoryEvent.InventoryUpdated inventoryUpdated) {
       this.processHeartOf(inventoryUpdated.getInventory());
    }
 
@@ -300,17 +287,11 @@ public final class AutoHotmUpgrader extends SubTaskBase {
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfbfba0} ({@code Java_zip_nebula_client_lIllIIlIIlIIIlIllIIlIIIlIIlllIIIIlllIlIIllIIlIIIIllllIlIIlIIlIII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIllIIlIIlIIIlIllIIlIIIlIIlllIIIIlllIlIIllIIlIIIIllllIlIIlIIlIII}
-    * @jniSymbol {@code llllIlllIlIlIIlllIlIIlIlIlIllIllllllIllIlllllIlIlIllIIlIllIlllll}
-    */
-   private final native void resetHotmUpgraderState();
+   private final void resetHotmUpgraderState() {
+   }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.isRunning() && nestedState != AutoHotmUpgrader.Mode.REFRESHING_MINING_STATS) {
          if (CooldownTimer.hasElapsedWithDefaults(secondaryTimeoutDuration, false, 1, null)) {
             this.processAutoHOTM("Timed out while reading the HOTM menu.");
@@ -404,14 +385,9 @@ public final class AutoHotmUpgrader extends SubTaskBase {
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfbfba0} ({@code Java_zip_nebula_client_lIllIIlIIlIIIlIllIIlIIIlIIlllIIIIlllIlIIllIIlIIIIllllIlIIlIIlIII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIllIIlIIlIIIlIllIIlIIIlIIlllIIIIlllIlIIllIIlIIIIllllIlIIlIIlIII}
-    * @jniSymbol {@code lIlIIIlIlIIIIIIlllIIlIIlllIIlllIlIIIlIllIIlIIIIlIllllllIIlIlIlIl}
-    */
-   private final native AutoHotmUpgrader.PageView parseHotmContainerSlots(Iterable iterable);
+   private final AutoHotmUpgrader.PageView parseHotmContainerSlots(Iterable iterable) {
+      return null;
+   }
 
    private void processHeartOf(ScreenSyncTracker.NamedEntry namedEntry) {
       if (Objects.equals(NebulaRuntime.parseTextSecondary(namedEntry.getText()), "Heart of the Mountain")) {
@@ -449,24 +425,13 @@ public final class AutoHotmUpgrader extends SubTaskBase {
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
       HotmPerkId[] hotmPerkIds = new HotmPerkId[]{
          HotmPerkId.CORE_OF_THE_MOUNTAIN, HotmPerkId.MINING_SPEED, HotmPerkId.EFFICIENT_MINER, HotmPerkId.SPEEDY_MINEMAN
       };
       itemSet = SetsKt.setOf(hotmPerkIds);
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfbfba0}
-    * JNI Export: {@code Java_zip_nebula_client_lIllIIlIIlIIIlIllIIlIIIlIIlllIIIIlllIlIIllIIlIIIIllllIlIIlIIlIII__00024obliqa}
-    * Original Class: {@code zip/nebula/client/lIllIIlIIlIIIlIllIIlIIIlIIlllIIIIlllIlIIllIIlIIIIllllIlIIlIIlIII}
-    */
-   private static native void $obliqa();
-
-   public final boolean isUnknown(HotmPlan hotmPlan, int idx) {
+public final boolean isUnknown(HotmPlan hotmPlan, int idx) {
       if (!this.isRunning() && !enabled && CooldownTimer.hasElapsedWithDefaults(alternateTimeoutDuration, false, 1, null)) {
          HotmPlan hotmPlan2 = hotmPlan.getHotmPlan();
          HotmPowderBalances hotmPowderBalances = this.resolveUnknown(hotmPlan2);
@@ -508,7 +473,7 @@ public final class AutoHotmUpgrader extends SubTaskBase {
    }
 
    @Subscribe
-   private void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
+   public final void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
       this.processHeartOf(inventoryOpened.getInventory());
    }
 
@@ -520,14 +485,8 @@ public final class AutoHotmUpgrader extends SubTaskBase {
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfbfba0} ({@code Java_zip_nebula_client_lIllIIlIIlIIIlIllIIlIIIlIIlllIIIIlllIlIIllIIlIIIIllllIlIIlIIlIII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIllIIlIIlIIIlIllIIlIIIlIIlllIIIIlllIlIIllIIlIIIIllllIlIIlIIlIII}
-    * @jniSymbol {@code lIlIlIIIlIllllIlIIIIlIlllIllIIIlIlllIlllIIIIIllIIIlllllIIIIllIll}
-    */
-   public native void beginHotmUpgradeSession(HotmPlan hotmPlan, Function0 action);
+   public void beginHotmUpgradeSession(HotmPlan hotmPlan, Function0 action) {
+   }
 
    private AutoHotmUpgrader.PageView resolveTargetPrimary() {
       if (primaryNestedState == null) {

@@ -39,8 +39,6 @@ public final class StoragePageKey implements NamedStorageEntry, Comparable {
       this.command = this.type.getLabelPrimary() + " " + this.number;
    }
 
-   static {
-   }
 
    @Override
    public boolean equals(Object other) {

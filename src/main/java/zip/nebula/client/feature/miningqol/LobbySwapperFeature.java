@@ -2,7 +2,6 @@ package zip.nebula.client.feature.miningqol;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.List;
 import kotlin.Unit;
@@ -54,7 +53,10 @@ import zip.nebula.client.util.text.NebulaChatLogger;
 import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 public final class LobbySwapperFeature extends MacroBase implements FeatureBase {
    public static final LobbySwapperFeature INSTANCE = new LobbySwapperFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(LobbySwapperFeature.class, "dayThreshold", "getDayThreshold()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(LobbySwapperFeature.class, "extraDelay", "getExtraDelay()Ljava/lang/Number;", 0)
+      };
    public static final boolean ACTIVE = false;
    public static final SettingCategory lobbySwapperCategory = ConfigManager.getOrCreateCategoryWithDefaults(MiningQolModule.INSTANCE.getConfigManager(), "Lobby Swapper", null, 2, null);
    public static final boolean CURRENT_ACTIVE = false;
@@ -139,7 +141,7 @@ public final class LobbySwapperFeature extends MacroBase implements FeatureBase 
 
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (NebulaRuntime.parseTextSecondary(receive.getMessage().getString()).contains("You haven't unlocked this fast travel destination!")) {
          NebulaChatLogger.processTextSecondary(this.getMacroName(), "You haven't unlocked the Nucleus warp destination!");
          MacroLifecycleManager.INSTANCE.scheduleMacroTransition(this, MacroLifecycleManager.Mode.ERROR);
@@ -189,15 +191,9 @@ public final class LobbySwapperFeature extends MacroBase implements FeatureBase 
    }
 
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfc8da0} ({@code Java_zip_nebula_client_llIIlIIllllIlIlIllIIIIlIIllIIlllIllIIIIIIlllIIllIlIlIIIlIllIIlIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/llIIlIIllllIlIlIllIIIIlIIllIIlllIllIIIIIIlllIIllIlIlIIIlIllIIlIl}
-    * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
    @Override
-   public native void onDisable();
+   public void onDisable() {
+   }
 
 
 
@@ -243,15 +239,10 @@ public final class LobbySwapperFeature extends MacroBase implements FeatureBase 
       return lobbySwapperKeybindSetting;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfc8da0} ({@code Java_zip_nebula_client_llIIlIIllllIlIlIllIIIIlIIllIIlllIllIIIIIIlllIIllIlIlIIIlIllIIlIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/llIIlIIllllIlIlIllIIIIlIIllIIlllIllIIIIIIlllIIllIlIlIIIlIllIIlIl}
-    * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
    @Override
-   public native boolean onEnable();
+   public boolean onEnable() {
+      return false;
+   }
 
    public static final boolean canCooldownTimer(CooldownTimer cooldownTimer) {
       if (!AutoJoinFeature.INSTANCE.getSkyblockEnabled()
@@ -315,16 +306,6 @@ public final class LobbySwapperFeature extends MacroBase implements FeatureBase 
       super("Lobby Swapper", MiningQolModule.INSTANCE, null, 0L, 12, null);
    }
 
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(LobbySwapperFeature.class, "dayThreshold", "getDayThreshold()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(LobbySwapperFeature.class, "extraDelay", "getExtraDelay()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-   }
-
    private void updateLobbySwapperSafe() {
       if (SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.CRYSTAL_HOLLOWS) {
          this.handleActionCallbackFast(((kotlin.jvm.functions.Function0) () -> { LobbySwapperFeature.handleLobbySwapperFeature((LobbySwapperFeature)(this)); return kotlin.Unit.INSTANCE; }));
@@ -333,16 +314,7 @@ public final class LobbySwapperFeature extends MacroBase implements FeatureBase 
       }
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfc8da0}
-    * JNI Export: {@code Java_zip_nebula_client_llIIlIIllllIlIlIllIIIIlIIllIIlllIllIIIIIIlllIIllIlIlIIIlIllIIlIl__00024obliqa}
-    * Original Class: {@code zip/nebula/client/llIIlIIllllIlIlIllIIIIlIIllIIlllIllIIIIIIlllIIllIlIlIIIlIllIIlIl}
-    */
-   private static native void $obliqa();
-
-   public static final Unit handleTextAlt(int idx, String str, SkyBlockProfileTracker.Stage stage, String str2, Function0 action, boolean flag) {
+public static final Unit handleTextAlt(int idx, String str, SkyBlockProfileTracker.Stage stage, String str2, Function0 action, boolean flag) {
       if (idx < 2) {
          NebulaChatLogger.processTextPrimary(INSTANCE.getMacroName(), "Warp timed out, retrying...");
          INSTANCE.handleText(str, stage, str2, action, idx + 1, flag);

@@ -76,7 +76,14 @@ import zip.nebula.client.util.world.WorldUtils;
 import net.minecraft.world.phys.HitResult;
 public final class GiftHelperFeature implements FeatureBase {
    public static final GiftHelperFeature INSTANCE = new GiftHelperFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(GiftHelperFeature.class, "giftEsp", "getGiftEsp()Z", 0),
+         new PropertyReference1Impl(GiftHelperFeature.class, "renderPersonalGifts", "getRenderPersonalGifts()Z", 0),
+         new PropertyReference1Impl(GiftHelperFeature.class, "showTracers", "getShowTracers()Z", 0),
+         new PropertyReference1Impl(GiftHelperFeature.class, "normalGiftColor", "getNormalGiftColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(GiftHelperFeature.class, "personalGiftColor", "getPersonalGiftColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(GiftHelperFeature.class, "giftAura", "getGiftAura()Z", 0)
+      };
    public static final SettingCategory giftHelperCategory = ConfigManager.getOrCreateCategoryWithDefaults(QolModule.INSTANCE.getConfigManager(), "Gift Helper", null, 2, null);
    public static final ToggleSetting giftEspSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, false, "Gift ESP", null, null, null, 28, null);
    public static final ToggleSetting renderPersonalGiftsSetting = FeatureBase.booleanSettingWithDefaults(
@@ -171,7 +178,7 @@ public final class GiftHelperFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onStartAttack(ClickInteractionEvent.StartAttack startAttack) {
+   public final void onStartAttack(ClickInteractionEvent.StartAttack startAttack) {
       this.updateEntry(startAttack);
    }
 
@@ -197,7 +204,7 @@ public final class GiftHelperFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
+   public final void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
       this.updateEntry(startUseItem);
    }
 
@@ -301,7 +308,7 @@ public final class GiftHelperFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (this.getGiftEsp()) {
          for (Pair pair : ((Iterable<kotlin.Pair>)(pendingQueue))) {
             ArmorStand armorStand2 = (ArmorStand)pair.component1();
@@ -327,7 +334,7 @@ public final class GiftHelperFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       pendingQueue.clear();
       trackedSet.clear();
       entryCache.invalidateAll();
@@ -349,7 +356,7 @@ public final class GiftHelperFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.getGiftEsp() || this.getGiftAura()) {
          Sequence sequence = MobHeadTextureUtil.getSequence();
          Sequence sequence2 = SequencesKt.map(
@@ -399,19 +406,6 @@ public final class GiftHelperFeature implements FeatureBase {
 
 
 
-
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(GiftHelperFeature.class, "giftEsp", "getGiftEsp()Z", 0),
-         new PropertyReference1Impl(GiftHelperFeature.class, "renderPersonalGifts", "getRenderPersonalGifts()Z", 0),
-         new PropertyReference1Impl(GiftHelperFeature.class, "showTracers", "getShowTracers()Z", 0),
-         new PropertyReference1Impl(GiftHelperFeature.class, "normalGiftColor", "getNormalGiftColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(GiftHelperFeature.class, "personalGiftColor", "getPersonalGiftColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(GiftHelperFeature.class, "giftAura", "getGiftAura()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-   }
 
 
    public static final class ActionCallback implements Function1 {

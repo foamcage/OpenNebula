@@ -49,7 +49,7 @@ public final class M7DragonReportsFeature implements FeatureBase {
 
     public static final M7DragonReportsFeature INSTANCE = new M7DragonReportsFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(M7DragonReportsFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(M7DragonReportsFeature.class, "reportHits", "getReportHits()Z", 0), new PropertyReference1Impl(M7DragonReportsFeature.class, "reportSpray", "getReportSpray()Z", 0), new PropertyReference1Impl(M7DragonReportsFeature.class, "reportLifetime", "getReportLifetime()Z", 0) };
 
     public static final SettingCategory m7DragonReportsCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonUtilsModule.INSTANCE.getConfigManager(), "M7 Dragon Reports", null, 2, null);
 
@@ -207,7 +207,7 @@ public final class M7DragonReportsFeature implements FeatureBase {
 
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         if (this.getEnabled() && DungeonListener.INSTANCE.isHealth()) {
             this.updateDragonReports();
         }
@@ -217,17 +217,12 @@ public final class M7DragonReportsFeature implements FeatureBase {
         trackedSet.clear();
     }
 
-    static {
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(M7DragonReportsFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(M7DragonReportsFeature.class, "reportHits", "getReportHits()Z", 0), new PropertyReference1Impl(M7DragonReportsFeature.class, "reportSpray", "getReportSpray()Z", 0), new PropertyReference1Impl(M7DragonReportsFeature.class, "reportLifetime", "getReportLifetime()Z", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-    }
-
     private boolean getEnabled() {
         return (Boolean) enabledSetting.getValueDelegate(this, DELEGATED_PROPERTIES[0]);
     }
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         this.clearState();
     }
 

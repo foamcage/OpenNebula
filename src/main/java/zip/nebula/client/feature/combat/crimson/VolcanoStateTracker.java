@@ -53,13 +53,13 @@ public final class VolcanoStateTracker {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       label = null;
       cooldownTimer.reset();
    }
 
    @Subscribe
-   private void onTabListUpdateEvent(TabListUpdateEvent tabListUpdateEvent) {
+   public final void onTabListUpdateEvent(TabListUpdateEvent tabListUpdateEvent) {
       if (tabListUpdateEvent.isState() && SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.CRIMSON_ISLE) {
          Iterator it = TabListManager.INSTANCE.getStrippedLines().iterator();
 

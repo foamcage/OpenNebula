@@ -20,7 +20,6 @@ import net.minecraft.resources.Identifier;
 import com.mojang.blaze3d.platform.InputConstants.Key;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.GpuTextureView;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.io.File;
 import java.nio.ByteBuffer;
@@ -65,7 +64,11 @@ import zip.nebula.client.util.kotlin.KotlinResultUtils;
 import zip.nebula.client.util.player.MinecraftAccessor;
 public final class RecordingFeature implements FeatureBase {
    public static final RecordingFeature INSTANCE = new RecordingFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new MutablePropertyReference1Impl(RecordingFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(RecordingFeature.class, "clipOnBan", "getClipOnBan()Z", 0),
+         new PropertyReference1Impl(RecordingFeature.class, "clipOnFailsafe", "getClipOnFailsafe()Z", 0)
+      };
    public static final SettingCategory recordingCategory = ConfigManager.getOrCreateCategoryWithDefaults(FailsafesModule.INSTANCE.getConfigManager(), "Recording", null, 2, null);
    public static final ToggleSetting enabledSetting = SettingCategory.invokeWithDefaults(
       INSTANCE.getSettingCategory(), true, "Enabled", null, null, ((kotlin.jvm.functions.Function1) boolVal -> RecordingFeature.resolveEnabled(((java.lang.Boolean) boolVal).booleanValue())), 12, null
@@ -101,14 +104,9 @@ public final class RecordingFeature implements FeatureBase {
       return Unit.INSTANCE;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf9d7a0} ({@code Java_zip_nebula_client_IlIllIllIIIIllllIIIlIlllIIllIlIIllIIlIIlIlIIllllllIlIlIIIIIIIlIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlIllIllIIIIllllIIIlIlllIIllIlIIllIIlIIlIlIIllllllIlIlIIIIIIIlIl}
-    * @jniSymbol {@code llIIlIlIIIllIlIllIllIlIlllIllllIllIIllIlIIIlIIIIllIlIlllIIIlIlIl}
-    */
-   public final native byte[] encodeReplayBuffer();
+   public final byte[] encodeReplayBuffer() {
+      return new byte[0];
+   }
 
    public static final Unit resolveEnabled(boolean flag) {
       if (flag) {
@@ -124,14 +122,8 @@ public final class RecordingFeature implements FeatureBase {
       return (Boolean)clipOnFailsafeSetting.getValueDelegate(this, DELEGATED_PROPERTIES[2]);
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf9d7a0} ({@code Java_zip_nebula_client_IlIllIllIIIIllllIIIlIlllIIllIlIIllIIlIIlIlIIllllllIlIlIIIIIIIlIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlIllIllIIIIllllIIIlIlllIIllIlIIllIIlIIlIlIIllllllIlIlIIIIIIIlIl}
-    * @jniSymbol {@code IlIlllIlIIllIIlllllIlllllIllIllIlIIIlIIlllIllIIIIIIIlIIllIIIIIll}
-    */
-   public final synchronized native void captureReplayFrame();
+   public final synchronized void captureReplayFrame() {
+   }
 
    public final boolean getClipOnBan() {
       return (Boolean)clipOnBanSetting.getValueDelegate(this, DELEGATED_PROPERTIES[1]);
@@ -151,23 +143,12 @@ public final class RecordingFeature implements FeatureBase {
 
 
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf9d7a0} ({@code Java_zip_nebula_client_IlIllIllIIIIllllIIIlIlllIIllIlIIllIIlIIlIlIIllllllIlIlIIIIIIIlIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlIllIllIIIIllllIIIlIlllIIllIlIIllIIlIIlIlIIllllllIlIlIIIIIIIlIl}
-    * @jniSymbol {@code IIlIIIlllIIIllllIlIlIIIIIIlllllIIlIlIIIIllllllIlIlllIllIllllllll}
-    */
-   public final synchronized native void flushReplayRingBuffer();
+   public final synchronized void flushReplayRingBuffer() {
+   }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf9d7a0} ({@code Java_zip_nebula_client_IlIllIllIIIIllllIIIlIlllIIllIlIIllIIlIIlIlIIllllllIlIlIIIIIIIlIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlIllIllIIIIllllIIIlIlllIIllIlIIllIIlIIlIlIIllllllIlIlIIIIIIIlIl}
-    * @jniSymbol {@code IIlIIIllIlIIllllIIlIlIlllIlllIlllllIIIIlIlllIIIllIIlIIIIlIIlIIlI}
-    */
-   public final synchronized native File exportReplayFile();
+   public final synchronized File exportReplayFile() {
+      return null;
+   }
 
    public final boolean getEnabled() {
       return (Boolean)enabledSetting.getValueDelegate(this, DELEGATED_PROPERTIES[0]);
@@ -235,27 +216,10 @@ public final class RecordingFeature implements FeatureBase {
 
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-      KProperty[] kPropertys = new KProperty[]{
-         new MutablePropertyReference1Impl(RecordingFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(RecordingFeature.class, "clipOnBan", "getClipOnBan()Z", 0),
-         new PropertyReference1Impl(RecordingFeature.class, "clipOnFailsafe", "getClipOnFailsafe()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      ShutdownHookManager.INSTANCE.registerCloseHook(new RecordingFeature.AsyncTask(null));
+ShutdownHookManager.INSTANCE.registerCloseHook(new RecordingFeature.AsyncTask(null));
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xf9d7a0}
-    * JNI Export: {@code Java_zip_nebula_client_IlIllIllIIIIllllIIIlIlllIIllIlIIllIIlIIlIlIIllllllIlIlIIIIIIIlIl__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IlIllIllIIIIllllIIIlIlllIIllIlIIllIIlIIlIlIIllllllIlIlIIIIIIIlIl}
-    */
-   private static native void $obliqa();
-
-   public final boolean isActive() {
+public final boolean isActive() {
       return active;
    }
 

@@ -11,10 +11,7 @@ import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.TypeInsnNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
-import zip.nebula.client.nativebridge.KeepNative;
-import zip.nebula.client.nativebridge.NativeBridge;
 
-@KeepNative
 public class ComposeSkiaPlugin implements IMixinConfigPlugin {
    public static final Set TARGETS = Set.of(
       "androidx.compose.ui.node.RootNodeOwner",

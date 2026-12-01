@@ -7,7 +7,6 @@ import androidx.compose.runtime.internal.ComposableLambdaKt;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -113,7 +112,10 @@ import zip.nebula.client.feature.rift.navigation.RiftReturnAction;
 import zip.nebula.client.feature.rift.navigation.RiftWarpDestination;
 public final class CaducousStemMacroFeature extends SkyblockMacroBase implements FeatureBase {
    public static final CaducousStemMacroFeature INSTANCE = new CaducousStemMacroFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(CaducousStemMacroFeature.class, "mode", "getMode()I", 0),
+         new PropertyReference1Impl(CaducousStemMacroFeature.class, "showHud", "getShowHud()Z", 0)
+      };
    public static final SettingCategory mainCategory = ConfigManager.getOrCreateCategoryWithDefaults(INSTANCE.getParentModule().getConfigManager(), INSTANCE.getMacroName(), null, 2, null);
    public static final KeybindSetting toggleCaducousStemSetting = FeatureBase.keybindSettingWithDefaults(
       INSTANCE, InputController.INSTANCE.getKeyFromCode(-1), "Toggle Caducous Stem", null, ((kotlin.jvm.functions.Function1) boolVal -> CaducousStemMacroFeature.handleStemMacro(((java.lang.Boolean) boolVal).booleanValue())), null, null, 52, null
@@ -187,7 +189,7 @@ public final class CaducousStemMacroFeature extends SkyblockMacroBase implements
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (stemTarget != null) {
          CaducousStemMacroFeature.StemTarget stemTarget2 = stemTarget;
          Iterator it = stemTarget2.getLevelsTopDown().iterator();
@@ -359,7 +361,7 @@ public final class CaducousStemMacroFeature extends SkyblockMacroBase implements
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       switch (macroState) {
          case Start:
             this.updateStemMacroNext();
@@ -450,15 +452,9 @@ public final class CaducousStemMacroFeature extends SkyblockMacroBase implements
    }
 
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfb9f20} ({@code Java_zip_nebula_client_lIIllIllIIlIllIIlIIlIlIIlIllIIIlIIIlIllllIIlIlllIIIIIIlIIllIIlIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIIllIllIIlIllIIlIIlIlIIlIllIIIlIIIlIllllIIlIlllIIIIIIlIIllIIlIl}
-    * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
    @Override
-   public native void onDisable();
+   public void onDisable() {
+   }
 
    private CaducousStemMacroFeature.StemTarget resolveStemTarget(BlockPos pos) {
       if (!Objects.equals(WorldUtils.getBlockStateOrCached(pos).getBlock(), Blocks.ROSE_BUSH)) {
@@ -553,15 +549,10 @@ public final class CaducousStemMacroFeature extends SkyblockMacroBase implements
       return toggleCaducousStemSetting;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfb9f20} ({@code Java_zip_nebula_client_lIIllIllIIlIllIIlIIlIlIIlIllIIIlIIIlIllllIIlIlllIIIIIIlIIllIIlIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIIllIllIIlIllIIlIIlIlIIlIllIIIlIIIlIllllIIlIlllIIIIIIlIIllIIlIl}
-    * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
    @Override
-   public native boolean onEnable();
+   public boolean onEnable() {
+      return false;
+   }
 
    private int getMode() {
       return ((Number)modeDelegate.getValueDelegate(this, DELEGATED_PROPERTIES[0])).intValue();
@@ -640,18 +631,12 @@ public final class CaducousStemMacroFeature extends SkyblockMacroBase implements
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfb9f20} ({@code Java_zip_nebula_client_lIIllIllIIlIllIIlIIlIlIIlIllIIIlIIIlIllllIIlIlllIIIIIIlIIllIIlIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIIllIllIIlIllIIlIIlIlIIlIllIIIlIIIlIllllIIlIlllIIIIIIlIIllIIlIl}
-    * @jniSymbol {@code lIIIlIIIIIIIIllIIlIlllIlIlIlIlIlIIIllIlIlIllIIlIIIllIIIllIllIlII}
-    */
    @Override
-   public native void onSchedulerBreakStart();
+   public void onSchedulerBreakStart() {
+   }
 
    @Subscribe
-   private void onReceive(PacketEvent.Receive receive) {
+   public final void onReceive(PacketEvent.Receive receive) {
       Packet packet = receive.getPacket();
       if (packet instanceof ClientboundBlockUpdatePacket) {
          ClientboundBlockUpdatePacket clientboundBlockUpdatePacket = (packet instanceof ClientboundBlockUpdatePacket ? (ClientboundBlockUpdatePacket)packet : null);
@@ -692,7 +677,7 @@ public final class CaducousStemMacroFeature extends SkyblockMacroBase implements
    }
 
    @Subscribe
-   private void onEntityTrackEvent(EntityTrackEvent entityTrackEvent) {
+   public final void onEntityTrackEvent(EntityTrackEvent entityTrackEvent) {
       Entity entity = entityTrackEvent.getEntity();
       if (entity instanceof ItemEntity) {
          ItemEntity itemEntity = (entity instanceof ItemEntity ? (ItemEntity)entity : null);
@@ -763,30 +748,14 @@ public final class CaducousStemMacroFeature extends SkyblockMacroBase implements
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(CaducousStemMacroFeature.class, "mode", "getMode()I", 0),
-         new PropertyReference1Impl(CaducousStemMacroFeature.class, "showHud", "getShowHud()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"Side Walk", "Top Down"};
       modeDelegate = FeatureBase.selectorSettingWithDefaults(
          featureBase, 0, "Mode", "Side Walk attacks from adjacent blocks. Top Down stands in the stem column and jump-attacks.", strs, null, null, 48, null
       );
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfb9f20}
-    * JNI Export: {@code Java_zip_nebula_client_lIIllIllIIlIllIIlIIlIlIIlIllIIIlIIIlIllllIIlIlllIIIIIIlIIllIIlIl__00024obliqa}
-    * Original Class: {@code zip/nebula/client/lIIllIllIIlIllIIlIIlIlIIlIllIIIlIIIlIllllIIlIlllIIIIIIlIIllIIlIl}
-    */
-   private static native void $obliqa();
-
-   public static final boolean isBlockPos(BlockPos pos) {
+public static final boolean isBlockPos(BlockPos pos) {
       return lookupCache.getIfPresent(pos) == null;
    }
 

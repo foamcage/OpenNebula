@@ -56,7 +56,7 @@ public class MixinGuiGraphicsTooltip {
       HoveredSlotTracker.INSTANCE.applyEnabled(this.deferredTooltip != null);
    }
 
-   public static void processOperation(Operation operation, Font font, ItemStack stack, int idx, int index) {
+   private static void processOperation(Operation operation, Font font, ItemStack stack, int idx, int index) {
       operation.call(font, stack, idx, index);
    }
 }

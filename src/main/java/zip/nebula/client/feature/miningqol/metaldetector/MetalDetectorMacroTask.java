@@ -315,7 +315,7 @@ public final class MetalDetectorMacroTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.isRunning()) {
          targetPos = null;
          if ((stashingTools == MetalDetectorMacroTask.DetectorPhase.CLAIM || timeoutTimer.hasElapsed(true))
@@ -355,7 +355,7 @@ public final class MetalDetectorMacroTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (this.isRunning()) {
          MatchResult match = DETECTOR_FOUND_REGEX.matchEntire(StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString());
          if (match != null) {
@@ -411,7 +411,7 @@ public final class MetalDetectorMacroTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onPre(HandleKeybindsEvent.Pre pre) {
+   public final void onPre(HandleKeybindsEvent.Pre pre) {
       if (targetPos != null) {
          BlockPos pos = targetPos;
          targetPos = null;

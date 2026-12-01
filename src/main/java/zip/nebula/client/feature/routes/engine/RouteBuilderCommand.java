@@ -292,8 +292,6 @@ public final class RouteBuilderCommand {
         }
     }
 
-    static {
-    }
 
 
     public static final Long resolveTimestampPrimary(String str) {

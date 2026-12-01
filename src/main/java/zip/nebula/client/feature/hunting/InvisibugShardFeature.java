@@ -17,7 +17,6 @@ import androidx.compose.runtime.internal.ComposableLambdaKt;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -125,7 +124,7 @@ public final class InvisibugShardFeature extends SkyblockMacroBase implements Fe
 
     public static final InvisibugShardFeature INSTANCE = new InvisibugShardFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(InvisibugShardFeature.class, "showHud", "getShowHud()Z", 0), new PropertyReference1Impl(InvisibugShardFeature.class, "swapLobbyOnOutOfMana", "getSwapLobbyOnOutOfMana()Z", 0), new PropertyReference1Impl(InvisibugShardFeature.class, "rotationDurationMultiplier", "getRotationDurationMultiplier()Ljava/lang/Number;", 0) };
 
     public static final SettingCategory mainCategory = ConfigManager.getOrCreateCategoryWithDefaults(INSTANCE.getParentModule().getConfigManager(), INSTANCE.getMacroName(), null, 2, null);
 
@@ -186,7 +185,7 @@ public final class InvisibugShardFeature extends SkyblockMacroBase implements Fe
     }
 
     @Subscribe
-    private void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
         if (!HuntingAntiStuck.INSTANCE.canHandleLabel(str, this)) {
             MatchResult match = KotlinStringUtils.regexFind(DURATION_SECONDS_REGEX, str);
@@ -247,15 +246,10 @@ public final class InvisibugShardFeature extends SkyblockMacroBase implements Fe
         return (Number) rotationDurationMultiplierSetting.getValueDelegate(this, DELEGATED_PROPERTIES[2]);
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfbd6e0} ({@code Java_zip_nebula_client_lIlIIllIIllllIIlIlIllllIlIIlIIIIlIIllllllllllIIllIIIIIlIIIlIIIII__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lIlIIllIIllllIIlIlIllllIlIIlIIIIlIIllllllllllIIllIIIIIlIIIlIIIII}
-     * @jniSymbol {@code lIIIIIlllIIlIIlIlIlIlllIIllllIlIIlIIlIIIIlIIIIlIIlIIllllIlIIlIlI}
-    */
     @Override
-    public native boolean onWarp();
+    public boolean onWarp() {
+       return false;
+    }
 
     private void handleArmorStand(ArmorStand armorStand, Player player) {
         selectedIndex = -1;
@@ -387,15 +381,9 @@ public final class InvisibugShardFeature extends SkyblockMacroBase implements Fe
     }
 
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfbd6e0} ({@code Java_zip_nebula_client_lIlIIllIIllllIIlIlIllllIlIIlIIIIlIIllllllllllIIllIIIIIlIIIlIIIII__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lIlIIllIIllllIIlIlIllllIlIIlIIIIlIIllllllllllIIllIIIIIlIIIlIIIII}
-     * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
     @Override
-    public native void onDisable();
+    public void onDisable() {
+    }
 
 
 
@@ -428,7 +416,7 @@ public final class InvisibugShardFeature extends SkyblockMacroBase implements Fe
     }
 
     @Subscribe(priority = -25)
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         ArmorStand armorStand = null;
         if (SkyBlockMenuHelper.INSTANCE.getTextAlt() != null) {
             SkyBlockMenuHelper.INSTANCE.updateBlockMenu();
@@ -843,18 +831,13 @@ public final class InvisibugShardFeature extends SkyblockMacroBase implements Fe
         return Objects.equals(pos2, pos);
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfbd6e0} ({@code Java_zip_nebula_client_lIlIIllIIllllIIlIlIllllIlIIlIIIIlIIllllllllllIIllIIIIIlIIIlIIIII__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lIlIIllIIllllIIlIlIllllIlIIlIIIIlIIllllllllllIIllIIIIIlIIIlIIIII}
-     * @jniSymbol {@code lIIlIIIIIIllIlIlIllIllIlIIlllIllllIlllIIIlIIllIIIIIIlIlIIlllllIl}
-    */
     @Override
-    public native boolean onDisconnect();
+    public boolean onDisconnect() {
+       return false;
+    }
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         this.resetTransientState();
     }
 
@@ -868,15 +851,10 @@ public final class InvisibugShardFeature extends SkyblockMacroBase implements Fe
         return toggle;
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfbd6e0} ({@code Java_zip_nebula_client_lIlIIllIIllllIIlIlIllllIlIIlIIIIlIIllllllllllIIllIIIIIlIIIlIIIII__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lIlIIllIIllllIIlIlIllllIlIIlIIIIlIIllllllllllIIllIIIIIlIIIlIIIII}
-     * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
     @Override
-    public native boolean onEnable();
+    public boolean onEnable() {
+       return false;
+    }
 
     public static final Unit handleInvisibugShard(boolean flag) {
         if (flag) {
@@ -902,15 +880,9 @@ public final class InvisibugShardFeature extends SkyblockMacroBase implements Fe
     }
 
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfbd6e0} ({@code Java_zip_nebula_client_lIlIIllIIllllIIlIlIllllIlIIlIIIIlIIllllllllllIIllIIIIIlIIIlIIIII__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lIlIIllIIllllIIlIlIllllIlIIlIIIIlIIllllllllllIIllIIIIIlIIIlIIIII}
-     * @jniSymbol {@code lIIIlIIIIIIIIllIIlIlllIlIlIlIlIlIIIllIlIlIllIIlIIIllIIIllIllIlII}
-    */
     @Override
-    public native void onSchedulerBreakStart();
+    public void onSchedulerBreakStart() {
+    }
 
     @Override
     public SettingCategory getSettingCategory() {
@@ -966,11 +938,7 @@ public final class InvisibugShardFeature extends SkyblockMacroBase implements Fe
     }
 
     static {
-        ObliqaBootstrapGuard.ensureBootstrapped();
-        $obliqa();
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(InvisibugShardFeature.class, "showHud", "getShowHud()Z", 0), new PropertyReference1Impl(InvisibugShardFeature.class, "swapLobbyOnOutOfMana", "getSwapLobbyOnOutOfMana()Z", 0), new PropertyReference1Impl(InvisibugShardFeature.class, "rotationDurationMultiplier", "getRotationDurationMultiplier()Ljava/lang/Number;", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-        FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
         SettingCategory settingCategory = INSTANCE.getSettingCategory();
         MacroTravelSettings.Mode[] modes = new MacroTravelSettings.Mode[] { MacroTravelSettings.Mode.AOTV, MacroTravelSettings.Mode.ETHERWARP };
         Set set = SetsKt.setOf(modes);
@@ -980,16 +948,7 @@ public final class InvisibugShardFeature extends SkyblockMacroBase implements Fe
         ITEMS = CollectionsKt.listOf(posArr);
     }
 
-    /**
-     * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * RVA: {@code 0xfbd6e0}
-     * JNI Export: {@code Java_zip_nebula_client_lIlIIllIIllllIIlIlIllllIlIIlIIIIlIIllllllllllIIllIIIIIlIIIlIIIII__00024obliqa}
-     * Original Class: {@code zip/nebula/client/lIlIIllIIllllIIlIlIllllIlIIlIIIIlIIllllllllllIIllIIIIIlIIIlIIIII}
-     */
-    private static native void $obliqa();
-
-    @Override
+@Override
     public MacroTravelSettings getTravelConfig() {
         return travelController;
     }
@@ -1024,7 +983,7 @@ public final class InvisibugShardFeature extends SkyblockMacroBase implements Fe
     }
 
     @Subscribe
-    private void onRender3DEvent(Render3DEvent render3DEvent) {
+    public final void onRender3DEvent(Render3DEvent render3DEvent) {
         if (SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.GALATEA) {
             List list = SequencesKt.toList(MobHeadTextureUtil.getSequence());
             Iterable iterable = list;

@@ -95,7 +95,7 @@ public final class VampireSlayerFeature implements FeatureBase {
 
     public static final VampireSlayerFeature INSTANCE = new VampireSlayerFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(VampireSlayerFeature.class, "autoHeal", "getAutoHeal()Z", 0), new PropertyReference1Impl(VampireSlayerFeature.class, "autoHealPercentage", "getAutoHealPercentage()Ljava/lang/Number;", 0), new PropertyReference1Impl(VampireSlayerFeature.class, "autoSteak", "getAutoSteak()Z", 0), new PropertyReference1Impl(VampireSlayerFeature.class, "autoHolyIce", "getAutoHolyIce()Z", 0), new PropertyReference1Impl(VampireSlayerFeature.class, "holyIceDelay", "getHolyIceDelay()Ljava/lang/Number;", 0) };
 
     public static final SettingCategory vampireSlayerCategory = ConfigManager.getOrCreateCategoryWithDefaults(RiftModule.INSTANCE.getConfigManager(), "Vampire Slayer", null, 2, null);
 
@@ -151,7 +151,7 @@ public final class VampireSlayerFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onSecondaryVariant(PlayerInteractionEvent.SecondaryVariant secondaryVariant) {
+    public final void onSecondaryVariant(PlayerInteractionEvent.SecondaryVariant secondaryVariant) {
         this.updateVampireSlayerNow();
     }
 
@@ -185,7 +185,7 @@ public final class VampireSlayerFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onEntityAttack(PlayerInteractionEvent.EntityAttack entityAttack) {
+    public final void onEntityAttack(PlayerInteractionEvent.EntityAttack entityAttack) {
         this.updateVampireSlayerNow();
     }
 
@@ -198,7 +198,7 @@ public final class VampireSlayerFeature implements FeatureBase {
     }
 
     @Subscribe(priority = Integer.MIN_VALUE)
-    private void onStartAttack(ClickInteractionEvent.StartAttack startAttack) {
+    public final void onStartAttack(ClickInteractionEvent.StartAttack startAttack) {
         if (!startAttack.isCancelled()) {
             HitResult hitResult = startAttack.getHitResult();
             Entity entity = hitResult instanceof EntityHitResult ? (hitResult instanceof EntityHitResult ? (EntityHitResult) hitResult : null).getEntity() : null;
@@ -240,7 +240,7 @@ public final class VampireSlayerFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onTabListUpdateEvent(TabListUpdateEvent tabListUpdateEvent) {
+    public final void onTabListUpdateEvent(TabListUpdateEvent tabListUpdateEvent) {
         if (tabListUpdateEvent.isState()) {
             if (!VampireSlayerAutoImpelFeature.INSTANCE.hasAutoImpelNow()) {
                 factor = null;
@@ -350,7 +350,7 @@ public final class VampireSlayerFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         if (VampireSlayerAutoImpelFeature.INSTANCE.hasAutoImpelNow()) {
             counter = this.canVampireSlayer(MinecraftAccessor.getPlayer().getInventory().getSelectedSlot()) ? Math.min(counter + 1, 20) : 0;
             if (!VampireSlayerAutoImpelFeature.INSTANCE.isCachedActive()) {
@@ -554,9 +554,7 @@ public final class VampireSlayerFeature implements FeatureBase {
     }
 
     static {
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(VampireSlayerFeature.class, "autoHeal", "getAutoHeal()Z", 0), new PropertyReference1Impl(VampireSlayerFeature.class, "autoHealPercentage", "getAutoHealPercentage()Ljava/lang/Number;", 0), new PropertyReference1Impl(VampireSlayerFeature.class, "autoSteak", "getAutoSteak()Z", 0), new PropertyReference1Impl(VampireSlayerFeature.class, "autoHolyIce", "getAutoHolyIce()Z", 0), new PropertyReference1Impl(VampireSlayerFeature.class, "holyIceDelay", "getHolyIceDelay()Ljava/lang/Number;", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-        CooldownTimer cooldownTimer2 = new CooldownTimer(DurationKt.toDuration(1500, DurationUnit.MILLISECONDS));
+CooldownTimer cooldownTimer2 = new CooldownTimer(DurationKt.toDuration(1500, DurationUnit.MILLISECONDS));
         cooldownTimer2.rewindByDuration(KotlinStdlib.durationZero());
         cooldownTimer = cooldownTimer2;
         CooldownTimer cooldownTimer3 = new CooldownTimer(DurationKt.toDuration(4, DurationUnit.SECONDS));
@@ -571,7 +569,7 @@ public final class VampireSlayerFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         factor = null;
         livingEntity = null;
         active = false;
@@ -587,7 +585,7 @@ public final class VampireSlayerFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
+    public final void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
         if (currentActive && primaryActive) {
             primaryActive = false;
             if (!startUseItem.isCancelled() && startUseItem.getHitResult().getType() == Type.ENTITY) {
@@ -625,7 +623,7 @@ public final class VampireSlayerFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onPre(PacketProcessEvent.Pre pre) {
+    public final void onPre(PacketProcessEvent.Pre pre) {
         if (livingEntity != null) {
             LivingEntity livingEntity2 = livingEntity;
             Packet packet = pre.getPacket();
@@ -692,7 +690,7 @@ public final class VampireSlayerFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onInternalVariant(PlayerInteractionEvent.InternalVariant internalVariant) {
+    public final void onInternalVariant(PlayerInteractionEvent.InternalVariant internalVariant) {
         this.updateVampireSlayerNow();
     }
 

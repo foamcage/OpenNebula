@@ -51,7 +51,7 @@ import zip.nebula.client.util.text.NebulaChatLogger;
 import zip.nebula.client.util.world.WorldUtils;
 public final class MiningStopsFeature implements FeatureBase {
    public static final MiningStopsFeature INSTANCE = new MiningStopsFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(MiningStopsFeature.class, "enabled", "getEnabled()Z", 0)};
    public static final SettingCategory miningStopsCategory = ConfigManager.getOrCreateCategoryWithDefaults(DebugModule.INSTANCE.getConfigManager(), "Mining Stops", null, 2, null);
    public static final Role role = Role.NoPermDev;
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
@@ -68,7 +68,7 @@ public final class MiningStopsFeature implements FeatureBase {
    public static final Color TINT_COLOR_PRIMARY = new Color(0, 220, 255);
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (this.getEnabled() && Objects.equals(MacroLifecycleManager.INSTANCE.getActiveMacro(), MiningMacroFeature.INSTANCE)) {
          MiningSessionController contextSecondaryAlt = MiningMacroFeature.INSTANCE.getContextSecondaryAlt();
          ActiveBlockAimTarget activeBlockTarget = contextSecondaryAlt.getActiveBlockTarget();
@@ -216,11 +216,6 @@ public final class MiningStopsFeature implements FeatureBase {
 
 
 
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(MiningStopsFeature.class, "enabled", "getEnabled()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
-   }
 
    private boolean getEnabled() {
       return (Boolean)enabledSetting.getValueDelegate(this, DELEGATED_PROPERTIES[0]);

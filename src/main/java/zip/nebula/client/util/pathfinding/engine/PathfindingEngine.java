@@ -125,7 +125,7 @@ public final class PathfindingEngine {
     }
 
    @Subscribe
-   void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
         PathfindingEngineHelpers.onReceive(this, receive);
     }
 
@@ -139,7 +139,7 @@ public final class PathfindingEngine {
     }
 
    @Subscribe
-   void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
         PathfindingEngineHelpers.onStart(this, start);
     }
 
@@ -378,7 +378,7 @@ public final class PathfindingEngine {
     }
 
    @Subscribe
-   void onStarting(MacroLifecycleEvent.Starting starting) {
+   public final void onStarting(MacroLifecycleEvent.Starting starting) {
       ACTIVE = false;
    }
 

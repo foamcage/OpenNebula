@@ -104,7 +104,7 @@ public final class HypixelModApiBridge {
    @Subscribe(
       priority = -10
    )
-   private void onPre(MinecraftTickEvent.Pre pre) {
+   public final void onPre(MinecraftTickEvent.Pre pre) {
       if (MinecraftAccessor.getPlayer() != null && MinecraftAccessor.getLevel() != null) {
          new ClientTickEvent.Start().postEvent();
       }
@@ -113,7 +113,7 @@ public final class HypixelModApiBridge {
    @Subscribe(
       priority = -10
    )
-   private void onPost(MinecraftTickEvent.Post post) {
+   public final void onPost(MinecraftTickEvent.Post post) {
       if (MinecraftAccessor.getPlayer() != null && MinecraftAccessor.getLevel() != null) {
          new ClientTickEvent.End().postEvent();
       }

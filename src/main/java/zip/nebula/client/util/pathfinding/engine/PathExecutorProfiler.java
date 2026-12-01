@@ -484,7 +484,7 @@ public final class PathExecutorProfiler {
    }
 
    @Subscribe
-   private void onRenderTickStartEvent(RenderTickStartEvent renderTickStartEvent) {
+   public final void onRenderTickStartEvent(RenderTickStartEvent renderTickStartEvent) {
       long nowNanos = System.nanoTime();
       if (!this.shouldExecutorProfilerNow()) {
          primaryActive = false;

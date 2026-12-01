@@ -5,7 +5,6 @@ import zip.nebula.client.util.pathfinding.settings.WalkSettings;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -161,7 +160,7 @@ public final class LivingMetalMacroFeature extends SkyblockMacroBase implements 
    }
 
    @Subscribe
-   private void onSubTitle(OverlayTitleEvent.SubTitle subTitle) {
+   public final void onSubTitle(OverlayTitleEvent.SubTitle subTitle) {
       if (this.canComponent(subTitle.getText())) {
          active = true;
       } else if (active && this.canComponentNow(subTitle.getText())) {
@@ -228,7 +227,7 @@ public final class LivingMetalMacroFeature extends SkyblockMacroBase implements 
    }
 
    @Subscribe
-   private void onAutoItemUseEvent(AutoItemUseEvent autoItemUseEvent) {
+   public final void onAutoItemUseEvent(AutoItemUseEvent autoItemUseEvent) {
       if (autoItemUseEvent.getSource() == AutoItemUseEvent.Source.AUTO_TUBA) {
          if (macroState == LivingMetalMacroFeature.MacroState.MineOre || macroState == LivingMetalMacroFeature.MacroState.WaitForMove) {
             autoItemUseEvent.cancel();
@@ -254,7 +253,7 @@ public final class LivingMetalMacroFeature extends SkyblockMacroBase implements 
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (targetPos != null) {
          BlockPos pos = targetPos;
          WorldRender3D.INSTANCE
@@ -279,15 +278,9 @@ public final class LivingMetalMacroFeature extends SkyblockMacroBase implements 
    }
 
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf83b40} ({@code Java_zip_nebula_client_IIIIIIlIIlIlIIIlllIlIlIllIIIllllIIIlIllIIIlIllIlIlIIIlIlIlllllII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIIIIIlIIlIlIIIlllIlIlIllIIIllllIIIlIllIIIlIllIlIlIIIlIlIlllllII}
-    * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
    @Override
-   public native void onDisable();
+   public void onDisable() {
+   }
 
 
 
@@ -306,7 +299,7 @@ public final class LivingMetalMacroFeature extends SkyblockMacroBase implements 
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (!this.isMetalMacro()) {
          this.returnOrStop("Not in Living Cave.");
       } else {
@@ -423,7 +416,7 @@ public final class LivingMetalMacroFeature extends SkyblockMacroBase implements 
    }
 
    @Subscribe
-   private void onChanged(BlockUpdateEvent.Changed changed) {
+   public final void onChanged(BlockUpdateEvent.Changed changed) {
       if (currentTargetPos != null) {
          BlockPos pos = currentTargetPos;
          if (Objects.equals(changed.getNewState().getBlock(), Blocks.LAPIS_ORE) && this.canBlockPos(pos, changed.getPos())) {
@@ -435,15 +428,10 @@ public final class LivingMetalMacroFeature extends SkyblockMacroBase implements 
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf83b40} ({@code Java_zip_nebula_client_IIIIIIlIIlIlIIIlllIlIlIllIIIllllIIIlIllIIIlIllIlIlIIIlIlIlllllII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIIIIIlIIlIlIIIlllIlIlIllIIIllllIIIlIllIIIlIllIlIlIIIlIlIlllllII}
-    * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
    @Override
-   public native boolean onEnable();
+   public boolean onEnable() {
+      return false;
+   }
 
    private boolean canComponent(Component component) {
       return StringsKt.trim(NebulaRuntime.parseTextSecondary(component.getString())).toString().startsWith("1/10 1x");
@@ -466,15 +454,9 @@ public final class LivingMetalMacroFeature extends SkyblockMacroBase implements 
    }
 
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf83b40} ({@code Java_zip_nebula_client_IIIIIIlIIlIlIIIlllIlIlIllIIIllllIIIlIllIIIlIllIlIlIIIlIlIlllllII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIIIIIlIIlIlIIIlllIlIlIllIIIllllIIIlIllIIIlIllIlIlIIIlIlIlllllII}
-    * @jniSymbol {@code lIIIlIIIIIIIIllIIlIlllIlIlIlIlIlIIIllIlIlIllIIlIIIllIIIllIllIlII}
-    */
    @Override
-   public native void onSchedulerBreakStart();
+   public void onSchedulerBreakStart() {
+   }
 
    private void updateMetalMacroSafe() {
       BlockMiningController.INSTANCE.updateState();
@@ -673,21 +655,7 @@ public final class LivingMetalMacroFeature extends SkyblockMacroBase implements 
       super("Living Metal Macro", RiftModule.INSTANCE, null, 0L, 12, null);
    }
 
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-   }
-
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xf83b40}
-    * JNI Export: {@code Java_zip_nebula_client_IIIIIIlIIlIlIIIlllIlIlIllIIIllllIIIlIllIIIlIllIlIlIIIlIlIlllllII__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IIIIIIlIIlIlIIIlllIlIlIllIIIllllIIIlIllIIIlIllIlIlIIIlIlIlllllII}
-    */
-   private static native void $obliqa();
-
-   public static final boolean canLivingMetalMacroFeature(LivingMetalMacroFeature livingMetalMacroFeature) {
+public static final boolean canLivingMetalMacroFeature(LivingMetalMacroFeature livingMetalMacroFeature) {
       return livingMetalMacroFeature.isMetalMacro();
    }
 

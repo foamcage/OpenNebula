@@ -1,7 +1,6 @@
 package zip.nebula.client.feature.slayer;
 
 import zip.nebula.client.util.pathfinding.settings.WalkSettings;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
@@ -54,7 +53,10 @@ import zip.nebula.client.feature.slayer.core.SlayerMainFeature;
 import zip.nebula.client.feature.slayer.hud.SlayerBossEntityTracker;
 public final class SvenSlayerSettingsFeature extends AbstractSlayerMacro implements FeatureBase {
    public static final SvenSlayerSettingsFeature INSTANCE = new SvenSlayerSettingsFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(SvenSlayerSettingsFeature.class, "returnRouteSelector", "getReturnRouteSelector()I", 0),
+         new PropertyReference1Impl(SvenSlayerSettingsFeature.class, "killPuppies", "getKillPuppies()Z", 0)
+      };
    public static final SettingCategory svenSlayerSettingsCategory = ConfigManager.getOrCreateCategoryWithDefaults(SlayerModule.INSTANCE.getConfigManager(), "Sven Slayer Settings", null, 2, null);
    public static final boolean enabled = true;
    public static final String[] stateTokens;
@@ -134,15 +136,10 @@ public final class SvenSlayerSettingsFeature extends AbstractSlayerMacro impleme
       return this.resolveAmount((Wolf)livingEntity, list);
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf8c4c0} ({@code Java_zip_nebula_client_IIIlllIIlIIIlIlIIIlllIIIIllllIIlIllIIlIlIllIIlIllIIIlllllIIIIIll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIIlllIIlIIIlIlIIIlllIIIIllllIIlIllIIlIlIllIIlIllIIIlllllIIIIIll}
-    * @jniSymbol {@code IlllllIllllIllIllIllIIIIlIlIIIlIIIIlIlIIIIlIIlllIlllIlIllIIIlIll}
-    */
    @Override
-   public native boolean shouldTriggerSlayerFailsafe();
+   public boolean shouldTriggerSlayerFailsafe() {
+      return false;
+   }
 
    public static final void updateWolf(Wolf wolf2) {
       if (!wolf2.isBaby() && wolf == null) {
@@ -292,14 +289,7 @@ public final class SvenSlayerSettingsFeature extends AbstractSlayerMacro impleme
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(SvenSlayerSettingsFeature.class, "returnRouteSelector", "getReturnRouteSelector()I", 0),
-         new PropertyReference1Impl(SvenSlayerSettingsFeature.class, "killPuppies", "getKillPuppies()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      String[] strs = new String[]{"Automatic", "Wolf (Ruins)", "Wolf (Dark Oak)", "Wolf (Savanna)", "Wolf (Jungle)"};
+String[] strs = new String[]{"Automatic", "Wolf (Ruins)", "Wolf (Dark Oak)", "Wolf (Savanna)", "Wolf (Jungle)"};
       stateTokens = strs;
       returnRouteSelectorDelegate = SettingCategory.invokeWithDefaultsExtra(
          INSTANCE.getSettingCategory(), 0, "Return Route", "Select the return route for the macro", stateTokens, ((kotlin.jvm.functions.Function0) SvenSlayerSettingsFeature::shouldSettingsReadyAlt), null, 32, null
@@ -335,16 +325,7 @@ public final class SvenSlayerSettingsFeature extends AbstractSlayerMacro impleme
       return -MobHeadTextureUtil.resolveDistanceForEntity(wolf2) / 5000.0;
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xf8c4c0}
-    * JNI Export: {@code Java_zip_nebula_client_IIIlllIIlIIIlIlIIIlllIIIIllllIIlIllIIlIlIllIIlIllIIIlllllIIIIIll__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IIIlllIIlIIIlIlIIIlllIIIIllllIIlIllIIlIlIllIIlIllIIIlllllIIIIIll}
-    */
-   private static native void $obliqa();
-
-   @Override
+@Override
    public CombatPreset getDefaultSlayerRoute() {
       return entry;
    }

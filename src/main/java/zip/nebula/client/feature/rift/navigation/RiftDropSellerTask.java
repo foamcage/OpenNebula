@@ -70,7 +70,7 @@ public final class RiftDropSellerTask extends SubTaskBase {
    public static TimeMark lastMarkedAt;
 
    @Subscribe
-   private void onInventoryClosed(InventoryEvent.InventoryClosed inventoryClosed) {
+   public final void onInventoryClosed(InventoryEvent.InventoryClosed inventoryClosed) {
       active = false;
    }
 
@@ -236,7 +236,7 @@ public final class RiftDropSellerTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.isRunning() && MinecraftAccessor.getInstance().gui.overlay() == null) {
          if (!VampireSlayerFeature.INSTANCE.isCurrentActive() && !VampireSlayerAutoImpelFeature.INSTANCE.isCachedActive()) {
             switch (sellerState) {
@@ -286,7 +286,7 @@ public final class RiftDropSellerTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onAutoItemUseEvent(AutoItemUseEvent autoItemUseEvent) {
+   public final void onAutoItemUseEvent(AutoItemUseEvent autoItemUseEvent) {
       if (autoItemUseEvent.getSource() == AutoItemUseEvent.Source.AUTO_TUBA) {
          if (!this.isRunning()) {
             boolean flag;
@@ -375,7 +375,7 @@ public final class RiftDropSellerTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (this.isRunning()) {
          String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
          if (sellerState == RiftDropSellerTask.SellerState.Crafting
@@ -391,12 +391,12 @@ public final class RiftDropSellerTask extends SubTaskBase {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.stopIfRunning();
    }
 
    @Subscribe
-   private void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
+   public final void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
       if (this.isRunning()) {
          NebulaChatLogger.logText("Vampire Sell", inventoryOpened.getInventory().getText() + " menu loaded");
          active = true;

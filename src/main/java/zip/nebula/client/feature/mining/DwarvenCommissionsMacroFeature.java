@@ -7,7 +7,6 @@ import androidx.compose.runtime.internal.ComposableLambdaKt;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -175,7 +174,7 @@ public final class DwarvenCommissionsMacroFeature extends SkyblockMacroBase impl
 
     public static final DwarvenCommissionsMacroFeature INSTANCE = new DwarvenCommissionsMacroFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "showHud", "getShowHud()Z", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "reachedMilestone", "getReachedMilestone()Z", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "rotationDurationMultiplier", "getRotationDurationMultiplier()Ljava/lang/Number;", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "autoRodSwap", "getAutoRodSwap()Z", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "rodSwapDelay", "getRodSwapDelay()Ljava/lang/Number;", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "autoDrillSwap", "getAutoDrillSwap()Z", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "pickTitaniumSpot", "getPickTitaniumSpot()Z", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "titaniumCountRadius", "getTitaniumCountRadius()Ljava/lang/Number;", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "reach", "getReach()Ljava/lang/Number;", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "minerRotationDurationMultiplier", "getMinerRotationDurationMultiplier()Ljava/lang/Number;", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "movement", "getMovement()Z", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "sneak", "getSneak()Z", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "packetMining", "getPacketMining()Z", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "rotationDistanceThreshold", "getRotationDistanceThreshold()Ljava/lang/Number;", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "preselectNextTarget", "getPreselectNextTarget()Z", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "optimizeMiningSpread", "getOptimizeMiningSpread()Z", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "miningSpreadHeatmap", "getMiningSpreadHeatmap()Z", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "selectClosestRotations", "getSelectClosestRotations()Z", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "killGoblins", "getKillGoblins()Z", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "weaponSlot", "getWeaponSlot()Ljava/lang/Number;", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "oneTapMode", "getOneTapMode()Z", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "combatRotationDurationMultiplier", "getCombatRotationDurationMultiplier()Ljava/lang/Number;", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "useAotvAbility", "getUseAotvAbility()Z", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "autoRefuel", "getAutoRefuel()Z", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "fuelThreshold", "getFuelThreshold()Ljava/lang/Number;", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "fuelType", "getFuelType()I", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "autoBuyFuel", "getAutoBuyFuel()Z", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "usePickaxeAbility", "getUsePickaxeAbility()Z", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "blueCheeseSwap", "getBlueCheeseSwap()Z", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "minPickobulusBlocks", "getMinPickobulusBlocks()Ljava/lang/Number;", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "autoHotmUpgrader", "getAutoHotmUpgrader()Z", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "hotmMinUpgrades", "getHotmMinUpgrades()Ljava/lang/Number;", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "routesMode", "getRoutesMode()Z", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "useGlobalEmissary", "getUseGlobalEmissary()Z", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "globalEmissaryName", "getGlobalEmissaryName()I", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "globalEmissaryRoute", "getGlobalEmissaryRoute()Lzip/nebula/client/config/setting/NamedSettingOption;", 0) };
 
     public static final Map lookupMap;
 
@@ -612,15 +611,10 @@ public final class DwarvenCommissionsMacroFeature extends SkyblockMacroBase impl
         return primaryClientClass;
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfbc5a0} ({@code Java_zip_nebula_client_lIlIIllIIIIlllIIllIIIlllllllIIIIIIlllIllIlIIIllIlIlIIlllIIIIlIII__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lIlIIllIIIIlllIIllIIIlllllllIIIIIIlllIllIlIIIllIlIlIIlllIIIIlIII}
-     * @jniSymbol {@code llllllllIllIIIIIIIlIIllIIIIIIllIlllIlllIlIllllIllIllIIlIIIIllIlI}
-    */
     @Override
-    public native boolean isBusy();
+    public boolean isBusy() {
+       return false;
+    }
 
     void processTargetEntity(LivingEntity livingEntity) {
         rotationHandle = RotationController.invokeWithDefaults(RotationController.INSTANCE, new EntityAim(livingEntity, 0.85, MinecraftAccessor.getPlayer().entityInteractionRange()), null, false, 6, null);
@@ -683,14 +677,8 @@ public final class DwarvenCommissionsMacroFeature extends SkyblockMacroBase impl
         return DwarvenCommissionsMacroTasks.isBlockState(blockState);
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfbc5a0} ({@code Java_zip_nebula_client_lIlIIllIIIIlllIIllIIIlllllllIIIIIIlllIllIlIIIllIlIlIIlllIIIIlIII__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lIlIIllIIIIlllIIllIIIlllllllIIIIIIlllIllIlIIIllIlIlIIlllIIIIlIII}
-     * @jniSymbol {@code IlllllIllIIIIIlllllIlIlllllIllIIllIlIlIllIIIlIllIIIlIIIIllIIIIlI}
-    */
-    final native void parseDwarvenCommissionList(List list);
+    final void parseDwarvenCommissionList(List list) {
+    }
 
     public static final Unit resolveBlockPos(BlockPos pos) {
         entryCache.put(pos, Unit.INSTANCE);
@@ -758,15 +746,9 @@ public final class DwarvenCommissionsMacroFeature extends SkyblockMacroBase impl
     }
 
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfbc5a0} ({@code Java_zip_nebula_client_lIlIIllIIIIlllIIllIIIlllllllIIIIIIlllIllIlIIIllIlIlIIlllIIIIlIII__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lIlIIllIIIIlllIIllIIIlllllllIIIIIIlllIllIlIIIllIlIlIIlllIIIIlIII}
-     * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
     @Override
-    public native void onDisable();
+    public void onDisable() {
+    }
 
     public static final List resolveItems(DwarvenCommissionsMacroFeature dwarvenCommissionsMacroFeature, String str) {
         return dwarvenCommissionsMacroFeature.getItems(str);
@@ -905,15 +887,10 @@ public final class DwarvenCommissionsMacroFeature extends SkyblockMacroBase impl
         return (Number) rotationDistanceThresholdSetting.getValueDelegate(this, DELEGATED_PROPERTIES[13]);
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfbc5a0} ({@code Java_zip_nebula_client_lIlIIllIIIIlllIIllIIIlllllllIIIIIIlllIllIlIIIllIlIlIIlllIIIIlIII__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lIlIIllIIIIlllIIllIIIlllllllIIIIIIlllIllIlIIIllIlIlIIlllIIIIlIII}
-     * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
     @Override
-    public native boolean onEnable();
+    public boolean onEnable() {
+       return false;
+    }
 
     boolean isParentScreen(Screen screen) {
         return screen instanceof ContainerScreen && Objects.equals(NebulaRuntime.parseTextSecondary(((ContainerScreen) screen).getTitle().getString()), "Commissions");
@@ -1020,15 +997,9 @@ public final class DwarvenCommissionsMacroFeature extends SkyblockMacroBase impl
         return (Boolean) optimizeMiningSpreadSetting.getValueDelegate(this, DELEGATED_PROPERTIES[15]);
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfbc5a0} ({@code Java_zip_nebula_client_lIlIIllIIIIlllIIllIIIlllllllIIIIIIlllIllIlIIIllIlIlIIlllIIIIlIII__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lIlIIllIIIIlllIIllIIIlllllllIIIIIIlllIllIlIIIllIlIlIIlllIIIIlIII}
-     * @jniSymbol {@code lIIIlIIIIIIIIllIIlIlllIlIlIlIlIlIIIllIlIlIllIIlIIIllIIIllIllIlII}
-    */
     @Override
-    public native void onSchedulerBreakStart();
+    public void onSchedulerBreakStart() {
+    }
 
     public static final Unit resolveDwarvencommissionsPigeonPrimary() {
         HotbarSlotStack.INSTANCE.processCount(secondaryIndex, "dwarvencommissions-pigeon", ((kotlin.jvm.functions.Function0) DwarvenCommissionsMacroFeature::resolveTarget));
@@ -1124,18 +1095,13 @@ public final class DwarvenCommissionsMacroFeature extends SkyblockMacroBase impl
     }
 
     @Subscribe
-    void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         DwarvenCommissionsMacroTasks.onReceive(this, receive);
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfbc5a0} ({@code Java_zip_nebula_client_lIlIIllIIIIlllIIllIIIlllllllIIIIIIlllIllIlIIIllIlIlIIlllIIIIlIII__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lIlIIllIIIIlllIIllIIIlllllllIIIIIIlllIllIlIIIllIlIlIIlllIIIIlIII}
-     * @jniSymbol {@code llIIIIlIIIlIllIlllIIIlIIIllllIlIlIIllIllIIllIIIllIIlIIlIIIIlIIlI}
-    */
-    final native boolean matchDwarvenCommissionSlot(int idx, String str);
+    final boolean matchDwarvenCommissionSlot(int idx, String str) {
+       return false;
+    }
 
     List resolveItemsPrimary() {
         return DwarvenCommissionsMacroTasks.resolveItemsPrimary(this);
@@ -1167,11 +1133,7 @@ public final class DwarvenCommissionsMacroFeature extends SkyblockMacroBase impl
     }
 
     static {
-        ObliqaBootstrapGuard.ensureBootstrapped();
-        $obliqa();
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "showHud", "getShowHud()Z", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "reachedMilestone", "getReachedMilestone()Z", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "rotationDurationMultiplier", "getRotationDurationMultiplier()Ljava/lang/Number;", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "autoRodSwap", "getAutoRodSwap()Z", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "rodSwapDelay", "getRodSwapDelay()Ljava/lang/Number;", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "autoDrillSwap", "getAutoDrillSwap()Z", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "pickTitaniumSpot", "getPickTitaniumSpot()Z", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "titaniumCountRadius", "getTitaniumCountRadius()Ljava/lang/Number;", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "reach", "getReach()Ljava/lang/Number;", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "minerRotationDurationMultiplier", "getMinerRotationDurationMultiplier()Ljava/lang/Number;", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "movement", "getMovement()Z", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "sneak", "getSneak()Z", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "packetMining", "getPacketMining()Z", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "rotationDistanceThreshold", "getRotationDistanceThreshold()Ljava/lang/Number;", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "preselectNextTarget", "getPreselectNextTarget()Z", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "optimizeMiningSpread", "getOptimizeMiningSpread()Z", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "miningSpreadHeatmap", "getMiningSpreadHeatmap()Z", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "selectClosestRotations", "getSelectClosestRotations()Z", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "killGoblins", "getKillGoblins()Z", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "weaponSlot", "getWeaponSlot()Ljava/lang/Number;", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "oneTapMode", "getOneTapMode()Z", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "combatRotationDurationMultiplier", "getCombatRotationDurationMultiplier()Ljava/lang/Number;", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "useAotvAbility", "getUseAotvAbility()Z", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "autoRefuel", "getAutoRefuel()Z", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "fuelThreshold", "getFuelThreshold()Ljava/lang/Number;", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "fuelType", "getFuelType()I", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "autoBuyFuel", "getAutoBuyFuel()Z", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "usePickaxeAbility", "getUsePickaxeAbility()Z", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "blueCheeseSwap", "getBlueCheeseSwap()Z", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "minPickobulusBlocks", "getMinPickobulusBlocks()Ljava/lang/Number;", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "autoHotmUpgrader", "getAutoHotmUpgrader()Z", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "hotmMinUpgrades", "getHotmMinUpgrades()Ljava/lang/Number;", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "routesMode", "getRoutesMode()Z", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "useGlobalEmissary", "getUseGlobalEmissary()Z", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "globalEmissaryName", "getGlobalEmissaryName()I", 0), new PropertyReference1Impl(DwarvenCommissionsMacroFeature.class, "globalEmissaryRoute", "getGlobalEmissaryRoute()Lzip/nebula/client/config/setting/NamedSettingOption;", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-        Pair[] emissaryBlockPositions = new Pair[] { TuplesKt.to("King", new BlockPos(129, 195, 196)), TuplesKt.to("Emissary Ceanna", new BlockPos(42, 134, 22)), TuplesKt.to("Emissary Carlton", new BlockPos(-73, 152, -11)), TuplesKt.to("Emissary Wilson", new BlockPos(171, 149, 31)), TuplesKt.to("Emissary Lilith", new BlockPos(58, 197, -9)), TuplesKt.to("Emissary Fraiser", new BlockPos(-133, 173, -51)), TuplesKt.to("Emissary Eliza", new BlockPos(-38, 199, -132)) };
+Pair[] emissaryBlockPositions = new Pair[] { TuplesKt.to("King", new BlockPos(129, 195, 196)), TuplesKt.to("Emissary Ceanna", new BlockPos(42, 134, 22)), TuplesKt.to("Emissary Carlton", new BlockPos(-73, 152, -11)), TuplesKt.to("Emissary Wilson", new BlockPos(171, 149, 31)), TuplesKt.to("Emissary Lilith", new BlockPos(58, 197, -9)), TuplesKt.to("Emissary Fraiser", new BlockPos(-133, 173, -51)), TuplesKt.to("Emissary Eliza", new BlockPos(-38, 199, -132)) };
         lookupMap = MapsKt.mapOf(emissaryBlockPositions);
         Pair[] emissaryStandPositions = new Pair[] { TuplesKt.to("King", new BlockPos(129, 194, 194)), TuplesKt.to("Emissary Ceanna", new BlockPos(43, 134, 22)), TuplesKt.to("Emissary Carlton", new BlockPos(-74, 152, -11)), TuplesKt.to("Emissary Wilson", new BlockPos(170, 149, 32)), TuplesKt.to("Emissary Lilith", new BlockPos(58, 197, -10)), TuplesKt.to("Emissary Fraiser", new BlockPos(-132, 173, -51)), TuplesKt.to("Emissary Eliza", new BlockPos(-38, 199, -131)) };
         primaryLookupMap = MapsKt.mapOf(emissaryStandPositions);
@@ -1256,16 +1218,7 @@ public final class DwarvenCommissionsMacroFeature extends SkyblockMacroBase impl
         return extendedCount;
     }
 
-    /**
-     * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * RVA: {@code 0xfbc5a0}
-     * JNI Export: {@code Java_zip_nebula_client_lIlIIllIIIIlllIIllIIIlllllllIIIIIIlllIllIlIIIllIlIlIIlllIIIIlIII__00024obliqa}
-     * Original Class: {@code zip/nebula/client/lIlIIllIIIIlllIIllIIIlllllllIIIIIIlllIllIlIIIllIlIlIIlllIIIIlIII}
-     */
-    private static native void $obliqa();
-
-    void processBlockPos(BlockPos pos) {
+void processBlockPos(BlockPos pos) {
         int idx = primaryCount;
         if (!(2 <= idx) || (idx >= 6)) {
             VeinContestTracker.VeinClaim earliestClaimNearBlockDefault = VeinClaimCache.getEarliestClaimNearBlockDefault(secondaryClientClass, pos, 0.0, 2, null);
@@ -1380,14 +1333,8 @@ public final class DwarvenCommissionsMacroFeature extends SkyblockMacroBase impl
         return false;
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfbc5a0} ({@code Java_zip_nebula_client_lIlIIllIIIIlllIIllIIIlllllllIIIIIIlllIllIlIIIllIlIlIIlllIIIIlIII__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lIlIIllIIIIlllIIllIIIlllllllIIIIIIlllIllIlIIIllIlIlIIlllIIIIlIII}
-     * @jniSymbol {@code lIIlIIlllllIIIllIIlIIIlIlIIIllIllllllIlIllIIlllIIIIIllIIIlIlIIll}
-    */
-    final native void tickDwarvenCommissionState();
+    final void tickDwarvenCommissionState() {
+    }
 
     public static final String getPrimaryFlowSentinel() {
         return selectedEmissaryName;
@@ -1441,7 +1388,7 @@ public final class DwarvenCommissionsMacroFeature extends SkyblockMacroBase impl
     }
 
     @Subscribe
-    void onRender3DEvent(Render3DEvent render3DEvent) {
+    public final void onRender3DEvent(Render3DEvent render3DEvent) {
         DwarvenCommissionsMacroTasks.onRender3DEvent(this, render3DEvent);
     }
 
@@ -1472,14 +1419,8 @@ public final class DwarvenCommissionsMacroFeature extends SkyblockMacroBase impl
         DwarvenCommissionsMacroTasks.processTargetFinal(this);
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfbc5a0} ({@code Java_zip_nebula_client_lIlIIllIIIIlllIIllIIIlllllllIIIIIIlllIllIlIIIllIlIlIIlllIIIIlIII__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lIlIIllIIIIlllIIllIIIlllllllIIIIIIlllIllIlIIIllIlIlIIlllIIIIlIII}
-     * @jniSymbol {@code IlIllllIlIlllIllllllIlIlIIlIllIlllIllIlIlllIllIIIlIlIIlllIlIIIII}
-    */
-    final native void resetDwarvenCommissionState();
+    final void resetDwarvenCommissionState() {
+    }
 
     Number getRotationDurationMultiplier() {
         return (Number) rotationDurationMultiplierSetting.getValueDelegate(this, DELEGATED_PROPERTIES[2]);
@@ -1572,7 +1513,7 @@ public final class DwarvenCommissionsMacroFeature extends SkyblockMacroBase impl
 
 
     @Subscribe
-    void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         DwarvenCommissionsMacroHelpers.onStart(this, start);
     }
 
@@ -1639,9 +1580,7 @@ public final class DwarvenCommissionsMacroFeature extends SkyblockMacroBase impl
 
 
 
-        static {
-        }
-    }
+}
 
    public final static class HudComposable {
       public static final DwarvenCommissionsMacroFeature.HudComposable INSTANCE = new DwarvenCommissionsMacroFeature.HudComposable();

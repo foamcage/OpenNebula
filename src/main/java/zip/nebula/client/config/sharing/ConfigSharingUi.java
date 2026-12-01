@@ -33,7 +33,6 @@ import androidx.compose.ui.semantics.Role;
 import androidx.compose.ui.text.TextStyle;
 import androidx.compose.ui.text.style.TextOverflow;
 import androidx.compose.ui.unit.TextUnitKt;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -690,32 +689,15 @@ public final class ConfigSharingUi {
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfb07d0} ({@code Java_zip_nebula_client_IllllllIIllIlIllIlIllllllIIIIlllIlIIlIIllllIlIIIIlllIIIIIIlIlIII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllllllIIllIlIllIlIllllllIIIIlllIlIIlIIllllIlIIIIlllIIIIIIlIlIII}
-    * @jniSymbol {@code lIIlIIlllIIIlIIlIllIlIIIIllIIIlIlIllIlIllIlllIIIIlIlllllIlIllIII}
-    */
-   static final native void exportSelectedSettings(List list, boolean flag);
+   static final void exportSelectedSettings(List list, boolean flag) {
+   }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfb07d0} ({@code Java_zip_nebula_client_IllllllIIllIlIllIlIllllllIIIIlllIlIIlIIllllIlIIIIlllIIIIIIlIlIII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllllllIIllIlIllIlIllllllIIIIlllIlIIlIIllllIlIIIIlllIIIIIIlIlIII}
-    * @jniSymbol {@code llllIlIIlIlllIIIIlIlIIIIllIIIlllllIlIIllIIllIlIllllIlllllIllIlll}
-    */
-   static final native void applyImportedSettings(ConfigPayload configPayload, Set set, boolean flag);
+   static final void applyImportedSettings(ConfigPayload configPayload, Set set, boolean flag) {
+   }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfb07d0} ({@code Java_zip_nebula_client_IllllllIIllIlIllIlIllllllIIIIlllIlIIlIIllllIlIIIIlllIIIIIIlIlIII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllllllIIllIlIllIlIllllllIIIIlllIlIIlIIllllIlIIIIlllIIIIIIlIlIII}
-    * @jniSymbol {@code lIllIlIIIlllIIIIIIIIIIllllIlllIlIlIllIlIllIlllIlIIIIIIIlllIIIlIl}
-    */
-   static final native Object decodeConfigSharePayload(String str);
+   static final Object decodeConfigSharePayload(String str) {
+      return null;
+   }
 
    static final boolean isUiState(MutableState state) {
       androidx.compose.runtime.State state2 = state;
@@ -1448,21 +1430,7 @@ public final class ConfigSharingUi {
       renderSection(rowScope, sharingEntry, composer, idx);
    }
 
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-   }
-
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfb07d0}
-    * JNI Export: {@code Java_zip_nebula_client_IllllllIIllIlIllIlIllllllIIIIlllIlIIlIIllllIlIIIIlllIIIIIIlIlIII__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IllllllIIllIlIllIlIllllllIIIIlllIlIIlIIllllIlIIIIlllIIIIIIlIlIII}
-    */
-   private static native void $obliqa();
-
-   public static final class Holder implements Grouping {
+public static final class Holder implements Grouping {
       public final Iterable iterable;
 
       public Holder(Iterable iterable2) {

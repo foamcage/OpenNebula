@@ -1,7 +1,6 @@
 package zip.nebula.client.core;
 
 import androidx.compose.runtime.MutableState;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
@@ -239,41 +238,17 @@ public final class MacroLifecycleManager {
       return obj;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfb54c0} ({@code Java_zip_nebula_client_lIIIllIlIIlIIllIlIlIIIIIIIlIlIlIIIlllllIIllIIlIlllIlIlllllllllII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIIIllIlIIlIIllIlIlIIIIIIIlIlIlIIIlllllIIllIIlIlllIlIlllllllllII}
-    * @jniSymbol {@code IlllllIIIlIIIllllIIlIIIllIllllllIIlIIIlIIIlllIlIlIIIlIIllllIIlll}
-    */
-   public final native void stopActiveMacro(MacroBase macroBase, RestartTriggerSource restartTriggerSource);
-
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
+   public final void stopActiveMacro(MacroBase macroBase, RestartTriggerSource restartTriggerSource) {
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfb54c0}
-    * JNI Export: {@code Java_zip_nebula_client_lIIIllIlIIlIIllIlIlIIIIIIIlIlIlIIIlllllIIllIIlIlllIlIlllllllllII__00024obliqa}
-    * Original Class: {@code zip/nebula/client/lIIIllIlIIlIIllIlIlIIIIIIIlIlIlIIIlllllIIllIIlIlllIlIlllllllllII}
-    */
-   private static native void $obliqa();
+
 
    public final MacroBase getActiveMacro() {
       return activeMacro;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfb54c0} ({@code Java_zip_nebula_client_lIIIllIlIIlIIllIlIlIIIIIIIlIlIlIIIlllllIIllIIlIlllIlIlllllllllII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIIIllIlIIlIIllIlIlIIIIIIIlIlIlIIIlllllIIllIIlIlllIlIlllllllllII}
-    * @jniSymbol {@code lIllIIIIlIIlIIIlIlIlIIIllIIIlllIllIIIllIlIIllllllIIIIllIIIIlllIl}
-    */
-   public final native void scheduleMacroTransition(MacroBase macroBase, MacroLifecycleManager.Mode mode);
+   public final void scheduleMacroTransition(MacroBase macroBase, MacroLifecycleManager.Mode mode) {
+   }
 
    public final void applyTarget(MacroTimeWarningPacket macroTimeWarningPacket) {
       Iterable iterable = MapsKt.toList(macroTimeWarningPacket.getMacroedMs());
@@ -323,14 +298,8 @@ public final class MacroLifecycleManager {
       state.setValue(pair2);
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfb54c0} ({@code Java_zip_nebula_client_lIIIllIlIIlIIllIlIlIIIIIIIlIlIlIIIlllllIIllIIlIlllIlIlllllllllII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIIIllIlIIlIIllIlIlIIIIIIIlIlIlIIIlllllIIllIIlIlllIlIlllllllllII}
-    * @jniSymbol {@code llIlIllllllIlllllIlIIlIllllIlIIllIlllIllllIlIlIIIIlIIlllIIlIIIll}
-    */
-   public final native void startMacroWithContext(MacroBase macroBase, HardRestartRequest hardRestartRequest);
+   public final void startMacroWithContext(MacroBase macroBase, HardRestartRequest hardRestartRequest) {
+   }
 
 
    public static enum Mode {

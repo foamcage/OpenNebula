@@ -48,7 +48,11 @@ import zip.nebula.client.module.general.VisualsModule;
 import net.minecraft.world.level.levelgen.Heightmap;
 public final class CustomWeatherFeature implements FeatureBase {
    public static final CustomWeatherFeature INSTANCE = new CustomWeatherFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(CustomWeatherFeature.class, "mode", "getMode()I", 0),
+         new PropertyReference1Impl(CustomWeatherFeature.class, "overcast", "getOvercast()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(CustomWeatherFeature.class, "quality", "getQuality()I", 0)
+      };
    public static final SettingCategory customWeatherCategory = ConfigManager.getOrCreateCategoryWithDefaults(VisualsModule.INSTANCE.getConfigManager(), "Custom Weather", null, 2, null);
    public static final DropdownSetting modeDelegate;
    public static final SliderSetting overcastSetting = FeatureBase.numberSettingWithDefaults(
@@ -92,12 +96,12 @@ public final class CustomWeatherFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       WeatherSurfaceMapRenderer.INSTANCE.updateState();
    }
 
    @Subscribe
-   private void onUnload(ChunkEvent.Unload unload) {
+   public final void onUnload(ChunkEvent.Unload unload) {
       if (this.isReadyPrimary()) {
          WeatherSurfaceMapRenderer.INSTANCE.applyCountFallback(unload.getChunk().getPos().x(), unload.getChunk().getPos().z());
       }
@@ -108,7 +112,7 @@ public final class CustomWeatherFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onPost(MinecraftTickEvent.Post post) {
+   public final void onPost(MinecraftTickEvent.Post post) {
       if (this.isReadyPrimary() && this.getMode() == 1 && rainAmountFeature.getSounds()) {
          Minecraft instance = Minecraft.getInstance();
          if (instance.level != null) {
@@ -204,13 +208,7 @@ public final class CustomWeatherFeature implements FeatureBase {
 
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(CustomWeatherFeature.class, "mode", "getMode()I", 0),
-         new PropertyReference1Impl(CustomWeatherFeature.class, "overcast", "getOvercast()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(CustomWeatherFeature.class, "quality", "getQuality()I", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"Off", "Rain", "Snow"};
       modeDelegate = FeatureBase.selectorSettingWithDefaults(
          featureBase,
@@ -239,7 +237,7 @@ public final class CustomWeatherFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onChanged(BlockUpdateEvent.Changed changed) {
+   public final void onChanged(BlockUpdateEvent.Changed changed) {
       if (this.isReadyPrimary()) {
          WeatherSurfaceMapRenderer.INSTANCE.applyCountExtra(changed.getPos().getX(), changed.getPos().getZ());
       }

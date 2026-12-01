@@ -54,7 +54,7 @@ public final class ChocolateFactoryModule extends FeatureModule {
 
     public static final ChocolateFactoryModule INSTANCE = new ChocolateFactoryModule();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(ChocolateFactoryModule.class, "autoUpgrade", "getAutoUpgrade()Z", 0), new PropertyReference1Impl(ChocolateFactoryModule.class, "autoTower", "getAutoTower()Z", 0), new PropertyReference1Impl(ChocolateFactoryModule.class, "autoClickBunnies", "getAutoClickBunnies()Z", 0) };
 
     public static final String RABBIT_LABEL = "rabbit";
 
@@ -68,7 +68,7 @@ public final class ChocolateFactoryModule extends FeatureModule {
 
     public static final ToggleSetting autoClickBunniesSetting = SettingCategory.invokeWithDefaults(generalCategory, false, "Auto Click Bonus Bunnies", null, null, null, 28, null);
 
-    public static final List items;
+    public static List items;
 
     public static final ArrayDeque pendingQueue = new ArrayDeque();
 
@@ -126,7 +126,7 @@ public final class ChocolateFactoryModule extends FeatureModule {
     }
 
     @Subscribe
-    private void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         if (!pendingQueue.isEmpty() && Objects.equals(NebulaRuntime.parseTextSecondary(receive.getMessage().getString()), "You don't have enough Chocolate!")) {
             ChocolateFactoryModule.SecondaryStateSnapshot secondaryStateSnapshot = (ChocolateFactoryModule.SecondaryStateSnapshot) pendingQueue.removeFirst();
             int count2 = secondaryStateSnapshot.getCount();
@@ -141,7 +141,7 @@ public final class ChocolateFactoryModule extends FeatureModule {
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         boolean flag = false;
         Double value2 = null;
         Double value3 = null;
@@ -417,7 +417,7 @@ public final class ChocolateFactoryModule extends FeatureModule {
     }
 
     @Subscribe
-    private void onPost(PacketProcessEvent.Post post) {
+    public final void onPost(PacketProcessEvent.Post post) {
         LocalPlayer player = MinecraftAccessor.getPlayer();
         AbstractContainerMenu abstractContainerMenu = player != null ? player.containerMenu : null;
         ChestMenu chestMenu = abstractContainerMenu instanceof ChestMenu ? (ChestMenu) abstractContainerMenu : null;
@@ -511,6 +511,7 @@ public final class ChocolateFactoryModule extends FeatureModule {
 
     @Override
     public List getEventListeners() {
+        ensureListsInitialized();
         return items;
     }
 
@@ -523,11 +524,15 @@ public final class ChocolateFactoryModule extends FeatureModule {
         super("General", "Chocolate Factory", "Optimal rabbit upgrades, Time Tower and bonus bunny clicking, and Hoppity egg ESP.");
     }
 
-    static {
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(ChocolateFactoryModule.class, "autoUpgrade", "getAutoUpgrade()Z", 0), new PropertyReference1Impl(ChocolateFactoryModule.class, "autoTower", "getAutoTower()Z", 0), new PropertyReference1Impl(ChocolateFactoryModule.class, "autoClickBunnies", "getAutoClickBunnies()Z", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
+    private static volatile boolean listsInitialized = false;
+
+    private static synchronized void ensureListsInitialized() {
+        if (listsInitialized) {
+            return;
+        }
         Object[] objs = new Object[] { INSTANCE, ChocolateEggsEspFeature.INSTANCE };
         items = CollectionsKt.listOf(objs);
+        listsInitialized = true;
     }
 
     public long getTimestamp() {

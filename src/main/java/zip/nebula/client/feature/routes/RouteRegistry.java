@@ -1,6 +1,5 @@
 package zip.nebula.client.feature.routes;
 
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.io.File;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
@@ -31,27 +30,15 @@ public final class RouteRegistry {
    public static final HashMap primaryEntryMap = new HashMap();
    public static final LinkedHashSet orderedSet = new LinkedHashSet();
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfabb00} ({@code Java_zip_nebula_client_IlllIIlIlllIllIIIlIIllIIIllIlIlllIlIllIIlIllIIIllIlIllIllIIllIlI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlllIIlIlllIllIIIlIIllIIIllIlIlllIlIllIIlIllIIIllIlIllIllIIllIlI}
-    * @jniSymbol {@code lllIlllllllIlIIllIlIlIIlllIIlIIIllllllllIlllIlIlllIlllllIIlllllI}
-    */
-   private final native void registerRouteDirectory(ManagedFile managedFile);
+   private final void registerRouteDirectory(ManagedFile managedFile) {
+   }
 
    public final void removeActionCallback(Function0 action) {
       orderedSet.remove(action);
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfabb00} ({@code Java_zip_nebula_client_IlllIIlIlllIllIIIlIIllIIIllIlIlllIlIllIIlIllIIIllIlIllIllIIllIlI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlllIIlIlllIllIIIlIIllIIIllIlIlllIlIllIIlIllIIIllIlIllIllIIllIlI}
-    * @jniSymbol {@code IIIllIIlllIlIlIIlIIIlIIlllIIIIIIlIIIllIllIlIlIIllllllIIIIIlIllII}
-    */
-   public final native void reloadAllRoutes();
+   public final void reloadAllRoutes() {
+   }
 
    public final NamedSettingOption getText(String str) {
       NamedSettingOption namedSettingOption = (NamedSettingOption)entryMap.get(str);
@@ -66,14 +53,8 @@ public final class RouteRegistry {
       return CollectionsKt.toList(entryMap.values());
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfabb00} ({@code Java_zip_nebula_client_IlllIIlIlllIllIIIlIIllIIIllIlIlllIlIllIIlIllIIIllIlIllIllIIllIlI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlllIIlIlllIllIIIlIIllIIIllIlIlllIlIllIIlIllIIIllIlIllIllIIllIlI}
-    * @jniSymbol {@code IIIllIIlIlIIllIlllllIlllIlllllIIIlIIlllIlllllllIlIlIIIIllIIlIllI}
-    */
-   public final native void initializeDefaultRoutes();
+   public final void initializeDefaultRoutes() {
+   }
 
    public final int getCount() {
       return entryMap.size();
@@ -87,66 +68,25 @@ public final class RouteRegistry {
       orderedSet.add(action);
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfabb00} ({@code Java_zip_nebula_client_IlllIIlIlllIllIIIlIIllIIIllIlIlllIlIllIIlIllIIIllIlIllIllIIllIlI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlllIIlIlllIllIIIlIIllIIIllIlIlllIlIllIIlIllIIIllIlIllIllIIllIlI}
-    * @jniSymbol {@code IlIllIIIIIllIIIllIIIlIlllIllllIllllIlllIlIIlIIlIlIIllIIlIIlIllll}
-    */
-   private final native void loadRouteCollection(ManagedDirectory managedDirectory);
+   private final void loadRouteCollection(ManagedDirectory managedDirectory) {
+   }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
       INSTANCE.unloadRouteCollection(routeCollection);
       ShutdownHookManager.INSTANCE.registerCloseHook(new RouteRegistry.CoroutineTask(null));
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfabb00}
-    * JNI Export: {@code Java_zip_nebula_client_IlllIIlIlllIllIIIlIIllIIIllIlIlllIlIllIIlIllIIIllIlIllIllIIllIlI__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IlllIIlIlllIllIIIlIIllIIIllIlIlllIlIllIIlIllIIIllIlIllIllIIllIlI}
-    */
-   private static native void $obliqa();
+public final void saveRouteDefinition(NamedSettingOption namedSettingOption) {
+}
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfabb00} ({@code Java_zip_nebula_client_IlllIIlIlllIllIIIlIIllIIIllIlIlllIlIllIIlIllIIIllIlIllIllIIllIlI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlllIIlIlllIllIIIlIIllIIIllIlIlllIlIllIIlIllIIIllIlIllIllIIllIlI}
-    * @jniSymbol {@code IIlIlIllIlIlIlIlIIIlIIlIllllllIllIIlllIllllIlIIlIllllIIIlIIIIIII}
-    */
-   public final native void saveRouteDefinition(NamedSettingOption namedSettingOption);
+   public final void deleteRouteDefinition(NamedSettingOption namedSettingOption) {
+   }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfabb00} ({@code Java_zip_nebula_client_IlllIIlIlllIllIIIlIIllIIIllIlIlllIlIllIIlIllIIIllIlIllIllIIllIlI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlllIIlIlllIllIIIlIIllIIIllIlIlllIlIllIIlIllIIIllIlIllIllIIllIlI}
-    * @jniSymbol {@code llllIlllIllIIllllIIlIIlIlllIlllIllIIIIlIlIIIlIlllIIIlIIIIlIllIlI}
-    */
-   public final native void deleteRouteDefinition(NamedSettingOption namedSettingOption);
+   private final void unloadRouteCollection(ManagedDirectory managedDirectory) {
+   }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfabb00} ({@code Java_zip_nebula_client_IlllIIlIlllIllIIIlIIllIIIllIlIlllIlIllIIlIllIIIllIlIllIllIIllIlI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlllIIlIlllIllIIIlIIllIIIllIlIlllIlIllIIlIllIIIllIlIllIllIIllIlI}
-    * @jniSymbol {@code IlIIIllIlIIIIIIlIlIlIIlIlIllIlIlIlIIlIlIIllllIIIIIIlllIlllllIIII}
-    */
-   private final native void unloadRouteCollection(ManagedDirectory managedDirectory);
-
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfabb00} ({@code Java_zip_nebula_client_IlllIIlIlllIllIIIlIIllIIIllIlIlllIlIllIIlIllIIIllIlIllIllIIllIlI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlllIIlIlllIllIIIlIIllIIIllIlIlllIlIllIIlIllIIIllIlIllIllIIllIlI}
-    * @jniSymbol {@code IIllllIllIIIllIlIlIIIIlIIIllIlIIlIIIllIlIIIIlllIlllIlIllIlIIIlII}
-    */
-   private final native void writeRouteToFile(RouteBase routeBase, File file);
+   private final void writeRouteToFile(RouteBase routeBase, File file) {
+   }
 
    private void processTarget() {
       Iterable iterable = CollectionsKt.toList(orderedSet);

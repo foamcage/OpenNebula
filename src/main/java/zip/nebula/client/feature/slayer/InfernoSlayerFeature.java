@@ -1,6 +1,5 @@
 package zip.nebula.client.feature.slayer;
 
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -70,12 +69,24 @@ import zip.nebula.client.feature.slayer.inferno.InfernoVanquisherWatcher;
 import zip.nebula.client.feature.slayer.inferno.InfernoWaitController;
 public final class InfernoSlayerFeature extends AbstractSlayerMacro implements FeatureBase {
    public static final InfernoSlayerFeature INSTANCE = new InfernoSlayerFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(InfernoSlayerFeature.class, "tombWarpUnlocked", "getTombWarpUnlocked()Z", 0),
+         new PropertyReference1Impl(InfernoSlayerFeature.class, "spawnAreas", "getSpawnAreas()[I", 0),
+         new PropertyReference1Impl(InfernoSlayerFeature.class, "useRagnarock", "getUseRagnarock()Z", 0),
+         new PropertyReference1Impl(InfernoSlayerFeature.class, "demonSkip", "getDemonSkip()Z", 0),
+         new PropertyReference1Impl(InfernoSlayerFeature.class, "skipFirstSplitOnly", "getSkipFirstSplitOnly()Z", 0),
+         new PropertyReference1Impl(InfernoSlayerFeature.class, "grappleWhileSpawning", "getGrappleWhileSpawning()Z", 0),
+         new PropertyReference1Impl(InfernoSlayerFeature.class, "grappleMiniBosses", "getGrappleMiniBosses()Z", 0),
+         new PropertyReference1Impl(InfernoSlayerFeature.class, "dodgeBeam", "getDodgeBeam()Z", 0),
+         new PropertyReference1Impl(InfernoSlayerFeature.class, "breakPillars", "getBreakPillars()Z", 0),
+         new PropertyReference1Impl(InfernoSlayerFeature.class, "autoGummyBear", "getAutoGummyBear()Z", 0),
+         new PropertyReference1Impl(InfernoSlayerFeature.class, "gummyMaxPrice", "getGummyMaxPrice()Ljava/lang/Number;", 0)
+      };
    public static final SettingCategory settingGroup = SlayerModule.INSTANCE.getConfigManager().getOrCreateCategory("Inferno Slayer Macro", ((kotlin.jvm.functions.Function0) InfernoSlayerFeature::shouldSlayerReadyCached));
    public static final boolean enabled = true;
    public static final SlayerFootworkController footworkTookThe = new SlayerFootworkController(INSTANCE.getMacroName());
    public static final MoodyGrappleshotController moodygrappleshot = new MoodyGrappleshotController("slayer-inferno-grappleshot", 6.0, ((kotlin.jvm.functions.Function0) InfernoSlayerFeature::resolveAmount), ((kotlin.jvm.functions.Function0) InfernoSlayerFeature::shouldSlayerKillingmobsweapon), ((kotlin.jvm.functions.Function1) (_a0) -> ((BlazeDemonTracker)(BlazeDemonTracker.INSTANCE)).isBossEntity(((LivingEntity) _a0))));
-   public static final List ITEMS = CollectionsKt.plus(INSTANCE.getEventSubscribers(), CollectionsKt.listOf(footworkTookThe));
+   public static final List ITEMS = CollectionsKt.plus(INSTANCE.getBaseEventSubscribers(), CollectionsKt.listOf(footworkTookThe));
    public static final ToggleSetting tombWarpUnlockedSetting = SettingCategory.invokeWithDefaults(
       INSTANCE.getSettingCategory(), false, "Smoldering Tomb Warp Unlocked", null, ((kotlin.jvm.functions.Function0) InfernoSlayerFeature::shouldSlayerReadyAuxiliary), null, 20, null
    );
@@ -158,7 +169,7 @@ public final class InfernoSlayerFeature extends AbstractSlayerMacro implements F
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       slayerHazardDistance.clearState();
    }
 
@@ -167,15 +178,9 @@ public final class InfernoSlayerFeature extends AbstractSlayerMacro implements F
       return ITEMS;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfafb30} ({@code Java_zip_nebula_client_IlllllIlIIlIlIIlIllIllIIIlIlIIIlIllIlllIlllIlIlIIllIIllllllIlIlI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlllllIlIIlIlIIlIllIllIIIlIlIIIlIllIlllIlllIlIlIIllIIllllllIlIlI}
-    * @jniSymbol {@code IlIIllIllIIIllllIlllIlIIIIIIIIIllllIIlIlIllIIIIllIlIlIIIllIIIIII}
-    */
    @Override
-   public native void onFullPause();
+   public void onFullPause() {
+   }
 
    @Override
    public boolean isBossInAttackRange() {
@@ -222,22 +227,16 @@ public final class InfernoSlayerFeature extends AbstractSlayerMacro implements F
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfafb30} ({@code Java_zip_nebula_client_IlllllIlIIlIlIIlIllIllIIIlIlIIIlIllIlllIlllIlIlIIllIIllllllIlIlI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlllllIlIIlIlIIlIllIllIIIlIlIIIlIllIlllIlllIlIlIIllIIllllllIlIlI}
-    * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
    @Override
-   public native void onDisable();
+   public void onDisable() {
+   }
 
    public static final boolean shouldSlayerReadyAlt() {
       return INSTANCE.shouldSlayerReady();
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       InfernoRagnarockHandler.INSTANCE.extractSecondaryTimestamp(StringsKt.trim(receive.getMessage().getString()).toString());
       InfernoHazardTracker.INSTANCE.applyDamageQuazii(NebulaRuntime.parseTextSecondary(receive.getMessage().getString()));
    }
@@ -247,20 +246,15 @@ public final class InfernoSlayerFeature extends AbstractSlayerMacro implements F
    }
 
    @Subscribe
-   private void onChanged(BlockUpdateEvent.Changed changed) {
+   public final void onChanged(BlockUpdateEvent.Changed changed) {
       InfernoHazardTracker.INSTANCE.processBlockPos(changed.getPos(), changed.getOldState(), changed.getNewState());
       slayerHazardDistance.updateBlockPos(changed.getPos(), changed.getOldState(), changed.getNewState());
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfafb30} ({@code Java_zip_nebula_client_IlllllIlIIlIlIIlIllIllIIIlIlIIIlIllIlllIlllIlIlIIllIIllllllIlIlI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlllllIlIIlIlIIlIllIllIIIlIlIIIlIllIlllIlllIlIlIIllIIllllllIlIlI}
-    * @jniSymbol {@code IlllllIllllIllIllIllIIIIlIlIIIlIIIIlIlIIIIlIIlllIlllIlIllIIIlIll}
-    */
    @Override
-   public native boolean shouldTriggerSlayerFailsafe();
+   public boolean shouldTriggerSlayerFailsafe() {
+      return false;
+   }
 
    public final boolean getUseRagnarock() {
       return (Boolean)useRagnarockDelegate.getValueDelegate(this, DELEGATED_PROPERTIES[2]);
@@ -309,7 +303,7 @@ public final class InfernoSlayerFeature extends AbstractSlayerMacro implements F
    }
 
    @Subscribe
-   private void onActionBarTitle(OverlayTitleEvent.ActionBarTitle actionBarTitle) {
+   public final void onActionBarTitle(OverlayTitleEvent.ActionBarTitle actionBarTitle) {
       InfernoRagnarockHandler.INSTANCE.setSecondaryTimestamp(StringsKt.trim(NebulaRuntime.parseTextSecondary(actionBarTitle.getText().getString())).toString());
    }
 
@@ -318,7 +312,7 @@ public final class InfernoSlayerFeature extends AbstractSlayerMacro implements F
    }
 
    @Subscribe
-   private void onPauseChanged(MacroLifecycleEvent.PauseChanged pauseChanged) {
+   public final void onPauseChanged(MacroLifecycleEvent.PauseChanged pauseChanged) {
       if (pauseChanged.getMacro() == this && pauseChanged.getPreviousReason() == MacroInterruptType.GRAPPLESHOT) {
          InventoryTaskManager.INSTANCE.stopIfRunning();
       }
@@ -374,7 +368,7 @@ public final class InfernoSlayerFeature extends AbstractSlayerMacro implements F
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       InfernoHazardTracker.INSTANCE.applyWorldRenderer(render3DEvent);
       InfernoWaitController.INSTANCE.setItems(render3DEvent);
    }
@@ -482,23 +476,7 @@ public final class InfernoSlayerFeature extends AbstractSlayerMacro implements F
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(InfernoSlayerFeature.class, "tombWarpUnlocked", "getTombWarpUnlocked()Z", 0),
-         new PropertyReference1Impl(InfernoSlayerFeature.class, "spawnAreas", "getSpawnAreas()[I", 0),
-         new PropertyReference1Impl(InfernoSlayerFeature.class, "useRagnarock", "getUseRagnarock()Z", 0),
-         new PropertyReference1Impl(InfernoSlayerFeature.class, "demonSkip", "getDemonSkip()Z", 0),
-         new PropertyReference1Impl(InfernoSlayerFeature.class, "skipFirstSplitOnly", "getSkipFirstSplitOnly()Z", 0),
-         new PropertyReference1Impl(InfernoSlayerFeature.class, "grappleWhileSpawning", "getGrappleWhileSpawning()Z", 0),
-         new PropertyReference1Impl(InfernoSlayerFeature.class, "grappleMiniBosses", "getGrappleMiniBosses()Z", 0),
-         new PropertyReference1Impl(InfernoSlayerFeature.class, "dodgeBeam", "getDodgeBeam()Z", 0),
-         new PropertyReference1Impl(InfernoSlayerFeature.class, "breakPillars", "getBreakPillars()Z", 0),
-         new PropertyReference1Impl(InfernoSlayerFeature.class, "autoGummyBear", "getAutoGummyBear()Z", 0),
-         new PropertyReference1Impl(InfernoSlayerFeature.class, "gummyMaxPrice", "getGummyMaxPrice()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      InfernoSlayerFeature.SecondaryStateSnapshot[] secondaryStateSnapshots = new InfernoSlayerFeature.SecondaryStateSnapshot[4];
+InfernoSlayerFeature.SecondaryStateSnapshot[] secondaryStateSnapshots = new InfernoSlayerFeature.SecondaryStateSnapshot[4];
       List list = CollectionsKt.listOf(new BlockPos(-289, 97, -1001));
       InfernoSlayerFeature.StateSnapshot[] stateSnapshots = new InfernoSlayerFeature.StateSnapshot[]{
          new InfernoSlayerFeature.StateSnapshot(new IntRange(-306, -255), new IntRange(-1020, -982), RangesKt.rangeTo(96.0, 98.1))
@@ -596,16 +574,7 @@ public final class InfernoSlayerFeature extends AbstractSlayerMacro implements F
       secondaryItems = CollectionsKt.listOf(posArr2);
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfafb30}
-    * JNI Export: {@code Java_zip_nebula_client_IlllllIlIIlIlIIlIllIllIIIlIlIIIlIllIlllIlllIlIlIIllIIllllllIlIlI__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IlllllIlIIlIlIIlIllIllIIIlIlIIIlIllIlllIlllIlIlIIllIIllllllIlIlI}
-    */
-   private static native void $obliqa();
-
-   private boolean getBreakPillars() {
+private boolean getBreakPillars() {
       return (Boolean)breakPillarsDelegate.getValueDelegate(this, DELEGATED_PROPERTIES[8]);
    }
 
@@ -752,14 +721,9 @@ public final class InfernoSlayerFeature extends AbstractSlayerMacro implements F
       return INSTANCE.shouldSlayerReady();
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfafb30} ({@code Java_zip_nebula_client_IlllllIlIIlIlIIlIllIllIIIlIlIIIlIllIlllIlllIlIlIIllIIllllllIlIlI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlllllIlIIlIlIIlIllIllIIIlIlIIIlIllIlllIlllIlIlIIllIIllllllIlIlI}
-    * @jniSymbol {@code IIlllIlIIlIlIIlllIIIllIIlIlIIlIlllllIlIlIllIIllIlIlIlIIIIllIlllI}
-    */
-   private final native boolean shouldUseInfernoGrappleshot();
+   private final boolean shouldUseInfernoGrappleshot() {
+      return false;
+   }
 
 
    public static final class StateSnapshot {

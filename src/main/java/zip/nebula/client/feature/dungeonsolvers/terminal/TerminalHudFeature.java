@@ -99,7 +99,24 @@ import zip.nebula.client.util.text.NebulaChatLogger;
 import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 public final class TerminalHudFeature implements FeatureBase, SettingsOwner {
    public static final TerminalHudFeature INSTANCE = new TerminalHudFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(TerminalHudFeature.class, "sectionHud", "getSectionHud()Z", 0),
+         new PropertyReference1Impl(TerminalHudFeature.class, "detailedHud", "getDetailedHud()Z", 0),
+         new PropertyReference1Impl(TerminalHudFeature.class, "melodyHud", "getMelodyHud()Z", 0),
+         new PropertyReference1Impl(TerminalHudFeature.class, "titleMode", "getTitleMode()I", 0),
+         new PropertyReference1Impl(TerminalHudFeature.class, "titleTypes", "getTitleTypes()[I", 0),
+         new PropertyReference1Impl(TerminalHudFeature.class, "ownTitlesOnly", "getOwnTitlesOnly()Z", 0),
+         new PropertyReference1Impl(TerminalHudFeature.class, "titleFormat", "getTitleFormat()Ljava/lang/String;", 0),
+         new PropertyReference1Impl(TerminalHudFeature.class, "subtitle", "getSubtitle()Z", 0),
+         new PropertyReference1Impl(TerminalHudFeature.class, "textSize", "getTextSize()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(TerminalHudFeature.class, "clickSound", "getClickSound()Z", 0),
+         new PropertyReference1Impl(TerminalHudFeature.class, "completionSound", "getCompletionSound()Z", 0),
+         new PropertyReference1Impl(TerminalHudFeature.class, "melodyAnnounce", "getMelodyAnnounce()Z", 0),
+         new PropertyReference1Impl(TerminalHudFeature.class, "melodyMessage", "getMelodyMessage()Ljava/lang/String;", 0),
+         new PropertyReference1Impl(TerminalHudFeature.class, "melodyProgress", "getMelodyProgress()Z", 0),
+         new PropertyReference1Impl(TerminalHudFeature.class, "progressFormat", "getProgressFormat()I", 0),
+         new PropertyReference1Impl(TerminalHudFeature.class, "compactMessages", "getCompactMessages()I", 0)
+      };
    public static final SettingCategory terminalQolCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonSolversModule.INSTANCE.getConfigManager(), "Terminal QoL", null, 2, null);
    public static final List ITEMS;
    public static final ToggleSetting sectionHudSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, false, "Terminal Section HUD", null, null, null, 28, null);
@@ -233,7 +250,7 @@ public final class TerminalHudFeature implements FeatureBase, SettingsOwner {
    }
 
    @Subscribe
-   private void onDungeonSectionCompletionEvent(DungeonSectionCompletionEvent dungeonSectionCompletionEvent) {
+   public final void onDungeonSectionCompletionEvent(DungeonSectionCompletionEvent dungeonSectionCompletionEvent) {
       if (Objects.equals(dungeonSectionCompletionEvent.getType(), "terminal")) {
          melodyProgressTracker.handleText(dungeonSectionCompletionEvent.getName(), TerminalSolverFeature.INSTANCE.getTerminalSolver());
          LocalPlayer player = MinecraftAccessor.getPlayer();
@@ -284,7 +301,7 @@ public final class TerminalHudFeature implements FeatureBase, SettingsOwner {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.updateSectionHudNow();
    }
 
@@ -314,7 +331,7 @@ public final class TerminalHudFeature implements FeatureBase, SettingsOwner {
 
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
       if (DungeonBossPhaseTracker.INSTANCE.isActive()) {
          Integer secondaryUi = DungeonBossPhaseTracker.INSTANCE.getSecondaryUi();
@@ -421,26 +438,7 @@ public final class TerminalHudFeature implements FeatureBase, SettingsOwner {
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(TerminalHudFeature.class, "sectionHud", "getSectionHud()Z", 0),
-         new PropertyReference1Impl(TerminalHudFeature.class, "detailedHud", "getDetailedHud()Z", 0),
-         new PropertyReference1Impl(TerminalHudFeature.class, "melodyHud", "getMelodyHud()Z", 0),
-         new PropertyReference1Impl(TerminalHudFeature.class, "titleMode", "getTitleMode()I", 0),
-         new PropertyReference1Impl(TerminalHudFeature.class, "titleTypes", "getTitleTypes()[I", 0),
-         new PropertyReference1Impl(TerminalHudFeature.class, "ownTitlesOnly", "getOwnTitlesOnly()Z", 0),
-         new PropertyReference1Impl(TerminalHudFeature.class, "titleFormat", "getTitleFormat()Ljava/lang/String;", 0),
-         new PropertyReference1Impl(TerminalHudFeature.class, "subtitle", "getSubtitle()Z", 0),
-         new PropertyReference1Impl(TerminalHudFeature.class, "textSize", "getTextSize()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(TerminalHudFeature.class, "clickSound", "getClickSound()Z", 0),
-         new PropertyReference1Impl(TerminalHudFeature.class, "completionSound", "getCompletionSound()Z", 0),
-         new PropertyReference1Impl(TerminalHudFeature.class, "melodyAnnounce", "getMelodyAnnounce()Z", 0),
-         new PropertyReference1Impl(TerminalHudFeature.class, "melodyMessage", "getMelodyMessage()Ljava/lang/String;", 0),
-         new PropertyReference1Impl(TerminalHudFeature.class, "melodyProgress", "getMelodyProgress()Z", 0),
-         new PropertyReference1Impl(TerminalHudFeature.class, "progressFormat", "getProgressFormat()I", 0),
-         new PropertyReference1Impl(TerminalHudFeature.class, "compactMessages", "getCompactMessages()I", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      HudPanelEntry[] hudPanelEntrys = new HudPanelEntry[]{
+HudPanelEntry[] hudPanelEntrys = new HudPanelEntry[]{
          new HudPanelEntry("Terminal Section", ((kotlin.jvm.functions.Function0) TerminalHudFeature::shouldSectionHud), ((kotlin.jvm.functions.Function0) TerminalHudFeature::shouldSectionHudFast), TerminalHudFeature.SectionHudSingletons.INSTANCE.getComposableContent()),
          new HudPanelEntry("Terminal Melody", ((kotlin.jvm.functions.Function0) TerminalHudFeature::shouldSectionHudLocal), ((kotlin.jvm.functions.Function0) TerminalHudFeature::shouldSectionHudInternal), TerminalHudFeature.SectionHudSingletons.INSTANCE.getActiveComposableContent())
       };
@@ -467,12 +465,12 @@ public final class TerminalHudFeature implements FeatureBase, SettingsOwner {
    }
 
    @Subscribe
-   private void onSubTitle(OverlayTitleEvent.SubTitle subTitle) {
+   public final void onSubTitle(OverlayTitleEvent.SubTitle subTitle) {
       this.handleComponent(subTitle, subTitle.getText());
    }
 
    @Subscribe
-   private void onTitle(OverlayTitleEvent.Title title) {
+   public final void onTitle(OverlayTitleEvent.Title title) {
       this.handleComponent(title, title.getText());
    }
 
@@ -507,7 +505,7 @@ public final class TerminalHudFeature implements FeatureBase, SettingsOwner {
    }
 
    @Subscribe
-   private void onEnd(ClientTickEvent.End end) {
+   public final void onEnd(ClientTickEvent.End end) {
       if (this.getTitleMode() != 1 || !TerminalSolverFeature.INSTANCE.shouldTerminalSolverNext()) {
          ScreenTitleManager.INSTANCE.removeTitle(this);
       }

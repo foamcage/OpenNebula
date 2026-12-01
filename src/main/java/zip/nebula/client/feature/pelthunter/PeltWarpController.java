@@ -1,7 +1,6 @@
 package zip.nebula.client.feature.pelthunter;
 
 import androidx.compose.runtime.internal.StabilityInferred;
-import dev.obliqa.ObliqaBootstrapGuard;
 import kotlin.Unit;
 import kotlin.time.DurationKt;
 import kotlin.time.DurationUnit;
@@ -25,14 +24,8 @@ public final class PeltWarpController {
       active = false;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfa1790} ({@code Java_zip_nebula_client_IllIIIIllIIIIIIIllIlllllllIIIIIlIlIlIIIIIlIlIIlIlllllIlIIlllIIll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IllIIIIllIIIIIIIllIlllllllIIIIIlIlIlIIIIIlIlIIlIlllllIlIIlllIIll}
-    * @jniSymbol {@code lllIIllIIllIlIlIIlllllIIlIIllIlIIlIllIlIllIIIIlllllIIllIIlIllllI}
-    */
-   public final native void executePeltWarpNative();
+   public final void executePeltWarpNative() {
+   }
 
    private void sendCommandPeltWarp(int idx) {
       if (active) {
@@ -188,17 +181,4 @@ public final class PeltWarpController {
       }
    }
 
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-   }
-
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfa1790}
-    * JNI Export: {@code Java_zip_nebula_client_IllIIIIllIIIIIIIllIlllllllIIIIIlIlIlIIIIIlIlIIlIlllllIlIIlllIIll__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IllIIIIllIIIIIIIllIlllllllIIIIIlIlIlIIIIIlIlIIlIlllllIlIIlllIIll}
-    */
-   private static native void $obliqa();
 }

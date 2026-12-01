@@ -34,7 +34,7 @@ public final class BlocksPerSecondTracker {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (!Objects.equals(MacroLifecycleManager.INSTANCE.getActiveMacro(), FarmingMacroFeature.INSTANCE)) {
          this.updateState();
       } else {
@@ -66,14 +66,14 @@ public final class BlocksPerSecondTracker {
    }
 
    @Subscribe
-   private void onResumed(MacroLifecycleEvent.Resumed resumed) {
+   public final void onResumed(MacroLifecycleEvent.Resumed resumed) {
       if (Objects.equals(resumed.getMacro(), FarmingMacroFeature.INSTANCE)) {
          this.updateState();
       }
    }
 
    @Subscribe
-   private void onBlockBreakEvent(BlockBreakEvent blockBreakEvent) {
+   public final void onBlockBreakEvent(BlockBreakEvent blockBreakEvent) {
       if (FarmingMacroFeature.INSTANCE.isReadyPending()) {
          queue.addLast(KotlinStdlib.durationBox(timestamp));
       }

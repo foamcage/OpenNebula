@@ -24,8 +24,6 @@ public abstract class BehaviorTaskRunner {
 
    public abstract Object executeNode(Continuation continuation);
 
-   static {
-   }
 
 
 }

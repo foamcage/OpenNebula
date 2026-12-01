@@ -25,7 +25,6 @@ import androidx.compose.runtime.internal.ComposableLambdaKt;
 import androidx.compose.runtime.internal.StabilityInferred;
 import androidx.compose.runtime.snapshots.SnapshotStateList;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -99,7 +98,7 @@ import zip.nebula.client.util.world.RaycastUtil;
 import zip.nebula.client.util.world.WorldUtils;
 public final class FloorDropFeature extends MacroBase implements FeatureBase {
    public static final FloorDropFeature INSTANCE = new FloorDropFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(FloorDropFeature.class, "showHud", "getShowHud()Z", 0)};
    public static final SettingCategory mainCategory = ConfigManager.getOrCreateCategoryWithDefaults(INSTANCE.getParentModule().getConfigManager(), INSTANCE.getMacroName(), null, 2, null);
    public static final KeybindSetting component = FeatureBase.keybindSettingWithDefaults(
       INSTANCE, InputController.INSTANCE.getKeyFromCode(-1), "Toggle " + INSTANCE.getMacroName(), null, ((kotlin.jvm.functions.Function1) boolVal -> FloorDropFeature.handleFloorDrop(((java.lang.Boolean) boolVal).booleanValue())), null, null, 52, null
@@ -141,15 +140,9 @@ public final class FloorDropFeature extends MacroBase implements FeatureBase {
    }
 
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf96a60} ({@code Java_zip_nebula_client_IlIIIIIIlIIlIIIlIlIllIlIlIIllIlIIllllIllIlllIIIIIlIIlIlllllIIlII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlIIIIIIlIIlIIIlIlIllIlIlIIllIlIIllllIllIlllIIIIIlIIlIlllllIIlII}
-    * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
    @Override
-   public native void onDisable();
+   public void onDisable() {
+   }
 
 
 
@@ -172,15 +165,10 @@ public final class FloorDropFeature extends MacroBase implements FeatureBase {
       return component;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf96a60} ({@code Java_zip_nebula_client_IlIIIIIIlIIlIIIlIlIllIlIlIIllIlIIllllIllIlllIIIIIlIIlIlllllIIlII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlIIIIIIlIIlIIIlIlIllIlIlIIllIlIIllllIllIlllIIIIIlIIlIlllllIIlII}
-    * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
    @Override
-   public native boolean onEnable();
+   public boolean onEnable() {
+      return false;
+   }
 
    private boolean canBlockPos(BlockPos pos) {
       int x = pos.getX();
@@ -226,7 +214,7 @@ public final class FloorDropFeature extends MacroBase implements FeatureBase {
 
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (!active) {
          Set set = MudwormEspFeature.INSTANCE.collectTrackedSet(TRACKED_SET);
          if (!CollectionsKt.contains(set, targetPos)) {
@@ -365,23 +353,7 @@ public final class FloorDropFeature extends MacroBase implements FeatureBase {
       super("Floor Drop", HuntingModule.INSTANCE, null, 0L, 12, null);
    }
 
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(FloorDropFeature.class, "showHud", "getShowHud()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
-   }
-
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xf96a60}
-    * JNI Export: {@code Java_zip_nebula_client_IlIIIIIIlIIlIIIlIlIllIlIlIIllIlIIllllIllIlllIIIIIlIIlIlllllIIlII__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IlIIIIIIlIIlIIIlIlIllIlIlIIllIlIIllllIllIlllIIIIIlIIlIlllllIIlII}
-    */
-   private static native void $obliqa();
-
-   private Rotation collectRotation(BlockPos pos) {
+private Rotation collectRotation(BlockPos pos) {
       Vec3 vec = WorldUtils.topCenterOf(pos).add(0.0, -0.01, 0.0);
       if (MinecraftAccessor.getPlayer().getEyePosition().distanceTo(vec) > MinecraftAccessor.getPlayer().blockInteractionRange()) {
          return null;
@@ -399,7 +371,7 @@ public final class FloorDropFeature extends MacroBase implements FeatureBase {
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       Object match = NUMERIC_REGEX.matchEntire(NebulaRuntime.parseTextSecondary(receive.getMessage().getString()));
       if (match != null) {
          MatchResult match2 = ((MatchResult) match);

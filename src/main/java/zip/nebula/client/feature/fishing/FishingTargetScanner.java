@@ -1,6 +1,5 @@
 package zip.nebula.client.feature.fishing;
 
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.Objects;
@@ -78,14 +77,9 @@ public final class FishingTargetScanner {
         return matched;
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfdc890} ({@code Java_zip_nebula_client_lllllllIIIIIlIIlIllIIIlIlIIIIIllIIllIIlllIIIIlIIlllIlIIIlllllIll__00024obliqa})
-     * Original Class: {@code zip/nebula/client/lllllllIIIIIlIIlIllIIIlIlIIIIIllIIllIIlllIIIIlIIlllIlIIIlllllIll}
-     * @jniSymbol {@code IlIlIlIlIIIlIIllIlIlIlllllIllIlIIlIllIlIIIIIlIlIIllllIIlIIIlIlII}
-    */
-    public final native Vec3 computeFishingCastPoint(BlockPos pos, BlockPos pos2, boolean flag);
+    public final Vec3 computeFishingCastPoint(BlockPos pos, BlockPos pos2, boolean flag) {
+       return null;
+    }
 
     private boolean isBlockPos(BlockPos pos, BlockPos pos2, Vec3 vec) {
         double value = vec.x - (double) pos2.getX() - 0.5;
@@ -276,23 +270,12 @@ public final class FishingTargetScanner {
 
 
     static {
-        ObliqaBootstrapGuard.ensureBootstrapped();
-        $obliqa();
         setCount(49);
         String[] strs = new String[] { "ewogICJ0aW1lc3RhbXAiIDogMTY2MjY4Mjg0NTU4NiwKICAicHJvZmlsZUlkIiA6ICIwODFiZTAxZmZlMmU0ODMyODI3MDIwMjBlNmI1M2ExNyIsCiAgInByb2ZpbGVOYW1lIiA6ICJMeXJpY1BsYXRlMjUyNDIiLAogICJzaWduYXR1cmVSZXF1aXJlZCIgOiB0cnVlLAogICJ0ZXh0dXJlcyIgOiB7CiAgICAiU0tJTiIgOiB7CiAgICAgICJ1cmwiIDogImh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMjJlMmJmNmMxZWMzMzAyNDc5MjdiYTYzNDc5ZTU4NzJhYzY2YjA2OTAzYzg2YzgyYjUyZGFjOWYxYzk3MTQ1OCIsCiAgICAgICJtZXRhZGF0YSIgOiB7CiAgICAgICAgIm1vZGVsIiA6ICJzbGltIgogICAgICB9CiAgICB9CiAgfQp9", "ewogICJ0aW1lc3RhbXAiIDogMTcxOTg1MDQzMTY4MywKICAicHJvZmlsZUlkIiA6ICJmODg2ZDI3YjhjNzU0NjAyODYyYTM1M2NlYmYwZTgwZiIsCiAgInByb2ZpbGVOYW1lIiA6ICJOb2JpbkdaIiwKICAic2lnbmF0dXJlUmVxdWlyZWQiIDogdHJ1ZSwKICAidGV4dHVyZXMiIDogewogICAgIlNLSU4iIDogewogICAgICAidXJsIiA6ICJodHRwOi8vdGV4dHVyZXMubWluZWNyYWZ0Lm5ldC90ZXh0dXJlLzlkMmJmOTg2NDcyMGQ4N2ZkMDZiODRlZmE4MGI3OTVjNDhlZDUzOWIxNjUyM2MzYjFmMTk5MGI0MGMwMDNmNmIiLAogICAgICAibWV0YWRhdGEiIDogewogICAgICAgICJtb2RlbCIgOiAic2xpbSIKICAgICAgfQogICAgfQogIH0KfQ==", "ewogICJ0aW1lc3RhbXAiIDogMTY2MjY4Mjc3NjUxNiwKICAicHJvZmlsZUlkIiA6ICI4YjgyM2E1YmU0Njk0YjhiOTE0NmE5MWRhMjk4ZTViNSIsCiAgInByb2ZpbGVOYW1lIiA6ICJTZXBoaXRpcyIsCiAgInNpZ25hdHVyZVJlcXVpcmVkIiA6IHRydWUsCiAgInRleHR1cmVzIiA6IHsKICAgICJTS0lOIiA6IHsKICAgICAgInVybCIgOiAiaHR0cDovL3RleHR1cmVzLm1pbmVjcmFmdC5uZXQvdGV4dHVyZS9jMDA2MmNjOThlYmRhNzJhNmE0Yjg5NzgzYWRjZWYyODE1YjQ4M2EwMWQ3M2VhODdiM2RmNzYwNzJhODlkMTNiIiwKICAgICAgIm1ldGFkYXRhIiA6IHsKICAgICAgICAibW9kZWwiIDogInNsaW0iCiAgICAgIH0KICAgIH0KICB9Cn0=" };
         itemSet = SetsKt.setOf(strs);
     }
 
-    /**
-     * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * RVA: {@code 0xfdc890}
-     * JNI Export: {@code Java_zip_nebula_client_lllllllIIIIIlIIlIllIIIlIlIIIIIllIIllIIlllIIIIlIIlllIlIIIlllllIll__00024obliqa}
-     * Original Class: {@code zip/nebula/client/lllllllIIIIIlIIlIllIIIlIlIIIIIllIIllIIlllIIIIlIIlllIlIIIlllllIll}
-     */
-    private static native void $obliqa();
-
-    public final void processTarget() {
+public final void processTarget() {
         LocalPlayer player = MinecraftAccessor.getPlayer();
         if (player != null) {
             LocalPlayer player2 = player;

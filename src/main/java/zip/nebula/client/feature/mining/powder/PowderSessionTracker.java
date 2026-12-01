@@ -50,7 +50,7 @@ public final class PowderSessionTracker {
    }
 
    @Subscribe
-   private void onTabListUpdateEvent(TabListUpdateEvent tabListUpdateEvent) {
+   public final void onTabListUpdateEvent(TabListUpdateEvent tabListUpdateEvent) {
       if (tabListUpdateEvent.isState()) {
          this.updateState();
       }
@@ -114,7 +114,7 @@ public final class PowderSessionTracker {
    }
 
    @Subscribe
-   private void onHelloPacketEvent(HelloPacketEvent helloPacketEvent) {
+   public final void onHelloPacketEvent(HelloPacketEvent helloPacketEvent) {
       this.resetState();
    }
 
@@ -178,7 +178,7 @@ public final class PowderSessionTracker {
    }
 
    @Subscribe
-   private void onScoreboardUpdateEvent(ScoreboardUpdateEvent scoreboardUpdateEvent) {
+   public final void onScoreboardUpdateEvent(ScoreboardUpdateEvent scoreboardUpdateEvent) {
       this.updateState();
    }
 
@@ -220,7 +220,7 @@ public final class PowderSessionTracker {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       enumSet.clear();
    }
 

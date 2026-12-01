@@ -93,8 +93,6 @@ public final class BlackHoleTracker {
         return livingEntity.getHealth() == 1024.0F ? (float) MobHeadTextureUtil.resolveDistanceForEntityPrimary(livingEntity) : livingEntity.getHealth();
     }
 
-    static {
-    }
 
 
     public final boolean shouldWeakenForBlackHole(LivingEntity livingEntity, String str) {

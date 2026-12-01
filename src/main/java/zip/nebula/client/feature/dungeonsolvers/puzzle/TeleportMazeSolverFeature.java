@@ -76,7 +76,14 @@ import zip.nebula.client.util.text.NebulaChatLogger;
 import zip.nebula.client.util.world.WorldUtils;
 public final class TeleportMazeSolverFeature implements FeatureBase {
    public static final TeleportMazeSolverFeature INSTANCE = new TeleportMazeSolverFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(TeleportMazeSolverFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(TeleportMazeSolverFeature.class, "auto", "getAuto()Z", 0),
+         new PropertyReference1Impl(TeleportMazeSolverFeature.class, "rotationDurationMultiplier", "getRotationDurationMultiplier()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(TeleportMazeSolverFeature.class, "bestPadColor", "getBestPadColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(TeleportMazeSolverFeature.class, "visitedPadColor", "getVisitedPadColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(TeleportMazeSolverFeature.class, "throughWalls", "getThroughWalls()Z", 0)
+      };
    public static final SettingCategory teleportMazeSolverCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonSolversModule.INSTANCE.getConfigManager(), "Teleport Maze Solver", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Enable Teleport Maze Solver", null, null, ((kotlin.jvm.functions.Function1) boolVal -> TeleportMazeSolverFeature.handleMazeSolverNow(((java.lang.Boolean) boolVal).booleanValue())), 12, null
@@ -120,7 +127,7 @@ public final class TeleportMazeSolverFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       TeleportMazeSolverFeature.TeleportMazeSolver teleportMazeSolver2 = this.resolveTeleportMazeSolver();
       if (teleportMazeSolver2 != null) {
          TeleportMazeSolverFeature.TeleportMazeSolver teleportMazeSolver3 = teleportMazeSolver2;
@@ -266,7 +273,7 @@ public final class TeleportMazeSolverFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.updateMazeSolverSafe();
    }
 
@@ -323,7 +330,7 @@ public final class TeleportMazeSolverFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onPost(PacketProcessEvent.Post post) {
+   public final void onPost(PacketProcessEvent.Post post) {
       if (teleport != null) {
          TeleportMazeSolverFeature.Teleport teleport2 = teleport;
          TeleportMazeSolverFeature.Teleport teleport3 = teleport2.getPacket() == post.getPacket() ? teleport2 : null;
@@ -388,24 +395,12 @@ public final class TeleportMazeSolverFeature implements FeatureBase {
       return !INSTANCE.getEnabled() || !INSTANCE.getAuto();
    }
 
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(TeleportMazeSolverFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(TeleportMazeSolverFeature.class, "auto", "getAuto()Z", 0),
-         new PropertyReference1Impl(TeleportMazeSolverFeature.class, "rotationDurationMultiplier", "getRotationDurationMultiplier()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(TeleportMazeSolverFeature.class, "bestPadColor", "getBestPadColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(TeleportMazeSolverFeature.class, "visitedPadColor", "getVisitedPadColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(TeleportMazeSolverFeature.class, "throughWalls", "getThroughWalls()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-   }
-
    public static final boolean shouldMazeSolverFast() {
       return !INSTANCE.getEnabled();
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (aimState != null) {
          DungeonRoom dungeonRoom = aimState;
          if (this.resolveAimState() == dungeonRoom && this.canDungeonRoom(dungeonRoom)) {
@@ -446,7 +441,7 @@ public final class TeleportMazeSolverFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onPre(PacketProcessEvent.Pre pre) {
+   public final void onPre(PacketProcessEvent.Pre pre) {
       Packet packet = pre.getPacket();
       if (packet instanceof ClientboundPlayerPositionPacket) {
          ClientboundPlayerPositionPacket clientboundPlayerPositionPacket = (packet instanceof ClientboundPlayerPositionPacket ? (ClientboundPlayerPositionPacket)packet : null);

@@ -233,7 +233,7 @@ public final class PersonalCompactorManager extends SubTaskBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.isRunning() && CooldownTimer.hasElapsedWithDefaults(timeoutDuration, false, 1, null)) {
          switch (primaryNestedState) {
             case SELECT:

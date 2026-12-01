@@ -53,7 +53,11 @@ import zip.nebula.client.util.text.NebulaChatLogger;
 import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 public final class AutoHarpFeature implements FeatureBase {
    public static final AutoHarpFeature INSTANCE = new AutoHarpFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new MutablePropertyReference1Impl(AutoHarpFeature.class, "enabled", "getEnabled()Z", 0),
+         new MutablePropertyReference1Impl(AutoHarpFeature.class, "delaySingle", "getDelaySingle()Ljava/lang/Number;", 0),
+         new MutablePropertyReference1Impl(AutoHarpFeature.class, "delayOnDouble", "getDelayOnDouble()Ljava/lang/Number;", 0)
+      };
    public static final SettingCategory autoHarpCategory = ConfigManager.getOrCreateCategoryWithDefaults(QolModule.INSTANCE.getConfigManager(), "Auto Harp", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, true, "Enable Auto Harp", null, null, null, 28, null);
    public static final SliderSetting delaySingleSetting = FeatureBase.numberSettingWithDefaults(
@@ -76,7 +80,7 @@ public final class AutoHarpFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.getEnabled() && this.shouldHarpReadyAlt()) {
          pendingQueue.removeIf(((java.util.function.Predicate) arg -> AutoHarpFeature.canHandleHandler(((kotlin.jvm.functions.Function1) obj -> ((AutoHarpFeature.ScheduledClick)obj).isClickReady()), arg)));
       }
@@ -91,7 +95,7 @@ public final class AutoHarpFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onScreenOpenEvent(ScreenOpenEvent screenOpenEvent) {
+   public final void onScreenOpenEvent(ScreenOpenEvent screenOpenEvent) {
       if (this.getEnabled() && !pendingQueue.isEmpty()) {
          NebulaChatLogger.processText("Song forcefully closed");
          pendingQueue.clear();
@@ -124,7 +128,7 @@ public final class AutoHarpFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onPre(PacketProcessEvent.Pre pre) {
+   public final void onPre(PacketProcessEvent.Pre pre) {
       if (this.getEnabled() && this.shouldHarpReadyAlt()) {
          Packet packet = pre.getPacket();
          if (packet instanceof ClientboundContainerSetSlotPacket
@@ -190,15 +194,6 @@ public final class AutoHarpFeature implements FeatureBase {
 
 
 
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new MutablePropertyReference1Impl(AutoHarpFeature.class, "enabled", "getEnabled()Z", 0),
-         new MutablePropertyReference1Impl(AutoHarpFeature.class, "delaySingle", "getDelaySingle()Ljava/lang/Number;", 0),
-         new MutablePropertyReference1Impl(AutoHarpFeature.class, "delayOnDouble", "getDelayOnDouble()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-   }
 
    private Number getDelaySingle() {
       return (Number)delaySingleSetting.getValueDelegate(this, DELEGATED_PROPERTIES[1]);

@@ -43,7 +43,7 @@ public final class CrystalPlacementTracker {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       entriesMap.clear();
       secondaryEntriesMap.clear();
       active = false;
@@ -73,7 +73,7 @@ public final class CrystalPlacementTracker {
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       String str = StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString();
       if (str.startsWith("\u2726 CRYSTAL FOUND")) {
          active = true;
@@ -123,7 +123,7 @@ public final class CrystalPlacementTracker {
    }
 
    @Subscribe
-   private void onTabListUpdateEvent(TabListUpdateEvent tabListUpdateEvent) {
+   public final void onTabListUpdateEvent(TabListUpdateEvent tabListUpdateEvent) {
       if (tabListUpdateEvent.isState()) {
          List strippedLines = TabListManager.INSTANCE.getStrippedLines();
          int idx = 0;

@@ -229,8 +229,6 @@ public final class PathSearchDiagnostics {
         return walkPath.getExpanded() + " expanded, ";
     }
 
-    static {
-    }
 
     private List resolveItems(WalkPath walkPath, List list) {
         ArrayList list2 = new ArrayList(walkPath.getJumps().size());

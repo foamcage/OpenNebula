@@ -1,7 +1,6 @@
 package zip.nebula.client.feature.fishing;
 
 import zip.nebula.client.util.pathfinding.settings.WalkSettings;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
@@ -158,14 +157,8 @@ public final class AutoLotusEaterTask extends SubTaskBase {
         }
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfcbed0} ({@code Java_zip_nebula_client_llIlIIllIIIlIlIllIIIlIIlIlllIllIIlIllllIIIlIlIIIllIlIIlIIllIIIlI__00024obliqa})
-     * Original Class: {@code zip/nebula/client/llIlIIllIIIlIlIllIIIlIIlIlllIllIIlIllllIIIlIlIIIllIlIIlIIllIIIlI}
-     * @jniSymbol {@code lIllIlllllIIIllllIIllllIIIIIIlllllIIlIlIIlllIlIIlIllllIIlIIIlIII}
-    */
-    private final native void executeLotusEaterNative();
+    private final void executeLotusEaterNative() {
+    }
 
     private boolean isLotusEater() {
         LocalPlayer player = MinecraftAccessor.getPlayer();
@@ -366,8 +359,6 @@ public final class AutoLotusEaterTask extends SubTaskBase {
     }
 
     static {
-        ObliqaBootstrapGuard.ensureBootstrapped();
-        $obliqa();
         String[] strs = new String[] { "The Lotus Eater beckons you from his cave...", "The waters have denied your Frogcoin, offering nothing in return! But The Lotus Eater awaits in his cave..." };
         ITEMS = CollectionsKt.listOf(strs);
         CooldownTimer cooldownTimer2 = new CooldownTimer(DurationKt.toDuration(30, DurationUnit.MINUTES));
@@ -376,7 +367,7 @@ public final class AutoLotusEaterTask extends SubTaskBase {
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         if (this.isRunning()) {
             if (!MacroLifecycleManager.INSTANCE.hasState() || !Objects.equals(MacroLifecycleManager.INSTANCE.getActiveMacro(), FishingMacroFeature.INSTANCE) || FishingMacroFeature.INSTANCE.isPaused()) {
                 this.handleText("Fishing macro is not running.", false);
@@ -426,16 +417,7 @@ public final class AutoLotusEaterTask extends SubTaskBase {
         }
     }
 
-    /**
-     * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * RVA: {@code 0xfcbed0}
-     * JNI Export: {@code Java_zip_nebula_client_llIlIIllIIIlIlIllIIIlIIlIlllIllIIlIllllIIIlIlIIIllIlIIlIIllIIIlI__00024obliqa}
-     * Original Class: {@code zip/nebula/client/llIlIIllIIIlIlIllIIIlIIlIlllIllIIlIllllIIIlIlIIIllIlIIlIIllIIIlI}
-     */
-    private static native void $obliqa();
-
-    public final boolean shouldLotusEater() {
+public final boolean shouldLotusEater() {
         if (this.isRunning()) {
             return true;
         } else if (FishingMacroFeature.INSTANCE.getAutoEater() && MinecraftAccessor.getPlayer() != null && MinecraftAccessor.getInstance().gui.screen() == null) {
@@ -519,7 +501,7 @@ public final class AutoLotusEaterTask extends SubTaskBase {
     }
 
     @Subscribe
-    private void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         if (this.isRunning() && !active && eaterState == AutoLotusEaterTask.EaterState.DROP_FROGCOIN) {
             String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
             Iterable iterable = ITEMS;

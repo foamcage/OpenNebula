@@ -80,7 +80,7 @@ public final class LivingCaveSnakesFeature implements FeatureBase {
 
     public static final LivingCaveSnakesFeature INSTANCE = new LivingCaveSnakesFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(LivingCaveSnakesFeature.class, "enabled", "getEnabled()Z", 0) };
 
     public static final SettingCategory livingCaveSnakesCategory = ConfigManager.getOrCreateCategoryWithDefaults(RiftModule.INSTANCE.getConfigManager(), "Living Cave Snakes", null, 2, null);
 
@@ -223,7 +223,7 @@ public final class LivingCaveSnakesFeature implements FeatureBase {
 
 
     @Subscribe
-    private void onChanged(BlockUpdateEvent.Changed changed) {
+    public final void onChanged(BlockUpdateEvent.Changed changed) {
         if (this.shouldCaveSnakes()) {
             BlockPos pos = changed.getPos().immutable();
             Block block = changed.getOldState().getBlock();
@@ -337,7 +337,7 @@ public final class LivingCaveSnakesFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         boolean flag = this.shouldCaveSnakesNow();
         if (flag && MinecraftAccessor.getLevel() != null) {
             active = true;
@@ -362,7 +362,7 @@ public final class LivingCaveSnakesFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onSend(PacketEvent.Send send) {
+    public final void onSend(PacketEvent.Send send) {
         Packet packet = send.getPacket();
         switch ((Object) (packet)) {
            case ServerboundPlayerActionPacket _ -> {
@@ -377,13 +377,8 @@ public final class LivingCaveSnakesFeature implements FeatureBase {
         }
     }
 
-    static {
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(LivingCaveSnakesFeature.class, "enabled", "getEnabled()Z", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-    }
-
     @Subscribe
-    private void onRender3DEvent(Render3DEvent render3DEvent) {
+    public final void onRender3DEvent(Render3DEvent render3DEvent) {
         if (this.shouldCaveSnakes() && this.getEnabled()) {
             Iterable iterable = ITEMS;
             for (Object item : iterable) {
@@ -410,7 +405,7 @@ public final class LivingCaveSnakesFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         this.resetCaveSnakes();
     }
 

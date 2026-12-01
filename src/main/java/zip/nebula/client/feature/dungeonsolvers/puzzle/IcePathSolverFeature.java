@@ -89,7 +89,7 @@ public final class IcePathSolverFeature implements FeatureBase {
 
     public static final IcePathSolverFeature INSTANCE = new IcePathSolverFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(IcePathSolverFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(IcePathSolverFeature.class, "auto", "getAuto()Z", 0), new PropertyReference1Impl(IcePathSolverFeature.class, "firstSegmentColor", "getFirstSegmentColor()Ljava/awt/Color;", 0), new PropertyReference1Impl(IcePathSolverFeature.class, "remainingPathColor", "getRemainingPathColor()Ljava/awt/Color;", 0), new PropertyReference1Impl(IcePathSolverFeature.class, "lineWidth", "getLineWidth()Ljava/lang/Number;", 0), new PropertyReference1Impl(IcePathSolverFeature.class, "throughWalls", "getThroughWalls()Z", 0) };
 
     public static final SettingCategory icePathSolverCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonSolversModule.INSTANCE.getConfigManager(), "Ice Path Solver", null, 2, null);
 
@@ -222,7 +222,7 @@ public final class IcePathSolverFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onPre(HandleKeybindsEvent.Pre pre) {
+    public final void onPre(HandleKeybindsEvent.Pre pre) {
         if (this.getAuto() && MinecraftAccessor.getInstance().gui.screen() == null && MinecraftAccessor.getInstance().gui.overlay() == null) {
             DungeonRoom dungeonRoom = this.resolveAimState();
             if (dungeonRoom != null) {
@@ -290,7 +290,7 @@ public final class IcePathSolverFeature implements FeatureBase {
 
 
     @Subscribe
-    private void onRender3DEvent(Render3DEvent render3DEvent) {
+    public final void onRender3DEvent(Render3DEvent render3DEvent) {
         if (aimState != null) {
             DungeonRoom dungeonRoom = aimState;
             if (this.resolveAimState() == dungeonRoom) {
@@ -381,13 +381,8 @@ public final class IcePathSolverFeature implements FeatureBase {
         return Unit.INSTANCE;
     }
 
-    static {
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(IcePathSolverFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(IcePathSolverFeature.class, "auto", "getAuto()Z", 0), new PropertyReference1Impl(IcePathSolverFeature.class, "firstSegmentColor", "getFirstSegmentColor()Ljava/awt/Color;", 0), new PropertyReference1Impl(IcePathSolverFeature.class, "remainingPathColor", "getRemainingPathColor()Ljava/awt/Color;", 0), new PropertyReference1Impl(IcePathSolverFeature.class, "lineWidth", "getLineWidth()Ljava/lang/Number;", 0), new PropertyReference1Impl(IcePathSolverFeature.class, "throughWalls", "getThroughWalls()Z", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-    }
-
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         Object silverfish2 = null;
         Object dungeonRoom = this.resolveAimState();
         if (dungeonRoom == null) {
@@ -475,13 +470,13 @@ public final class IcePathSolverFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         this.handlePathSolver(false);
         this.updatePathSolver();
     }
 
     @Subscribe
-    private void onPost(PacketProcessEvent.Post post) {
+    public final void onPost(PacketProcessEvent.Post post) {
         if (post.getPacket() instanceof ClientboundPlayerPositionPacket) {
             if (silverfishSlideRunner != null) {
                 silverfishSlideRunner.updateSlideRunnerSafe();

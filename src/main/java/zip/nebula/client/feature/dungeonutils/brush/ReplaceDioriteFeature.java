@@ -47,7 +47,7 @@ import zip.nebula.client.util.world.BlockQueryUtil;
 import zip.nebula.client.feature.dungeonutils.room.DungeonBossPhaseTracker;
 public final class ReplaceDioriteFeature implements FeatureBase {
    public static final ReplaceDioriteFeature INSTANCE = new ReplaceDioriteFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(ReplaceDioriteFeature.class, "enabled", "getEnabled()Z", 0)};
    public static final SettingCategory replaceDioriteCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonUtilsModule.INSTANCE.getConfigManager(), "Replace Diorite", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Enable Replace Diorite", "Replaces P2 diorite pillars with colored glass.", null, null, 24, null
@@ -59,7 +59,7 @@ public final class ReplaceDioriteFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.getEnabled() && DungeonBossPhaseTracker.INSTANCE.isActive() && DungeonBossPhaseTracker.INSTANCE.isSecondaryActive()) {
          Integer secondaryUi = DungeonBossPhaseTracker.INSTANCE.getSecondaryUi();
          byte sizeDp = 7;
@@ -115,9 +115,7 @@ public final class ReplaceDioriteFeature implements FeatureBase {
 
 
    static {
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(ReplaceDioriteFeature.class, "enabled", "getEnabled()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
-      ReplaceDioriteFeature.PositionState[] positionStates = new ReplaceDioriteFeature.PositionState[]{
+ReplaceDioriteFeature.PositionState[] positionStates = new ReplaceDioriteFeature.PositionState[]{
          new ReplaceDioriteFeature.PositionState(new BlockPos(46, 169, 41), ((Block)Blocks.STAINED_GLASS.lime()).defaultBlockState()),
          new ReplaceDioriteFeature.PositionState(new BlockPos(46, 169, 65), ((Block)Blocks.STAINED_GLASS.yellow()).defaultBlockState()),
          new ReplaceDioriteFeature.PositionState(new BlockPos(100, 169, 65), ((Block)Blocks.STAINED_GLASS.purple()).defaultBlockState()),

@@ -34,7 +34,7 @@ import zip.nebula.client.module.general.VisualsModule;
 
 public final class DisableWeatherFeature implements FeatureBase {
    public static final DisableWeatherFeature INSTANCE = new DisableWeatherFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(DisableWeatherFeature.class, "enabled", "getEnabled()Z", 0)};
    public static final SettingCategory disableWeatherCategory = ConfigManager.getOrCreateCategoryWithDefaults(VisualsModule.INSTANCE.getConfigManager(), "Disable Weather", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Disable Weather", "Hides rain, snow and thunder, including their sounds and the darker sky.", null, null, 24, null
@@ -63,10 +63,5 @@ public final class DisableWeatherFeature implements FeatureBase {
 
 
 
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(DisableWeatherFeature.class, "enabled", "getEnabled()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
-   }
 
 }

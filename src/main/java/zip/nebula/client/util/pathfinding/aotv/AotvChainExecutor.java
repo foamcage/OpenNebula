@@ -858,7 +858,7 @@ public final class AotvChainExecutor extends SubTaskBase {
    }
 
    @Subscribe
-   private void onPre(PacketProcessEvent.Pre pre) {
+   public final void onPre(PacketProcessEvent.Pre pre) {
       if (this.isRunning() && !queue.isEmpty()) {
          Packet packet = pre.getPacket();
          if (packet instanceof ClientboundPlayerPositionPacket) {
@@ -882,7 +882,7 @@ public final class AotvChainExecutor extends SubTaskBase {
    }
 
    @Subscribe
-   private void onPreAlt(PacketProcessEvent.Pre pre) {
+   public final void onPreAlt(PacketProcessEvent.Pre pre) {
       if (this.isRunning() && !queue.isEmpty()) {
          Packet packet = pre.getPacket();
          if (packet instanceof ClientboundSystemChatPacket) {
@@ -1439,7 +1439,7 @@ public final class AotvChainExecutor extends SubTaskBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.isRunning() && activeLastTimestamp != PathSearchExecutor.INSTANCE.getLastTimestamp()) {
          LocalPlayer player = MinecraftAccessor.getPlayer();
          if (player == null) {

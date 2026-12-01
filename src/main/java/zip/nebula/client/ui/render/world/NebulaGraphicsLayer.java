@@ -44,7 +44,25 @@ import zip.nebula.client.ui.render.canvas.NebulaCanvasBase;
 import zip.nebula.client.ui.render.canvas.NebulaPaint;
 import zip.nebula.client.ui.render.canvas.RecordingCanvas;
 public final class NebulaGraphicsLayer extends PlatformGraphicsLayerAdapter {
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new MutablePropertyReference1Impl(NebulaGraphicsLayer.class, "compositingStrategy", "getCompositingStrategy-ke2Ky5w()I", 0),
+         new MutablePropertyReference1Impl(NebulaGraphicsLayer.class, "pivotOffset", "getPivotOffset-F1C5BW0()J", 0),
+         new MutablePropertyReference1Impl(NebulaGraphicsLayer.class, "alpha", "getAlpha()F", 0),
+         new MutablePropertyReference1Impl(NebulaGraphicsLayer.class, "scaleX", "getScaleX()F", 0),
+         new MutablePropertyReference1Impl(NebulaGraphicsLayer.class, "scaleY", "getScaleY()F", 0),
+         new MutablePropertyReference1Impl(NebulaGraphicsLayer.class, "translationX", "getTranslationX()F", 0),
+         new MutablePropertyReference1Impl(NebulaGraphicsLayer.class, "translationY", "getTranslationY()F", 0),
+         new MutablePropertyReference1Impl(NebulaGraphicsLayer.class, "shadowElevation", "getShadowElevation()F", 0),
+         new MutablePropertyReference1Impl(NebulaGraphicsLayer.class, "ambientShadowColor", "getAmbientShadowColor-0d7_KjU()J", 0),
+         new MutablePropertyReference1Impl(NebulaGraphicsLayer.class, "spotShadowColor", "getSpotShadowColor-0d7_KjU()J", 0),
+         new MutablePropertyReference1Impl(NebulaGraphicsLayer.class, "blendMode", "getBlendMode-0nO6VwU()I", 0),
+         new MutablePropertyReference1Impl(NebulaGraphicsLayer.class, "colorFilter", "getColorFilter()Landroidx/compose/ui/graphics/ColorFilter;", 0),
+         new MutablePropertyReference1Impl(NebulaGraphicsLayer.class, "rotationX", "getRotationX()F", 0),
+         new MutablePropertyReference1Impl(NebulaGraphicsLayer.class, "rotationY", "getRotationY()F", 0),
+         new MutablePropertyReference1Impl(NebulaGraphicsLayer.class, "rotationZ", "getRotationZ()F", 0),
+         new MutablePropertyReference1Impl(NebulaGraphicsLayer.class, "cameraDistance", "getCameraDistance()F", 0),
+         new MutablePropertyReference1Impl(NebulaGraphicsLayer.class, "renderEffect", "getRenderEffect()Landroidx/compose/ui/graphics/RenderEffect;", 0)
+      };
    public final NebulaGraphicsContext layerSurface;
    public CanvasDisplayList renderTexture;
    public int counter;
@@ -547,29 +565,6 @@ public final class NebulaGraphicsLayer extends PlatformGraphicsLayerAdapter {
       this.rotationZDelegate = this.resolveInvalidatingProperty(0.0F);
       this.cameraDistanceDelegate = this.resolveInvalidatingProperty(8.0F);
       this.renderEffectDelegate = this.resolveInvalidatingProperty(null);
-   }
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new MutablePropertyReference1Impl(NebulaGraphicsLayer.class, "compositingStrategy", "getCompositingStrategy-ke2Ky5w()I", 0),
-         new MutablePropertyReference1Impl(NebulaGraphicsLayer.class, "pivotOffset", "getPivotOffset-F1C5BW0()J", 0),
-         new MutablePropertyReference1Impl(NebulaGraphicsLayer.class, "alpha", "getAlpha()F", 0),
-         new MutablePropertyReference1Impl(NebulaGraphicsLayer.class, "scaleX", "getScaleX()F", 0),
-         new MutablePropertyReference1Impl(NebulaGraphicsLayer.class, "scaleY", "getScaleY()F", 0),
-         new MutablePropertyReference1Impl(NebulaGraphicsLayer.class, "translationX", "getTranslationX()F", 0),
-         new MutablePropertyReference1Impl(NebulaGraphicsLayer.class, "translationY", "getTranslationY()F", 0),
-         new MutablePropertyReference1Impl(NebulaGraphicsLayer.class, "shadowElevation", "getShadowElevation()F", 0),
-         new MutablePropertyReference1Impl(NebulaGraphicsLayer.class, "ambientShadowColor", "getAmbientShadowColor-0d7_KjU()J", 0),
-         new MutablePropertyReference1Impl(NebulaGraphicsLayer.class, "spotShadowColor", "getSpotShadowColor-0d7_KjU()J", 0),
-         new MutablePropertyReference1Impl(NebulaGraphicsLayer.class, "blendMode", "getBlendMode-0nO6VwU()I", 0),
-         new MutablePropertyReference1Impl(NebulaGraphicsLayer.class, "colorFilter", "getColorFilter()Landroidx/compose/ui/graphics/ColorFilter;", 0),
-         new MutablePropertyReference1Impl(NebulaGraphicsLayer.class, "rotationX", "getRotationX()F", 0),
-         new MutablePropertyReference1Impl(NebulaGraphicsLayer.class, "rotationY", "getRotationY()F", 0),
-         new MutablePropertyReference1Impl(NebulaGraphicsLayer.class, "rotationZ", "getRotationZ()F", 0),
-         new MutablePropertyReference1Impl(NebulaGraphicsLayer.class, "cameraDistance", "getCameraDistance()F", 0),
-         new MutablePropertyReference1Impl(NebulaGraphicsLayer.class, "renderEffect", "getRenderEffect()Landroidx/compose/ui/graphics/RenderEffect;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
    }
 
    @Override

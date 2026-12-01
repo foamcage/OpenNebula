@@ -89,7 +89,7 @@ public final class QuizSolverFeature implements FeatureBase {
 
     public static final QuizSolverFeature INSTANCE = new QuizSolverFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(QuizSolverFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(QuizSolverFeature.class, "auto", "getAuto()Z", 0) };
 
     public static final List ITEMS;
 
@@ -143,7 +143,7 @@ public final class QuizSolverFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         this.updateQuizSolverNow();
         this.updateQuizSolverDirect();
         DungeonRoom dungeonRoom = this.resolveAimState();
@@ -338,14 +338,12 @@ public final class QuizSolverFeature implements FeatureBase {
 
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         this.updateQuizSolverSafe();
     }
 
     static {
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(QuizSolverFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(QuizSolverFeature.class, "auto", "getAuto()Z", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-        BlockPos[] posArr = new BlockPos[] { new BlockPos(20, 70, 6), new BlockPos(15, 70, 9), new BlockPos(10, 70, 6) };
+BlockPos[] posArr = new BlockPos[] { new BlockPos(20, 70, 6), new BlockPos(15, 70, 9), new BlockPos(10, 70, 6) };
         ITEMS = CollectionsKt.listOf(posArr);
         Pair[] pairs = new Pair[] { TuplesKt.to("What is the status of The Watcher?", CollectionsKt.listOf("Stalker")), TuplesKt.to("What is the status of Bonzo?", CollectionsKt.listOf("New Necromancer")), TuplesKt.to("What is the status of Scarf?", CollectionsKt.listOf("Apprentice Necromancer")), TuplesKt.to("What is the status of The Professor?", CollectionsKt.listOf("Professor")), TuplesKt.to("What is the status of Thorn?", CollectionsKt.listOf("Shaman Necromancer")), TuplesKt.to("What is the status of Livid?", CollectionsKt.listOf("Master Necromancer")), TuplesKt.to("What is the status of Sadan?", CollectionsKt.listOf("Necromancer Lord")), TuplesKt.to("What is the status of Maxor, Storm, Goldor, and Necron?", CollectionsKt.listOf("The Wither Lords")), TuplesKt.to("How many total Fairy Souls are there?", CollectionsKt.listOf("289 Fairy Souls")), TuplesKt.to("How many Fairy Souls are there in Spider's Den?", CollectionsKt.listOf("19 Fairy Souls")), TuplesKt.to("How many Fairy Souls are there in Spiders Den?", CollectionsKt.listOf("19 Fairy Souls")), TuplesKt.to("How many Fairy Souls are there in The End?", CollectionsKt.listOf("12 Fairy Souls")), TuplesKt.to("How many Fairy Souls are there in The Farming Islands?", CollectionsKt.listOf("20 Fairy Souls")), TuplesKt.to("How many Fairy Souls are there in Crimson Isle?", CollectionsKt.listOf("29 Fairy Souls")), TuplesKt.to("How many Fairy Souls are there in The Park?", CollectionsKt.listOf("12 Fairy Souls")), TuplesKt.to("How many Fairy Souls are there in Jerry's Workshop?", CollectionsKt.listOf("5 Fairy Souls")), TuplesKt.to("How many Fairy Souls are there in Backwater Bayou?", CollectionsKt.listOf("5 Fairy Souls")), TuplesKt.to("How many Fairy Souls are there in Hub?", CollectionsKt.listOf("80 Fairy Souls")), TuplesKt.to("How many Fairy Souls are there in The Hub?", CollectionsKt.listOf("80 Fairy Souls")), TuplesKt.to("How many Fairy Souls are there in Deep Caverns?", CollectionsKt.listOf("21 Fairy Souls")), TuplesKt.to("How many Fairy Souls are there in Gold Mine?", CollectionsKt.listOf("12 Fairy Souls")), TuplesKt.to("How many Fairy Souls are there in Dungeon Hub?", CollectionsKt.listOf("7 Fairy Souls")), TuplesKt.to("Which brother is on the Spider's Den?", CollectionsKt.listOf("Rick")), TuplesKt.to("Which brother is on the Spiders Den?", CollectionsKt.listOf("Rick")), TuplesKt.to("What is the name of Rick's brother?", CollectionsKt.listOf("Pat")), TuplesKt.to("What is the name of the vendor in the Hub who sells stained glass?", CollectionsKt.listOf("Wool Weaver")), TuplesKt.to("What is the name of the person that upgrades pets?", CollectionsKt.listOf("Kat")), TuplesKt.to("What is the name of the lady of the Nether?", CollectionsKt.listOf("Elle")), TuplesKt.to("Which villager in the Village gives you a Rogue Sword?", CollectionsKt.listOf("Jamie")), TuplesKt.to("How many unique minions are there?", CollectionsKt.listOf("61 Minions")), null, null, null, null };
         String[] strs = new String[] { "Zombie Spider", "Cave Spider", "Wither Skeleton", "Dashing Spooder", "Broodfather", "Night Spider" };
@@ -360,7 +358,7 @@ public final class QuizSolverFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         if (this.getEnabled() && DungeonBossPhaseTracker.INSTANCE.isActive() && !DungeonBossPhaseTracker.INSTANCE.isSecondaryActive()) {
             this.updateQuizSolverNow();
             if (!yikes && !currentActive) {
@@ -414,7 +412,7 @@ public final class QuizSolverFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onRender3DEvent(Render3DEvent render3DEvent) {
+    public final void onRender3DEvent(Render3DEvent render3DEvent) {
         DungeonRoom dungeonRoom = this.resolveAimStateNow();
         if (dungeonRoom != null) {
             DungeonRoom dungeonRoom2 = dungeonRoom;
@@ -475,7 +473,7 @@ public final class QuizSolverFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onPre(HandleKeybindsEvent.Pre pre) {
+    public final void onPre(HandleKeybindsEvent.Pre pre) {
         if (this.getAuto() && CooldownTimer.hasElapsedWithDefaults(timeoutTimer, false, 1, null) && MinecraftAccessor.getInstance().gui.screen() == null) {
             this.updateQuizSolverNow();
             DungeonRoom dungeonRoom = this.resolveAimState();

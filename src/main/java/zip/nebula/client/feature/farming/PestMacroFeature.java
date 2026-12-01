@@ -1,7 +1,6 @@
 package zip.nebula.client.feature.farming;
 
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.List;
 import kotlin.Unit;
@@ -73,15 +72,9 @@ public final class PestMacroFeature extends SkyblockMacroBase implements Feature
    }
 
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfc7f20} ({@code Java_zip_nebula_client_llIIIIIlllIlIlllIllllIIIIIIlIIIlIlIIlIlIlllIIllIIIIIIlIlIIlllIll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/llIIIIIlllIlIlllIllllIIIIIIlIIIlIlIIlIlIlllIIllIIIIIIlIlIIlllIll}
-    * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
    @Override
-   public native void onDisable();
+   public void onDisable() {
+   }
 
 
 
@@ -90,15 +83,10 @@ public final class PestMacroFeature extends SkyblockMacroBase implements Feature
       return togglePestMacroSetting;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfc7f20} ({@code Java_zip_nebula_client_llIIIIIlllIlIlllIllllIIIIIIlIIIlIlIIlIlIlllIIllIIIIIIlIlIIlllIll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/llIIIIIlllIlIlllIllllIIIIIIlIIIlIlIIlIlIlllIIllIIIIIIlIlIIlllIll}
-    * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
    @Override
-   public native boolean onEnable();
+   public boolean onEnable() {
+      return false;
+   }
 
    @Override
    public NamedSettingOption getTargetLocation() {
@@ -131,23 +119,12 @@ public final class PestMacroFeature extends SkyblockMacroBase implements Feature
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
       FeatureBase featureBase = INSTANCE;
       MacroTravelSettings.Mode[] modes = new MacroTravelSettings.Mode[]{MacroTravelSettings.Mode.WALK, MacroTravelSettings.Mode.FLY};
       macroTravel = new MacroTravelSettings(featureBase, SetsKt.setOf(modes), SetsKt.emptySet());
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfc7f20}
-    * JNI Export: {@code Java_zip_nebula_client_llIIIIIlllIlIlllIllllIIIIIIlIIIlIlIIlIlIlllIIllIIIIIIlIlIIlllIll__00024obliqa}
-    * Original Class: {@code zip/nebula/client/llIIIIIlllIlIlllIllllIIIIIIlIIIlIlIIlIlIlllIIllIIIIIIlIlIIlllIll}
-    */
-   private static native void $obliqa();
-
-   @Override
+@Override
    public MacroTravelSettings getTravelConfig() {
       return macroTravel;
    }
@@ -161,7 +138,7 @@ public final class PestMacroFeature extends SkyblockMacroBase implements Feature
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (!PestVacuumController.INSTANCE.isRunning()) {
          PestVacuumController.INSTANCE
             .processUnit(Unit.INSTANCE, new PestVacuumController.Settings(((Runnable) PestMacroFeature::processTarget)));

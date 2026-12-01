@@ -32,8 +32,6 @@ public final class RecacheButtonWidget {
 
 
 
-   static {
-   }
 
    public static final void renderSection(boolean flag, boolean flag2, Function0 action, Composer composer2, int idx) {
       composer2 = composer2.startRestartGroup(1184596009);

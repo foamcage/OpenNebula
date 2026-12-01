@@ -32,7 +32,7 @@ public final class ScreenSyncTracker {
    }
 
    @Subscribe
-   private void onPre(PacketProcessEvent.Pre pre) {
+   public final void onPre(PacketProcessEvent.Pre pre) {
       Packet packet = pre.getPacket();
       switch ((Object) (packet)) {
          case ClientboundContainerClosePacket _ -> {
@@ -126,7 +126,7 @@ public final class ScreenSyncTracker {
    }
 
    @Subscribe
-   private void onScreenOpenEvent(ScreenOpenEvent screenOpenEvent) {
+   public final void onScreenOpenEvent(ScreenOpenEvent screenOpenEvent) {
       if (screenOpenEvent.getScreen() == null && nestedState != null) {
          invokeWithDefaults(this, false, 1, null);
       }

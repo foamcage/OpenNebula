@@ -1,7 +1,6 @@
 package zip.nebula.client.network.ws;
 
 import androidx.compose.runtime.internal.StabilityInferred;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import kotlin.ResultKt;
@@ -25,23 +24,11 @@ public final class BackendRpcClient {
    public static final AtomicInteger sequenceCounter = new AtomicInteger();
    public static final ConcurrentHashMap concurrentMap = new ConcurrentHashMap();
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfd65f0} ({@code Java_zip_nebula_client_lllIlllIIIIllllIllIlllIllIllllllIIlIIllIIlIIlllllIIIIlIIIlllIlll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lllIlllIIIIllllIllIlllIllIllllllIIlIIllIIlIIlllllIIIIlIIIlllIlll}
-    * @jniSymbol {@code lllIllIIlIlllIIIlIIIlllIlIIllIIIlIIlIIIlIlIlIIlIlIlllllIIIlllllI}
-    */
-   public final native void sendRpcRequest(short shortVal, byte[] byteVals, Function2 block);
+   public final void sendRpcRequest(short shortVal, byte[] byteVals, Function2 block) {
+   }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfd65f0} ({@code Java_zip_nebula_client_lllIlllIIIIllllIllIlllIllIllllllIIlIIllIIlIIlllllIIIIlIIIlllIlll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lllIlllIIIIllllIllIlllIllIllllllIIlIIllIIlIIlllllIIIIlIIIlllIlll}
-    * @jniSymbol {@code IIIllllIIIIlIIIlIIIllIllllIIllllIIllIllIIlllllIIllllIIIlIlIIIlIl}
-    */
-   public final native void handleRpcResponse(RpcResponsePacket rpcResponsePacket);
+   public final void handleRpcResponse(RpcResponsePacket rpcResponsePacket) {
+   }
 
    private static final void processComposableContent(Function2 block, RpcResponsePacket rpcResponsePacket) {
       block.invoke(rpcResponsePacket.getStatusCode(), rpcResponsePacket.getPayload());
@@ -59,19 +46,7 @@ public final class BackendRpcClient {
       return FLAG_BYTE_ARRAY;
    }
 
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-   }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfd65f0}
-    * JNI Export: {@code Java_zip_nebula_client_lllIlllIIIIllllIllIlllIllIllllllIIlIIllIIlIIlllllIIIIlIIIlllIlll__00024obliqa}
-    * Original Class: {@code zip/nebula/client/lllIlllIIIIllllIllIlllIllIllllllIIlIIllIIlIIlllllIIIIlIIIlllIlll}
-    */
-   private static native void $obliqa();
 
    public static final class AsyncTask extends SuspendLambda implements Function2<Object, Object, Object> {
       public int label;

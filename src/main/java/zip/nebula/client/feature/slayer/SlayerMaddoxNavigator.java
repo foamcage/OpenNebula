@@ -1,7 +1,6 @@
 package zip.nebula.client.feature.slayer;
 
 import zip.nebula.client.util.pathfinding.settings.WalkSettings;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
@@ -98,7 +97,7 @@ public final class SlayerMaddoxNavigator extends SubTaskBase {
     }
 
     @Subscribe
-    private void onFailsafeTriggerEvent(FailsafeTriggerEvent failsafeTriggerEvent) {
+    public final void onFailsafeTriggerEvent(FailsafeTriggerEvent failsafeTriggerEvent) {
         if (active && StringsKt.equals(failsafeTriggerEvent.getDetector().getFailsafeName(), "Teleport", true)) {
             failsafeTriggerEvent.cancel();
         }
@@ -154,15 +153,9 @@ public final class SlayerMaddoxNavigator extends SubTaskBase {
         }
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf864f0} ({@code Java_zip_nebula_client_IIIIlIlllIllIIllIIlllllIlIIlIIlIllIIIIIIllIllIlIlIIlIIlIIIIlIlIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IIIIlIlllIllIIllIIlllllIlIIlIIlIllIIIIIIllIllIlIlIIlIIlIIIIlIlIl}
-     * @jniSymbol {@code IllIlIlIllllIIllllllIIllIIIIIlIIIlIlIIlIlllllllllllIIlIIIlIlIlII}
-    */
     @Override
-    public native void startTask(Object obj, Object obj2);
+    public void startTask(Object obj, Object obj2) {
+    }
 
     @Override
     public List getActiveListeners() {
@@ -341,7 +334,7 @@ public final class SlayerMaddoxNavigator extends SubTaskBase {
     }
 
     @Subscribe
-    private void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         if (this.isRunning() && secondaryEntry == SlayerMaddoxNavigator.NoneKind.None) {
             if (NebulaRuntime.parseTextSecondary(receive.getMessage().getString()).contains("You have not added this Contact to your Abiphone!")) {
                 if ((maddoxTarget != null ? maddoxTarget.getSlayerType() : null) == SlayerBossType.RiftstalkerBloodfiend) {
@@ -364,14 +357,8 @@ public final class SlayerMaddoxNavigator extends SubTaskBase {
         }
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xf864f0} ({@code Java_zip_nebula_client_IIIIlIlllIllIIllIIlllllIlIIlIIlIllIIIIIIllIllIlIlIIlIIlIIIIlIlIl__00024obliqa})
-     * Original Class: {@code zip/nebula/client/IIIIlIlllIllIIllIIlllllIlIIlIIlIllIIIIIIllIllIlIlIIlIIlIIIIlIlIl}
-     * @jniSymbol {@code IIlllIlIlIlllIlllIIlIllIIIIIIllllIIllIlIIlIIIllllllIlIIIIlIlIlll}
-    */
-    public native void startMaddoxNavigation(MaddoxTarget maddoxTarget2, MaddoxSettings maddoxSettings2);
+    public void startMaddoxNavigation(MaddoxTarget maddoxTarget2, MaddoxSettings maddoxSettings2) {
+    }
 
     private void updateMaddoxTargetSecondary() {
         if (maddoxTarget != null) {
@@ -394,7 +381,7 @@ public final class SlayerMaddoxNavigator extends SubTaskBase {
     }
 
     @Subscribe
-    private void onExtendedVariant(PlayerInteractionEvent.ExtendedVariant extendedVariant) {
+    public final void onExtendedVariant(PlayerInteractionEvent.ExtendedVariant extendedVariant) {
         if (this.isRunning() && secondaryEntry == SlayerMaddoxNavigator.NoneKind.None) {
             SlayerQuestTracker.INSTANCE.updateAltInstant();
             this.updateItemStack(((kotlin.jvm.functions.Function0) SlayerMaddoxNavigator::resolveMaddoxTarget));
@@ -428,27 +415,13 @@ public final class SlayerMaddoxNavigator extends SubTaskBase {
     }
 
     @Subscribe(priority = 100)
-    private void onWarpOutFailsafeEvent(WarpOutFailsafeEvent warpOutFailsafeEvent) {
+    public final void onWarpOutFailsafeEvent(WarpOutFailsafeEvent warpOutFailsafeEvent) {
         if (active) {
             warpOutFailsafeEvent.cancel();
         }
     }
 
-    static {
-        ObliqaBootstrapGuard.ensureBootstrapped();
-        $obliqa();
-    }
-
-    /**
-     * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * RVA: {@code 0xf864f0}
-     * JNI Export: {@code Java_zip_nebula_client_IIIIlIlllIllIIllIIlllllIlIIlIIlIllIIIIIIllIllIlIlIIlIIlIIIIlIlIl__00024obliqa}
-     * Original Class: {@code zip/nebula/client/IIIIlIlllIllIIllIIlllllIlIIlIIlIllIIIIIIllIllIlIlIIlIIlIIIIlIlIl}
-     */
-    private static native void $obliqa();
-
-    private void updateMaddox() {
+private void updateMaddox() {
         active = true;
         altActive = false;
         NebulaChatLogger.processText("Maddox", "Pathfinding to Maddox.");
@@ -573,7 +546,7 @@ public final class SlayerMaddoxNavigator extends SubTaskBase {
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         if (this.isRunning()) {
             switch(secondaryEntry) {
                 case None:

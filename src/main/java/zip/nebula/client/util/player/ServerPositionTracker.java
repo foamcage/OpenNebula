@@ -29,7 +29,7 @@ public final class ServerPositionTracker {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       lastSentPosition = null;
    }
 
@@ -40,7 +40,7 @@ public final class ServerPositionTracker {
    @Subscribe(
       priority = Integer.MIN_VALUE
    )
-   private void onSend(PacketEvent.Send send) {
+   public final void onSend(PacketEvent.Send send) {
       if (!send.isCancelled()) {
          Packet packet = send.getPacket();
          if (packet instanceof ServerboundMovePlayerPacket) {

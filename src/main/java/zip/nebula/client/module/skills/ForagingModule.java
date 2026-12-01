@@ -23,9 +23,8 @@ public final class ForagingModule extends FeatureModule {
    public static final String AXE = "axe";
    public static final long TINT_COLOR = ColorKt.Color(4291335002L);
    public static final Role role = Role.Premium;
-   public static final List items;
-   public static final List itemsPrimary = CollectionsKt.listOf(ForagingTreeBlacklist.INSTANCE);
-
+   public static List items;
+   public static List itemsPrimary;
    public long getTINT_COLOR() {
       return TINT_COLOR;
    }
@@ -42,6 +41,12 @@ public final class ForagingModule extends FeatureModule {
 
    @Override
    public List getEventListeners() {
+      if (items == null) {
+         Object[] objs = new Object[]{
+            BeaconMenuOpener.INSTANCE, BeaconSolverFeature.INSTANCE, BeaconTunerSolver.INSTANCE, ForagingMacroFeature.ForagingHudComposables.ForagingMacroHudView.ForagingStatsSection.HotfSessionTracker.INSTANCE, SignalEnhancerSolverFeature.INSTANCE, TreeLogClusterScanner.INSTANCE
+         };
+         items = CollectionsKt.listOf(objs);
+      }
       return items;
    }
 
@@ -59,6 +64,7 @@ public final class ForagingModule extends FeatureModule {
 
    @Override
    public List getFeatures() {
+      ensureListsInitialized();
       return itemsPrimary;
    }
 
@@ -66,10 +72,13 @@ public final class ForagingModule extends FeatureModule {
       super("Skills", "Foraging", "Foraging macro for every tree with axe throwing and custom route support.");
    }
 
-   static {
-      Object[] objs = new Object[]{
-         BeaconMenuOpener.INSTANCE, BeaconSolverFeature.INSTANCE, BeaconTunerSolver.INSTANCE, ForagingMacroFeature.ForagingHudComposables.ForagingMacroHudView.ForagingStatsSection.HotfSessionTracker.INSTANCE, SignalEnhancerSolverFeature.INSTANCE, TreeLogClusterScanner.INSTANCE
-      };
-      items = CollectionsKt.listOf(objs);
+   private static volatile boolean listsInitialized = false;
+
+   private static synchronized void ensureListsInitialized() {
+      if (listsInitialized) {
+         return;
+      }
+         itemsPrimary = CollectionsKt.listOf(ForagingTreeBlacklist.INSTANCE);
+      listsInitialized = true;
    }
 }

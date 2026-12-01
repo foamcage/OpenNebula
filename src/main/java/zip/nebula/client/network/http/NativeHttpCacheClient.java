@@ -3,7 +3,6 @@ package zip.nebula.client.network.http;
 import androidx.compose.runtime.internal.StabilityInferred;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.github.benmanes.caffeine.cache.Scheduler;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.io.ByteArrayOutputStream;
 import java.util.List;
 import java.util.Map;
@@ -25,32 +24,16 @@ public final class NativeHttpCacheClient {
       .scheduler(Scheduler.systemScheduler())
       .build();
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfb2780} ({@code Java_zip_nebula_client_lIIIIllllllllIlllIIIIlIllIllIlIIlllIlIlIIlIIlIIIIllIIIlllIlIIIII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIIIIllllllllIlllIIIIlIllIllIlIIlllIlIlIIlIIlIIIIllIIIlllIlIIIII}
-    * @jniSymbol {@code IllIIlIlIlIIllIlIIlllIIIllIIlIllIIllIIIIlIlIIIllllIllIlllIIIllII}
-    */
-   public final native void executeRequestAsync(NativeHttpCacheClient.FairySoulRouteRequest fairySoulRouteRequest, Function2 block);
+   public final void executeRequestAsync(NativeHttpCacheClient.FairySoulRouteRequest fairySoulRouteRequest, Function2 block) {
+   }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfb2780} ({@code Java_zip_nebula_client_lIIIIllllllllIlllIIIIlIllIllIlIIlllIlIlIIlIIlIIIIllIIIlllIlIIIII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIIIIllllllllIlllIIIIlIllIllIlIIlllIlIlIIlIIlIIIIllIIIlllIlIIIII}
-    * @jniSymbol {@code llIlIIlIIIIIlIlIlIIllIllIllIIlIIIIIIIIIIllllIllIIlIIlIIIIlllllll}
-    */
-   private final native String computeCacheKey(NativeHttpCacheClient.FairySoulRouteRequest fairySoulRouteRequest);
+   private final String computeCacheKey(NativeHttpCacheClient.FairySoulRouteRequest fairySoulRouteRequest) {
+      return "";
+   }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfb2780} ({@code Java_zip_nebula_client_lIIIIllllllllIlllIIIIlIllIllIlIIlllIlIlIIlIIlIIIIllIIIlllIlIIIII__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIIIIllllllllIlllIIIIlIllIllIlIIlllIlIlIIlIIlIIIIllIIIlllIlIIIII}
-    * @jniSymbol {@code lllIIlIIlllIlIIIllIIllllIllIllIlIIIllIllIllIllllIIIIIlllllllllII}
-    */
-   private final native FairySoulDataset decodeResponse(byte[] byteVals);
+   private final FairySoulDataset decodeResponse(byte[] byteVals) {
+      return null;
+   }
 
    private static final Unit handleNativeCallback(String str, Function2 block, byte byteVal, byte[] byteVals) {
       FairySoulDataset fairySoulDataset = byteVal == 0 ? INSTANCE.decodeResponse(byteVals) : null;
@@ -62,19 +45,7 @@ public final class NativeHttpCacheClient {
       return Unit.INSTANCE;
    }
 
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-   }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfb2780}
-    * JNI Export: {@code Java_zip_nebula_client_lIIIIllllllllIlllIIIIlIllIllIlIIlllIlIlIIlIIlIIIIllIIIlllIlIIIII__00024obliqa}
-    * Original Class: {@code zip/nebula/client/lIIIIllllllllIlllIIIIlIllIllIlIIlllIlIlIIlIIlIIIIllIIIlllIlIIIII}
-    */
-   private static native void $obliqa();
 
    public final static class FairySoulRouteRequest {
       public final String island;
@@ -162,8 +133,6 @@ public final class NativeHttpCacheClient {
          return byteArrayOutputStream.toByteArray();
       }
 
-      static {
-      }
 
 
 

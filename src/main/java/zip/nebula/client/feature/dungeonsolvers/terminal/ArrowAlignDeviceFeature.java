@@ -74,7 +74,15 @@ import zip.nebula.client.util.render.WorldRender3D;
 import net.minecraft.world.InteractionResult;
 public final class ArrowAlignDeviceFeature implements FeatureBase {
    public static final ArrowAlignDeviceFeature INSTANCE = new ArrowAlignDeviceFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(ArrowAlignDeviceFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(ArrowAlignDeviceFeature.class, "blockWrongClicks", "getBlockWrongClicks()Z", 0),
+         new PropertyReference1Impl(ArrowAlignDeviceFeature.class, "auto", "getAuto()Z", 0),
+         new PropertyReference1Impl(ArrowAlignDeviceFeature.class, "mode", "getMode()I", 0),
+         new PropertyReference1Impl(ArrowAlignDeviceFeature.class, "reach", "getReach()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(ArrowAlignDeviceFeature.class, "delay", "getDelay()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(ArrowAlignDeviceFeature.class, "depth", "getDepth()Z", 0)
+      };
    public static final SettingCategory arrowAlignDeviceCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonSolversModule.INSTANCE.getConfigManager(), "Arrow Align Device", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Enable Arrow Align Solver", null, null, ((kotlin.jvm.functions.Function1) boolVal -> ArrowAlignDeviceFeature.handleAlignDeviceNow(((java.lang.Boolean) boolVal).booleanValue())), 12, null
@@ -103,7 +111,7 @@ public final class ArrowAlignDeviceFeature implements FeatureBase {
    public static boolean active;
 
    @Subscribe
-   private void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
+   public final void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
       if (!startUseItem.isCancelled() && this.shouldAlignDeviceNow() && this.shouldAlignDeviceActive()) {
          HitResult hitResult = startUseItem.getHitResult();
          Entity entity = hitResult instanceof EntityHitResult
@@ -152,7 +160,7 @@ public final class ArrowAlignDeviceFeature implements FeatureBase {
    @Subscribe(
       priority = Integer.MIN_VALUE
    )
-   private void onSend(PacketEvent.Send send) {
+   public final void onSend(PacketEvent.Send send) {
       if (!send.isCancelled() && MinecraftAccessor.getInstance().isSameThread() && this.shouldAlignDeviceNow()) {
          Packet packet = send.getPacket();
          if (packet instanceof ServerboundInteractPacket) {
@@ -255,7 +263,7 @@ public final class ArrowAlignDeviceFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (this.shouldAlignDeviceNow() && !active) {
          if (items != null) {
             List list = items;
@@ -339,17 +347,7 @@ public final class ArrowAlignDeviceFeature implements FeatureBase {
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(ArrowAlignDeviceFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(ArrowAlignDeviceFeature.class, "blockWrongClicks", "getBlockWrongClicks()Z", 0),
-         new PropertyReference1Impl(ArrowAlignDeviceFeature.class, "auto", "getAuto()Z", 0),
-         new PropertyReference1Impl(ArrowAlignDeviceFeature.class, "mode", "getMode()I", 0),
-         new PropertyReference1Impl(ArrowAlignDeviceFeature.class, "reach", "getReach()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(ArrowAlignDeviceFeature.class, "delay", "getDelay()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(ArrowAlignDeviceFeature.class, "depth", "getDepth()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"Aura", "Triggerbot"};
       modeDelegate = FeatureBase.selectorSettingWithDefaults(
          featureBase, 0, "Auto Mode", null, strs, ((kotlin.jvm.functions.Function0) ArrowAlignDeviceFeature::shouldAlignDeviceNext), ((kotlin.jvm.functions.Function1) number -> ArrowAlignDeviceFeature.handleAlignDevice(((java.lang.Number) number).intValue())), 4, null
@@ -357,7 +355,7 @@ public final class ArrowAlignDeviceFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (!this.shouldAlignDeviceNow()) {
          this.updateAlignDeviceNow();
       } else if (MinecraftAccessor.getPlayer().position().distanceToSqr(TARGET_POSITION) > 1600.0) {
@@ -411,7 +409,7 @@ public final class ArrowAlignDeviceFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onPre(HandleKeybindsEvent.Pre pre) {
+   public final void onPre(HandleKeybindsEvent.Pre pre) {
       if (this.shouldAlignDeviceNow() && this.getAuto() && !active && DungeonDeviceDetector.INSTANCE.shouldDeviceDetectorNow()) {
          if (items != null) {
             List list = items;
@@ -492,7 +490,7 @@ public final class ArrowAlignDeviceFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.updateAlignDeviceNow();
    }
 

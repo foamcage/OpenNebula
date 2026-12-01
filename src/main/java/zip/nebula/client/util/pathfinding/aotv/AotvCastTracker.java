@@ -66,7 +66,7 @@ public final class AotvCastTracker {
     public static AotvCastTracker.PendingCast pendingCast;
 
     @Subscribe
-    private void onPre(PacketProcessEvent.Pre pre) {
+    public final void onPre(PacketProcessEvent.Pre pre) {
         Packet packet = pre.getPacket();
         if (packet instanceof ClientboundPlayerPositionPacket) {
             ClientboundPlayerPositionPacket clientboundPlayerPositionPacket = (packet instanceof ClientboundPlayerPositionPacket ? (ClientboundPlayerPositionPacket) packet : null);
@@ -143,7 +143,7 @@ public final class AotvCastTracker {
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         currentActive = false;
         this.updateAotvCast();
     }
@@ -157,7 +157,7 @@ public final class AotvCastTracker {
     }
 
     @Subscribe
-    private void onPreAlt(PacketProcessEvent.Pre pre) {
+    public final void onPreAlt(PacketProcessEvent.Pre pre) {
         if (active) {
             Packet packet = pre.getPacket();
             if (packet instanceof ClientboundSystemChatPacket) {
@@ -190,7 +190,7 @@ public final class AotvCastTracker {
     }
 
     @Subscribe
-    private void onSend(PacketEvent.Send send) {
+    public final void onSend(PacketEvent.Send send) {
         if (active) {
             Packet packet = send.getPacket();
             Rotation rotation2;
@@ -447,7 +447,7 @@ public final class AotvCastTracker {
     }
 
     @Subscribe
-    private void onSendAlt(PacketEvent.Send send) {
+    public final void onSendAlt(PacketEvent.Send send) {
         Packet packet = send.getPacket();
         if (packet instanceof ServerboundMovePlayerPacket) {
             ServerboundMovePlayerPacket serverboundMovePlayerPacket = (packet instanceof ServerboundMovePlayerPacket ? (ServerboundMovePlayerPacket) packet : null);

@@ -644,8 +644,6 @@ public final class BacteFightTracker {
       return (Boolean)callback.invoke(obj);
    }
 
-   static {
-   }
 
 
 

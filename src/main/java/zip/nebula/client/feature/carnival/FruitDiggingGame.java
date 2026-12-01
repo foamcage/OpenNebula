@@ -1,7 +1,6 @@
 package zip.nebula.client.feature.carnival;
 
 import com.mojang.authlib.GameProfile;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -768,8 +767,6 @@ public final class FruitDiggingGame implements CarnivalMinigame {
     }
 
     static {
-        ObliqaBootstrapGuard.ensureBootstrapped();
-        $obliqa();
         int idx = 0;
         FruitDiggingGame.BoardCell[] boardCells2;
         for (boardCells2 = new FruitDiggingGame.BoardCell[49]; idx < 49; idx++) {
@@ -784,16 +781,7 @@ public final class FruitDiggingGame implements CarnivalMinigame {
         mainHandChangedAt = KotlinStdlib.monotonicMarkNow();
     }
 
-    /**
-     * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * RVA: {@code 0xfcd750}
-     * JNI Export: {@code Java_zip_nebula_client_llIlIlllIlIllIlIIIlIIIIIlIIIIlIllllIllIllIIIllIIIlllIlIlIlIIIIII__00024obliqa}
-     * Original Class: {@code zip/nebula/client/llIlIlllIlIllIlIIIlIIIIIlIIIIlIllllIllIllIIIllIIIlllIlIlIlIIIIII}
-     */
-    private static native void $obliqa();
-
-    private void logBombDetonation() {
+private void logBombDetonation() {
         if (lastDugPos != null) {
             BlockPos pos = lastDugPos;
             Integer intVal = INSTANCE.blockPosToCellIndex(pos);
@@ -881,14 +869,8 @@ public final class FruitDiggingGame implements CarnivalMinigame {
         return !boardCells[idx].isTntPending() && this.isSandBlock(this.cellIndexToBlockPos(idx));
     }
 
-    /**
-     * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-     * DLL: {@code candidate.native.dll}
-     * Bootstrap RVA: {@code 0xfcd750} ({@code Java_zip_nebula_client_llIlIlllIlIllIlIIIlIIIIIlIIIIlIllllIllIllIIIllIIIlllIlIlIlIIIIII__00024obliqa})
-     * Original Class: {@code zip/nebula/client/llIlIlllIlIllIlIIIlIIIIIlIIIIlIllllIllIllIIIllIIIlllIlIlIlIIIIII}
-     * @jniSymbol {@code IIllIllllIIlIllIlIlIlIlIIIIlIlIlIIlllIIllIIllllIIlIlIlllllllIIll}
-    */
-    private final native void launchSolverAsync();
+    private final void launchSolverAsync() {
+    }
 
     private boolean ensureShovelMode(FruitDiggingTileType fruitDiggingTileType) {
         ItemStack mainHandItem = MinecraftAccessor.getPlayer().getMainHandItem();

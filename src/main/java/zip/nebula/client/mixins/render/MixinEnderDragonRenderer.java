@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import zip.nebula.client.mixins.duck.DragonRenderStateAccess;
+import zip.nebula.client.duck.DragonRenderStateAccess;
 @Mixin({EnderDragonRenderer.class})
 public abstract class MixinEnderDragonRenderer {
    @WrapOperation(

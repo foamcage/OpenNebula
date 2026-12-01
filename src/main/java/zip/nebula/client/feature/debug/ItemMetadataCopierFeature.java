@@ -52,7 +52,7 @@ import zip.nebula.client.util.text.NebulaChatLogger;
 
 public final class ItemMetadataCopierFeature implements FeatureBase {
    public static final ItemMetadataCopierFeature INSTANCE = new ItemMetadataCopierFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(ItemMetadataCopierFeature.class, "copyItemButton", "getCopyItemButton()Z", 0)};
    public static final SettingCategory itemMetadataCopierCategory = ConfigManager.getOrCreateCategoryWithDefaults(DebugModule.INSTANCE.getConfigManager(), "Item Metadata Copier", null, 2, null);
    public static final ToggleSetting copyItemButtonSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE,
@@ -129,7 +129,7 @@ public final class ItemMetadataCopierFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onRenderScreenEvent(RenderScreenEvent renderScreenEvent) {
+   public final void onRenderScreenEvent(RenderScreenEvent renderScreenEvent) {
       Screen screen = renderScreenEvent.getScreen();
       if (this.getCopyItemButton() && screen instanceof AbstractContainerScreen) {
          for (Slot slot : ((AbstractContainerScreen)screen).getMenu().slots) {
@@ -189,13 +189,8 @@ public final class ItemMetadataCopierFeature implements FeatureBase {
 
 
 
-   static {
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(ItemMetadataCopierFeature.class, "copyItemButton", "getCopyItemButton()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
-   }
-
    @Subscribe
-   private void onScreenMouseClickedEvent(ScreenMouseClickedEvent screenMouseClickedEvent) {
+   public final void onScreenMouseClickedEvent(ScreenMouseClickedEvent screenMouseClickedEvent) {
       Screen screen = screenMouseClickedEvent.getScreen();
       if (this.getCopyItemButton() && screen instanceof AbstractContainerScreen && screenMouseClickedEvent.getClick().button() == 0) {
          for (Slot slot : ((AbstractContainerScreen)screen).getMenu().slots) {

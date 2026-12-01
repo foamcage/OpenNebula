@@ -161,7 +161,7 @@ public final class PathPlanExecutor extends SubTaskBase {
    }
 
    @Subscribe
-   void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
         PathPlanExecutorTasks.onStart(this, start);
     }
 
@@ -1258,7 +1258,7 @@ public final class PathPlanExecutor extends SubTaskBase {
    }
 
    @Subscribe
-   void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.stopIfRunning();
    }
 

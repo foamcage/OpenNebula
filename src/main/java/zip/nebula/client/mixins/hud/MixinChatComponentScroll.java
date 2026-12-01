@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import zip.nebula.client.feature.visuals.hud.CustomChatFeature;
 
-import zip.nebula.client.mixins.duck.ChatComponentAccess;
+import zip.nebula.client.duck.ChatComponentAccess;
 @Mixin({ChatComponent.class})
 public abstract class MixinChatComponentScroll implements ChatComponentAccess {
    @Final
@@ -81,7 +81,7 @@ public abstract class MixinChatComponentScroll implements ChatComponentAccess {
       }
    }
 
-   public static boolean matchesText(String str, GuiMessage guiMessage) {
+   private static boolean matchesText(String str, GuiMessage guiMessage) {
       return guiMessage.content().getString().contains(str);
    }
 }

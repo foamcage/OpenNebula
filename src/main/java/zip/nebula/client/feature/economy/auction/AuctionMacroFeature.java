@@ -52,7 +52,10 @@ import zip.nebula.client.util.player.MinecraftAccessor;
 import zip.nebula.client.util.text.NebulaChatLogger;
 public final class AuctionMacroFeature implements FeatureBase {
    public static final AuctionMacroFeature INSTANCE = new AuctionMacroFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(AuctionMacroFeature.class, "active", "getActive()Z", 0),
+         new PropertyReference1Impl(AuctionMacroFeature.class, "onlyOpen", "getOnlyOpen()Z", 0)
+      };
    public static final Role REQUIRED_ROLE = Role.Alpha;
    public static final SettingCategory auctionMacroCategory = ConfigManager.getOrCreateCategoryWithDefaults(AuctionHelperModule.INSTANCE.getConfigManager(), "Auction Macro", null, 2, null);
    public static final ToggleSetting activeSetting = FeatureBase.booleanSettingWithDefaults(
@@ -70,7 +73,7 @@ public final class AuctionMacroFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (this.getActive()) {
          String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
          boolean flag = str.startsWith("You purchased ")
@@ -129,12 +132,7 @@ public final class AuctionMacroFeature implements FeatureBase {
 
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(AuctionMacroFeature.class, "active", "getActive()Z", 0),
-         new PropertyReference1Impl(AuctionMacroFeature.class, "onlyOpen", "getOnlyOpen()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      String[] strs = new String[]{
+String[] strs = new String[]{
          "This auction is unavailable!",
          "This auction wasn't found!",
          "The auctioneer has closed this auction!",
@@ -163,7 +161,7 @@ public final class AuctionMacroFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onPre(PacketProcessEvent.Pre pre) {
+   public final void onPre(PacketProcessEvent.Pre pre) {
       Packet packet = pre.getPacket();
       if (packet instanceof ClientboundOpenScreenPacket) {
          if (this.getActive() && currentState == AuctionMacroFeature.AuctionMacroState.Buying && !this.getOnlyOpen()) {

@@ -122,6 +122,4 @@ public abstract class FeatureModule extends EventModuleBase {
         super(str, str2, str3);
     }
 
-    static {
-    }
 }

@@ -9,12 +9,12 @@ public final class UserProfile {
    public final String currentLabel;
    public final String primaryLabel;
 
-   public UserProfile(Role role2, String label2, String activeLabel2, String currentLabel2, String primaryLabel2) {
-      this.role = role2;
-      this.label = label2;
-      this.activeLabel = activeLabel2;
-      this.currentLabel = currentLabel2;
-      this.primaryLabel = primaryLabel2;
+   public UserProfile(Role role, String label, String activeLabel, String currentLabel, String primaryLabel) {
+      this.role = role;
+      this.label = label;
+      this.activeLabel = activeLabel;
+      this.currentLabel = currentLabel;
+      this.primaryLabel = primaryLabel;
    }
 
    public final String getPrimaryLabel() {

@@ -60,7 +60,7 @@ import zip.nebula.client.util.text.NebulaChatLogger;
 import zip.nebula.client.util.world.WorldUtils;
 public final class ChocolateEggsEspFeature implements FeatureBase {
    public static final ChocolateEggsEspFeature INSTANCE = new ChocolateEggsEspFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(ChocolateEggsEspFeature.class, "eggsEsp", "getEggsEsp()Z", 0)};
    public static final SettingCategory eggsCategory = ConfigManager.getOrCreateCategoryWithDefaults(ChocolateFactoryModule.INSTANCE.getConfigManager(), "Eggs", null, 2, null);
    public static final ToggleSetting eggsEspSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, false, "Eggs ESP", null, null, null, 28, null);
    public static final HashMap entriesMap = new HashMap();
@@ -75,13 +75,13 @@ public final class ChocolateEggsEspFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       entriesMap.clear();
       trackedSet.clear();
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (this.getEggsEsp() && !entriesMap.isEmpty()) {
          Map map = entriesMap;
          Map map2 = new LinkedHashMap();
@@ -139,7 +139,7 @@ public final class ChocolateEggsEspFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.getEggsEsp() && SkyBlockProfileTracker.INSTANCE.isSecondaryActive()) {
          SkyBlockProfileTracker.Stage entry2 = SkyBlockProfileTracker.INSTANCE.getEntry();
          SkyBlockProfileTracker.Stage[] stages = new SkyBlockProfileTracker.Stage[]{SkyBlockProfileTracker.Stage.PRIVATE_ISLAND, SkyBlockProfileTracker.Stage.DUNGEON, SkyBlockProfileTracker.Stage.GLACITE_MINESHAFT, SkyBlockProfileTracker.Stage.UNKNOWN};
@@ -199,17 +199,12 @@ public final class ChocolateEggsEspFeature implements FeatureBase {
       }
    }
 
-   static {
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(ChocolateEggsEspFeature.class, "eggsEsp", "getEggsEsp()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
-   }
-
    public static final boolean matchesTrackedSet(ArmorStand armorStand) {
       return !trackedSet.contains(armorStand);
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (this.getEggsEsp() && !entriesMap.isEmpty()) {
          String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
          if (str.startsWith("HOPPITY'S HUNT You found")

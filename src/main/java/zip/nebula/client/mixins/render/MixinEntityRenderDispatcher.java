@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import zip.nebula.client.ui.render.world.OutlineSubmitScope;
 import zip.nebula.client.ui.shader.EntityOutlineRenderer;
 
-import zip.nebula.client.mixins.duck.DragonRenderStateAccess;
+import zip.nebula.client.duck.DragonRenderStateAccess;
 @Mixin({EntityRenderDispatcher.class})
 public abstract class MixinEntityRenderDispatcher {
    @WrapMethod(

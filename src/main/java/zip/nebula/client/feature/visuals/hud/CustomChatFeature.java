@@ -92,7 +92,13 @@ import zip.nebula.client.util.player.MinecraftAccessor;
 import zip.nebula.client.ui.compose.facade.ComposeUnits;
 public final class CustomChatFeature implements FeatureBase {
    public static final CustomChatFeature INSTANCE = new CustomChatFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(CustomChatFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(CustomChatFeature.class, "font", "getFont()I", 0),
+         new PropertyReference1Impl(CustomChatFeature.class, "blur", "getBlur()Z", 0),
+         new PropertyReference1Impl(CustomChatFeature.class, "backgroundOpacity", "getBackgroundOpacity()Ljava/lang/Number;", 0),
+         new MutablePropertyReference1Impl(CustomChatFeature.class, "filterIndex", "getFilterIndex()I", 0)
+      };
    public static final SettingCategory customChatCategory = ConfigManager.getOrCreateCategoryWithDefaults(VisualsModule.INSTANCE.getConfigManager(), "Custom Chat", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Custom Chat", "Nebula's chat: a frosted panel, smooth scrolling and Nebula's font.", null, null, 24, null
@@ -982,15 +988,7 @@ public final class CustomChatFeature implements FeatureBase {
 
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(CustomChatFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(CustomChatFeature.class, "font", "getFont()I", 0),
-         new PropertyReference1Impl(CustomChatFeature.class, "blur", "getBlur()Z", 0),
-         new PropertyReference1Impl(CustomChatFeature.class, "backgroundOpacity", "getBackgroundOpacity()Ljava/lang/Number;", 0),
-         new MutablePropertyReference1Impl(CustomChatFeature.class, "filterIndex", "getFilterIndex()I", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"Nebula", "Minecraft"};
       fontDelegate = FeatureBase.selectorSettingWithDefaults(
          featureBase, 1, "Font", "Nebula's font, or Minecraft's as vanilla draws it.", strs, ((kotlin.jvm.functions.Function0) CustomChatFeature::isInactiveFallback), null, 32, null

@@ -47,7 +47,32 @@ import zip.nebula.client.feature.mining.mineshaft.plan.MineshaftPlanConfig;
 import zip.nebula.client.feature.mining.mineshaft.plan.MineshaftPriorityOrderSetting;
 public final class EnterMineshaftsFeature implements FeatureBase {
    public static final EnterMineshaftsFeature INSTANCE = new EnterMineshaftsFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(EnterMineshaftsFeature.class, "enterMineshafts", "getEnterMineshafts()Z", 0),
+         new PropertyReference1Impl(EnterMineshaftsFeature.class, "runVanguard", "getRunVanguard()Z", 0),
+         new PropertyReference1Impl(EnterMineshaftsFeature.class, "vanguardAlert", "getVanguardAlert()Z", 0),
+         new PropertyReference1Impl(EnterMineshaftsFeature.class, "useLeaps", "getUseLeaps()Z", 0),
+         new PropertyReference1Impl(EnterMineshaftsFeature.class, "showHud", "getShowHud()Z", 0),
+         new PropertyReference1Impl(EnterMineshaftsFeature.class, "lootKeyCorpses", "getLootKeyCorpses()Z", 0),
+         new PropertyReference1Impl(EnterMineshaftsFeature.class, "keyCorpseShafts", "getKeyCorpseShafts()[I", 0),
+         new PropertyReference1Impl(EnterMineshaftsFeature.class, "rebuyKeysUpTo", "getRebuyKeysUpTo()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(EnterMineshaftsFeature.class, "clearLootedShafts", "getClearLootedShafts()Z", 0),
+         new PropertyReference1Impl(EnterMineshaftsFeature.class, "killsBeforeMining", "getKillsBeforeMining()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(EnterMineshaftsFeature.class, "killLittlefoot", "getKillLittlefoot()Z", 0),
+         new PropertyReference1Impl(EnterMineshaftsFeature.class, "gauntletKills", "getGauntletKills()Z", 0),
+         new PropertyReference1Impl(EnterMineshaftsFeature.class, "mineGemstones", "getMineGemstones()Z", 0),
+         new PropertyReference1Impl(EnterMineshaftsFeature.class, "mineAtLapis", "getMineAtLapis()Ljava/util/List;", 0),
+         new PropertyReference1Impl(EnterMineshaftsFeature.class, "mineFossils", "getMineFossils()Z", 0),
+         new PropertyReference1Impl(EnterMineshaftsFeature.class, "placeDeployable", "getPlaceDeployable()Z", 0),
+         new PropertyReference1Impl(EnterMineshaftsFeature.class, "eatPotato", "getEatPotato()Z", 0),
+         new PropertyReference1Impl(EnterMineshaftsFeature.class, "drinkPotion", "getDrinkPotion()Z", 0),
+         new PropertyReference1Impl(EnterMineshaftsFeature.class, "spawningLoadout", "getSpawningLoadout()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(EnterMineshaftsFeature.class, "miningLoadout", "getMiningLoadout()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(EnterMineshaftsFeature.class, "littlefootLoadout", "getLittlefootLoadout()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(EnterMineshaftsFeature.class, "defaultLeaveAtCold", "getDefaultLeaveAtCold()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(EnterMineshaftsFeature.class, "leaveAtColdPerShaft", "getLeaveAtColdPerShaft()Ljava/util/List;", 0),
+         new PropertyReference1Impl(EnterMineshaftsFeature.class, "emergencyWarp", "getEmergencyWarp()Z", 0)
+      };
    public static final Role requiredRole = Role.Beta;
    public static final SettingCategory settingGroup = MineshaftModule.INSTANCE.getConfigManager().getOrCreateCategory("Running", ((kotlin.jvm.functions.Function0) EnterMineshaftsFeature::shouldMineshaftsReadyCached));
    public static final SettingCategory secondarySettingGroup = INSTANCE.getSettingCategory().resolveSettingCategory("Corpses");
@@ -332,34 +357,7 @@ public final class EnterMineshaftsFeature implements FeatureBase {
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(EnterMineshaftsFeature.class, "enterMineshafts", "getEnterMineshafts()Z", 0),
-         new PropertyReference1Impl(EnterMineshaftsFeature.class, "runVanguard", "getRunVanguard()Z", 0),
-         new PropertyReference1Impl(EnterMineshaftsFeature.class, "vanguardAlert", "getVanguardAlert()Z", 0),
-         new PropertyReference1Impl(EnterMineshaftsFeature.class, "useLeaps", "getUseLeaps()Z", 0),
-         new PropertyReference1Impl(EnterMineshaftsFeature.class, "showHud", "getShowHud()Z", 0),
-         new PropertyReference1Impl(EnterMineshaftsFeature.class, "lootKeyCorpses", "getLootKeyCorpses()Z", 0),
-         new PropertyReference1Impl(EnterMineshaftsFeature.class, "keyCorpseShafts", "getKeyCorpseShafts()[I", 0),
-         new PropertyReference1Impl(EnterMineshaftsFeature.class, "rebuyKeysUpTo", "getRebuyKeysUpTo()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(EnterMineshaftsFeature.class, "clearLootedShafts", "getClearLootedShafts()Z", 0),
-         new PropertyReference1Impl(EnterMineshaftsFeature.class, "killsBeforeMining", "getKillsBeforeMining()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(EnterMineshaftsFeature.class, "killLittlefoot", "getKillLittlefoot()Z", 0),
-         new PropertyReference1Impl(EnterMineshaftsFeature.class, "gauntletKills", "getGauntletKills()Z", 0),
-         new PropertyReference1Impl(EnterMineshaftsFeature.class, "mineGemstones", "getMineGemstones()Z", 0),
-         new PropertyReference1Impl(EnterMineshaftsFeature.class, "mineAtLapis", "getMineAtLapis()Ljava/util/List;", 0),
-         new PropertyReference1Impl(EnterMineshaftsFeature.class, "mineFossils", "getMineFossils()Z", 0),
-         new PropertyReference1Impl(EnterMineshaftsFeature.class, "placeDeployable", "getPlaceDeployable()Z", 0),
-         new PropertyReference1Impl(EnterMineshaftsFeature.class, "eatPotato", "getEatPotato()Z", 0),
-         new PropertyReference1Impl(EnterMineshaftsFeature.class, "drinkPotion", "getDrinkPotion()Z", 0),
-         new PropertyReference1Impl(EnterMineshaftsFeature.class, "spawningLoadout", "getSpawningLoadout()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(EnterMineshaftsFeature.class, "miningLoadout", "getMiningLoadout()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(EnterMineshaftsFeature.class, "littlefootLoadout", "getLittlefootLoadout()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(EnterMineshaftsFeature.class, "defaultLeaveAtCold", "getDefaultLeaveAtCold()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(EnterMineshaftsFeature.class, "leaveAtColdPerShaft", "getLeaveAtColdPerShaft()Ljava/util/List;", 0),
-         new PropertyReference1Impl(EnterMineshaftsFeature.class, "emergencyWarp", "getEmergencyWarp()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      SettingCategory settingCategory = secondarySettingGroup;
+SettingCategory settingCategory = secondarySettingGroup;
       int[] idxs = new int[]{MineshaftCrystalType.JASPER.ordinal()};
       Iterable entries2 = MineshaftCrystalType.getEntries();
       String str = "Vanguard takes a Skeleton Key.";

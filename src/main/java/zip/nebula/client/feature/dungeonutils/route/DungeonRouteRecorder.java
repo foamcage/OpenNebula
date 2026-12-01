@@ -33,7 +33,7 @@ public final class DungeonRouteRecorder {
    public static boolean secondaryActive;
 
    @Subscribe
-   private void onRawKeyEvent(RawKeyEvent rawKeyEvent) {
+   public final void onRawKeyEvent(RawKeyEvent rawKeyEvent) {
       if (rawKeyEvent.getKey().getValue() == 258) {
          if (this.isEntry() && rawKeyEvent.getAction() == 1) {
             secondaryActive = true;
@@ -71,7 +71,7 @@ public final class DungeonRouteRecorder {
    }
 
    @Subscribe
-   private void onKeyPressedEvent(KeyPressedEvent keyPressedEvent) {
+   public final void onKeyPressedEvent(KeyPressedEvent keyPressedEvent) {
       if (this.isEntry() && !keyPressedEvent.isCancelled()) {
          if (Objects.equals(keyPressedEvent.getKey(), InputController.INSTANCE.getBoundKey(MinecraftAccessor.getInstance().options.keyAttack))) {
             count = RangesKt.coerceAtMost(count + 1, 255);
@@ -86,7 +86,7 @@ public final class DungeonRouteRecorder {
    @Subscribe(
       priority = Integer.MIN_VALUE
    )
-   private void onPre(MinecraftTickEvent.Pre pre) {
+   public final void onPre(MinecraftTickEvent.Pre pre) {
       if (this.isEntry()) {
          if (MinecraftAccessor.getPlayer() != null && (!(dungeonNodeValidator != null) || (dungeonNodeValidator.isSecondaryEnabled()))) {
             short mask = 0;
@@ -196,7 +196,7 @@ public final class DungeonRouteRecorder {
    @Subscribe(
       priority = Integer.MIN_VALUE
    )
-   private void onPost(MinecraftTickEvent.Post post) {
+   public final void onPost(MinecraftTickEvent.Post post) {
       if (secondaryEntry != null) {
          MovementRecordingCodec.RecordedFrame recordedFrame = secondaryEntry;
          secondaryEntry = null;
@@ -223,7 +223,7 @@ public final class DungeonRouteRecorder {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.updateDungeonNode();
    }
 

@@ -52,7 +52,10 @@ import zip.nebula.client.util.rotation.human.MouseMovementSimulator;
 import zip.nebula.client.util.text.NebulaChatLogger;
 public final class HardRestartFeature implements FeatureBase {
    public static final HardRestartFeature INSTANCE = new HardRestartFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(HardRestartFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(HardRestartFeature.class, "warning", "getWarning()Lkotlin/Unit;", 0)
+      };
    public static final long TIMEOUT_DURATION = DurationKt.toDuration(30, DurationUnit.SECONDS);
    public static final SettingCategory hardRestartCategory = ConfigManager.getOrCreateCategoryWithDefaults(MiscModule.INSTANCE.getConfigManager(), "Hard Restart", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
@@ -213,7 +216,7 @@ public final class HardRestartFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onStopped(MacroLifecycleEvent.Stopped stopped) {
+   public final void onStopped(MacroLifecycleEvent.Stopped stopped) {
       HardRestartFeature.Recovery recovery2 = recovery;
       if (!Objects.equals(recovery2 != null ? recovery2.getMacro() : null, stopped.getMacro())) {
          if (this.getEnabled() && stopped.getStopReason() == MacroLifecycleManager.Mode.ERROR) {
@@ -249,21 +252,13 @@ public final class HardRestartFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onStarting(MacroLifecycleEvent.Starting starting) {
+   public final void onStarting(MacroLifecycleEvent.Starting starting) {
       if (!active) {
          handleHardRestartFeature(this, false, 1, null);
       }
    }
 
 
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(HardRestartFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(HardRestartFeature.class, "warning", "getWarning()Lkotlin/Unit;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-   }
 
    public static final Unit handleRecoveryHelper(HardRestartFeature.Recovery recovery2) {
       INSTANCE.handleRecoveryInternal(recovery2);

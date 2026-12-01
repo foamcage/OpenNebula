@@ -4,7 +4,6 @@ import zip.nebula.client.util.pathfinding.settings.WalkSettings;
 import androidx.compose.runtime.Composer;
 import androidx.compose.runtime.internal.ComposableLambdaKt;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -131,7 +130,14 @@ import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 import zip.nebula.client.feature.misc.general.AlchemyMacroHudOverlay;
 public final class AlchemyMacroFeature extends MacroBase implements FeatureBase {
    public static final AlchemyMacroFeature INSTANCE = new AlchemyMacroFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(AlchemyMacroFeature.class, "showHud", "getShowHud()Z", 0),
+         new PropertyReference1Impl(AlchemyMacroFeature.class, "setupInfo", "getSetupInfo()Lkotlin/Unit;", 0),
+         new PropertyReference1Impl(AlchemyMacroFeature.class, "upgradeIngredient", "getUpgradeIngredient()I", 0),
+         new PropertyReference1Impl(AlchemyMacroFeature.class, "autoPickUpFinishedPotions", "getAutoPickUpFinishedPotions()Z", 0),
+         new PropertyReference1Impl(AlchemyMacroFeature.class, "autoPutWaterBottles", "getAutoPutWaterBottles()Z", 0),
+         new PropertyReference1Impl(AlchemyMacroFeature.class, "autoPutIngredients", "getAutoPutIngredients()Z", 0)
+      };
    public static boolean active;
    public static final SettingCategory mainCategory = ConfigManager.getOrCreateCategoryWithDefaults(INSTANCE.getParentModule().getConfigManager(), INSTANCE.getMacroName(), null, 2, null);
    public static final MacroTravelSettings travelController = new MacroTravelSettings(INSTANCE);
@@ -230,7 +236,7 @@ public final class AlchemyMacroFeature extends MacroBase implements FeatureBase 
    }
 
    @Subscribe
-   private void onScreenOpenEvent(ScreenOpenEvent screenOpenEvent) {
+   public final void onScreenOpenEvent(ScreenOpenEvent screenOpenEvent) {
       if (macroState == AlchemyMacroFeature.MacroState.Working) {
          if (screenOpenEvent.getScreen() != null) {
             timeoutTimer.setBaseDuration(DurationKt.toDuration((long)300 + (long)(Math.random() * (double)250), DurationUnit.MILLISECONDS));
@@ -313,7 +319,7 @@ public final class AlchemyMacroFeature extends MacroBase implements FeatureBase 
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (!this.isPaused() && macroState == AlchemyMacroFeature.MacroState.Working && brewingStand != null && currentActive) {
          if (MinecraftAccessor.getInstance().gui.screen() instanceof ContainerScreen) {
             String textAlt = SkyBlockMenuHelper.INSTANCE.getTextAlt();
@@ -368,7 +374,7 @@ public final class AlchemyMacroFeature extends MacroBase implements FeatureBase 
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       Iterable iterable = ACTIVE_ITEMS;
 
       for (Object item : iterable) {
@@ -853,7 +859,7 @@ public final class AlchemyMacroFeature extends MacroBase implements FeatureBase 
    }
 
    @Subscribe
-   private void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
+   public final void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
       if (brewingStand != null) {
          if (!inventoryOpened.getInventory().getText().contains("Brewing Stand")) {
             SkyBlockMenuHelper.INSTANCE.updateBlockMenu();
@@ -870,15 +876,9 @@ public final class AlchemyMacroFeature extends MacroBase implements FeatureBase 
    }
 
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfd1030} ({@code Java_zip_nebula_client_lllIIIIlllllllIlllIIIIIIlIlllllIlIIIIlllIIIIIIIlIlIlIllIlIIllIll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lllIIIIlllllllIlllIIIIIIlIlllllIlIIIIlllIIIIIIIlIlIlIllIlIIllIll}
-    * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
    @Override
-   public native void onDisable();
+   public void onDisable() {
+   }
 
    private boolean shouldAlchemyMacro() {
       Iterable itemsFallback = SkyBlockMenuHelper.INSTANCE.getItemsFallback();
@@ -916,7 +916,7 @@ public final class AlchemyMacroFeature extends MacroBase implements FeatureBase 
    }
 
    @Subscribe
-   private void onStartAlt(ClientTickEvent.Start start) {
+   public final void onStartAlt(ClientTickEvent.Start start) {
       if (!this.isPaused()) {
          switch (macroState) {
             case Idle:
@@ -1172,7 +1172,7 @@ public final class AlchemyMacroFeature extends MacroBase implements FeatureBase 
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       String str = StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString();
       if (str.startsWith("SKILL LEVEL UP Alchemy 49")) {
          NebulaChatLogger.processTextAlternate(this.getMacroName(), "Maxed out Alchemy skill! Disabling the macro.");
@@ -1194,15 +1194,10 @@ public final class AlchemyMacroFeature extends MacroBase implements FeatureBase 
       return (Boolean)autoPutWaterBottlesSetting.getValueDelegate(this, DELEGATED_PROPERTIES[4]);
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfd1030} ({@code Java_zip_nebula_client_lllIIIIlllllllIlllIIIIIIlIlllllIlIIIIlllIIIIIIIlIlIlIllIlIIllIll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lllIIIIlllllllIlllIIIIIIlIlllllIlIIIIlllIIIIIIIlIlIlIllIlIIllIll}
-    * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
    @Override
-   public native boolean onEnable();
+   public boolean onEnable() {
+      return false;
+   }
 
    private boolean getAutoPutIngredients() {
       return (Boolean)autoPutIngredientsSetting.getValueDelegate(this, DELEGATED_PROPERTIES[5]);
@@ -1326,18 +1321,7 @@ public final class AlchemyMacroFeature extends MacroBase implements FeatureBase 
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(AlchemyMacroFeature.class, "showHud", "getShowHud()Z", 0),
-         new PropertyReference1Impl(AlchemyMacroFeature.class, "setupInfo", "getSetupInfo()Lkotlin/Unit;", 0),
-         new PropertyReference1Impl(AlchemyMacroFeature.class, "upgradeIngredient", "getUpgradeIngredient()I", 0),
-         new PropertyReference1Impl(AlchemyMacroFeature.class, "autoPickUpFinishedPotions", "getAutoPickUpFinishedPotions()Z", 0),
-         new PropertyReference1Impl(AlchemyMacroFeature.class, "autoPutWaterBottles", "getAutoPutWaterBottles()Z", 0),
-         new PropertyReference1Impl(AlchemyMacroFeature.class, "autoPutIngredients", "getAutoPutIngredients()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      String[] strs = new String[]{"None", "Enchanted Redstone Lamp", "Enchanted Glowstone", "Enchanted Glowstone Dust"};
+String[] strs = new String[]{"None", "Enchanted Redstone Lamp", "Enchanted Glowstone", "Enchanted Glowstone Dust"};
       TEXT_ARRAY = strs;
       upgradeIngredientDelegate = FeatureBase.selectorSettingWithDefaults(
          INSTANCE, 0, "Upgrade Ingredient", "Ingredient used to upgrade potions beyond base level", TEXT_ARRAY, null, null, 48, null
@@ -1368,16 +1352,7 @@ public final class AlchemyMacroFeature extends MacroBase implements FeatureBase 
       TRACKED_SET = SetsKt.setOf(vecs);
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfd1030}
-    * JNI Export: {@code Java_zip_nebula_client_lllIIIIlllllllIlllIIIIIIlIlllllIlIIIIlllIIIIIIIlIlIlIllIlIIllIll__00024obliqa}
-    * Original Class: {@code zip/nebula/client/lllIIIIlllllllIlllIIIIIIlIlllllIlIIIIlllIIIIIIIlIlIlIllIlIIllIll}
-    */
-   private static native void $obliqa();
-
-   @Override
+@Override
    public MacroTravelSettings getTravelConfig() {
       return travelController;
    }
@@ -1486,7 +1461,7 @@ public final class AlchemyMacroFeature extends MacroBase implements FeatureBase 
    }
 
    @Subscribe
-   private void onInventoryUpdated(InventoryEvent.InventoryUpdated inventoryUpdated) {
+   public final void onInventoryUpdated(InventoryEvent.InventoryUpdated inventoryUpdated) {
       if (brewingStand != null && MinecraftAccessor.getInstance().gui.screen() != null) {
          String textAlt = SkyBlockMenuHelper.INSTANCE.getTextAlt();
          if ((textAlt != null) && (textAlt.contains("Brewing Stand"))) {
@@ -1525,7 +1500,7 @@ public final class AlchemyMacroFeature extends MacroBase implements FeatureBase 
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       if (worldChangeEvent.getWorld() == null) {
          MacroLifecycleManager.INSTANCE.scheduleMacroTransition(this, MacroLifecycleManager.Mode.ERROR);
       }

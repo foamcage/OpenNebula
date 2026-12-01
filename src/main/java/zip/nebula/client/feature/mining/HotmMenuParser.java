@@ -1,6 +1,5 @@
 package zip.nebula.client.feature.mining;
 
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -35,14 +34,9 @@ public final class HotmMenuParser {
       return StringsKt.trim(NebulaRuntime.parseTextSecondary(str)).toString();
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfbb510} ({@code Java_zip_nebula_client_lIIllllIIllIIlIlllIIIlIllIlllIIllIIIlIlIlllIlIIlIlIIIlIlIIIlIlll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIIllllIIllIIlIlllIIIlIllIlllIIllIIIlIlIlllIlIIlIlIIIlIlIIIlIlll}
-    * @jniSymbol {@code IIlIIlIlIlIlIllIlllIlIlllIIllIIlllIIlIIllIlIIlIllIllllllIlllIlll}
-    */
-   public final native HotmMenuNode computeNativeLabel(String str, List list);
+   public final HotmMenuNode computeNativeLabel(String str, List list) {
+      return null;
+   }
 
    public final Integer resolveIndexForIterable(Iterable iterable) {
       Collection list = new ArrayList();
@@ -152,33 +146,14 @@ public final class HotmMenuParser {
       return (Integer)CollectionsKt.singleOrNull(CollectionsKt.distinct((List)list));
    }
 
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-   }
-
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfbb510}
-    * JNI Export: {@code Java_zip_nebula_client_lIIllllIIllIIlIlllIIIlIllIlllIIllIIIlIlIlllIlIIlIlIIIlIlIIIlIlll__00024obliqa}
-    * Original Class: {@code zip/nebula/client/lIIllllIIllIIlIlllIIIlIllIlllIIllIIIlIlIlllIlIIlIlIIIlIlIIIlIlll}
-    */
-   private static native void $obliqa();
-
-   private Integer resolveIndexForLabel(String str) {
+private Integer resolveIndexForLabel(String str) {
       Integer parsedInt = StringsKt.toIntOrNull(str);
       Integer intVal = parsedInt != null ? parsedInt : this.resolveCountForLabel(str);
       int idx = intVal.intValue();
       return ((1 <= idx) && (idx < 11)) ? intVal : null;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfbb510} ({@code Java_zip_nebula_client_lIIllllIIllIIlIlllIIIlIllIlllIIllIIIlIlIlllIlIIlIlIIIlIlIIIlIlll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIIllllIIllIIlIlllIIIlIllIlllIIllIIIlIlIlllIlIIlIlIIIlIlIIIlIlll}
-    * @jniSymbol {@code lIlIlIIIlIIIlllIIIIlllIlIllllIIlIIIIllIllllllllIIIIIllllIlIlIllI}
-    */
-   public final native Integer computeNativeIterable(Iterable iterable, boolean flag);
+   public final Integer computeNativeIterable(Iterable iterable, boolean flag) {
+      return null;
+   }
 }

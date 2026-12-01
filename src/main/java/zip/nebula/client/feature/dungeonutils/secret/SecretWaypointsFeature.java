@@ -67,7 +67,21 @@ import zip.nebula.client.feature.dungeonutils.room.RoomData;
 import zip.nebula.client.feature.dungeonutils.room.RoomTransform;
 public final class SecretWaypointsFeature implements FeatureBase {
    public static final SecretWaypointsFeature INSTANCE = new SecretWaypointsFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(SecretWaypointsFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(SecretWaypointsFeature.class, "hideCollected", "getHideCollected()Z", 0),
+         new PropertyReference1Impl(SecretWaypointsFeature.class, "nearestOnly", "getNearestOnly()Z", 0),
+         new PropertyReference1Impl(SecretWaypointsFeature.class, "showTracers", "getShowTracers()Z", 0),
+         new PropertyReference1Impl(SecretWaypointsFeature.class, "distanceText", "getDistanceText()Z", 0),
+         new PropertyReference1Impl(SecretWaypointsFeature.class, "throughWalls", "getThroughWalls()Z", 0),
+         new PropertyReference1Impl(SecretWaypointsFeature.class, "chestColor", "getChestColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(SecretWaypointsFeature.class, "itemColor", "getItemColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(SecretWaypointsFeature.class, "batColor", "getBatColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(SecretWaypointsFeature.class, "essenceColor", "getEssenceColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(SecretWaypointsFeature.class, "keyColor", "getKeyColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(SecretWaypointsFeature.class, "textColor", "getTextColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(SecretWaypointsFeature.class, "textBackgroundColor", "getTextBackgroundColor()Ljava/awt/Color;", 0)
+      };
    public static final SettingCategory secretWaypointsCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonUtilsModule.INSTANCE.getConfigManager(), "Secret Waypoints", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, false, "Enable Secret Waypoints", null, null, null, 28, null);
    public static final ToggleSetting hideCollectedSetting = FeatureBase.booleanSettingWithDefaults(
@@ -195,7 +209,7 @@ public final class SecretWaypointsFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onSecretCollectedEvent(SecretCollectedEvent secretCollectedEvent) {
+   public final void onSecretCollectedEvent(SecretCollectedEvent secretCollectedEvent) {
       List list = invokeWithDefaults(this, false, 1, null);
       if (!list.isEmpty()) {
          switch (secretCollectedEvent.getType()) {
@@ -277,25 +291,6 @@ public final class SecretWaypointsFeature implements FeatureBase {
       return !INSTANCE.getEnabled();
    }
 
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(SecretWaypointsFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(SecretWaypointsFeature.class, "hideCollected", "getHideCollected()Z", 0),
-         new PropertyReference1Impl(SecretWaypointsFeature.class, "nearestOnly", "getNearestOnly()Z", 0),
-         new PropertyReference1Impl(SecretWaypointsFeature.class, "showTracers", "getShowTracers()Z", 0),
-         new PropertyReference1Impl(SecretWaypointsFeature.class, "distanceText", "getDistanceText()Z", 0),
-         new PropertyReference1Impl(SecretWaypointsFeature.class, "throughWalls", "getThroughWalls()Z", 0),
-         new PropertyReference1Impl(SecretWaypointsFeature.class, "chestColor", "getChestColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(SecretWaypointsFeature.class, "itemColor", "getItemColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(SecretWaypointsFeature.class, "batColor", "getBatColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(SecretWaypointsFeature.class, "essenceColor", "getEssenceColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(SecretWaypointsFeature.class, "keyColor", "getKeyColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(SecretWaypointsFeature.class, "textColor", "getTextColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(SecretWaypointsFeature.class, "textBackgroundColor", "getTextBackgroundColor()Ljava/awt/Color;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-   }
-
    private boolean getThroughWalls() {
       return (Boolean)throughWallsSetting.getValueDelegate(this, DELEGATED_PROPERTIES[5]);
    }
@@ -309,7 +304,7 @@ public final class SecretWaypointsFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       entry = null;
       roomData = null;
       secondaryEntry = null;
@@ -429,7 +424,7 @@ public final class SecretWaypointsFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (this.shouldWaypointsReadyPrevious()) {
          LocalPlayer player = MinecraftAccessor.getPlayer();
          if (player != null) {

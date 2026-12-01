@@ -82,7 +82,7 @@ public final class ZeroPingEtherwarpFeature implements FeatureBase {
 
     public static final ZeroPingEtherwarpFeature INSTANCE = new ZeroPingEtherwarpFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(ZeroPingEtherwarpFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(ZeroPingEtherwarpFeature.class, "mode", "getMode()I", 0), new PropertyReference1Impl(ZeroPingEtherwarpFeature.class, "timeout", "getTimeout()Ljava/lang/Number;", 0), new PropertyReference1Impl(ZeroPingEtherwarpFeature.class, "showServerPosition", "getShowServerPosition()Z", 0), new PropertyReference1Impl(ZeroPingEtherwarpFeature.class, "serverPositionColor", "getServerPositionColor()Ljava/awt/Color;", 0) };
 
     public static final SettingCategory zeroPingEtherwarpCategory = ConfigManager.getOrCreateCategoryWithDefaults(QolModule.INSTANCE.getConfigManager(), "Zero Ping Etherwarp", null, 2, null);
 
@@ -107,7 +107,7 @@ public final class ZeroPingEtherwarpFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onRender3DEvent(Render3DEvent render3DEvent) {
+    public final void onRender3DEvent(Render3DEvent render3DEvent) {
         if (this.getEnabled() && this.getMode() == 1 && this.getShowServerPosition() && ZeroPingEtherwarpController.INSTANCE.isPendingQueue()) {
             LocalPlayer player = MinecraftAccessor.getPlayer();
             if (player != null) {
@@ -146,7 +146,7 @@ public final class ZeroPingEtherwarpFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
+    public final void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
         if (!startUseItem.isCancelled()) {
             if (this.getEnabled() && !FreeCamFeature.INSTANCE.isENABLED() && !MacroLifecycleManager.INSTANCE.hasState()) {
                 LocalPlayer player = MinecraftAccessor.getPlayer();
@@ -248,12 +248,12 @@ public final class ZeroPingEtherwarpFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         pendingQueue.clear();
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         entry = null;
         Instant instant = System.INSTANCE.now();
         long val = DurationKt.toDuration(this.getTimeout().longValue(), DurationUnit.MILLISECONDS);
@@ -279,7 +279,7 @@ public final class ZeroPingEtherwarpFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onPre(PacketProcessEvent.Pre pre) {
+    public final void onPre(PacketProcessEvent.Pre pre) {
         if (!pre.isCancelled()) {
             Packet packet = pre.getPacket();
             switch ((Object) (packet)) {
@@ -420,9 +420,7 @@ public final class ZeroPingEtherwarpFeature implements FeatureBase {
     }
 
     static {
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(ZeroPingEtherwarpFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(ZeroPingEtherwarpFeature.class, "mode", "getMode()I", 0), new PropertyReference1Impl(ZeroPingEtherwarpFeature.class, "timeout", "getTimeout()Ljava/lang/Number;", 0), new PropertyReference1Impl(ZeroPingEtherwarpFeature.class, "showServerPosition", "getShowServerPosition()Z", 0), new PropertyReference1Impl(ZeroPingEtherwarpFeature.class, "serverPositionColor", "getServerPositionColor()Ljava/awt/Color;", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-        String[] strs = new String[] { "Camera", "Move Player" };
+String[] strs = new String[] { "Camera", "Move Player" };
         modeDelegate = INSTANCE.selectorSetting(0, "Mode", "Camera only moves your view and blocks movement until the server answers, which is 100% safe. Move Player puts you on the landing right away and lets you keep moving and clicking. Less legit.", strs, ((kotlin.jvm.functions.Function0) ZeroPingEtherwarpFeature::shouldEtherwarpReadyFallback), ((kotlin.jvm.functions.Function1) number -> ZeroPingEtherwarpFeature.resolvePendingQueue(((java.lang.Number) number).intValue())));
     }
 

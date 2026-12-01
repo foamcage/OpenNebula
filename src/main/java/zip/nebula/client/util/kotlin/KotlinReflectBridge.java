@@ -67,13 +67,74 @@ public final class KotlinReflectBridge {
                MethodType mt = MethodType.fromMethodDescriptorString(desc, LOADER);
                return LOOKUP.findConstructor(cls, mt);
             } catch (Throwable t) {
-               throw new RuntimeException(t);
+               return null;
             }
          });
+         if (mh == null || !matchesArgs(mh.type(), args)) {
+            mh = resolveMatchingConstructor(cls, args);
+         }
          return (T) mh.invokeWithArguments(args);
       } catch (Throwable t) {
          throw rethrow(t);
       }
+   }
+
+   private static boolean matchesArgs(MethodType mt, Object[] args) {
+      if (mt.parameterCount() != args.length) return false;
+      for (int i = 0; i < args.length; i++) {
+         Class<?> p = mt.parameterType(i);
+         Object a = args[i];
+         if (a == null) {
+            if (p.isPrimitive()) return false;
+         } else {
+            Class<?> boxed = boxType(p);
+            if (!boxed.isInstance(a)) return false;
+         }
+      }
+      return true;
+   }
+
+   private static Class<?> boxType(Class<?> c) {
+      if (!c.isPrimitive()) return c;
+      if (c == int.class) return Integer.class;
+      if (c == long.class) return Long.class;
+      if (c == float.class) return Float.class;
+      if (c == double.class) return Double.class;
+      if (c == boolean.class) return Boolean.class;
+      if (c == byte.class) return Byte.class;
+      if (c == short.class) return Short.class;
+      if (c == char.class) return Character.class;
+      return c;
+   }
+
+   private static MethodHandle resolveMatchingConstructor(Class<?> cls, Object[] args) throws Throwable {
+      StringBuilder sb = new StringBuilder(cls.getName()).append("#(");
+      for (Object a : args) {
+         sb.append(a == null ? "null" : a.getClass().getName()).append(',');
+      }
+      String key = sb.append(')').toString();
+      MethodHandle cached = CTOR_CACHE.get(key);
+      if (cached != null) return cached;
+      for (java.lang.reflect.Constructor<?> ctor : cls.getDeclaredConstructors()) {
+         Class<?>[] pts = ctor.getParameterTypes();
+         if (pts.length != args.length) continue;
+         boolean ok = true;
+         for (int i = 0; i < pts.length; i++) {
+            Object a = args[i];
+            if (a == null) {
+               if (pts[i].isPrimitive()) { ok = false; break; }
+            } else if (!boxType(pts[i]).isInstance(a)) {
+               ok = false; break;
+            }
+         }
+         if (ok) {
+            ctor.setAccessible(true);
+            MethodHandle mh = MethodHandles.lookup().unreflectConstructor(ctor);
+            CTOR_CACHE.putIfAbsent(key, mh);
+            return mh;
+         }
+      }
+      throw new NoSuchMethodException("No matching synthetic constructor on " + cls.getName() + " for " + key);
    }
 
    private static final MethodHandle[] HANDLES = new MethodHandle[80];

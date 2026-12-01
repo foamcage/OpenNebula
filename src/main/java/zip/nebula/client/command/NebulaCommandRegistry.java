@@ -23,7 +23,6 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.thread.ReentrantBlockableEventLoop;
 import net.minecraft.world.entity.player.Player;
 import zip.nebula.client.event.ClientEvent;
-import dev.obliqa.ObliqaBootstrapGuard;
 import dev.rollczi.litecommands.LiteCommandsBaseBuilder;
 import dev.rollczi.litecommands.annotations.argument.Arg;
 import dev.rollczi.litecommands.annotations.command.Command;
@@ -147,10 +146,7 @@ public final class NebulaCommandRegistry {
       REGISTERED_COMMANDS.add(obj);
    }
 
-   static {
-   }
-
-   public final void initializeCommands() {
+public final void initializeCommands() {
       LiteCommandsBaseBuilder liteCommandsBaseBuilder = FabricClientCommands.createBuilder();
       Object[] objs = new Object[]{
          NebulaCommandRegistry.NebulaRootCommand.INSTANCE,
@@ -635,44 +631,19 @@ public final class NebulaCommandRegistry {
    public final static class ConfigShareCommand {
       public static final NebulaCommandRegistry.ConfigShareCommand INSTANCE = new NebulaCommandRegistry.ConfigShareCommand();
 
-      /** @jniSymbol {@code IIIIIIIlIIIlIlIllIIIIIIlIllIllIlIIlIIIIIIIlIIlIlIIIIlIllIlllIlll} */
       @dev.rollczi.litecommands.annotations.execute.Execute(
          name = "export"
       )
-      /**
-       * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-       * DLL: {@code candidate.native.dll}
-       * Bootstrap RVA: {@code 0xfc56c0} ({@code Java_zip_nebula_client_lIlllIllllIlIIlllIIllIlIlllllIllllllIIlIIlIlllIIIIllllIIlIIIllIl__00024obliqa})
-       * Original Class: {@code zip/nebula/client/lIlllIllllIlIIlllIIllIlIlllllIllllllIIlIIlIlllIIIIllllIIlIIIllIl}
-       */
-      public final native void executeExport();
+      public final void executeExport() {
+      }
 
-      /** @jniSymbol {@code llIIIlIIlIIlIIllIIIIllIIIlIlIllllIIlIIlIIIIlIllIIllIIIlIIlIlllIl} */
       @dev.rollczi.litecommands.annotations.execute.Execute(
          name = "import"
       )
-      /**
-       * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-       * DLL: {@code candidate.native.dll}
-       * Bootstrap RVA: {@code 0xfc56c0} ({@code Java_zip_nebula_client_lIlllIllllIlIIlllIIllIlIlllllIllllllIIlIIlIlllIIIIllllIIlIIIllIl__00024obliqa})
-       * Original Class: {@code zip/nebula/client/lIlllIllllIlIIlllIIllIlIlllllIllllllIIlIIlIlllIIIIllllIIlIIIllIl}
-       */
-      public final native void executeImport();
-
-      static {
-         ObliqaBootstrapGuard.ensureBootstrapped();
-         $obliqa();
+      public final void executeImport() {
       }
 
-      /**
-       * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-       * DLL: {@code candidate.native.dll}
-       * RVA: {@code 0xfc56c0}
-       * JNI Export: {@code Java_zip_nebula_client_lIlllIllllIlIIlllIIllIlIlllllIllllllIIlIIlIlllIIIIllllIIlIIIllIl__00024obliqa}
-       * Original Class: {@code zip/nebula/client/lIlllIllllIlIIlllIIllIlIlllllIllllllIIlIIlIlllIIIIllllIIlIIIllIl}
-       */
-      private static native void $obliqa();
-   }
+}
 
    @Command(
       name = "nebula duel"
@@ -741,7 +712,7 @@ public final class NebulaCommandRegistry {
       public static boolean enabled;
 
       @Subscribe
-      private void onSend(ChatEvent.Send send) {
+      public final void onSend(ChatEvent.Send send) {
          if (ClientGeneralSettings.INSTANCE.getShowIrc() && enabled && !send.isCommand()) {
             if (!send.getMessage().startsWith("/")) {
                send.cancel();
@@ -751,7 +722,7 @@ public final class NebulaCommandRegistry {
       }
 
       @Subscribe
-      private void onReceiveIrcEvent(ReceiveIrcEvent receiveIrcEvent) {
+      public final void onReceiveIrcEvent(ReceiveIrcEvent receiveIrcEvent) {
          if (ClientGeneralSettings.INSTANCE.getShowIrc() && MinecraftAccessor.getPlayer() != null) {
             IrcReceivePacket packet = receiveIrcEvent.getPacket();
             ChatComponentBuilder chatComponentBuilder = new ChatComponentBuilder(null, null, null, null, null, null, null, null, 255, null);
@@ -877,10 +848,7 @@ public final class NebulaCommandRegistry {
              this.messageRegistry = messageRegistry2;
           }
 
-          static {
-          }
-
-          @Override
+@Override
           public ContextResult provide(Invocation invocation) {
              Player player = (Player)this.playerExtractor.apply(invocation.sender());
              return player != null
@@ -913,10 +881,7 @@ public final class NebulaCommandRegistry {
              this.messageRegistry = messageRegistry2;
           }
 
-          static {
-          }
-
-          @Override
+@Override
           public ParseResult parse(Invocation invocation, Argument argument, String str) {
              AbstractClientPlayer abstractClientPlayer2 = (AbstractClientPlayer)((FabricClientCommandSource)invocation.sender())
                 .getLevel()

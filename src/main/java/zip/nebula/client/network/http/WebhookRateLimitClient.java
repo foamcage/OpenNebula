@@ -1,7 +1,6 @@
 package zip.nebula.client.network.http;
 
 import androidx.compose.runtime.internal.StabilityInferred;
-import dev.obliqa.ObliqaBootstrapGuard;
 import io.ktor.client.plugins.HttpTimeoutConfig;
 import io.ktor.client.statement.HttpResponse;
 import java.util.Map;
@@ -28,14 +27,8 @@ public final class WebhookRateLimitClient {
    public static final ConcurrentHashMap concurrentMap = new ConcurrentHashMap();
    public static final ConcurrentHashMap primaryConcurrentMap = new ConcurrentHashMap();
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf84b30} ({@code Java_zip_nebula_client_IIIIlIlIIIIlIllllIlIIIlIllIllIlIllIlIllllIlIlIlllIlIIIIllllIllll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIIIlIlIIIIlIllllIlIIIlIllIllIlIllIlIllllIlIlIlllIlIIIIllllIllll}
-    * @jniSymbol {@code llllllIlIIIlIlIIIIIIllIllIllIlllIlIllIlIIlIlIlIllllIIlllIlllllll}
-    */
-   public final native void enqueueWebhookPayload(EventBinding eventBinding, Map map, boolean flag);
+   public final void enqueueWebhookPayload(EventBinding eventBinding, Map map, boolean flag) {
+   }
 
    public static void invokeWithDefaults(WebhookRateLimitClient webhookRateLimitClient, EventBinding eventBinding, Map map, boolean flag, int idx, Object obj) {
       if ((idx & 4) != 0) {
@@ -49,14 +42,9 @@ public final class WebhookRateLimitClient {
       CoroutineUtils.launch(NebulaRuntime.getCLIENT_SCOPE(), new WebhookRateLimitClient.AsyncTask(channel, null));
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf84b30} ({@code Java_zip_nebula_client_IIIIlIlIIIIlIllllIlIIIlIllIllIlIllIlIllllIlIlIlllIlIIIIllllIllll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIIIlIlIIIIlIllllIlIIIlIllIllIlIllIlIllllIlIlIlllIlIIIIllllIllll}
-    * @jniSymbol {@code IIIlIllIlIIlllIIIIlIIllIlIllIIlIIlllIIlllIIllIIllIIIIlllIlIIlIIl}
-    */
-   private final native Object dispatchWebhookEntryAsync(WebhookRateLimitClient.SendTask sendTask, Continuation continuation);
+   private final Object dispatchWebhookEntryAsync(WebhookRateLimitClient.SendTask sendTask, Continuation continuation) {
+      return null;
+   }
 
    private Object resolveText(String str, String str2, byte[] byteVals, Continuation continuation) {
       return byteVals != null
@@ -64,32 +52,17 @@ public final class WebhookRateLimitClient {
          : this.postWebhookJsonAsync(str, str2, continuation);
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf84b30} ({@code Java_zip_nebula_client_IIIIlIlIIIIlIllllIlIIIlIllIllIlIllIlIllllIlIlIlllIlIIIIllllIllll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIIIlIlIIIIlIllllIlIIIlIllIllIlIllIlIllllIlIlIlllIlIIIIllllIllll}
-    * @jniSymbol {@code IllIIIlIIIIlIlIIIlllIIIlIlIIIlIlIlIIIIIlIIIlIIIlIllIIIIlllIIlIIl}
-    */
-   private final native Object postWebhookJsonAsync(String str, String str2, Continuation continuation);
+   private final Object postWebhookJsonAsync(String str, String str2, Continuation continuation) {
+      return null;
+   }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf84b30} ({@code Java_zip_nebula_client_IIIIlIlIIIIlIllllIlIIIlIllIllIlIllIlIllllIlIlIlllIlIIIIllllIllll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIIIlIlIIIIlIllllIlIIIlIllIllIlIllIlIllllIlIlIlllIlIIIIllllIllll}
-    * @jniSymbol {@code IIIIlIlIlIIIIIIIIllIlllIIIllIIIIllIllIIIllIllIIllIlIlllIIlIIIIll}
-    */
-   private final native Object postWebhookMultipartAsync(String str, String str2, byte[] byteVals, Continuation continuation);
+   private final Object postWebhookMultipartAsync(String str, String str2, byte[] byteVals, Continuation continuation) {
+      return null;
+   }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf84b30} ({@code Java_zip_nebula_client_IIIIlIlIIIIlIllllIlIIIlIllIllIlIllIlIllllIlIlIlllIlIIIIllllIllll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIIIlIlIIIIlIllllIlIIIlIllIllIlIllIlIllllIlIlIlllIlIIIIllllIllll}
-    * @jniSymbol {@code IIlIIIlIIIIIIlIlIIIIIIllllllllIIIlllIIlIlllIIIIllIIlllIlIlIllIII}
-    */
-   private final native Object drainWebhookQueueAsync(Continuation continuation);
+   private final Object drainWebhookQueueAsync(Continuation continuation) {
+      return null;
+   }
 
    private long getRetryAfter(HttpResponse httpResponse) {
       String str = httpResponse.getHeaders().get("Retry-After");
@@ -98,14 +71,8 @@ public final class WebhookRateLimitClient {
       return RangesKt.coerceIn(val, 1000L, 30000L);
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf84b30} ({@code Java_zip_nebula_client_IIIIlIlIIIIlIllllIlIIIlIllIllIlIllIlIllllIlIlIlllIlIIIIllllIllll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIIIlIlIIIIlIllllIlIIIlIllIllIlIllIlIllllIlIlIlllIlIIIIllllIllll}
-    * @jniSymbol {@code llIlllllllIlIlIIlIIlIlIIIlIIIIIllIlllIlIIlllllllIIIlIlIIlIIlllIl}
-    */
-   private final native void applyRateLimitBackoff(WebhookRateLimitClient.SendTask sendTask, int idx);
+   private final void applyRateLimitBackoff(WebhookRateLimitClient.SendTask sendTask, int idx) {
+   }
 
    private static final Unit resolveHttpTimeoutConfig(HttpTimeoutConfig httpTimeoutConfig) {
       httpTimeoutConfig.setRequestTimeoutMillis(10000L);
@@ -129,19 +96,7 @@ public final class WebhookRateLimitClient {
       return webhookRateLimitClient.drainWebhookQueueAsync(continuation);
    }
 
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-   }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xf84b30}
-    * JNI Export: {@code Java_zip_nebula_client_IIIIlIlIIIIlIllllIlIIIlIllIllIlIllIlIllllIlIlIlllIlIIIIllllIllll__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IIIIlIlIIIIlIllllIlIIIlIllIllIlIllIlIllllIlIlIlllIlIIIIllllIllll}
-    */
-   private static native void $obliqa();
 
    public static final class SendTask {
       public final EventBinding binding;

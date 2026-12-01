@@ -52,7 +52,10 @@ import zip.nebula.client.util.player.MinecraftAccessor;
 import zip.nebula.client.util.text.NebulaChatLogger;
 public final class AutoJoinFeature implements FeatureBase {
    public static final AutoJoinFeature INSTANCE = new AutoJoinFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(AutoJoinFeature.class, "hypixelEnabled", "getHypixelEnabled()Z", 0),
+         new PropertyReference1Impl(AutoJoinFeature.class, "skyblockEnabled", "getSkyblockEnabled()Z", 0)
+      };
    public static final SettingCategory autoJoinCategory = ConfigManager.getOrCreateCategoryWithDefaults(QolModule.INSTANCE.getConfigManager(), "Auto Join", null, 2, null);
    public static final ToggleSetting hypixelEnabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Hypixel", "Automatically joins Hypixel when you open Minecraft.", null, null, 24, null
@@ -65,7 +68,7 @@ public final class AutoJoinFeature implements FeatureBase {
    public static final CooldownTimer TIMEOUT_DURATION = new CooldownTimer(DurationKt.toDuration(4, DurationUnit.SECONDS));
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (MinecraftAccessor.getPlayer() != null) {
          active = true;
       }
@@ -83,7 +86,7 @@ public final class AutoJoinFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onLocationPacketEvent(LocationPacketEvent locationPacketEvent) {
+   public final void onLocationPacketEvent(LocationPacketEvent locationPacketEvent) {
       if (this.getSkyblockEnabled()) {
          if (locationPacketEvent.getPacket().serverType().isPresent()) {
             String str = (String)locationPacketEvent.getPacket().serverType().get();
@@ -107,7 +110,7 @@ public final class AutoJoinFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onScreenOpenEvent(ScreenOpenEvent screenOpenEvent) {
+   public final void onScreenOpenEvent(ScreenOpenEvent screenOpenEvent) {
       if (this.getHypixelEnabled() && !active) {
          if (screenOpenEvent.getScreen() instanceof TitleScreen || screenOpenEvent.getScreen() instanceof AltMainMenuScreen) {
             ServerData serverData = new ServerData("Hypixel", "mc.hypixel.net", Type.OTHER);
@@ -128,7 +131,7 @@ public final class AutoJoinFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (this.getSkyblockEnabled() && secondaryActive) {
          String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
          if (str.startsWith("Sending to server")
@@ -146,13 +149,5 @@ public final class AutoJoinFeature implements FeatureBase {
 
 
 
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(AutoJoinFeature.class, "hypixelEnabled", "getHypixelEnabled()Z", 0),
-         new PropertyReference1Impl(AutoJoinFeature.class, "skyblockEnabled", "getSkyblockEnabled()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-   }
 
 }

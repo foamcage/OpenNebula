@@ -42,13 +42,13 @@ import zip.nebula.client.model.Role;
 import zip.nebula.client.module.mining.MiningQolModule;
 public final class ThystHiderFeature implements FeatureBase {
    public static final ThystHiderFeature INSTANCE = new ThystHiderFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(ThystHiderFeature.class, "enabled", "getEnabled()Z", 0)};
    public static final SettingCategory thystHiderCategory = ConfigManager.getOrCreateCategoryWithDefaults(MiningQolModule.INSTANCE.getConfigManager(), "Thyst Hider", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, false, "Enable Thyst Hider", null, null, null, 28, null);
    public static final KeySetView keySetView = ConcurrentHashMap.newKeySet();
 
    @Subscribe
-   private void onReceive(PacketEvent.Receive receive) {
+   public final void onReceive(PacketEvent.Receive receive) {
       if (this.getEnabled()) {
          Packet packet = receive.getPacket();
          if (packet instanceof ClientboundAddEntityPacket) {
@@ -72,7 +72,7 @@ public final class ThystHiderFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       keySetView.clear();
    }
 
@@ -91,10 +91,5 @@ public final class ThystHiderFeature implements FeatureBase {
 
 
 
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(ThystHiderFeature.class, "enabled", "getEnabled()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
-   }
 
 }

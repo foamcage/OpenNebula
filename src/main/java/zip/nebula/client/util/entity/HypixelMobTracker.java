@@ -92,7 +92,7 @@ public final class HypixelMobTracker {
     }
 
     @Subscribe
-    private void onPost(PacketProcessEvent.Post post) {
+    public final void onPost(PacketProcessEvent.Post post) {
         Packet packet = post.getPacket();
         switch ((Object) (packet)) {
            case ClientboundAddEntityPacket _ -> {
@@ -194,7 +194,7 @@ public final class HypixelMobTracker {
     }
 
     @Subscribe
-    private void onEnd(ClientTickEvent.End end) {
+    public final void onEnd(ClientTickEvent.End end) {
         boolean flag = false;
         LocalPlayer player = MinecraftAccessor.getPlayer();
         if (player != null) {

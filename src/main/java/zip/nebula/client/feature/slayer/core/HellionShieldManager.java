@@ -228,7 +228,7 @@ public final class HellionShieldManager {
     }
 
     @Subscribe
-    private void onPost(HandleKeybindsEvent.Post post) {
+    public final void onPost(HandleKeybindsEvent.Post post) {
         enabled = false;
         int idx = count++;
     }
@@ -277,7 +277,7 @@ public final class HellionShieldManager {
     }
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         enumMap.clear();
         entryMap.clear();
         enabled = false;
@@ -389,7 +389,7 @@ public final class HellionShieldManager {
     }
 
     @Subscribe(priority = Integer.MIN_VALUE)
-    private void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
+    public final void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
         if (!startUseItem.isCancelled() && !this.hasState()) {
             HitResult hitResult = MinecraftAccessor.getInstance().hitResult;
             if (!((hitResult instanceof EntityHitResult ? (hitResult instanceof EntityHitResult ? (EntityHitResult) hitResult : null).getEntity() : null) instanceof ArmorStand)) {
@@ -448,7 +448,7 @@ public final class HellionShieldManager {
     }
 
     @Subscribe
-    private void onSubTitle(OverlayTitleEvent.SubTitle subTitle) {
+    public final void onSubTitle(OverlayTitleEvent.SubTitle subTitle) {
         String str = StringsKt.trim(NebulaRuntime.parseTextSecondary(subTitle.getText().getString())).toString();
         Iterable entries = HellionShieldManager.PrimaryMode.getEntries();
         Iterator it = entries.iterator();
@@ -478,7 +478,7 @@ public final class HellionShieldManager {
     }
 
     @Subscribe
-    private void onPostAlt(PacketProcessEvent.Post post) {
+    public final void onPostAlt(PacketProcessEvent.Post post) {
         Packet packet = post.getPacket();
         switch ((Object) (packet)) {
            case ClientboundContainerSetSlotPacket _ -> {

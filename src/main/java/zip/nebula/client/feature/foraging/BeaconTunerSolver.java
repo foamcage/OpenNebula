@@ -1,6 +1,5 @@
 package zip.nebula.client.feature.foraging;
 
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -82,7 +81,7 @@ public final class BeaconTunerSolver {
    public static int countPrimary;
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (enabled) {
          LocalPlayer player = MinecraftAccessor.getPlayer();
          if (player != null && MinecraftAccessor.getInstance().gui.screen() != null && player.containerMenu.containerId == count) {
@@ -108,7 +107,7 @@ public final class BeaconTunerSolver {
    }
 
    @Subscribe
-   private void onPost(PacketProcessEvent.Post post) {
+   public final void onPost(PacketProcessEvent.Post post) {
       if (enabled) {
          Packet packet = post.getPacket();
          switch ((Object) (packet)) {
@@ -264,14 +263,8 @@ public final class BeaconTunerSolver {
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfb21b0} ({@code Java_zip_nebula_client_lIIIIllIllIllIllllIlIlIIIllIIIIllIlllIlIlIlllllIllIlllIIIIIIllll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIIIIllIllIllIllllIlIlIIIllIIIIllIlllIlIlIlllllIllIlllIIIIIIllll}
-    * @jniSymbol {@code lIIIIIlIIlIIllIIIIlllIIllIlIIllIllIlllllllIlIlllIlllIIlIIlllIIII}
-    */
-   private final native void executeNativeEnchantedEntryHolder(BeaconTunerSolver.EnchantedEntryHolder enchantedEntryHolder);
+   private final void executeNativeEnchantedEntryHolder(BeaconTunerSolver.EnchantedEntryHolder enchantedEntryHolder) {
+   }
 
    public static final List getItems() {
       return items;
@@ -631,9 +624,6 @@ public final class BeaconTunerSolver {
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-
       INSTANCE = new BeaconTunerSolver();
       TIMESTAMP = DurationKt.toDuration(8, DurationUnit.SECONDS);
       TIMESTAMP_PRIMARY = DurationKt.toDuration(1, DurationUnit.SECONDS);
@@ -668,16 +658,7 @@ public final class BeaconTunerSolver {
       }
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfb21b0}
-    * JNI Export: {@code Java_zip_nebula_client_lIIIIllIllIllIllllIlIlIIIllIIIIllIlllIlIlIlllllIllIlllIIIIIIllll__00024obliqa}
-    * Original Class: {@code zip/nebula/client/lIIIIllIllIllIllllIlIlIIIllIIIIllIlllIlIlIlllllIllIlllIIIIIIllll}
-    */
-   private static native void $obliqa();
-
-   private void applyEnchantedEntry(BeaconTunerSolver.EnchantedEntry enchantedEntry) {
+private void applyEnchantedEntry(BeaconTunerSolver.EnchantedEntry enchantedEntry) {
       enchantedEntry.setTimestampSecondary(enchantedEntry.getTimestampHolderPrimary().getTimestamp() - enchantedEntry.getTimestampHolder().getTimestamp());
       enchantedEntry.setTimestampPrimary(enchantedEntry.getTimestampHolderPrimary().getTimestamp());
       this.handleBeaconTuner(enchantedEntry, BeaconTunerSolver.MatchOption.LOCKED);

@@ -63,7 +63,7 @@ public final class DungeonSplitsFeature implements FeatureBase {
 
     public static final DungeonSplitsFeature INSTANCE = new DungeonSplitsFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(DungeonSplitsFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(DungeonSplitsFeature.class, "showOutlines", "getShowOutlines()Z", 0), new PropertyReference1Impl(DungeonSplitsFeature.class, "autoRoutes", "getAutoRoutes()Z", 0), new PropertyReference1Impl(DungeonSplitsFeature.class, "skipUncleared", "getSkipUncleared()Z", 0), new PropertyReference1Impl(DungeonSplitsFeature.class, "branchColor", "getBranchColor()Ljava/awt/Color;", 0), new PropertyReference1Impl(DungeonSplitsFeature.class, "mainBranchColor", "getMainBranchColor()Ljava/awt/Color;", 0), new PropertyReference1Impl(DungeonSplitsFeature.class, "siblingColor", "getSiblingColor()Ljava/awt/Color;", 0), new PropertyReference1Impl(DungeonSplitsFeature.class, "nextColor", "getNextColor()Ljava/awt/Color;", 0) };
 
     public static final SettingCategory dungeonSplitsCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonUtilsModule.INSTANCE.getConfigManager(), "Dungeon Splits", null, 2, null);
 
@@ -361,7 +361,7 @@ public final class DungeonSplitsFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         this.updateDungeonMain();
     }
 
@@ -472,7 +472,7 @@ public final class DungeonSplitsFeature implements FeatureBase {
 
 
     @Subscribe(priority = -2147483638)
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         this.updateDungeonSplits();
     }
 
@@ -482,11 +482,6 @@ public final class DungeonSplitsFeature implements FeatureBase {
 
     public static final boolean shouldSplitsReadyFallback() {
         return !INSTANCE.getEnabled() || !INSTANCE.getShowOutlines();
-    }
-
-    static {
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(DungeonSplitsFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(DungeonSplitsFeature.class, "showOutlines", "getShowOutlines()Z", 0), new PropertyReference1Impl(DungeonSplitsFeature.class, "autoRoutes", "getAutoRoutes()Z", 0), new PropertyReference1Impl(DungeonSplitsFeature.class, "skipUncleared", "getSkipUncleared()Z", 0), new PropertyReference1Impl(DungeonSplitsFeature.class, "branchColor", "getBranchColor()Ljava/awt/Color;", 0), new PropertyReference1Impl(DungeonSplitsFeature.class, "mainBranchColor", "getMainBranchColor()Ljava/awt/Color;", 0), new PropertyReference1Impl(DungeonSplitsFeature.class, "siblingColor", "getSiblingColor()Ljava/awt/Color;", 0), new PropertyReference1Impl(DungeonSplitsFeature.class, "nextColor", "getNextColor()Ljava/awt/Color;", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
     }
 
     public final void updateDungeonSplits() {

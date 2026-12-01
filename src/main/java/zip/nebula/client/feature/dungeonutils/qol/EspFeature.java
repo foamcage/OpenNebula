@@ -89,7 +89,35 @@ import zip.nebula.client.feature.dungeonutils.room.DungeonRoomCatalog;
 import zip.nebula.client.feature.dungeonutils.room.DungeonRoomNameUtil;
 public final class EspFeature implements FeatureBase {
    public static final EspFeature INSTANCE = new EspFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(EspFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(EspFeature.class, "renderType", "getRenderType()I", 0),
+         new PropertyReference1Impl(EspFeature.class, "throughWalls", "getThroughWalls()Z", 0),
+         new PropertyReference1Impl(EspFeature.class, "edgesWidth", "getEdgesWidth()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(EspFeature.class, "outlineThickness", "getOutlineThickness()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(EspFeature.class, "outlineInnerThickness", "getOutlineInnerThickness()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(EspFeature.class, "glowRadius", "getGlowRadius()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(EspFeature.class, "glowIntensity", "getGlowIntensity()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(EspFeature.class, "glowFalloff", "getGlowFalloff()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(EspFeature.class, "playerESP", "getPlayerESP()Z", 0),
+         new PropertyReference1Impl(EspFeature.class, "playerColor", "getPlayerColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(EspFeature.class, "playerTracers", "getPlayerTracers()Z", 0),
+         new PropertyReference1Impl(EspFeature.class, "playerNames", "getPlayerNames()Z", 0),
+         new PropertyReference1Impl(EspFeature.class, "playerNameScale", "getPlayerNameScale()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(EspFeature.class, "starredMobESP", "getStarredMobESP()Z", 0),
+         new PropertyReference1Impl(EspFeature.class, "starredMobCurrentRoomOnly", "getStarredMobCurrentRoomOnly()Z", 0),
+         new PropertyReference1Impl(EspFeature.class, "starredMobColor", "getStarredMobColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(EspFeature.class, "starredMobTracers", "getStarredMobTracers()Z", 0),
+         new PropertyReference1Impl(EspFeature.class, "batESP", "getBatESP()Z", 0),
+         new PropertyReference1Impl(EspFeature.class, "batColor", "getBatColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(EspFeature.class, "batTracers", "getBatTracers()Z", 0),
+         new PropertyReference1Impl(EspFeature.class, "witherESP", "getWitherESP()Z", 0),
+         new PropertyReference1Impl(EspFeature.class, "witherColor", "getWitherColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(EspFeature.class, "witherTracers", "getWitherTracers()Z", 0),
+         new PropertyReference1Impl(EspFeature.class, "keyESP", "getKeyESP()Z", 0),
+         new PropertyReference1Impl(EspFeature.class, "keyColor", "getKeyColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(EspFeature.class, "keyTracers", "getKeyTracers()Z", 0)
+      };
    public static final Set entries;
    public static final SettingCategory espCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonUtilsModule.INSTANCE.getConfigManager(), "ESP", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
@@ -285,7 +313,7 @@ public final class EspFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.updateSecondaryEntries();
    }
 
@@ -294,7 +322,7 @@ public final class EspFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (this.shouldEspReadyResolved()) {
          Iterable values = secondaryEntries.values();
 
@@ -418,7 +446,7 @@ public final class EspFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (this.shouldEspReadyResolved() && MinecraftAccessor.getPlayer() != null) {
          LinkedHashMap map = new LinkedHashMap();
          List list = !this.getStarredMobESP() && !this.getKeyESP() ? null : new ArrayList();
@@ -521,7 +549,7 @@ public final class EspFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onEntityRenderStateEvent(EntityRenderStateEvent entityRenderStateEvent) {
+   public final void onEntityRenderStateEvent(EntityRenderStateEvent entityRenderStateEvent) {
       if (this.shouldEspReadyResolved() && this.getRenderType() != 0) {
          EspFeature.ESPTarget espTarget = (EspFeature.ESPTarget)secondaryEntries.get(entityRenderStateEvent.getEntity().getId());
          if (espTarget != null) {
@@ -608,37 +636,7 @@ public final class EspFeature implements FeatureBase {
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(EspFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(EspFeature.class, "renderType", "getRenderType()I", 0),
-         new PropertyReference1Impl(EspFeature.class, "throughWalls", "getThroughWalls()Z", 0),
-         new PropertyReference1Impl(EspFeature.class, "edgesWidth", "getEdgesWidth()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(EspFeature.class, "outlineThickness", "getOutlineThickness()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(EspFeature.class, "outlineInnerThickness", "getOutlineInnerThickness()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(EspFeature.class, "glowRadius", "getGlowRadius()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(EspFeature.class, "glowIntensity", "getGlowIntensity()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(EspFeature.class, "glowFalloff", "getGlowFalloff()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(EspFeature.class, "playerESP", "getPlayerESP()Z", 0),
-         new PropertyReference1Impl(EspFeature.class, "playerColor", "getPlayerColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(EspFeature.class, "playerTracers", "getPlayerTracers()Z", 0),
-         new PropertyReference1Impl(EspFeature.class, "playerNames", "getPlayerNames()Z", 0),
-         new PropertyReference1Impl(EspFeature.class, "playerNameScale", "getPlayerNameScale()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(EspFeature.class, "starredMobESP", "getStarredMobESP()Z", 0),
-         new PropertyReference1Impl(EspFeature.class, "starredMobCurrentRoomOnly", "getStarredMobCurrentRoomOnly()Z", 0),
-         new PropertyReference1Impl(EspFeature.class, "starredMobColor", "getStarredMobColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(EspFeature.class, "starredMobTracers", "getStarredMobTracers()Z", 0),
-         new PropertyReference1Impl(EspFeature.class, "batESP", "getBatESP()Z", 0),
-         new PropertyReference1Impl(EspFeature.class, "batColor", "getBatColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(EspFeature.class, "batTracers", "getBatTracers()Z", 0),
-         new PropertyReference1Impl(EspFeature.class, "witherESP", "getWitherESP()Z", 0),
-         new PropertyReference1Impl(EspFeature.class, "witherColor", "getWitherColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(EspFeature.class, "witherTracers", "getWitherTracers()Z", 0),
-         new PropertyReference1Impl(EspFeature.class, "keyESP", "getKeyESP()Z", 0),
-         new PropertyReference1Impl(EspFeature.class, "keyColor", "getKeyColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(EspFeature.class, "keyTracers", "getKeyTracers()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      String[] strs = new String[]{"Wither Key", "Blood Key"};
+String[] strs = new String[]{"Wither Key", "Blood Key"};
       entries = SetsKt.setOf(strs);
       FeatureBase featureBase = INSTANCE;
       String[] strs2 = new String[]{"Bounding Box", "Outline", "Glow"};

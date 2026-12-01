@@ -6,8 +6,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import zip.nebula.client.ui.render.world.EntityOutlineStyle;
 
-import zip.nebula.client.mixins.duck.DragonRenderStateAccess;
-import zip.nebula.client.mixins.duck.EntityOutlineStateAccess;
+import zip.nebula.client.duck.DragonRenderStateAccess;
+import zip.nebula.client.duck.EntityOutlineStateAccess;
 @Mixin({EntityRenderState.class})
 public abstract class MixinEntityRenderState implements EntityOutlineStateAccess, DragonRenderStateAccess {
    @Unique

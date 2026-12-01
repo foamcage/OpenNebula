@@ -51,7 +51,7 @@ import zip.nebula.client.util.player.MinecraftAccessor;
 import zip.nebula.client.util.render.WorldRender3D;
 public final class CraftingRoomFeature implements FeatureBase {
    public static final CraftingRoomFeature INSTANCE = new CraftingRoomFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(CraftingRoomFeature.class, "enabled", "getEnabled()Z", 0)};
    public static final SettingCategory craftingRoomCategory = ConfigManager.getOrCreateCategoryWithDefaults(RiftModule.INSTANCE.getConfigManager(), "Crafting Room", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Crafting Room ESP", "Renders mirrored entity positions in the Mirrorverse Crafting Room", null, null, 24, null
@@ -63,7 +63,7 @@ public final class CraftingRoomFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (this.getEnabled()) {
          if (SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.THE_RIFT) {
             if (StringsKt.contains(SkyBlockProfileTracker.INSTANCE.getDEFERRED_TEXT(), "Mirrorverse", true)) {
@@ -129,11 +129,6 @@ public final class CraftingRoomFeature implements FeatureBase {
 
 
 
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{new PropertyReference1Impl(CraftingRoomFeature.class, "enabled", "getEnabled()Z", 0)};
-      DELEGATED_PROPERTIES = kPropertys;
-   }
 
    private boolean canPosition(Vec3 vec) {
       return vec.x >= REGION_BOUNDS.minX

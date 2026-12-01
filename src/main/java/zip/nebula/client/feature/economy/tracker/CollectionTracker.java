@@ -125,7 +125,7 @@ public final class CollectionTracker {
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         if (SkyBlockProfileTracker.INSTANCE.isActive()) {
             int idx = ((int)(currentTick++));
             if (activeProfileId.length() == 0) {
@@ -318,7 +318,7 @@ public final class CollectionTracker {
     }
 
     @Subscribe
-    private void onPre(PacketProcessEvent.Pre pre) {
+    public final void onPre(PacketProcessEvent.Pre pre) {
         if (SkyBlockProfileTracker.INSTANCE.isSecondaryActive()) {
             Packet packet = pre.getPacket();
             if (packet instanceof ClientboundTakeItemEntityPacket) {
@@ -382,7 +382,7 @@ public final class CollectionTracker {
     }
 
     @Subscribe
-    private void onPost(PacketProcessEvent.Post post) {
+    public final void onPost(PacketProcessEvent.Post post) {
         if (SkyBlockProfileTracker.INSTANCE.isActive()) {
             {
                Object _swTarget = post.getPacket();
@@ -411,7 +411,7 @@ public final class CollectionTracker {
     }
 
     @Subscribe
-    private void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         if (SkyBlockProfileTracker.INSTANCE.isSecondaryActive()) {
             String str = StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString();
             if (str.startsWith("Switching to profile")) {
@@ -468,7 +468,7 @@ public final class CollectionTracker {
     }
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         this.resetTrackingState();
     }
 

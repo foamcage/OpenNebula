@@ -37,8 +37,6 @@ public final class PathResult {
       this.times = times2;
    }
 
-   static {
-   }
 
    @Override
    public boolean equals(Object other) {

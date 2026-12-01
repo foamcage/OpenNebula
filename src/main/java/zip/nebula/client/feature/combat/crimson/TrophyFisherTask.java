@@ -157,7 +157,7 @@ public final class TrophyFisherTask extends SubTaskBase {
     }
 
     @Subscribe
-    private void onReceive(PacketEvent.Receive receive) {
+    public final void onReceive(PacketEvent.Receive receive) {
         if (this.isRunning() && active) {
             Packet packet = receive.getPacket();
             if (packet instanceof ClientboundLevelParticlesPacket) {
@@ -304,7 +304,7 @@ public final class TrophyFisherTask extends SubTaskBase {
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         if (this.isRunning()) {
             switch(fisherPhase) {
                 case AIM:

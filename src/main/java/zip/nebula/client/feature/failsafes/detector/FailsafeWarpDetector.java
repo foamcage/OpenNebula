@@ -56,7 +56,7 @@ public final class FailsafeWarpDetector {
    public static final List items;
 
    @Subscribe
-   private void onSend(PacketEvent.Send send) {
+   public final void onSend(PacketEvent.Send send) {
       if (send.getPacket() instanceof ServerboundChatCommandPacket) {
          Iterable iterable = entries;
          boolean flag;
@@ -96,7 +96,7 @@ public final class FailsafeWarpDetector {
    }
 
    @Subscribe
-   private void onBlockBreakEvent(BlockBreakEvent blockBreakEvent) {
+   public final void onBlockBreakEvent(BlockBreakEvent blockBreakEvent) {
       if (SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.THE_RIFT && blockBreakEvent.getBlockState().getBlock() instanceof NetherWartBlock) {
          TIMEOUT_DURATION.reset();
       }
@@ -116,7 +116,7 @@ public final class FailsafeWarpDetector {
    @Subscribe(
       priority = 200
    )
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.setCooldownTimer(10000L);
    }
 
@@ -192,7 +192,7 @@ public final class FailsafeWarpDetector {
    @Subscribe(
       priority = 15
    )
-   private void onReceive(PacketEvent.Receive receive) {
+   public final void onReceive(PacketEvent.Receive receive) {
       synchronized (MacroLifecycleManager.INSTANCE){} // $VF: monitorenter 
 
       try {
@@ -496,8 +496,6 @@ public final class FailsafeWarpDetector {
          this.pitch = pitch2;
       }
 
-      static {
-      }
 
       @Override
       public boolean equals(Object other) {

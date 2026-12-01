@@ -77,7 +77,7 @@ public final class PlayerGriefingFailsafeFeature implements FailsafeDetector, Fe
 
     public static final PlayerGriefingFailsafeFeature INSTANCE = new PlayerGriefingFailsafeFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(PlayerGriefingFailsafeFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(PlayerGriefingFailsafeFeature.class, "playerRadius", "getPlayerRadius()Ljava/lang/Number;", 0) };
 
     public static final String PLAYER_GRIEFING_LABEL = "Player Griefing";
 
@@ -321,7 +321,7 @@ public final class PlayerGriefingFailsafeFeature implements FailsafeDetector, Fe
 
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         MacroBase activeMacro = MacroLifecycleManager.INSTANCE.getActiveMacro();
         if (activeMacro != null) {
             MacroBase macroBase = activeMacro;
@@ -369,11 +369,6 @@ public final class PlayerGriefingFailsafeFeature implements FailsafeDetector, Fe
                 }
             }
         }
-    }
-
-    static {
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(PlayerGriefingFailsafeFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(PlayerGriefingFailsafeFeature.class, "playerRadius", "getPlayerRadius()Ljava/lang/Number;", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
     }
 
     public static final Unit resolveEntrySecondary(MacroBase macroBase) {

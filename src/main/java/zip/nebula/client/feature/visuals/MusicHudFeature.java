@@ -6,7 +6,6 @@ import androidx.compose.runtime.State;
 import androidx.compose.runtime.internal.ComposableLambdaKt;
 import androidx.compose.runtime.internal.StabilityInferred;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.Collection;
 import java.util.List;
@@ -78,8 +77,6 @@ import zip.nebula.client.feature.FeatureBase;
 import zip.nebula.client.feature.mining.commissions.ForgeSetup;
 import zip.nebula.client.model.Role;
 import zip.nebula.client.module.general.VisualsModule;
-import zip.nebula.client.nativebridge.KeepNative;
-import zip.nebula.client.nativebridge.NativeBridge;
 import zip.nebula.client.ui.hud.core.HudPanelEntry;
 import zip.nebula.client.util.kotlin.ComposeStateUtils;
 import zip.nebula.client.util.kotlin.CoroutineUtils;
@@ -89,7 +86,16 @@ import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 import zip.nebula.client.feature.visuals.hud.MusicLyricScrollView;
 public final class MusicHudFeature implements FeatureBase, SettingsOwner {
    public static final MusicHudFeature INSTANCE = new MusicHudFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(MusicHudFeature.class, "showMusicHud", "getShowMusicHud()Z", 0),
+         new PropertyReference1Impl(MusicHudFeature.class, "showLyrics", "getShowLyrics()Z", 0),
+         new PropertyReference1Impl(
+            MusicHudFeature.class,
+            "controlKeybind",
+            "getControlKeybind()Lzip/nebula/client/config/setting/Keybind;",
+            0
+         )
+      };
    public static final SettingCategory musicIntegrationCategory = ConfigManager.getOrCreateCategoryWithDefaults(VisualsModule.INSTANCE.getConfigManager(), "Music Integration", null, 2, null);
    public static final List music = CollectionsKt.listOf(
       new HudPanelEntry("Music", ((kotlin.jvm.functions.Function0) MusicHudFeature::isReady), MusicHudFeature.MusicHudComposables.INSTANCE.getFunction())
@@ -239,14 +245,8 @@ public final class MusicHudFeature implements FeatureBase, SettingsOwner {
       this.setUiState(mediaState2.resolveMediaStateForLabel(text2, text3, title, artist, idx, list2, text4, text5, index2, index3, index4, index10, index12, index13, isPlaying, text6, list3));
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfae430} ({@code Java_zip_nebula_client_IlllIlllIlIllIIIlllllIllIlllIIlIIIIIlllIlIIIIlIIlllIIlIlIIllIlll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlllIlllIlIllIIIlllllIllIlllIIlIIIIIlllIlIIIIlIIlllIIlIlIIllIlll}
-    * @jniSymbol {@code IlllIIlllIIlIIlIlIIIllIIlIIlIllllIIlIllIIIlIlIlIlIIIIlIllIllIIII}
-    */
-   public final native void runNativeAction();
+   public final void runNativeAction() {
+   }
 
    public final boolean getShowMusicHud() {
       return (Boolean)showMusicHudSetting.getValueDelegate(this, DELEGATED_PROPERTIES[0]);
@@ -285,44 +285,12 @@ public final class MusicHudFeature implements FeatureBase, SettingsOwner {
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(MusicHudFeature.class, "showMusicHud", "getShowMusicHud()Z", 0),
-         new PropertyReference1Impl(MusicHudFeature.class, "showLyrics", "getShowLyrics()Z", 0),
-         new PropertyReference1Impl(
-            MusicHudFeature.class,
-            "controlKeybind",
-            "getControlKeybind()Lzip/nebula/client/config/setting/Keybind;",
-            0
-         )
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      MusicHudFeature.MediaState mediaState;
-      if (!NebulaClient.INSTANCE.isNativeInitialized() && NativeBridge.nativeQueryMediaMetadataJson() != null) {
-         Json json = NebulaRuntime.getJSON();
-         String str = NativeBridge.nativeQueryMediaMetadataJson();
-         json.getSerializersModule();
-         mediaState = (MusicHudFeature.MediaState)json.decodeFromString(
-            BuiltinSerializersKt.getNullable(MusicHudFeature.MediaState.COMPANION.getKSerializer()), str
-         );
-      } else {
-         mediaState = null;
-      }
+MusicHudFeature.MediaState mediaState = null;
 
       uiState = ComposeStateUtils.mutableStateOf(mediaState);
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfae430}
-    * JNI Export: {@code Java_zip_nebula_client_IlllIlllIlIllIIIlllllIllIlllIIlIIIIIlllIlIIIIlIIlllIIlIlIIllIlll__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IlllIlllIlIllIIIlllllIllIlllIIlIIIIIlllIlIIIIlIIlllIIlIlIIllIlll}
-    */
-   private static native void $obliqa();
-
-   public static final Unit onEnabled(boolean flag) {
+public static final Unit onEnabled(boolean flag) {
       if (!flag) {
          return Unit.INSTANCE;
       } else {
@@ -342,29 +310,10 @@ public final class MusicHudFeature implements FeatureBase, SettingsOwner {
 
 
    public static final class Holder {
-      /**
-       * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-       * DLL: {@code candidate.native.dll}
-       * Bootstrap RVA: {@code 0xfae890} ({@code Java_zip_nebula_client_IlllIlllIlIllIIIlllllIllIlllIIlIIIIIlllIlIIIIlIIlllIIlIlIIllIlll_00024IIIIIlIIIIllllIIlIlIIlllllIllIIlIllIIllIlIIllIIIllIlIIlIIlllIIII__00024obliqa})
-       * Original Class: {@code zip/nebula/client/IlllIlllIlIllIIIlllllIllIlllIIlIIIIIlllIlIIIIlIIlllIIlIlIIllIlll$IIIIIlIIIIllllIIlIlIIlllllIllIIlIllIIllIlIIllIIIllIlIIlIIlllIIII}
-       */
-      @KeepNative
-      public final native void onMediaStateChanged(String str);
-
-      static {
-         ObliqaBootstrapGuard.ensureBootstrapped();
-         $obliqa();
+      public final void onMediaStateChanged(String str) {
       }
 
-      /**
-       * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-       * DLL: {@code candidate.native.dll}
-       * RVA: {@code 0xfae890}
-       * JNI Export: {@code Java_zip_nebula_client_IlllIlllIlIllIIIlllllIllIlllIIlIIIIIlllIlIIIIlIIlllIIlIlIIllIlll_00024IIIIIlIIIIllllIIlIlIIlllllIllIIlIllIIllIlIIllIIIllIlIIlIIlllIIII__00024obliqa}
-       * Original Class: {@code zip/nebula/client/IlllIlllIlIllIIIlllllIllIlllIIlIIIIIlllIlIIIIlIIlllIIlIlIIllIlll$IIIIIlIIIIllllIIlIlIIlllllIllIIlIllIIllIlIIllIIIllIlIIlIIlllIIII}
-       */
-      private static native void $obliqa();
-   }
+}
 
    @Serializable
    public static final class MediaState {
@@ -1251,19 +1200,15 @@ public final class MusicHudFeature implements FeatureBase, SettingsOwner {
                case 1:
                   MusicHudFeature.MediaState uiState2 = MusicHudFeature.INSTANCE.getUiState();
                   if ((uiState2 != null) && (!uiState2.isPlaying())) {
-                     NativeBridge.nativeMediaNextTrack();
                      NebulaChatLogger.processTextInternal("Playing music");
                   } else {
-                     NativeBridge.nativeMediaPlayPause();
                      NebulaChatLogger.processTextInternal("Pausing music");
                   }
                   break;
                case 2:
-                  NativeBridge.nativeMediaPreviousTrack();
                   NebulaChatLogger.processTextInternal("Skipping to next song");
                   break;
                case 3:
-                  NativeBridge.nativeStartMediaWatcher();
                   NebulaChatLogger.processTextInternal("Going to previous song");
             }
 

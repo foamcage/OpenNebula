@@ -5,7 +5,6 @@ import com.sun.jna.Native;
 import kotlin.Lazy;
 import kotlin.LazyKt;
 
-@KeepNative
 public interface ObjC extends Library {
    ObjC.Objc Companion = ObjC.Objc.INSTANCE;
 

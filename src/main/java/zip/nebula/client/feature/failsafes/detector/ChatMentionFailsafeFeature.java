@@ -59,7 +59,11 @@ import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 import zip.nebula.client.feature.failsafes.FailsafeGeneralFeature;
 public final class ChatMentionFailsafeFeature implements FailsafeDetector, FeatureBase {
    public static final ChatMentionFailsafeFeature INSTANCE = new ChatMentionFailsafeFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(ChatMentionFailsafeFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(ChatMentionFailsafeFeature.class, "chatMentionOtherKeywords", "getChatMentionOtherKeywords()Ljava/util/List;", 0),
+         new PropertyReference1Impl(ChatMentionFailsafeFeature.class, "chatMentionPlayerCloseOnly", "getChatMentionPlayerCloseOnly()Z", 0)
+      };
    public static final String CHAT_MENTION_LABEL = "Chat Mention";
    public static final SettingCategory failsafeSetting = ConfigManager.getOrCreateCategoryWithDefaults(
       FailsafesModule.INSTANCE.getConfigManager(), INSTANCE.getFailsafeName() + " Failsafe", null, 2, null
@@ -129,15 +133,6 @@ public final class ChatMentionFailsafeFeature implements FailsafeDetector, Featu
 
 
 
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(ChatMentionFailsafeFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(ChatMentionFailsafeFeature.class, "chatMentionOtherKeywords", "getChatMentionOtherKeywords()Ljava/util/List;", 0),
-         new PropertyReference1Impl(ChatMentionFailsafeFeature.class, "chatMentionPlayerCloseOnly", "getChatMentionPlayerCloseOnly()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-   }
-
    public static final boolean shouldFailsafeReady() {
       return !INSTANCE.getEnabled();
    }
@@ -155,7 +150,7 @@ public final class ChatMentionFailsafeFeature implements FailsafeDetector, Featu
    }
 
    @Subscribe
-   private void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       if (MacroLifecycleManager.INSTANCE.getActiveMacro() != null && !MacroLifecycleManager.INSTANCE.getActiveMacro().isPausedOrTravelling() && this.getEnabled()) {
          Object player = MinecraftAccessor.getPlayer();
          if (player != null) {

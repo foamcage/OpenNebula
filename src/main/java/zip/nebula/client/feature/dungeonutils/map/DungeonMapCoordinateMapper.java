@@ -116,7 +116,7 @@ public final class DungeonMapCoordinateMapper {
    }
 
    @Subscribe
-   private void onPre(PacketProcessEvent.Pre pre) {
+   public final void onPre(PacketProcessEvent.Pre pre) {
       if (DungeonBossPhaseTracker.INSTANCE.isActive() && pre.getPacket() instanceof ClientboundMapItemDataPacket) {
          MapId mapId = ((ClientboundMapItemDataPacket)pre.getPacket()).mapId();
          mapData = MinecraftAccessor.getLevel().getMapData(mapId);

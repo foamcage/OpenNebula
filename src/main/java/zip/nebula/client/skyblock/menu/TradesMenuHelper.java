@@ -63,7 +63,7 @@ public final class TradesMenuHelper extends SubTaskBase {
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         if (this.isRunning()) {
             if (enabled) {
                 if (CooldownTimer.hasElapsedWithDefaults(context, false, 1, null)) {
@@ -225,7 +225,7 @@ public final class TradesMenuHelper extends SubTaskBase {
     }
 
     @Subscribe
-    private void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
+    public final void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
         if (this.isRunning() && enabled) {
             enabled = false;
             if (!Objects.equals(NebulaRuntime.parseTextSecondary(inventoryOpened.getInventory().getText()), "Trades")) {

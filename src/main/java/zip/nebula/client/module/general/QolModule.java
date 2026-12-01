@@ -56,10 +56,9 @@ import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 public final class QolModule extends FeatureModule {
    public static final QolModule INSTANCE = new QolModule();
    public static final String WAND_SPARKLES_LABEL = "wand-sparkles";
-   public static final List items;
-   public static final List secondaryItems;
-   public static final List altItems;
-
+   public static List items;
+   public static List secondaryItems;
+   public static List altItems;
    @Override
    public String getIconName() {
       return WAND_SPARKLES_LABEL;
@@ -67,16 +66,19 @@ public final class QolModule extends FeatureModule {
 
    @Override
    public List getEventListeners() {
+      ensureListsInitialized();
       return items;
    }
 
    @Override
    public List getMacros() {
+      ensureListsInitialized();
       return secondaryItems;
    }
 
    @Override
    public List getFeatures() {
+      ensureListsInitialized();
       return altItems;
    }
 
@@ -84,43 +86,6 @@ public final class QolModule extends FeatureModule {
       super("General", "QoL", "General SkyBlock quality-of-life tweaks and small automations.");
    }
 
-   static {
-      Object[] objs = new Object[]{
-         AutoAuctionHouseOpenerFeature.INSTANCE,
-         AuctionListingManager.INSTANCE,
-         AutoChatSwapFeature.INSTANCE,
-         AutoClickerFeature.INSTANCE,
-         ClickBlockerFeature.INSTANCE,
-         SlotClickerFeature.INSTANCE,
-         AutoConversationFeature.INSTANCE,
-         AutoHarpFeature.INSTANCE,
-         AutoJaxFeature.INSTANCE,
-         AutoJoinFeature.INSTANCE,
-         ResourcePackSpooferFeature.INSTANCE,
-         MinionsFeature.INSTANCE,
-         MovementFeature.INSTANCE,
-         MovementQolFeature.INSTANCE,
-         NoCursorResetFeature.INSTANCE,
-         NoPearlInteractFeature.INSTANCE,
-         HyperionNoTpFeature.INSTANCE,
-         AutoGfsFeature.INSTANCE,
-         FairySoulAuraFeature.INSTANCE,
-         GiftHelperFeature.INSTANCE,
-         NoCookieWarningFeature.INSTANCE,
-         DaggerSwapperFeature.INSTANCE,
-         SoundSilencerFeature.INSTANCE,
-         StashPickerFeature.INSTANCE,
-         QolModule.ShareConfigLinkHelper.INSTANCE,
-         NickDetectorFeature.INSTANCE,
-         NpcFinderFeature.INSTANCE,
-         ZeroPingEtherwarpFeature.INSTANCE
-      };
-      items = CollectionsKt.listOf(objs);
-      MacroBase[] macroBases = new MacroBase[]{AuctionListingFeature.INSTANCE, FairySoulMacroFeature.INSTANCE};
-      secondaryItems = CollectionsKt.listOf(macroBases);
-      objs = new Object[]{QolModule.QolCommand.INSTANCE, QolModule.FindNpcCommand.INSTANCE};
-      altItems = CollectionsKt.listOf(objs);
-   }
 
    @Command(
       name = "nebula qol"
@@ -184,7 +149,7 @@ public final class QolModule extends FeatureModule {
       }
 
       @Subscribe
-      private void onChatSend(ChatEvent.ChatSend chatSend) {
+      public final void onChatSend(ChatEvent.ChatSend chatSend) {
          try {
          String message = chatSend.getMessage();
          this.updateType(chatSend, message);
@@ -210,7 +175,7 @@ public final class QolModule extends FeatureModule {
       }
 
       @Subscribe
-      private void onSend(ChatEvent.Send send) {
+      public final void onSend(ChatEvent.Send send) {
          String message = send.getMessage();
          String str = send.isCommand() ? "/" + message : message;
          this.updateType(send, str);
@@ -221,5 +186,49 @@ public final class QolModule extends FeatureModule {
          cooldownTimer2.rewindByDuration(KotlinStdlib.durationZero());
          cooldownTimer = cooldownTimer2;
       }
+   }
+
+   private static volatile boolean listsInitialized = false;
+
+   private static synchronized void ensureListsInitialized() {
+      if (listsInitialized) {
+         return;
+      }
+         Object[] objs = new Object[]{
+            AutoAuctionHouseOpenerFeature.INSTANCE,
+            AuctionListingManager.INSTANCE,
+            AutoChatSwapFeature.INSTANCE,
+            AutoClickerFeature.INSTANCE,
+            ClickBlockerFeature.INSTANCE,
+            SlotClickerFeature.INSTANCE,
+            AutoConversationFeature.INSTANCE,
+            AutoHarpFeature.INSTANCE,
+            AutoJaxFeature.INSTANCE,
+            AutoJoinFeature.INSTANCE,
+            ResourcePackSpooferFeature.INSTANCE,
+            MinionsFeature.INSTANCE,
+            MovementFeature.INSTANCE,
+            MovementQolFeature.INSTANCE,
+            NoCursorResetFeature.INSTANCE,
+            NoPearlInteractFeature.INSTANCE,
+            HyperionNoTpFeature.INSTANCE,
+            AutoGfsFeature.INSTANCE,
+            FairySoulAuraFeature.INSTANCE,
+            GiftHelperFeature.INSTANCE,
+            NoCookieWarningFeature.INSTANCE,
+            DaggerSwapperFeature.INSTANCE,
+            SoundSilencerFeature.INSTANCE,
+            StashPickerFeature.INSTANCE,
+            QolModule.ShareConfigLinkHelper.INSTANCE,
+            NickDetectorFeature.INSTANCE,
+            NpcFinderFeature.INSTANCE,
+            ZeroPingEtherwarpFeature.INSTANCE
+         };
+         items = CollectionsKt.listOf(objs);
+         MacroBase[] macroBases = new MacroBase[]{AuctionListingFeature.INSTANCE, FairySoulMacroFeature.INSTANCE};
+         secondaryItems = CollectionsKt.listOf(macroBases);
+         objs = new Object[]{QolModule.QolCommand.INSTANCE, QolModule.FindNpcCommand.INSTANCE};
+         altItems = CollectionsKt.listOf(objs);
+      listsInitialized = true;
    }
 }

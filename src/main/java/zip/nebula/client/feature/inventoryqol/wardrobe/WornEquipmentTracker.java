@@ -256,7 +256,7 @@ public final class WornEquipmentTracker {
     }
 
     @Subscribe
-    private void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
+    public final void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
         LocalPlayer player = MinecraftAccessor.getPlayer();
         if (player != null) {
             LocalPlayer player2 = player;
@@ -271,7 +271,7 @@ public final class WornEquipmentTracker {
     }
 
     @Subscribe
-    private void onPost(MinecraftTickEvent.Post post) {
+    public final void onPost(MinecraftTickEvent.Post post) {
         ContainerScreen containerScreen;
         String str;
         label67: {
@@ -339,7 +339,7 @@ public final class WornEquipmentTracker {
     }
 
     @Subscribe
-    private void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         if (itemStackHolder != null) {
             WornEquipmentTracker.ItemStackHolder itemStackHolder2 = itemStackHolder;
             MatchResult match = KotlinStringUtils.regexFind(PATTERN_SECONDARY, NebulaRuntime.parseTextSecondary(receive.getMessage().getString()));

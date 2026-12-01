@@ -85,8 +85,6 @@ public final class FishingTrashCommand {
    }
 
 
-   static {
-   }
 
    public static boolean shouldTrashCommand() {
       return true;

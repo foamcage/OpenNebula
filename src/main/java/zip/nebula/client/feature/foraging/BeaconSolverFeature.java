@@ -1,7 +1,6 @@
 package zip.nebula.client.feature.foraging;
 
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.List;
 import java.util.Objects;
@@ -68,7 +67,12 @@ import zip.nebula.client.util.text.NebulaChatLogger;
 import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 public final class BeaconSolverFeature extends SubTaskBase implements FeatureBase {
    public static final BeaconSolverFeature INSTANCE = new BeaconSolverFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(BeaconSolverFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(
+            BeaconSolverFeature.class, "clickDelay", "getClickDelay()Lzip/nebula/client/config/setting/MinMaxValue;", 0
+         )
+      };
    public static final long TIMESTAMP = DurationKt.toDuration(2, DurationUnit.MINUTES);
    public static final long TIMESTAMP_PRIMARY = DurationKt.toDuration(30, DurationUnit.SECONDS);
    public static final long TIMESTAMP_SECONDARY = DurationKt.toDuration(5, DurationUnit.MINUTES);
@@ -131,7 +135,7 @@ public final class BeaconSolverFeature extends SubTaskBase implements FeatureBas
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (!this.isRunning()) {
          this.updateStateFinal();
       } else {
@@ -158,7 +162,7 @@ public final class BeaconSolverFeature extends SubTaskBase implements FeatureBas
    }
 
    @Subscribe
-   private void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
+   public final void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
       if (!this.isRunning()) {
          this.applyTravelOption(inventoryOpened);
       } else if (currentTravelOption == BeaconSolverFeature.TravelOption.OPENING
@@ -199,15 +203,9 @@ public final class BeaconSolverFeature extends SubTaskBase implements FeatureBas
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfdead0} ({@code Java_zip_nebula_client_lllllllIllIllIlIlIIlIllIIIlIIlIllIIIIIllIIIIIIlIlllIIllllIlIIIll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lllllllIllIllIlIlIIlIllIIIlIIlIllIIIIIllIIIIIIlIlllIIllllIlIIIll}
-    * @jniSymbol {@code IllIlIlIllllIIllllllIIllIIIIIlIIIlIlIIlIlllllllllllIIlIIIlIlIlII}
-    */
    @Override
-   public native void startTask(Object obj, Object obj2);
+   public void startTask(Object obj, Object obj2) {
+   }
 
    private MinMaxValue getClickDelay() {
       return (MinMaxValue)clickDelaySetting.getValueDelegate(this, DELEGATED_PROPERTIES[1]);
@@ -387,7 +385,7 @@ public final class BeaconSolverFeature extends SubTaskBase implements FeatureBas
    }
 
    @Subscribe
-   private void onStopped(MacroLifecycleEvent.Stopped stopped) {
+   public final void onStopped(MacroLifecycleEvent.Stopped stopped) {
       tickCounterPrimary = 0;
       startedAt = Instant.Companion.getDISTANT_PAST();
       tickCounterSecondary = 0;
@@ -436,28 +434,7 @@ public final class BeaconSolverFeature extends SubTaskBase implements FeatureBas
       return Unit.INSTANCE;
    }
 
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(BeaconSolverFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(
-            BeaconSolverFeature.class, "clickDelay", "getClickDelay()Lzip/nebula/client/config/setting/MinMaxValue;", 0
-         )
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-   }
-
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfdead0}
-    * JNI Export: {@code Java_zip_nebula_client_lllllllIllIllIlIlIIlIllIIIlIIlIllIIIIIllIIIIIIlIlllIIllllIlIIIll__00024obliqa}
-    * Original Class: {@code zip/nebula/client/lllllllIllIllIlIlIIlIllIIIlIIlIllIIIIIllIIIIIIlIlllIIllllIlIIIll}
-    */
-   private static native void $obliqa();
-
-   private void updateStateNext() {
+private void updateStateNext() {
       PathfindingEngine.INSTANCE.updatePathfindingEngineNow();
       this.updateStateSecondary();
    }
@@ -472,14 +449,8 @@ public final class BeaconSolverFeature extends SubTaskBase implements FeatureBas
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfdead0} ({@code Java_zip_nebula_client_lllllllIllIllIlIlIIlIllIIIlIIlIllIIIIIllIIIIIIlIlllIIllllIlIIIll__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lllllllIllIllIlIlIIlIllIIIlIIlIllIIIIIllIIIIIIlIlllIIllllIlIIIll}
-    * @jniSymbol {@code IIIIIIlIIllIIIlIIIIlllIIllIllllIIllllIIlIlIlllIIIlIlllIIIlIIlllI}
-    */
-   public native void executeNativeSkyblockBeaconLocation(SkyblockBeaconLocation skyblockBeaconLocation, BeaconSolverFeature.TaskHolder taskHolder2);
+   public void executeNativeSkyblockBeaconLocation(SkyblockBeaconLocation skyblockBeaconLocation, BeaconSolverFeature.TaskHolder taskHolder2) {
+   }
 
    private void applySkyblockBeaconLocation(SkyblockBeaconLocation skyblockBeaconLocation) {
       if (!enabledSecondary && SkyBlockProfileTracker.INSTANCE.isFallbackActive()) {
@@ -507,14 +478,14 @@ public final class BeaconSolverFeature extends SubTaskBase implements FeatureBas
    }
 
    @Subscribe
-   private void onPauseChanged(MacroLifecycleEvent.PauseChanged pauseChanged) {
+   public final void onPauseChanged(MacroLifecycleEvent.PauseChanged pauseChanged) {
       if (pauseChanged.getPreviousReason() == MacroInterruptType.BEACON) {
          this.stopIfRunning();
       }
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       if (this.isRunning()) {
          this.updateStateActive();
       }

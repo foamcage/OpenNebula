@@ -11,8 +11,6 @@ public final class UuidSerializer implements KSerializer {
    public static final UuidSerializer INSTANCE = new UuidSerializer();
    public static final SerialDescriptor uUID = SerialDescriptorsKt.PrimitiveSerialDescriptor("UUID", STRING.INSTANCE);
 
-   static {
-   }
 
    @Override
    public SerialDescriptor getDescriptor() {

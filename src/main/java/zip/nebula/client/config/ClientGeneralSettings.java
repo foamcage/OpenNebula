@@ -6,7 +6,6 @@ import androidx.compose.runtime.Composer;
 import androidx.compose.runtime.RecomposeScopeImplKt;
 import androidx.compose.runtime.ScopeUpdateScope;
 import androidx.compose.runtime.internal.StabilityInferred;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -35,7 +34,6 @@ import zip.nebula.client.config.setting.TextSetting;
 import zip.nebula.client.config.setting.ToggleSetting;
 import zip.nebula.client.core.NebulaRuntime;
 import zip.nebula.client.feature.visuals.NickProtectFormatter;
-import zip.nebula.client.nativebridge.NativeBridge;
 import zip.nebula.client.ui.screen.ClientGuiScreen;
 import zip.nebula.client.ui.screen.core.ComposeScreen;
 import zip.nebula.client.ui.screen.settings.CustomBackgroundManager;
@@ -53,7 +51,57 @@ import zip.nebula.client.util.player.MouseUngrabController;
 import zip.nebula.client.util.kotlin.ComposeStateUtils;
 public final class ClientGeneralSettings {
    public static final ClientGeneralSettings INSTANCE = new ClientGeneralSettings();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(ClientGeneralSettings.class, "showIrc", "getShowIrc()Z", 0),
+         new PropertyReference1Impl(ClientGeneralSettings.class, "asyncWindowEvents", "getAsyncWindowEvents()Z", 0),
+         new PropertyReference1Impl(
+            ClientGeneralSettings.class, "openGuiKeybind", "getOpenGuiKeybind()Lzip/nebula/client/config/setting/Keybind;", 0
+         ),
+         new PropertyReference1Impl(
+            ClientGeneralSettings.class,
+            "openSpotlightKeybind",
+            "getOpenSpotlightKeybind()Lzip/nebula/client/config/setting/Keybind;",
+            0
+         ),
+         new PropertyReference1Impl(ClientGeneralSettings.class, "enableBlur", "getEnableBlur()Z", 0),
+         new PropertyReference1Impl(ClientGeneralSettings.class, "customBackgroundEnabled", "getCustomBackgroundEnabled()Z", 0),
+         new PropertyReference1Impl(ClientGeneralSettings.class, "customBackgroundSource", "getCustomBackgroundSource()Ljava/lang/String;", 0),
+         new PropertyReference1Impl(ClientGeneralSettings.class, "customBackgroundDim", "getCustomBackgroundDim()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(ClientGeneralSettings.class, "customBackgroundBlur", "getCustomBackgroundBlur()Z", 0),
+         new PropertyReference1Impl(ClientGeneralSettings.class, "reloadCustomBackgroundButton", "getReloadCustomBackgroundButton()Lkotlin/jvm/functions/Function0;", 0),
+         new PropertyReference1Impl(ClientGeneralSettings.class, "notificationLinuxCommand", "getNotificationLinuxCommand()Ljava/lang/String;", 0),
+         new MutablePropertyReference1Impl(ClientGeneralSettings.class, "guiTheme", "getGuiTheme()I", 0),
+         new PropertyReference1Impl(ClientGeneralSettings.class, "guiAppearance", "getGuiAppearance()I", 0),
+         new PropertyReference1Impl(ClientGeneralSettings.class, "customThemeSelection", "getCustomThemeSelection()I", 0),
+         new PropertyReference1Impl(ClientGeneralSettings.class, "openThemeEditorButton", "getOpenThemeEditorButton()Lkotlin/jvm/functions/Function0;", 0),
+         new PropertyReference1Impl(ClientGeneralSettings.class, "discordRpc", "getDiscordRpc()Z", 0),
+         new PropertyReference1Impl(ClientGeneralSettings.class, "statsInterval", "getStatsInterval()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(ClientGeneralSettings.class, "mouseUngrabOnMacroStart", "getMouseUngrabOnMacroStart()Z", 0),
+         new PropertyReference1Impl(
+            ClientGeneralSettings.class,
+            "mouseUngrabKeybind",
+            "getMouseUngrabKeybind()Lzip/nebula/client/config/setting/Keybind;",
+            0
+         ),
+         new MutablePropertyReference1Impl(ClientGeneralSettings.class, "pipWindowWidth", "getPipWindowWidth()Ljava/lang/Number;", 0),
+         new MutablePropertyReference1Impl(ClientGeneralSettings.class, "pipWindowHeight", "getPipWindowHeight()Ljava/lang/Number;", 0),
+         new MutablePropertyReference1Impl(ClientGeneralSettings.class, "pipWindowX", "getPipWindowX()Ljava/lang/Number;", 0),
+         new MutablePropertyReference1Impl(ClientGeneralSettings.class, "pipWindowY", "getPipWindowY()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(ClientGeneralSettings.class, "pipInternalResolutionScale", "getPipInternalResolutionScale()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(ClientGeneralSettings.class, "pipWindowScalable", "getPipWindowScalable()Z", 0),
+         new PropertyReference1Impl(ClientGeneralSettings.class, "pipWindowTransparent", "getPipWindowTransparent()Z", 0),
+         new PropertyReference1Impl(ClientGeneralSettings.class, "pipWindowOpacity", "getPipWindowOpacity()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(ClientGeneralSettings.class, "pipWindowRemoveRoundCorners", "getPipWindowRemoveRoundCorners()Z", 0),
+         new PropertyReference1Impl(ClientGeneralSettings.class, "pipEnableOnMacroStart", "getPipEnableOnMacroStart()Z", 0),
+         new PropertyReference1Impl(
+            ClientGeneralSettings.class, "pipToggleKeybind", "getPipToggleKeybind()Lzip/nebula/client/config/setting/Keybind;", 0
+         ),
+         new PropertyReference1Impl(ClientGeneralSettings.class, "showDebugLogHud", "getShowDebugLogHud()Z", 0),
+         new PropertyReference1Impl(ClientGeneralSettings.class, "showRotationDebugHud", "getShowRotationDebugHud()Z", 0),
+         new PropertyReference1Impl(ClientGeneralSettings.class, "showPathfinderDebugHud", "getShowPathfinderDebugHud()Z", 0),
+         new PropertyReference1Impl(ClientGeneralSettings.class, "showCollectionDebugMessages", "getShowCollectionDebugMessages()Z", 0),
+         new PropertyReference1Impl(ClientGeneralSettings.class, "showNebulaBadges", "getShowNebulaBadges()Z", 0)
+      };
    public static final ConfigManager client = new ConfigManager("Client");
    public static boolean ENABLED;
    public static final SettingCategory generalCategory = ConfigManager.getOrCreateCategoryWithDefaults(client, "General", null, 2, null);
@@ -527,61 +575,7 @@ public final class ClientGeneralSettings {
    }
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(ClientGeneralSettings.class, "showIrc", "getShowIrc()Z", 0),
-         new PropertyReference1Impl(ClientGeneralSettings.class, "asyncWindowEvents", "getAsyncWindowEvents()Z", 0),
-         new PropertyReference1Impl(
-            ClientGeneralSettings.class, "openGuiKeybind", "getOpenGuiKeybind()Lzip/nebula/client/config/setting/Keybind;", 0
-         ),
-         new PropertyReference1Impl(
-            ClientGeneralSettings.class,
-            "openSpotlightKeybind",
-            "getOpenSpotlightKeybind()Lzip/nebula/client/config/setting/Keybind;",
-            0
-         ),
-         new PropertyReference1Impl(ClientGeneralSettings.class, "enableBlur", "getEnableBlur()Z", 0),
-         new PropertyReference1Impl(ClientGeneralSettings.class, "customBackgroundEnabled", "getCustomBackgroundEnabled()Z", 0),
-         new PropertyReference1Impl(ClientGeneralSettings.class, "customBackgroundSource", "getCustomBackgroundSource()Ljava/lang/String;", 0),
-         new PropertyReference1Impl(ClientGeneralSettings.class, "customBackgroundDim", "getCustomBackgroundDim()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(ClientGeneralSettings.class, "customBackgroundBlur", "getCustomBackgroundBlur()Z", 0),
-         new PropertyReference1Impl(ClientGeneralSettings.class, "reloadCustomBackgroundButton", "getReloadCustomBackgroundButton()Lkotlin/jvm/functions/Function0;", 0),
-         new PropertyReference1Impl(ClientGeneralSettings.class, "notificationLinuxCommand", "getNotificationLinuxCommand()Ljava/lang/String;", 0),
-         new MutablePropertyReference1Impl(ClientGeneralSettings.class, "guiTheme", "getGuiTheme()I", 0),
-         new PropertyReference1Impl(ClientGeneralSettings.class, "guiAppearance", "getGuiAppearance()I", 0),
-         new PropertyReference1Impl(ClientGeneralSettings.class, "customThemeSelection", "getCustomThemeSelection()I", 0),
-         new PropertyReference1Impl(ClientGeneralSettings.class, "openThemeEditorButton", "getOpenThemeEditorButton()Lkotlin/jvm/functions/Function0;", 0),
-         new PropertyReference1Impl(ClientGeneralSettings.class, "discordRpc", "getDiscordRpc()Z", 0),
-         new PropertyReference1Impl(ClientGeneralSettings.class, "statsInterval", "getStatsInterval()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(ClientGeneralSettings.class, "mouseUngrabOnMacroStart", "getMouseUngrabOnMacroStart()Z", 0),
-         new PropertyReference1Impl(
-            ClientGeneralSettings.class,
-            "mouseUngrabKeybind",
-            "getMouseUngrabKeybind()Lzip/nebula/client/config/setting/Keybind;",
-            0
-         ),
-         new MutablePropertyReference1Impl(ClientGeneralSettings.class, "pipWindowWidth", "getPipWindowWidth()Ljava/lang/Number;", 0),
-         new MutablePropertyReference1Impl(ClientGeneralSettings.class, "pipWindowHeight", "getPipWindowHeight()Ljava/lang/Number;", 0),
-         new MutablePropertyReference1Impl(ClientGeneralSettings.class, "pipWindowX", "getPipWindowX()Ljava/lang/Number;", 0),
-         new MutablePropertyReference1Impl(ClientGeneralSettings.class, "pipWindowY", "getPipWindowY()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(ClientGeneralSettings.class, "pipInternalResolutionScale", "getPipInternalResolutionScale()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(ClientGeneralSettings.class, "pipWindowScalable", "getPipWindowScalable()Z", 0),
-         new PropertyReference1Impl(ClientGeneralSettings.class, "pipWindowTransparent", "getPipWindowTransparent()Z", 0),
-         new PropertyReference1Impl(ClientGeneralSettings.class, "pipWindowOpacity", "getPipWindowOpacity()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(ClientGeneralSettings.class, "pipWindowRemoveRoundCorners", "getPipWindowRemoveRoundCorners()Z", 0),
-         new PropertyReference1Impl(ClientGeneralSettings.class, "pipEnableOnMacroStart", "getPipEnableOnMacroStart()Z", 0),
-         new PropertyReference1Impl(
-            ClientGeneralSettings.class, "pipToggleKeybind", "getPipToggleKeybind()Lzip/nebula/client/config/setting/Keybind;", 0
-         ),
-         new PropertyReference1Impl(ClientGeneralSettings.class, "showDebugLogHud", "getShowDebugLogHud()Z", 0),
-         new PropertyReference1Impl(ClientGeneralSettings.class, "showRotationDebugHud", "getShowRotationDebugHud()Z", 0),
-         new PropertyReference1Impl(ClientGeneralSettings.class, "showPathfinderDebugHud", "getShowPathfinderDebugHud()Z", 0),
-         new PropertyReference1Impl(ClientGeneralSettings.class, "showCollectionDebugMessages", "getShowCollectionDebugMessages()Z", 0),
-         new PropertyReference1Impl(ClientGeneralSettings.class, "showNebulaBadges", "getShowNebulaBadges()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      SettingCategory settingCategory = guiCategory;
+SettingCategory settingCategory = guiCategory;
       String[] strs = new String[]{"ANSI", "ISO"};
       none = SettingCategory.invokeWithDefaultsExtra(
          settingCategory, 0, "Bound Keys Layout", "The keyboard layout drawn in the Bound Keys tab", strs, ((kotlin.jvm.functions.Function0) ClientGeneralSettings::isReadySecondary), null, 32, null
@@ -720,16 +714,7 @@ public final class ClientGeneralSettings {
       );
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfadc50}
-    * JNI Export: {@code Java_zip_nebula_client_IlllIIlllIIIlIIIIIIllllIIllllIIlIIIIlIIIIIlIlIIlllllIIIllIllIllI__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IlllIIlllIIIlIIIIIIllllIIllllIIlIIIIlIIIIIlIlIIlllllIIIllIllIllI}
-    */
-   private static native void $obliqa();
-
-   public static final boolean isInactiveExtra() {
+public static final boolean isInactiveExtra() {
       return !INSTANCE.getCustomBackgroundEnabled2();
    }
 
@@ -741,14 +726,8 @@ public final class ClientGeneralSettings {
       return (Number)pipWindowYDelegate.getValueDelegate(this, DELEGATED_PROPERTIES[22]);
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfadc50} ({@code Java_zip_nebula_client_IlllIIlllIIIlIIIIIIllllIIllllIIlIIIIlIIIIIlIlIIlllllIIIllIllIllI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IlllIIlllIIIlIIIIIIllllIIllllIIlIIIIlIIIIIlIlIIlllllIIIllIllIllI}
-    * @jniSymbol {@code llllIIlIIIIIIIIIIllllllllIIlIlllIIlIlIIlIlIIIIllIIlllIIlllIllIlI}
-    */
-   public final native void runNativeAction();
+   public final void runNativeAction() {
+   }
 
 
 

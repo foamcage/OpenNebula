@@ -68,7 +68,7 @@ public final class BazaarInstantSeller extends SubTaskBase {
     }
 
     @Subscribe
-    private void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         if (this.isRunning()) {
             String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
             if (!str.startsWith("[Bazaar] No items could be matched to buyers") && !str.startsWith("[Bazaar] You don't have enough of an item in your inventories")) {
@@ -231,7 +231,7 @@ public final class BazaarInstantSeller extends SubTaskBase {
     }
 
     @Subscribe
-    private void onScreenOpenEvent(ScreenOpenEvent screenOpenEvent) {
+    public final void onScreenOpenEvent(ScreenOpenEvent screenOpenEvent) {
         if (this.isRunning() && screenOpenEvent.getScreen() == null && MinecraftAccessor.getInstance().gui.screen() instanceof AbstractContainerScreen) {
             if (ignoringSelfClose) {
                 ignoringSelfClose = false;
@@ -246,7 +246,7 @@ public final class BazaarInstantSeller extends SubTaskBase {
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         if (this.isRunning()) {
             if (needsReopen) {
                 needsReopen = false;
@@ -304,7 +304,7 @@ public final class BazaarInstantSeller extends SubTaskBase {
     }
 
     @Subscribe
-    private void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
+    public final void onInventoryOpened(InventoryEvent.InventoryOpened inventoryOpened) {
         if (this.isRunning() && !needsReopen) {
             this.trackOpenedMenu(inventoryOpened.getInventory().getCount());
         }

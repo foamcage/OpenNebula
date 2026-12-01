@@ -13,9 +13,8 @@ public final class PowderModule extends FeatureModule {
    public static final PowderModule INSTANCE = new PowderModule();
    public static final String ICON_NAME = "gem";
    public static final long ACCENT_COLOR = ColorKt.Color(4294923775L);
-   public static final List FEATURES;
-   public static final List MACROS = CollectionsKt.listOf(PowderMacroFeature.INSTANCE);
-
+   public static List FEATURES;
+   public static List MACROS;
    @Override
    public String getIconName() {
       return ICON_NAME;
@@ -23,6 +22,7 @@ public final class PowderModule extends FeatureModule {
 
    @Override
    public List getEventListeners() {
+      ensureListsInitialized();
       return FEATURES;
    }
 
@@ -33,6 +33,7 @@ public final class PowderModule extends FeatureModule {
 
    @Override
    public List getMacros() {
+      ensureListsInitialized();
       return MACROS;
    }
 
@@ -44,8 +45,17 @@ public final class PowderModule extends FeatureModule {
       super("Mining", "Powder Module", "Crystal Hollows powder grinding macro with treasure chest looting.");
    }
 
-   static {
-      Object[] objs = new Object[]{PowderLockPicker.INSTANCE, PowderMacroFeature.WorldChangeResetListener.INSTANCE};
-      FEATURES = CollectionsKt.listOf(objs);
+
+
+   private static volatile boolean listsInitialized = false;
+
+   private static synchronized void ensureListsInitialized() {
+      if (listsInitialized) {
+         return;
+      }
+         MACROS = CollectionsKt.listOf(PowderMacroFeature.INSTANCE);
+         Object[] objs = new Object[]{PowderLockPicker.INSTANCE, PowderMacroFeature.WorldChangeResetListener.INSTANCE};
+         FEATURES = CollectionsKt.listOf(objs);
+      listsInitialized = true;
    }
 }

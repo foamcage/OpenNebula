@@ -55,7 +55,7 @@ public final class JacobSContestFeature implements FeatureBase {
 
     public static final JacobSContestFeature INSTANCE = new JacobSContestFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(JacobSContestFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(JacobSContestFeature.class, "switchBefore", "getSwitchBefore()Ljava/lang/Number;", 0), new PropertyReference1Impl(JacobSContestFeature.class, "cropPriority", "getCropPriority()[I", 0) };
 
     public static final SettingCategory jacobSContestCategory = ConfigManager.getOrCreateCategoryWithDefaults(FarmingModule.INSTANCE.getConfigManager(), "Jacob's Contest", null, 2, null);
 
@@ -70,7 +70,7 @@ public final class JacobSContestFeature implements FeatureBase {
     public static boolean enabled;
 
     @Subscribe
-    private void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         if (label != null && Objects.equals(receive.getMessage().getString(), "[NPC] Jacob: The Farming Contest is over!")) {
             enabled = true;
         }
@@ -170,7 +170,7 @@ public final class JacobSContestFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onStopped(MacroLifecycleEvent.Stopped stopped) {
+    public final void onStopped(MacroLifecycleEvent.Stopped stopped) {
         if (Objects.equals(stopped.getMacro(), FarmingMacroFeature.INSTANCE)) {
             label = null;
             enabled = false;
@@ -214,9 +214,7 @@ public final class JacobSContestFeature implements FeatureBase {
     }
 
     static {
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(JacobSContestFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(JacobSContestFeature.class, "switchBefore", "getSwitchBefore()Ljava/lang/Number;", 0), new PropertyReference1Impl(JacobSContestFeature.class, "cropPriority", "getCropPriority()[I", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-        FeatureBase featureBase = INSTANCE;
+FeatureBase featureBase = INSTANCE;
         int[] idxs = new int[0];
         Iterable entries = SkyblockCropType.getEntries();
         String str = "Crops to switch to, highest priority first. Each needs a finished farm.";

@@ -43,7 +43,7 @@ public final class PathOverlayRenderer {
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (component != null) {
          PathfindingEngine.Preview preview = component;
          INSTANCE.handleRenderDEvent(render3DEvent, preview.getSegments(), preview.getStart(), -1);
@@ -243,7 +243,7 @@ public final class PathOverlayRenderer {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       component = null;
    }
 

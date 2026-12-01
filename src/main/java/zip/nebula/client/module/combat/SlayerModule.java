@@ -46,9 +46,8 @@ public final class SlayerModule extends FeatureModule {
    public static final String SKULL_LABEL = "skull";
    public static final long timestamp = ColorKt.Color(4294923605L);
    public static final Role requiredRole = Role.Premium;
-   public static final List items;
-   public static final List ITEMS = CollectionsKt.listOf(SlayerCommand.INSTANCE);
-
+   public static List items;
+   public static List ITEMS;
    public long getTimestamp() {
       return timestamp;
    }
@@ -65,6 +64,7 @@ public final class SlayerModule extends FeatureModule {
 
    @Override
    public List getEventListeners() {
+      ensureListsInitialized();
       return items;
    }
 
@@ -85,6 +85,7 @@ public final class SlayerModule extends FeatureModule {
 
    @Override
    public List getFeatures() {
+      ensureListsInitialized();
       return ITEMS;
    }
 
@@ -92,23 +93,6 @@ public final class SlayerModule extends FeatureModule {
       super("Combat", "Slayer", "Revenant, Tarantula, Sven and Voidgloom slayer macro for melee, bow and Hyperion setups.");
    }
 
-   static {
-      Object[] objs = new Object[]{
-         SlayerQuestTracker.INSTANCE,
-         SlayerBossEntityTracker.INSTANCE,
-         SlayerSpawnSoundWatcher.INSTANCE,
-         SlayerFireVeilHelper.INSTANCE,
-         SlayerMinibossTracker.INSTANCE,
-         InfernoVanquisherWatcher.INSTANCE,
-         SlayerCocoonWatcher.INSTANCE,
-         SlayerModule.InfernoPillarRenderer.INSTANCE,
-         SlayerMaddoxNavigator.INSTANCE,
-         InfernoBossController.INSTANCE,
-         InfernoPillarTracker.INSTANCE,
-         SlayerMainFeature.INSTANCE
-      };
-      items = CollectionsKt.listOf(objs);
-   }
 
    public final static class InfernoPillarRenderer {
       public static final SlayerModule.InfernoPillarRenderer INSTANCE = new SlayerModule.InfernoPillarRenderer();
@@ -248,5 +232,30 @@ public final class SlayerModule extends FeatureModule {
             );
          }
       }
+   }
+
+   private static volatile boolean listsInitialized = false;
+
+   private static synchronized void ensureListsInitialized() {
+      if (listsInitialized) {
+         return;
+      }
+         ITEMS = CollectionsKt.listOf(SlayerCommand.INSTANCE);
+         Object[] objs = new Object[]{
+            SlayerQuestTracker.INSTANCE,
+            SlayerBossEntityTracker.INSTANCE,
+            SlayerSpawnSoundWatcher.INSTANCE,
+            SlayerFireVeilHelper.INSTANCE,
+            SlayerMinibossTracker.INSTANCE,
+            InfernoVanquisherWatcher.INSTANCE,
+            SlayerCocoonWatcher.INSTANCE,
+            SlayerModule.InfernoPillarRenderer.INSTANCE,
+            SlayerMaddoxNavigator.INSTANCE,
+            InfernoBossController.INSTANCE,
+            InfernoPillarTracker.INSTANCE,
+            SlayerMainFeature.INSTANCE
+         };
+         items = CollectionsKt.listOf(objs);
+      listsInitialized = true;
    }
 }

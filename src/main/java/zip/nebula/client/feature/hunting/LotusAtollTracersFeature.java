@@ -63,7 +63,10 @@ import net.minecraft.world.entity.animal.squid.GlowSquid;
 import net.minecraft.world.entity.animal.turtle.Turtle;
 public final class LotusAtollTracersFeature implements FeatureBase {
    public static final LotusAtollTracersFeature INSTANCE = new LotusAtollTracersFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(LotusAtollTracersFeature.class, "selectedEntities", "getSelectedEntities()[I", 0),
+         new PropertyReference1Impl(LotusAtollTracersFeature.class, "showTracers", "getShowTracers()Z", 0)
+      };
    public static final SettingCategory helpersCategory = ConfigManager.getOrCreateCategoryWithDefaults(HuntingModule.INSTANCE.getConfigManager(), "Helpers", null, 2, null);
    public static final String[] TEXT_ARRAY;
    public static final OrderableMultiSelectSetting selectedEntitiesDelegate;
@@ -105,7 +108,7 @@ public final class LotusAtollTracersFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (!this.shouldAtollTracers()) {
          this.updateAtollTracers();
       } else {
@@ -126,7 +129,7 @@ public final class LotusAtollTracersFeature implements FeatureBase {
 
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (this.shouldAtollTracers() && this.getShowTracers()) {
          Map map = entriesByKey;
 
@@ -155,7 +158,7 @@ public final class LotusAtollTracersFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onEntityRenderStateEvent(EntityRenderStateEvent entityRenderStateEvent) {
+   public final void onEntityRenderStateEvent(EntityRenderStateEvent entityRenderStateEvent) {
       if (this.shouldAtollTracers()) {
          Color color = (Color)entriesByKey.get(entityRenderStateEvent.getEntity());
          if (color != null) {
@@ -194,12 +197,7 @@ public final class LotusAtollTracersFeature implements FeatureBase {
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(LotusAtollTracersFeature.class, "selectedEntities", "getSelectedEntities()[I", 0),
-         new PropertyReference1Impl(LotusAtollTracersFeature.class, "showTracers", "getShowTracers()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      String[] strs = new String[]{"Lotusfish", "Flipflopper", "Seashine", "Lotum", "Tewtil"};
+String[] strs = new String[]{"Lotusfish", "Flipflopper", "Seashine", "Lotum", "Tewtil"};
       TEXT_ARRAY = strs;
       selectedEntitiesDelegate = FeatureBase.multiSelectorSettingWithDefaults(
          INSTANCE,
@@ -228,7 +226,7 @@ public final class LotusAtollTracersFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.updateAtollTracers();
    }
 

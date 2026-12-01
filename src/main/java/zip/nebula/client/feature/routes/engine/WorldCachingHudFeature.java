@@ -80,7 +80,10 @@ import zip.nebula.client.util.render.WorldRender3D;
 import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 public final class WorldCachingHudFeature implements FeatureBase, SettingsOwner {
    public static final WorldCachingHudFeature INSTANCE = new WorldCachingHudFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(WorldCachingHudFeature.class, "showHud", "getShowHud()Z", 0),
+         new PropertyReference1Impl(WorldCachingHudFeature.class, "highlightUncached", "getHighlightUncached()Z", 0)
+      };
    public static final SettingCategory hUDsCategory = ConfigManager.getOrCreateCategoryWithDefaults(PathfindingModule.INSTANCE.getConfigManager(), "HUDs", null, 2, null);
    public static final List ITEMS = CollectionsKt.listOf(
       new HudPanelEntry("WorldCaching", "World Caching", ((kotlin.jvm.functions.Function0) WorldCachingHudFeature::shouldShowHudNow), ((kotlin.jvm.functions.Function0) WorldCachingHudFeature::shouldShowHudSafe), 450L, WorldCachingHudFeature.PathfindingHudSingletons.INSTANCE.getComposableContent())
@@ -140,7 +143,7 @@ public final class WorldCachingHudFeature implements FeatureBase, SettingsOwner 
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.updateShowHud();
       active = false;
       this.setNativePathfinder(null);
@@ -251,7 +254,7 @@ public final class WorldCachingHudFeature implements FeatureBase, SettingsOwner 
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (!this.shouldShowHud()) {
          counter = 0;
       } else {
@@ -270,12 +273,7 @@ public final class WorldCachingHudFeature implements FeatureBase, SettingsOwner 
    }
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(WorldCachingHudFeature.class, "showHud", "getShowHud()Z", 0),
-         new PropertyReference1Impl(WorldCachingHudFeature.class, "highlightUncached", "getHighlightUncached()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      Pair[] pairs = new Pair[]{
+Pair[] pairs = new Pair[]{
          TuplesKt.to(SkyBlockProfileTracker.Stage.HUB, new WorldCachingHudFeature.ChunkBounds(-18, -14, 11, 13)),
          TuplesKt.to(SkyBlockProfileTracker.Stage.GARDEN, new WorldCachingHudFeature.ChunkBounds(-15, -15, 14, 14)),
          TuplesKt.to(SkyBlockProfileTracker.Stage.THE_FARMING_ISLAND, new WorldCachingHudFeature.ChunkBounds(5, -40, 24, -20)),
@@ -319,7 +317,7 @@ public final class WorldCachingHudFeature implements FeatureBase, SettingsOwner 
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (this.getShowHud() && this.getHighlightUncached() && this.shouldShowHud()) {
          LocalPlayer player = MinecraftAccessor.getPlayer();
          if (player != null) {
@@ -356,7 +354,7 @@ public final class WorldCachingHudFeature implements FeatureBase, SettingsOwner 
    }
 
    @Subscribe
-   private void onLocationPacketEvent(LocationPacketEvent locationPacketEvent) {
+   public final void onLocationPacketEvent(LocationPacketEvent locationPacketEvent) {
       this.updateShowHud();
       active = false;
       SkyBlockProfileTracker.Stage stage = SkyBlockProfileTracker.Stage.Companion.findEntry((String)locationPacketEvent.getPacket().mode().orElse(""));

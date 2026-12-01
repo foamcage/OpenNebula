@@ -74,7 +74,13 @@ import zip.nebula.client.util.text.NebulaChatLogger;
 import zip.nebula.client.util.world.WorldUtils;
 public final class DisciplineChallengeFeature implements FeatureBase {
    public static final DisciplineChallengeFeature INSTANCE = new DisciplineChallengeFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(DisciplineChallengeFeature.class, "autoSword", "getAutoSword()Z", 0),
+         new PropertyReference1Impl(DisciplineChallengeFeature.class, "autoClick", "getAutoClick()Z", 0),
+         new PropertyReference1Impl(DisciplineChallengeFeature.class, "aimbot", "getAimbot()Z", 0),
+         new PropertyReference1Impl(DisciplineChallengeFeature.class, "walk", "getWalk()Z", 0),
+         new PropertyReference1Impl(DisciplineChallengeFeature.class, "rotSpeed", "getRotSpeed()Ljava/lang/Number;", 0)
+      };
    public static final SettingCategory disciplineChallengeCategory = ConfigManager.getOrCreateCategoryWithDefaults(DojoModule.INSTANCE.getConfigManager(), "Discipline Challenge", null, 2, null);
    public static final ToggleSetting autoSwordSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, true, "Auto Sword", "Automatically swaps to the matching sword based on the zombie's helmet.", null, null, 24, null
@@ -454,7 +460,7 @@ public final class DisciplineChallengeFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.resetState();
    }
 
@@ -467,17 +473,6 @@ public final class DisciplineChallengeFeature implements FeatureBase {
                ? 2
                : (Objects.equals(itemStack, Items.IRON_HELMET) ? 1 : (Objects.equals(itemStack, Items.LEATHER_HELMET) ? 0 : null))
          );
-   }
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(DisciplineChallengeFeature.class, "autoSword", "getAutoSword()Z", 0),
-         new PropertyReference1Impl(DisciplineChallengeFeature.class, "autoClick", "getAutoClick()Z", 0),
-         new PropertyReference1Impl(DisciplineChallengeFeature.class, "aimbot", "getAimbot()Z", 0),
-         new PropertyReference1Impl(DisciplineChallengeFeature.class, "walk", "getWalk()Z", 0),
-         new PropertyReference1Impl(DisciplineChallengeFeature.class, "rotSpeed", "getRotSpeed()Ljava/lang/Number;", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
    }
 
    private Double resolveScoreForZombie(Zombie zombie2, DisciplineChallengeFeature.VecHolder vecHolder, List list) {
@@ -516,7 +511,7 @@ public final class DisciplineChallengeFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (!DojoArenaState.INSTANCE.isEnabled()) {
          if (enabled) {
             this.resetState();

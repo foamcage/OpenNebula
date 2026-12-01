@@ -1,6 +1,5 @@
 package zip.nebula.client.feature.failsafes;
 
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.io.DataInputStream;
 import java.util.Collection;
 import java.util.List;
@@ -208,7 +207,7 @@ public final class FailsafeReactionPlayer {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (active) {
          if (!MinecraftAccessor.getPlayer().isAlive()
             || MinecraftAccessor.getLevel() != state
@@ -263,14 +262,9 @@ public final class FailsafeReactionPlayer {
       enabled = false;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfbf2c0} ({@code Java_zip_nebula_client_lIllIIIlIlllIlIIIlIlIIIIIlIIIIlllIIllIIlIIllIlIIIlIIIIIlllIllIlI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIllIIIlIlllIlIIIlIlIIIIIlIIIIlllIIllIIlIIllIlIIIlIIIIIlllIllIlI}
-    * @jniSymbol {@code lllIIIlllIIlIlIIlllIIIlIllIIIlIlIllIIIllIIIllllIllIlllIIIIIlllll}
-    */
-   public final native boolean playReactionFrames(FailsafeReactionDecoder.Recording recording, Function0 action);
+   public final boolean playReactionFrames(FailsafeReactionDecoder.Recording recording, Function0 action) {
+      return false;
+   }
 
    public static boolean invokeWithDefaults(FailsafeReactionPlayer failsafeReactionPlayer, AABB bounds, boolean flag, int idx, Object obj) {
       if ((idx & 2) != 0) {
@@ -328,21 +322,7 @@ public final class FailsafeReactionPlayer {
       factor = floatVal;
    }
 
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-   }
-
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xfbf2c0}
-    * JNI Export: {@code Java_zip_nebula_client_lIllIIIlIlllIlIIIlIlIIIIIlIIIIlllIIllIIlIIllIlIIIlIIIIIlllIllIlI__00024obliqa}
-    * Original Class: {@code zip/nebula/client/lIllIIIlIlllIlIIIlIlIIIIIlIIIIlllIIllIIlIIllIlIIIlIIIIIlllIllIlI}
-    */
-   private static native void $obliqa();
-
-   private static final void updateEnabledSecondary() {
+private static final void updateEnabledSecondary() {
       enabled = false;
    }
 
@@ -354,14 +334,9 @@ public final class FailsafeReactionPlayer {
       failsafeReactionPlayer.setState(flag);
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xfbf2c0} ({@code Java_zip_nebula_client_lIllIIIlIlllIlIIIlIlIIIIIlIIIIlllIIllIIlIIllIlIIIlIIIIIlllIllIlI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/lIllIIIlIlllIlIIIlIlIIIIIlIIIIlllIIllIIlIIllIlIIIlIIIIIlllIllIlI}
-    * @jniSymbol {@code lllIIlIlllIIllIIlllIIIlIlIIIllllIIlllllIIllIIIIllllIIIllIllIlIIl}
-    */
-   public final native FailsafeReactionPlayer.Metadata readReactionStream(DataInputStream dataInputStream);
+   public final FailsafeReactionPlayer.Metadata readReactionStream(DataInputStream dataInputStream) {
+      return null;
+   }
 
    private void updateReactionPlayer() {
       MovementController.OverrideClientInput.INSTANCE.clearAllOverrides();

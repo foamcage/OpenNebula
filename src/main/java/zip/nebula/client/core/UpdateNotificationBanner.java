@@ -10,7 +10,7 @@ public final class UpdateNotificationBanner {
    public static final UpdateNotificationBanner INSTANCE = new UpdateNotificationBanner();
 
    @Subscribe
-   private void onClientUpdateEvent(ClientUpdateEvent clientUpdateEvent) {
+   public final void onClientUpdateEvent(ClientUpdateEvent clientUpdateEvent) {
       NebulaRuntime.processCompletionCallbackSecondary(((Runnable) () -> UpdateNotificationBanner.handleUpdate(clientUpdateEvent)));
    }
 

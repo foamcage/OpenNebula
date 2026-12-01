@@ -66,7 +66,14 @@ import zip.nebula.client.util.world.RaycastUtil;
 import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 public final class EtherwarpOverlayFeature implements FeatureBase {
    public static final EtherwarpOverlayFeature INSTANCE = new EtherwarpOverlayFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(EtherwarpOverlayFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(EtherwarpOverlayFeature.class, "onlySneaking", "getOnlySneaking()Z", 0),
+         new PropertyReference1Impl(EtherwarpOverlayFeature.class, "color", "getColor()Ljava/awt/Color;", 0),
+         new PropertyReference1Impl(EtherwarpOverlayFeature.class, "edgesWidth", "getEdgesWidth()Ljava/lang/Number;", 0),
+         new PropertyReference1Impl(EtherwarpOverlayFeature.class, "sidesThroughWalls", "getSidesThroughWalls()Z", 0),
+         new PropertyReference1Impl(EtherwarpOverlayFeature.class, "edgesThroughWalls", "getEdgesThroughWalls()Z", 0)
+      };
    public static final SettingCategory etherwarpOverlayCategory = ConfigManager.getOrCreateCategoryWithDefaults(VisualsModule.INSTANCE.getConfigManager(), "Etherwarp Overlay", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE, false, "Enable Etherwarp Overlay", "Highlights reachable etherwarp blocks in the camera view.", null, null, 24, null
@@ -138,7 +145,7 @@ public final class EtherwarpOverlayFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
       if (this.getEnabled()) {
          frustum = new Frustum(render3DEvent.getFrustum());
          if (!this.getOnlySneaking() || MovementController.INSTANCE.isMovementLocked()) {
@@ -151,7 +158,7 @@ public final class EtherwarpOverlayFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onChanged(BlockUpdateEvent.Changed changed) {
+   public final void onChanged(BlockUpdateEvent.Changed changed) {
       if (changed.getLevel() == clientLevel && ((bounds != null) && (bounds.intersects(new AABB(changed.getPos()))))) {
          seenSet.add(new BlockPos(changed.getPos().getX() >> 4, changed.getPos().getY() >> 4, changed.getPos().getZ() >> 4));
          int idx = ((int)(timestamp++));
@@ -159,7 +166,7 @@ public final class EtherwarpOverlayFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onUnload(ChunkEvent.Unload unload) {
+   public final void onUnload(ChunkEvent.Unload unload) {
       this.applyContext(unload);
    }
 
@@ -183,7 +190,7 @@ public final class EtherwarpOverlayFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onLoad(ChunkEvent.Load load) {
+   public final void onLoad(ChunkEvent.Load load) {
       this.applyContext(load);
    }
 
@@ -196,7 +203,7 @@ public final class EtherwarpOverlayFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       this.updateState();
    }
 
@@ -249,7 +256,7 @@ public final class EtherwarpOverlayFeature implements FeatureBase {
    }
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       ClientLevel level = MinecraftAccessor.getLevel();
       LocalPlayer player = MinecraftAccessor.getPlayer();
       if (this.getEnabled() && level != null && player != null) {
@@ -290,19 +297,6 @@ public final class EtherwarpOverlayFeature implements FeatureBase {
          }
       }
    }
-
-   static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(EtherwarpOverlayFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(EtherwarpOverlayFeature.class, "onlySneaking", "getOnlySneaking()Z", 0),
-         new PropertyReference1Impl(EtherwarpOverlayFeature.class, "color", "getColor()Ljava/awt/Color;", 0),
-         new PropertyReference1Impl(EtherwarpOverlayFeature.class, "edgesWidth", "getEdgesWidth()Ljava/lang/Number;", 0),
-         new PropertyReference1Impl(EtherwarpOverlayFeature.class, "sidesThroughWalls", "getSidesThroughWalls()Z", 0),
-         new PropertyReference1Impl(EtherwarpOverlayFeature.class, "edgesThroughWalls", "getEdgesThroughWalls()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-   }
-
 
    public static final class EtherwarpTargetSolverTask extends SuspendLambda implements Function2<Object, Object, Object> {
       public int label;

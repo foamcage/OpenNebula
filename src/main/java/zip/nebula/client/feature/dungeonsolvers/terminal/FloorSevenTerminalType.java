@@ -35,8 +35,6 @@ public enum FloorSevenTerminalType {
       this.label = label2;
    }
 
-   static {
-   }
 
    public static final Regex getSELECT_ALL_PATTERN() {
       return SELECT_ALL_PATTERN;

@@ -91,7 +91,7 @@ public final class PickobulusDetector {
     }
 
     @Subscribe
-    private void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
         if (str.startsWith("You used your Pickobulus Pickaxe Ability!")) {
             TIMEOUT_DURATION.setBaseDuration(DurationKt.toDuration(4, DurationUnit.SECONDS));
@@ -104,7 +104,7 @@ public final class PickobulusDetector {
     }
 
     @Subscribe
-    private void onPre(PacketProcessEvent.Pre pre) {
+    public final void onPre(PacketProcessEvent.Pre pre) {
         if (pre.getPacket() instanceof ClientboundRemoveEntitiesPacket) {
             if (entries.contains(SkyBlockProfileTracker.INSTANCE.getEntry())) {
                 Iterable entityIds = ((ClientboundRemoveEntitiesPacket) pre.getPacket()).getEntityIds();

@@ -61,7 +61,7 @@ public final class RagnarockFeature implements FeatureBase {
 
     public static final RagnarockFeature INSTANCE = new RagnarockFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES;
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(RagnarockFeature.class, "cancellation", "getCancellation()Z", 0), new PropertyReference1Impl(RagnarockFeature.class, "strength", "getStrength()Z", 0), new PropertyReference1Impl(RagnarockFeature.class, "textSize", "getTextSize()Ljava/lang/Number;", 0) };
 
     public static final SettingCategory ragnarockCategory = ConfigManager.getOrCreateCategoryWithDefaults(DungeonUtilsModule.INSTANCE.getConfigManager(), "Ragnarock", null, 2, null);
 
@@ -76,7 +76,7 @@ public final class RagnarockFeature implements FeatureBase {
     public static long timestamp;
 
     @Subscribe
-    private void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
         this.updateTimestamp();
     }
 
@@ -102,7 +102,7 @@ public final class RagnarockFeature implements FeatureBase {
 
 
     @Subscribe
-    private void onReceive(ChatEvent.Receive receive) {
+    public final void onReceive(ChatEvent.Receive receive) {
         String str = NebulaRuntime.parseTextSecondary(receive.getMessage().getString());
         if (this.getCancellation() && new Regex("Ragnarock was cancelled due to (?:being hit|taking damage)!").matches(str)) {
             this.updateText("Ragnarock Cancelled");
@@ -135,13 +135,8 @@ public final class RagnarockFeature implements FeatureBase {
         timestamp = 0L;
     }
 
-    static {
-        KProperty[] kPropertys = new KProperty[] { new PropertyReference1Impl(RagnarockFeature.class, "cancellation", "getCancellation()Z", 0), new PropertyReference1Impl(RagnarockFeature.class, "strength", "getStrength()Z", 0), new PropertyReference1Impl(RagnarockFeature.class, "textSize", "getTextSize()Ljava/lang/Number;", 0) };
-        DELEGATED_PROPERTIES = kPropertys;
-    }
-
     @Subscribe
-    private void onPost(PacketProcessEvent.Post post) {
+    public final void onPost(PacketProcessEvent.Post post) {
         Double value = null;
         Double value2 = null;
         if (this.getStrength()) {
@@ -202,7 +197,7 @@ public final class RagnarockFeature implements FeatureBase {
     }
 
     @Subscribe
-    private void onStart(ClientTickEvent.Start start) {
+    public final void onStart(ClientTickEvent.Start start) {
         int idx = ((int)(timestamp++));
     }
 

@@ -3,7 +3,6 @@ package zip.nebula.client.feature.misc;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -110,7 +109,7 @@ public final class BottleFillerFeature extends MacroBase implements FeatureBase 
 
 
    @Subscribe
-   private void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       if (!this.isPaused()
          && MinecraftAccessor.getLevel() != null
          && MinecraftAccessor.getPlayer() != null
@@ -213,15 +212,9 @@ public final class BottleFillerFeature extends MacroBase implements FeatureBase 
    }
 
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf91330} ({@code Java_zip_nebula_client_IIllIIIIllIllIlllIIlIlllIIllIlllIIIlllIllllIlIlIIIlIIllIIlIIIlIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIllIIIIllIllIlllIIlIlllIIllIlllIIIlllIllllIlIlIIIlIIllIIlIIIlIl}
-    * @jniSymbol {@code lIlIIllllllIIIlIlllIllIllIIIIlIlllllIIIlIllllIlIlIIIlIlIlIllllII}
-    */
    @Override
-   public native void onDisable();
+   public void onDisable() {
+   }
 
 
 
@@ -242,15 +235,10 @@ public final class BottleFillerFeature extends MacroBase implements FeatureBase 
       return toggleBottleFillerSetting;
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf91330} ({@code Java_zip_nebula_client_IIllIIIIllIllIlllIIlIlllIIllIlllIIIlllIllllIlIlIIIlIIllIIlIIIlIl__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIllIIIIllIllIlllIIlIlllIIllIlllIIIlllIllllIlIlIIIlIIllIIlIIIlIl}
-    * @jniSymbol {@code lIIllIIlllIlIlIIlIllIIIllIlIllllllIllIIIlIllIIlIlIIlIIlIlllIlIlI}
-    */
    @Override
-   public native boolean onEnable();
+   public boolean onEnable() {
+      return false;
+   }
 
 
    @Override
@@ -272,24 +260,7 @@ public final class BottleFillerFeature extends MacroBase implements FeatureBase 
       super("Bottle Filler", AlchemyModule.INSTANCE, null, 0L, 12, null);
    }
 
-   static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-   }
-
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xf91330}
-    * JNI Export: {@code Java_zip_nebula_client_IIllIIIIllIllIlllIIlIlllIIllIlllIIIlllIllllIlIlIIIlIIllIIlIIIlIl__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IIllIIIIllIllIlllIIlIlllIIllIlllIIIlllIllllIlIlIIIlIIllIIlIIIlIl}
-    */
-   private static native void $obliqa();
-
-
-   
-
-   public static enum FillerState {
+public static enum FillerState {
       None,
       FillInventory,
       OpenInventory,

@@ -78,7 +78,10 @@ import zip.nebula.client.feature.failsafes.FailsafeReactionPlayer;
 import zip.nebula.client.feature.failsafes.reaction.FailsafeAlertsFeature;
 public final class GuiOpenFailsafeFeature implements FailsafeDetector, FeatureBase {
    public static final GuiOpenFailsafeFeature INSTANCE = new GuiOpenFailsafeFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(GuiOpenFailsafeFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(GuiOpenFailsafeFeature.class, "notifyOnCheck", "getNotifyOnCheck()Z", 0)
+      };
    public static final String FAILSAFE_NAME = "Gui Open";
    public static final SettingCategory SETTING_CATEGORY = ConfigManager.getOrCreateCategoryWithDefaults(
       FailsafesModule.INSTANCE.getConfigManager(), INSTANCE.getFailsafeName() + " Failsafe", null, 2, null
@@ -132,7 +135,7 @@ public final class GuiOpenFailsafeFeature implements FailsafeDetector, FeatureBa
    }
 
    @Subscribe
-   private void onPauseChanged(MacroLifecycleEvent.PauseChanged pauseChanged) {
+   public final void onPauseChanged(MacroLifecycleEvent.PauseChanged pauseChanged) {
       if (pauseChanged.getPreviousReason() == MacroInterruptType.GUI_CHECK) {
          this.resetDetector();
       }
@@ -156,12 +159,7 @@ public final class GuiOpenFailsafeFeature implements FailsafeDetector, FeatureBa
 
 
    static {
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(GuiOpenFailsafeFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(GuiOpenFailsafeFeature.class, "notifyOnCheck", "getNotifyOnCheck()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      Object[] objs = new Object[]{
+Object[] objs = new Object[]{
          DwarvenCommissionsMacroFeature.INSTANCE, GlaciteCommissionsMacroFeature.INSTANCE, MiningMacroFeature.INSTANCE, FarmingMacroFeature.INSTANCE
       };
       ALLOWED_TITLES = SetsKt.setOf(objs);
@@ -174,7 +172,7 @@ public final class GuiOpenFailsafeFeature implements FailsafeDetector, FeatureBa
    // $VF: Could not create synchronized statement, marking monitor enters and exits
    // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
    @Subscribe
-   private void onReceive(PacketEvent.Receive receive) {
+   public final void onReceive(PacketEvent.Receive receive) {
       synchronized (MacroLifecycleManager.INSTANCE){} // $VF: monitorenter 
 
       try {

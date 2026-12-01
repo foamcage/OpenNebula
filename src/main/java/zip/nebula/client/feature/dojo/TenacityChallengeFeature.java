@@ -1,7 +1,6 @@
 package zip.nebula.client.feature.dojo;
 
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import dev.obliqa.ObliqaBootstrapGuard;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -101,7 +100,10 @@ import zip.nebula.client.util.text.NebulaChatLogger;
 import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 public final class TenacityChallengeFeature implements FeatureBase {
    public static final TenacityChallengeFeature INSTANCE = new TenacityChallengeFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES;
+   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+         new PropertyReference1Impl(TenacityChallengeFeature.class, "enabled", "getEnabled()Z", 0),
+         new PropertyReference1Impl(TenacityChallengeFeature.class, "showPlan", "getShowPlan()Z", 0)
+      };
    public static final SettingCategory tenacityChallengeCategory = ConfigManager.getOrCreateCategoryWithDefaults(DojoModule.INSTANCE.getConfigManager(), "Tenacity Challenge", null, 2, null);
    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
       INSTANCE,
@@ -247,14 +249,9 @@ public final class TenacityChallengeFeature implements FeatureBase {
       }
    }
 
-   /**
-    * Obliqa-compiled native method (bound by {@link #$obliqa()} via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * Bootstrap RVA: {@code 0xf92090} ({@code Java_zip_nebula_client_IIlllIIIllllllIIIlIIlllIlllIlIlIIlllIlIIlIIIllllIllllIIIlIllIIlI__00024obliqa})
-    * Original Class: {@code zip/nebula/client/IIlllIIIllllllIIIlIIlllIlllIlIlIIlllIlIIlIIIllllIllllIIIlIllIIlI}
-    * @jniSymbol {@code IlIllIlIIlIlIIIlIllIIllIlllllIIIlIlllIlllIIlllIIlllIlIIIlIIIllII}
-    */
-   final native boolean checkNativePlayer(LocalPlayer player);
+   final boolean checkNativePlayer(LocalPlayer player) {
+      return false;
+   }
 
    public static final String resolveLabelForVec(Vec3 vec, Vec3 vec2) {
       if (vec2 != null) {
@@ -692,7 +689,7 @@ public final class TenacityChallengeFeature implements FeatureBase {
    }
 
    @Subscribe
-   void onStart(ClientTickEvent.Start start) {
+   public final void onStart(ClientTickEvent.Start start) {
       LocalPlayer player = MinecraftAccessor.getPlayer();
       if (player != null && DojoArenaState.INSTANCE.isEnabled() && DojoArenaState.INSTANCE.getDojoChallengeType() == DojoChallengeType.Tenacity) {
          if (!enabledPrimary) {
@@ -787,7 +784,7 @@ public final class TenacityChallengeFeature implements FeatureBase {
 
 
    @Subscribe
-   void onRender3DEvent(Render3DEvent render3DEvent) {
+   public final void onRender3DEvent(Render3DEvent render3DEvent) {
         TenacityChallengeTasks.onRender3DEvent(this, render3DEvent);
     }
 
@@ -922,14 +919,7 @@ public final class TenacityChallengeFeature implements FeatureBase {
 
 
    static {
-      ObliqaBootstrapGuard.ensureBootstrapped();
-      $obliqa();
-      KProperty[] kPropertys = new KProperty[]{
-         new PropertyReference1Impl(TenacityChallengeFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(TenacityChallengeFeature.class, "showPlan", "getShowPlan()Z", 0)
-      };
-      DELEGATED_PROPERTIES = kPropertys;
-      TenacityChallengeFeature tenacityChallengeFeature = INSTANCE;
+TenacityChallengeFeature tenacityChallengeFeature = INSTANCE;
       Iterable intRange = new IntRange(-9, 4);
       TenacityChallengeFeature tenacityChallengeFeature2 = tenacityChallengeFeature;
       Collection list = new ArrayList(CollectionsKt.collectionSizeOrDefault(intRange, 10));
@@ -982,16 +972,7 @@ public final class TenacityChallengeFeature implements FeatureBase {
       itemsAux = CollectionsKt.plus(collection, CollectionsKt.listOf(pairs2));
    }
 
-   /**
-    * Obliqa native class bootstrapper (registers native methods via JNI {@code RegisterNatives}).
-    * DLL: {@code candidate.native.dll}
-    * RVA: {@code 0xf92090}
-    * JNI Export: {@code Java_zip_nebula_client_IIlllIIIllllllIIIlIIlllIlllIlIlIIlllIlIIlIIIllllIllllIIIlIllIIlI__00024obliqa}
-    * Original Class: {@code zip/nebula/client/IIlllIIIllllllIIIlIIlllIlllIlIlIIlllIlIIlIIIllllIllllIIIlIllIIlI}
-    */
-   private static native void $obliqa();
-
-   public static final Vec3 resolveVecForItems(List list, double[] doubleVals, int idx) {
+public static final Vec3 resolveVecForItems(List list, double[] doubleVals, int idx) {
       double value = RangesKt.coerceAtLeast((double)idx / (double)2 - (double)3, 0.0) * 0.26;
       int index = 1;
 
@@ -1013,7 +994,7 @@ public final class TenacityChallengeFeature implements FeatureBase {
    }
 
    @Subscribe
-   void onReceive(ChatEvent.Receive receive) {
+   public final void onReceive(ChatEvent.Receive receive) {
       String str = StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString();
       if (Objects.equals(str, "Test of Tenacity OBJECTIVES")) {
          enabledPrimary = false;
@@ -1074,7 +1055,7 @@ public final class TenacityChallengeFeature implements FeatureBase {
     }
 
    @Subscribe
-   void onReceiveAlt(PacketEvent.Receive receive) {
+   public final void onReceiveAlt(PacketEvent.Receive receive) {
       if (enabled) {
          Packet packet = receive.getPacket();
          if (packet instanceof ClientboundLevelParticlesPacket) {
@@ -1088,7 +1069,7 @@ public final class TenacityChallengeFeature implements FeatureBase {
    }
 
    @Subscribe
-   void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
       if (enabled) {
          this.applyLabelPrimary("the world changed");
       }
@@ -1548,9 +1529,7 @@ public final class TenacityChallengeFeature implements FeatureBase {
          this.distance = distance2;
       }
 
-      static {
-      }
-   }
+}
 
    public static final class ConsumerCallbackSecondary implements Function1 {
       public final Vec3 vec;
