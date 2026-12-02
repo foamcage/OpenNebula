@@ -1439,7 +1439,12 @@ final class WalkPathExecutorTasks {
                         && self.isPlayerPhysicsSimulatorExtra(playerPhysicsSimulator, jump.getLandingFeet().y, 6)) {
                         Float lockedYawForNode2 = pathLookController.getLockedYawForNode(idx);
                         float amount5 = lockedYawForNode2 != null ? lockedYawForNode2 : jump.getYaw();
-                        Float amount6 = self.hasCountPrimary(idx + 1) ? intent.getYaw() : WalkPathExecutor.invokeWithDefaultsExtra(self, idx, self.resolveCount(idx + 1), 0, 4, null);
+                        Float amount6;
+                        if (self.hasCountPrimary(idx + 1)) {
+                           amount6 = intent.getYaw();
+                        } else {
+                           amount6 = WalkPathExecutor.invokeWithDefaultsExtra(self, idx, self.resolveCount(idx + 1), 0, 4, null);
+                        }
                         if (amount6 != null) {
                            float amount7 = amount6.floatValue();
                            Float amount8 = Math.abs(Mth.wrapDegrees(amount7 - amount5)) >= 10.0F ? amount6 : null;

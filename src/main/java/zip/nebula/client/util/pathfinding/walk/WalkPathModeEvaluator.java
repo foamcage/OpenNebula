@@ -501,7 +501,11 @@ if (enabled) {
                   if (alternatePositionEntry != null && !alternatePositionEntry.isCachedEnabled()) {
                      nextCount = count;
                      if (count == null) {
-                        nextCount = candidate2 == null ? alternatePositionEntry.getExtendedCount() : alternatePositionEntry.getFallbackIndex();
+                        if (candidate2 == null) {
+                           nextCount = alternatePositionEntry.getExtendedCount();
+                        } else {
+                           nextCount = alternatePositionEntry.getFallbackIndex();
+                        }
                      }
                   } else {
                      nextCount = null;

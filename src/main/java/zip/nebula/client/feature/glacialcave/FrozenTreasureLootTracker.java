@@ -149,7 +149,7 @@ public final class FrozenTreasureLootTracker {
             }
         }
 
-        String normalized = itemName.replaceAll("\\s+", " ").trim();
+        String normalized = itemName.replaceAll("(?i)^an?\\s+", "").replaceAll("\\s+", " ").trim();
         return normalized.isEmpty() ? null : new ParsedDrop(normalized, quantity);
     }
 
