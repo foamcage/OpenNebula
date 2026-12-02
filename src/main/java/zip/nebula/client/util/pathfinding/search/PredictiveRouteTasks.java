@@ -129,7 +129,18 @@ final class PredictiveRouteTasks {
                && PredictiveRoute.Companion.flattenHorizontalBridge(PredictiveRoute.COMPANION, vec.subtract(vec4)).dot(vec7) > 1.25 * Math.sqrt(vec7.lengthSqr())
                && vec.y <= vec5.y + PredictiveRoute.Companion.computeStoppingDistanceBridge(PredictiveRoute.COMPANION, doubleVal2);
             boolean matched13 = !matched4 && !keyNode.isClimbable() && self.isFlatHorizontalSegment(index) && !self.isSharpCornerAt(index);
-            Double value8 = matched13 ? 0.3 : (!matched11 ? null : (!self.isFlatHorizontalSegment(index) ? 2.0 : (self.isSharpCornerAt(index) ? null : value)));
+            Double value8;
+            if (matched13) {
+               value8 = 0.3;
+            } else if (!matched11) {
+               value8 = null;
+            } else if (!self.isFlatHorizontalSegment(index)) {
+               value8 = 2.0;
+            } else if (self.isSharpCornerAt(index)) {
+               value8 = null;
+            } else {
+               value8 = value;
+            }
             if (value8 != null && !matched12 && vec.y > vec4.y + value8) {
                return index;
             }

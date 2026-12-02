@@ -137,7 +137,15 @@ public final class NebulaRuntime {
         numberFormat = NumberFormat.getInstance();
         try {
             str = System.getProperty("os.name").toLowerCase(Locale.ROOT);
-            obj = str.startsWith("win") ? 1 : (str.startsWith("mac") ? 2 : (!str.contains("nix") && !str.contains("nux") && !str.contains("aix") ? null : 3));
+            if (str.startsWith("win")) {
+                obj = 1;
+            } else if (str.startsWith("mac")) {
+                obj = 2;
+            } else if (str.contains("nix") || str.contains("nux") || str.contains("aix")) {
+                obj = 3;
+            } else {
+                obj = null;
+            }
         } catch (Exception ex) {
             NebulaClient.INSTANCE.getLOGGER().error("Failed to determine OS type", ex);
             obj = null;

@@ -523,29 +523,7 @@ final class FrozenTreasureStateRunner {
                 this.pathingFailed = true;
                 return Unit.INSTANCE;
             };
-            PathfindingEngine.Settings baseSettings = new PathfindingEngine.Settings(onArrive, onFail, 1.0, targetCenter);
-            PathfindingEngine.Settings settings = PathfindingEngine.Settings.copyWithDefaults(
-                baseSettings,
-                null,
-                null,
-                null,
-                0.0,
-                null,
-                null,
-                0.0,
-                false,
-                0L,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                false,
-                65535,
-                null
-            );
+            PathfindingEngine.Settings settings = new PathfindingEngine.Settings(onArrive, onFail, 1.0, targetCenter);
             PathfindingEngine.INSTANCE.handlePathOptions(
                 SpatialTargetFactory.fromBlockPos(standPos),
                 this.owner.getTravelConfig(),

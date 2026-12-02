@@ -664,25 +664,19 @@ final class WalkPathTickStep {
             boolean matched27;
             label2654: {
                fallbackCount = count;
-               extraCount = !simPlayerState.isEnabled()
-                  ? null
-                  : (
-                     fallbackCount != null
-                        ? index
-                        : (
-                           alternatePositionEntry3 == null || nextIndex == null && (!matched22 || matched21)
-                              ? (
-                                 (alternatePositionEntry3 != null || !(vec2.y > simPlayerState.getDistanceAlternate() + 0.5) || !matched25 && !matched26) && !matched24
-                                    ? (
-                                       component.getWalk().isJumpOffEdge() && ((KeyNode)self.walkConfig.getItems().get(index)).isEdge()
-                                          ? index
-                                          : null
-                                    )
-                                    : index
-                              )
-                              : alternatePositionEntry3.getFallbackCount()
-                        )
-                  );
+               if (!simPlayerState.isEnabled()) {
+                  extraCount = null;
+               } else if (fallbackCount != null) {
+                  extraCount = index;
+               } else if (alternatePositionEntry3 != null && (nextIndex != null || (matched22 && !matched21))) {
+                  extraCount = alternatePositionEntry3.getFallbackCount();
+               } else if (matched24 || (alternatePositionEntry3 == null && vec2.y > simPlayerState.getDistanceAlternate() + 0.5 && (matched25 || matched26))) {
+                  extraCount = index;
+               } else if (component.getWalk().isJumpOffEdge() && ((KeyNode)self.walkConfig.getItems().get(index)).isEdge()) {
+                  extraCount = index;
+               } else {
+                  extraCount = null;
+               }
                matched27 = extraCount != null;
                if (matched27) {
                   if (nextIndex != null && nextIndex == 0 || matched24) {
@@ -764,7 +758,14 @@ final class WalkPathTickStep {
                );
             }
 
-            Integer outerCount = alternatePositionEntry3 != null && !matched18 ? currentCount : (alternatePositionEntry != null ? alternatePositionEntry.getSecondaryIndex() : null);
+            Integer outerCount;
+            if (alternatePositionEntry3 != null && !matched18) {
+               outerCount = currentCount;
+            } else if (alternatePositionEntry != null) {
+               outerCount = alternatePositionEntry.getSecondaryIndex();
+            } else {
+               outerCount = null;
+            }
             if (matched16
                && !matched18
                && simPlayerState.isEnabled()

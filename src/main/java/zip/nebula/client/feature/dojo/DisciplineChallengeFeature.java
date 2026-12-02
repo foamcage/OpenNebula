@@ -466,13 +466,17 @@ public final class DisciplineChallengeFeature implements FeatureBase {
 
    private Integer resolveIndexForZombie(Zombie zombie2) {
       Item itemStack = zombie2.getItemBySlot(EquipmentSlot.HEAD).getItem();
-      return Objects.equals(itemStack, Items.DIAMOND_HELMET)
-         ? 3
-         : (
-            Objects.equals(itemStack, Items.GOLDEN_HELMET)
-               ? 2
-               : (Objects.equals(itemStack, Items.IRON_HELMET) ? 1 : (Objects.equals(itemStack, Items.LEATHER_HELMET) ? 0 : null))
-         );
+      if (Objects.equals(itemStack, Items.DIAMOND_HELMET)) {
+         return 3;
+      } else if (Objects.equals(itemStack, Items.GOLDEN_HELMET)) {
+         return 2;
+      } else if (Objects.equals(itemStack, Items.IRON_HELMET)) {
+         return 1;
+      } else if (Objects.equals(itemStack, Items.LEATHER_HELMET)) {
+         return 0;
+      } else {
+         return null;
+      }
    }
 
    private Double resolveScoreForZombie(Zombie zombie2, DisciplineChallengeFeature.VecHolder vecHolder, List list) {
