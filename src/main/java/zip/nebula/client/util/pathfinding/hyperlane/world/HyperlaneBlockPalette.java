@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import net.minecraft.world.phys.AABB;
+import zip.nebula.client.NebulaClient;
 
 public final class HyperlaneBlockPalette {
     private static final int MAX_SHAPES = 0x40000;
@@ -28,99 +29,124 @@ public final class HyperlaneBlockPalette {
         this.paletteHash = paletteHash;
     }
 
-    @SuppressWarnings("unchecked")
     public static HyperlaneBlockPalette parse(byte[] payload) {
         if (payload == null || payload.length < 10) {
             return null;
         }
         try {
             HyperlaneBinaryCodec.Reader reader = new HyperlaneBinaryCodec.Reader(payload);
-            int shapeCount = reader.readI32();
-            if (shapeCount < 0 || shapeCount > MAX_SHAPES) {
+            List<AABB>[] shapes = readShapeTable(reader);
+            if (shapes == null) {
                 return null;
             }
-            List<AABB>[] shapes = (List<AABB>[]) new List<?>[shapeCount];
-            for (int i = 0; i < shapeCount; i++) {
-                int boxCount = reader.readU16();
-                if (boxCount > MAX_BOXES_PER_SHAPE) {
-                    return null;
-                }
-                if (boxCount == 0) {
-                    shapes[i] = Collections.emptyList();
-                } else {
-                    List<AABB> boxes = new ArrayList<>(boxCount);
-                    for (int b = 0; b < boxCount; b++) {
-                        double minX = reader.readFiniteF64();
-                        double minY = reader.readFiniteF64();
-                        double minZ = reader.readFiniteF64();
-                        double maxX = reader.readFiniteF64();
-                        double maxY = reader.readFiniteF64();
-                        double maxZ = reader.readFiniteF64();
-                        boxes.add(new AABB(minX, minY, minZ, maxX, maxY, maxZ));
-                    }
-                    shapes[i] = Collections.unmodifiableList(boxes);
-                }
-            }
-
-            int stateCount = reader.readI32();
-            if (stateCount <= 0 || stateCount > MAX_STATES) {
+            HyperlaneBlockEntry[] entries = readEntryTable(reader, shapes);
+            if (entries == null) {
                 return null;
             }
-            HyperlaneBlockEntry[] entries = new HyperlaneBlockEntry[stateCount];
-            for (int stateId = 0; stateId < stateCount; stateId++) {
-                int flags = reader.readI32();
-                int walkabilityClass = reader.readU8();
-                if (walkabilityClass > 2) {
-                    return null;
-                }
-                int stepHeightSixteenths = reader.readU8();
-                int shapeIndex = reader.readI32();
-                if (shapeIndex < 0 || shapeIndex >= shapeCount) {
-                    return null;
-                }
-                int stairMetadata = reader.readU8();
-                float fluidHeight = reader.readFiniteF32();
-                int offsetType = reader.readU8();
-                if (offsetType > 2) {
-                    return null;
-                }
-                float maxHorizontalOffset = reader.readFiniteF32();
-                float maxVerticalOffset = reader.readFiniteF32();
-                float friction = reader.readFiniteF32();
-                float speedFactor = reader.readFiniteF32();
-                float jumpFactor = reader.readFiniteF32();
-                float bounceRestitution = reader.readFiniteF32();
-                String name = reader.readUtf8();
-
-                entries[stateId] = new HyperlaneBlockEntry(
-                    stateId,
-                    flags,
-                    walkabilityClass,
-                    stepHeightSixteenths,
-                    shapeIndex,
-                    stairMetadata,
-                    fluidHeight,
-                    offsetType,
-                    maxHorizontalOffset,
-                    maxVerticalOffset,
-                    friction,
-                    speedFactor,
-                    jumpFactor,
-                    bounceRestitution,
-                    name,
-                    shapes[shapeIndex]
-                );
-            }
-
             int airStateId = reader.readU16();
-            if (airStateId < 0 || airStateId >= stateCount) {
+            if (airStateId < 0 || airStateId >= entries.length) {
                 return null;
             }
-            long hash = fnv1a64(payload);
-            return new HyperlaneBlockPalette(entries, shapes, airStateId, hash);
+            return new HyperlaneBlockPalette(entries, shapes, airStateId, fnv1a64(payload));
         } catch (RuntimeException ex) {
+            NebulaClient.INSTANCE.getLOGGER().debug("Invalid Hyperlane block palette payload", ex);
             return null;
         }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<AABB>[] readShapeTable(HyperlaneBinaryCodec.Reader reader) {
+        int shapeCount = reader.readI32();
+        if (shapeCount < 0 || shapeCount > MAX_SHAPES) {
+            return null;
+        }
+        List<AABB>[] shapes = (List<AABB>[]) new List<?>[shapeCount];
+        for (int i = 0; i < shapeCount; i++) {
+            int boxCount = reader.readU16();
+            if (boxCount > MAX_BOXES_PER_SHAPE) {
+                return null;
+            }
+            shapes[i] = readSingleShapeBoxes(reader, boxCount);
+        }
+        return shapes;
+    }
+
+    private static List<AABB> readSingleShapeBoxes(HyperlaneBinaryCodec.Reader reader, int boxCount) {
+        if (boxCount == 0) {
+            return Collections.emptyList();
+        }
+        List<AABB> boxes = new ArrayList<>(boxCount);
+        for (int b = 0; b < boxCount; b++) {
+            boxes.add(new AABB(
+                reader.readFiniteF64(),
+                reader.readFiniteF64(),
+                reader.readFiniteF64(),
+                reader.readFiniteF64(),
+                reader.readFiniteF64(),
+                reader.readFiniteF64()
+            ));
+        }
+        return Collections.unmodifiableList(boxes);
+    }
+
+    private static HyperlaneBlockEntry[] readEntryTable(
+        HyperlaneBinaryCodec.Reader reader,
+        List<AABB>[] shapes
+    ) {
+        int stateCount = reader.readI32();
+        if (stateCount <= 0 || stateCount > MAX_STATES) {
+            return null;
+        }
+        HyperlaneBlockEntry[] entries = new HyperlaneBlockEntry[stateCount];
+        for (int stateId = 0; stateId < stateCount; stateId++) {
+            HyperlaneBlockEntry entry = readSingleBlockEntry(reader, stateId, shapes);
+            if (entry == null) {
+                return null;
+            }
+            entries[stateId] = entry;
+        }
+        return entries;
+    }
+
+    private static HyperlaneBlockEntry readSingleBlockEntry(
+        HyperlaneBinaryCodec.Reader reader,
+        int stateId,
+        List<AABB>[] shapes
+    ) {
+        int flags = reader.readI32();
+        int walkabilityClass = reader.readU8();
+        if (walkabilityClass > 2) {
+            return null;
+        }
+        int stepHeightSixteenths = reader.readU8();
+        int shapeIndex = reader.readI32();
+        if (shapeIndex < 0 || shapeIndex >= shapes.length) {
+            return null;
+        }
+        int stairMetadata = reader.readU8();
+        float fluidHeight = reader.readFiniteF32();
+        int offsetType = reader.readU8();
+        if (offsetType > 2) {
+            return null;
+        }
+        return new HyperlaneBlockEntry(
+            stateId,
+            flags,
+            walkabilityClass,
+            stepHeightSixteenths,
+            shapeIndex,
+            stairMetadata,
+            fluidHeight,
+            offsetType,
+            reader.readFiniteF32(),
+            reader.readFiniteF32(),
+            reader.readFiniteF32(),
+            reader.readFiniteF32(),
+            reader.readFiniteF32(),
+            reader.readFiniteF32(),
+            reader.readUtf8(),
+            shapes[shapeIndex]
+        );
     }
 
     public HyperlaneBlockEntry getEntry(int stateId) {

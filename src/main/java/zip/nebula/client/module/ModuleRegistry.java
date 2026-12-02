@@ -45,87 +45,87 @@ import zip.nebula.client.module.skills.HuntingModule;
 import zip.nebula.client.module.skills.RiftModule;
 
 public final class ModuleRegistry {
-   public static final ModuleRegistry INSTANCE = new ModuleRegistry();
-   public static final List REGISTERED_MODULES;
+    public static final ModuleRegistry INSTANCE = new ModuleRegistry();
+    public static final List REGISTERED_MODULES;
 
-   static {
-      ModuleBase[] moduleBases = new ModuleBase[]{
-         QolModule.INSTANCE,
-         InventoryQolModule.INSTANCE,
-         VisualsModule.INSTANCE,
-         ChocolateFactoryModule.INSTANCE,
-         CarnivalModule.INSTANCE,
-         HuntingModule.INSTANCE,
-         MuseumModule.INSTANCE,
-         DojoModule.INSTANCE,
-         ForagingModule.INSTANCE,
-         FishingModule.INSTANCE,
-         AlchemyModule.INSTANCE,
-         EnchantingModule.INSTANCE,
-         RiftModule.INSTANCE,
-         CrimsonIsleModule.INSTANCE,
-         MiningQolModule.INSTANCE,
-         MiningModule.INSTANCE,
-         MineshaftModule.INSTANCE,
-         DwarvenCommissionsModule.INSTANCE,
-         GlaciteCommissionsModule.INSTANCE,
-         GlacialCaveModule.INSTANCE,
-         PowderModule.INSTANCE,
-         AutoNucleusModule.INSTANCE,
-         CombatModule.INSTANCE,
-         BalModule.INSTANCE,
-         SlayerModule.INSTANCE,
-         DianaModule.INSTANCE,
-         KuudraUtilsModule.INSTANCE,
-         PeltHunterModule.INSTANCE,
-         FarmingModule.INSTANCE,
-         PestsModule.INSTANCE,
-         VisitorsModule.INSTANCE,
-         DungeonUtilsModule.INSTANCE,
-         DungeonSolversModule.INSTANCE,
-         FailsafesModule.INSTANCE,
-         RoutesModule.INSTANCE,
-         PathfindingModule.INSTANCE,
-         MiscModule.INSTANCE,
-         AuctionHelperModule.INSTANCE,
-         DebugModule.INSTANCE,
-         ExampleModule.INSTANCE
-      };
-      REGISTERED_MODULES = CollectionsKt.listOf(moduleBases);
-   }
+    static {
+        ModuleBase[] moduleBases = new ModuleBase[]{
+            QolModule.INSTANCE,
+            InventoryQolModule.INSTANCE,
+            VisualsModule.INSTANCE,
+            ChocolateFactoryModule.INSTANCE,
+            CarnivalModule.INSTANCE,
+            HuntingModule.INSTANCE,
+            MuseumModule.INSTANCE,
+            DojoModule.INSTANCE,
+            ForagingModule.INSTANCE,
+            FishingModule.INSTANCE,
+            AlchemyModule.INSTANCE,
+            EnchantingModule.INSTANCE,
+            RiftModule.INSTANCE,
+            CrimsonIsleModule.INSTANCE,
+            MiningQolModule.INSTANCE,
+            MiningModule.INSTANCE,
+            MineshaftModule.INSTANCE,
+            DwarvenCommissionsModule.INSTANCE,
+            GlaciteCommissionsModule.INSTANCE,
+            GlacialCaveModule.INSTANCE,
+            PowderModule.INSTANCE,
+            AutoNucleusModule.INSTANCE,
+            CombatModule.INSTANCE,
+            BalModule.INSTANCE,
+            SlayerModule.INSTANCE,
+            DianaModule.INSTANCE,
+            KuudraUtilsModule.INSTANCE,
+            PeltHunterModule.INSTANCE,
+            FarmingModule.INSTANCE,
+            PestsModule.INSTANCE,
+            VisitorsModule.INSTANCE,
+            DungeonUtilsModule.INSTANCE,
+            DungeonSolversModule.INSTANCE,
+            FailsafesModule.INSTANCE,
+            RoutesModule.INSTANCE,
+            PathfindingModule.INSTANCE,
+            MiscModule.INSTANCE,
+            AuctionHelperModule.INSTANCE,
+            DebugModule.INSTANCE,
+            ExampleModule.INSTANCE
+        };
+        REGISTERED_MODULES = CollectionsKt.listOf(moduleBases);
+    }
 
-   public final void initializeAllModules() {
-      for (Object item : REGISTERED_MODULES) {
-         if (!(item instanceof ModuleBase module)) {
-            continue;
-         }
-         try {
-            module.registerFeatures();
-         } catch (Throwable t) {
-            NebulaClient.LOGGER.error("Failed to register features for module {}", module.getModuleName(), t);
-         }
-         try {
-            module.getConfigManager().loadConfig();
-         } catch (Throwable t) {
-            NebulaClient.LOGGER.warn("Failed to load config for module {}", module.getModuleName(), t);
-         }
-      }
-   }
+    public final void initializeAllModules() {
+        for (Object item : REGISTERED_MODULES) {
+            if (!(item instanceof ModuleBase module)) {
+                continue;
+            }
+            try {
+                module.registerFeatures();
+            } catch (Throwable t) {
+                NebulaClient.LOGGER.error("Failed to register features for module {}", module.getModuleName(), t);
+            }
+            try {
+                module.getConfigManager().loadConfig();
+            } catch (Throwable t) {
+                NebulaClient.LOGGER.warn("Failed to load config for module {}", module.getModuleName(), t);
+            }
+        }
+    }
 
-   public final void registerAllModules() {
-      for (Object item : REGISTERED_MODULES) {
-         if (!(item instanceof ModuleBase module)) {
-            continue;
-         }
-         try {
-            module.getConfigManager().saveConfig();
-         } catch (Throwable t) {
-            NebulaClient.LOGGER.warn("Failed to save config for module {}", module.getModuleName(), t);
-         }
-      }
-   }
+    public final void registerAllModules() {
+        for (Object item : REGISTERED_MODULES) {
+            if (!(item instanceof ModuleBase module)) {
+                continue;
+            }
+            try {
+                module.getConfigManager().saveConfig();
+            } catch (Throwable t) {
+                NebulaClient.LOGGER.warn("Failed to save config for module {}", module.getModuleName(), t);
+            }
+        }
+    }
 
-   public final List getREGISTERED_MODULES() {
-      return REGISTERED_MODULES;
-   }
+    public final List getREGISTERED_MODULES() {
+        return REGISTERED_MODULES;
+    }
 }

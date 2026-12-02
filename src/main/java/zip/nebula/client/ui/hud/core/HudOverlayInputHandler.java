@@ -1,132 +1,123 @@
 package zip.nebula.client.ui.hud.core;
-import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
-import zip.nebula.client.util.kotlin.ComposeTextUnitReflectBridge;
 import androidx.compose.ui.geometry.Rect;
 import androidx.compose.ui.scene.ComposeScene;
-import java.util.Collection;
-import java.util.Iterator;
 import kotlin.jvm.JvmStatic;
+import kotlin.jvm.functions.Function0;
 import kotlin.jvm.functions.Function1;
+import kotlin.jvm.functions.Function2;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import org.lwjgl.glfw.GLFW;
 import zip.nebula.client.feature.debug.DebugHudRegistry;
+import zip.nebula.client.ui.compose.facade.ComposeUnits;
 import zip.nebula.client.ui.compose.input.ComposeInputBridge;
 import zip.nebula.client.ui.compose.runtime.ComposeOverlayWidget;
+import zip.nebula.client.ui.hud.layout.HudLayoutRegistry;
+import zip.nebula.client.util.kotlin.ComposeTextUnitReflectBridge;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 import zip.nebula.client.util.player.MinecraftAccessor;
 
-import zip.nebula.client.ui.compose.facade.ComposeUnits;
-import zip.nebula.client.ui.hud.layout.HudLayoutRegistry;
 public final class HudOverlayInputHandler {
-   public static final HudOverlayInputHandler INSTANCE = new HudOverlayInputHandler();
-   public static final MutableComponent HUD_TITLE = Component.literal("HUD");
-   public static final ComposeOverlayWidget defaultBridge = new ComposeOverlayWidget(
-      HUD_TITLE, ((kotlin.jvm.functions.Function0) HudOverlayInputHandler::provideDefaultScene), ((kotlin.jvm.functions.Function2) (number, number2) -> HudOverlayInputHandler.isPointerOverInteractiveHud(KotlinReflectBridge.unboxDouble(number), KotlinReflectBridge.unboxDouble(number2)))
-   );
-   public static final ComposeInputBridge debugLogsScrollRouter = new ComposeInputBridge(((kotlin.jvm.functions.Function0) HudOverlayInputHandler::provideScopedScene));
 
-   public static final ComposeScene provideDefaultScene() {
-      return HudOverlayRenderer.INSTANCE.getOrCreateScene();
-   }
+    public static final HudOverlayInputHandler INSTANCE = new HudOverlayInputHandler();
 
-   public final ComposeOverlayWidget getDefaultBridge() {
-      return defaultBridge;
-   }
+    public static final MutableComponent HUD_TITLE = Component.literal("HUD");
 
-   public final void pollDefaultBridge() {
-      if (!(MinecraftAccessor.getInstance().gui.screen() instanceof ChatScreen)) {
-         defaultBridge.closeComposeScene();
-      }
-   }
+    public static final ComposeOverlayWidget defaultBridge = new ComposeOverlayWidget(
+        HUD_TITLE,
+        (Function0) HudOverlayInputHandler::provideDefaultScene,
+        (Function2) (x, y) -> isPointerOverInteractiveHud(
+            KotlinReflectBridge.unboxDouble(x), KotlinReflectBridge.unboxDouble(y)
+        )
+    );
 
-   public static final ComposeScene provideScrollScene() {
-      return HudOverlayRenderer.INSTANCE.getOrCreateScene();
-   }
+    public static final ComposeInputBridge debugLogsScrollRouter =
+        new ComposeInputBridge((Function0) HudOverlayInputHandler::provideScopedScene);
 
-   @JvmStatic
-   public static final boolean tryHandleDebugLogsScroll(long longVal, double doubleVal, double doubleVal2) {
-      if (GLFW.glfwGetKey(longVal, 341) != 1 && GLFW.glfwGetKey(longVal, 345) != 1) {
-         return false;
-      } else if (!DebugHudRegistry.getHudPanel().isStateAlternate()) {
-         return false;
-      } else {
-         Rect rect = HudLayoutRegistry.INSTANCE.resolveBoundsRect(DebugHudRegistry.getHudPanel());
-         if (rect == null) {
+    private static long toScaledOffset(double cursorX, double cursorY) {
+        double guiScale = MinecraftAccessor.getInstance().getWindow().getGuiScale();
+        float scaledX = (float) (cursorX * guiScale);
+        float scaledY = (float) (cursorY * guiScale);
+        long rawX = (long) Float.floatToRawIntBits(scaledX);
+        long rawY = (long) Float.floatToRawIntBits(scaledY);
+        return ComposeUnits.offset(rawX << 32 | rawY & 0xFFFFFFFFL);
+    }
+
+    public static final ComposeScene provideDefaultScene() {
+        return HudOverlayRenderer.INSTANCE.getOrCreateScene();
+    }
+
+    public final ComposeOverlayWidget getDefaultBridge() {
+        return defaultBridge;
+    }
+
+    public final void pollDefaultBridge() {
+        if (!(MinecraftAccessor.getInstance().gui.screen() instanceof ChatScreen)) {
+            defaultBridge.closeComposeScene();
+        }
+    }
+
+    public static final ComposeScene provideScrollScene() {
+        return HudOverlayRenderer.INSTANCE.getOrCreateScene();
+    }
+
+    @JvmStatic
+    public static final boolean tryHandleDebugLogsScroll(long windowHandle, double scrollX, double scrollY) {
+        boolean ctrlHeld = GLFW.glfwGetKey(windowHandle, GLFW.GLFW_KEY_LEFT_CONTROL) == GLFW.GLFW_PRESS
+            || GLFW.glfwGetKey(windowHandle, GLFW.GLFW_KEY_RIGHT_CONTROL) == GLFW.GLFW_PRESS;
+        if (!ctrlHeld || !DebugHudRegistry.getHudPanel().isStateAlternate()) {
             return false;
-         } else {
-            Rect rect2 = rect;
-            debugLogsScrollRouter.dispatchScrollEvent(ComposeTextUnitReflectBridge.Rect_getCenter_F1C5BW0(rect2), doubleVal, doubleVal2);
-            return true;
-         }
-      }
-   }
+        }
+        Rect bounds = HudLayoutRegistry.INSTANCE.resolveBoundsRect(DebugHudRegistry.getHudPanel());
+        if (bounds == null) {
+            return false;
+        }
+        debugLogsScrollRouter.dispatchScrollEvent(
+            ComposeTextUnitReflectBridge.Rect_getCenter_F1C5BW0(bounds), scrollX, scrollY
+        );
+        return true;
+    }
 
-   public static final boolean isPointerOverInteractiveHud(double doubleVal, double doubleVal2) {
-      return INSTANCE.isCursorOverHudElement(doubleVal, doubleVal2);
-   }
+    public static final boolean isPointerOverInteractiveHud(double cursorX, double cursorY) {
+        return INSTANCE.isCursorOverHudElement(cursorX, cursorY);
+    }
 
-   public static final boolean evaluateScopedHitTest(Function1 callback, double doubleVal, double doubleVal2) {
-      float amount = (float)(doubleVal * (double)MinecraftAccessor.getInstance().getWindow().getGuiScale());
-      float amount2 = (float)(doubleVal2 * (double)MinecraftAccessor.getInstance().getWindow().getGuiScale());
-      long val = (long)Float.floatToRawIntBits(amount);
-      long val2 = (long)Float.floatToRawIntBits(amount2);
-      return !(Boolean)callback.invoke(ComposeUnits.offsetBox(ComposeUnits.offset(val << 32 | val2 & 4294967295L)));
-   }
+    public static final boolean evaluateScopedHitTest(Function1 callback, double cursorX, double cursorY) {
+        long scaledOffset = toScaledOffset(cursorX, cursorY);
+        return !(Boolean) callback.invoke(ComposeUnits.offsetBox(scaledOffset));
+    }
 
-   private boolean isCursorOverHudElement(double doubleVal, double doubleVal2) {
-      if (!HudLayoutRegistry.INSTANCE.isState() && !MinecraftAccessor.getInstance().gui.hud.isHidden()) {
-         float amount = (float)(doubleVal * (double)MinecraftAccessor.getInstance().getWindow().getGuiScale());
-         float amount2 = (float)(doubleVal2 * (double)MinecraftAccessor.getInstance().getWindow().getGuiScale());
-         long val = (long)Float.floatToRawIntBits(amount);
-         long val2 = (long)Float.floatToRawIntBits(amount2);
-         long val3 = ComposeUnits.offset(val << 32 | val2 & 4294967295L);
-         Iterable observableList = HudLayoutRegistry.INSTANCE.getObservableList();
-         boolean matched;
-         if (observableList instanceof Collection && ((Collection)observableList).isEmpty()) {
-            matched = false;
-         } else {
-            Iterator it = observableList.iterator();
-
-            while (true) {
-               if (!it.hasNext()) {
-                  matched = false;
-                  break;
-               }
-
-               label37: {
-                  Object obj = it.next();
-                  HudPanelEntry hudPanelEntry = (HudPanelEntry)obj;
-                  if (hudPanelEntry.isPrimaryEnabled() && HudLayoutRegistry.INSTANCE.isHudPanel(hudPanelEntry)) {
-                     Rect rect = HudLayoutRegistry.INSTANCE.resolveBoundsRect(hudPanelEntry);
-                     if ((rect != null) && (ComposeUnits.rectContains(rect, val3))) {
-                        matched = true;
-                        break label37;
-                     }
-                  }
-
-                  matched = false;
-               }
-
-               if (matched) {
-                  matched = true;
-                  break;
-               }
+    private boolean isCursorOverHudElement(double cursorX, double cursorY) {
+        if (HudLayoutRegistry.INSTANCE.isState() || MinecraftAccessor.getInstance().gui.hud.isHidden()) {
+            return false;
+        }
+        long scaledOffset = toScaledOffset(cursorX, cursorY);
+        for (Object item : HudLayoutRegistry.INSTANCE.getObservableList()) {
+            HudPanelEntry entry = (HudPanelEntry) item;
+            if (!entry.isPrimaryEnabled() || !HudLayoutRegistry.INSTANCE.isHudPanel(entry)) {
+                continue;
             }
-         }
+            Rect bounds = HudLayoutRegistry.INSTANCE.resolveBoundsRect(entry);
+            if (bounds != null && ComposeUnits.rectContains(bounds, scaledOffset)) {
+                return true;
+            }
+        }
+        return false;
+    }
 
-         return matched;
-      } else {
-         return false;
-      }
-   }
+    public final ComposeOverlayWidget createScopedBridge(Function1 callback) {
+        return new ComposeOverlayWidget(
+            HUD_TITLE,
+            (Function0) HudOverlayInputHandler::provideScrollScene,
+            (Function2) (x, y) -> evaluateScopedHitTest(
+                callback, KotlinReflectBridge.unboxDouble(x), KotlinReflectBridge.unboxDouble(y)
+            )
+        );
+    }
 
-   public final ComposeOverlayWidget createScopedBridge(Function1 callback) {
-      return new ComposeOverlayWidget(HUD_TITLE, ((kotlin.jvm.functions.Function0) HudOverlayInputHandler::provideScrollScene), ((kotlin.jvm.functions.Function2) (number, number2) -> HudOverlayInputHandler.evaluateScopedHitTest(callback, KotlinReflectBridge.unboxDouble(number), KotlinReflectBridge.unboxDouble(number2))));
-   }
-
-   public static final ComposeScene provideScopedScene() {
-      return HudOverlayRenderer.INSTANCE.getOrCreateScene();
-   }
+    public static final ComposeScene provideScopedScene() {
+        return HudOverlayRenderer.INSTANCE.getOrCreateScene();
+    }
 }

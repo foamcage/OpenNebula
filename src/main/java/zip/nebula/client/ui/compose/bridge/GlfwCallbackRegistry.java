@@ -1,7 +1,5 @@
 package zip.nebula.client.ui.compose.bridge;
-import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
-import androidx.compose.runtime.internal.StabilityInferred;
 import java.util.HashMap;
 import java.util.Map;
 import kotlin.jvm.JvmStatic;
@@ -37,583 +35,576 @@ import org.lwjgl.system.CallbackI;
 import zip.nebula.client.bootstrap.ClientBootstrap;
 import zip.nebula.client.nativebridge.OverlayMouseButtonTracker;
 import zip.nebula.client.ui.render.gpu.GlfwWindowStateTracker;
-import zip.nebula.client.util.player.MinecraftAccessor;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 public final class GlfwCallbackRegistry {
-   public static final GlfwCallbackRegistry INSTANCE = new GlfwCallbackRegistry();
-   public static GlfwCallbackRegistry.StateData nestedState;
-   public static final HashMap entryMap = new HashMap();
-   public static final HashMap primaryEntryMap = new HashMap();
-   public static final HashMap secondaryEntryMap = new HashMap();
-   public static final HashMap alternateEntryMap = new HashMap();
-   public static final HashMap fallbackEntryMap = new HashMap();
-   public static final HashMap extendedEntryMap = new HashMap();
-   public static final HashMap internalEntryMap = new HashMap();
-   public static final HashMap directEntryMap = new HashMap();
-   public static final HashMap cachedEntryMap = new HashMap();
-   public static final HashMap resolvedEntryMap = new HashMap();
-   public static final HashMap checkedEntryMap = new HashMap();
+    public static final GlfwCallbackRegistry INSTANCE = new GlfwCallbackRegistry();
+    public static StateData nestedState;
+    public static final HashMap<Long, StateData> entryMap = new HashMap<>();
+    public static final HashMap<Long, StateData> primaryEntryMap = new HashMap<>();
+    public static final HashMap<Long, StateData> secondaryEntryMap = new HashMap<>();
+    public static final HashMap<Long, StateData> alternateEntryMap = new HashMap<>();
+    public static final HashMap<Long, StateData> fallbackEntryMap = new HashMap<>();
+    public static final HashMap<Long, StateData> extendedEntryMap = new HashMap<>();
+    public static final HashMap<Long, StateData> internalEntryMap = new HashMap<>();
+    public static final HashMap<Long, StateData> directEntryMap = new HashMap<>();
+    public static final HashMap<Long, StateData> cachedEntryMap = new HashMap<>();
+    public static final HashMap<Long, StateData> resolvedEntryMap = new HashMap<>();
+    public static final HashMap<Long, StateData> checkedEntryMap = new HashMap<>();
 
-   public final void applyTimestamp(long longVal) {
-      resolveGLFWFramebufferSizeCallback(longVal, null);
-      resolveGLFWWindowPosCallback(longVal, null);
-      resolveGLFWWindowSizeCallback(longVal, null);
-      resolveGLFWWindowContentScaleCallback(longVal, null);
-      resolveGLFWCursorPosCallback(longVal, null);
-   }
+    private GlfwCallbackRegistry() {
+    }
 
-   @JvmStatic
-   public static final GLFWMonitorCallback resolveGLFWMonitorCallback(GLFWMonitorCallbackI glfwMonitorCallbackI) {
-      INSTANCE.processTargetPrimary();
-      GlfwCallbackRegistry.StateData stateData = nestedState;
-      if (stateData != null) {
-         GLFWMonitorCallbackI callbackI = (GLFWMonitorCallbackI)stateData.getCallbackI();
-         stateData.setCallbackI(glfwMonitorCallbackI);
-         GLFWMonitorCallback glfwMonitorCallback;
-         if (callbackI != null) {
-            glfwMonitorCallback = GLFWMonitorCallback.create(callbackI);
-         } else {
-            glfwMonitorCallback = null;
-         }
+    public void applyTimestamp(long windowHandle) {
+        resolveGLFWFramebufferSizeCallback(windowHandle, null);
+        resolveGLFWWindowPosCallback(windowHandle, null);
+        resolveGLFWWindowSizeCallback(windowHandle, null);
+        resolveGLFWWindowContentScaleCallback(windowHandle, null);
+        resolveGLFWCursorPosCallback(windowHandle, null);
+    }
 
-         return glfwMonitorCallback;
-      } else if (glfwMonitorCallbackI == null) {
-         return GLFWMonitorCallback.createSafe(GLFW.nglfwSetMonitorCallback(0L));
-      } else {
-         stateData = new GlfwCallbackRegistry.StateData(glfwMonitorCallbackI);
-         final GlfwCallbackRegistry.StateData captured1 = stateData;
-         GLFWMonitorCallback glfwMonitorCallback2 = GLFWMonitorCallback.create(((org.lwjgl.glfw.GLFWMonitorCallbackI) (arg, idx) -> GlfwCallbackRegistry.processTarget(captured1, arg, idx)));
-         stateData.setCallback(glfwMonitorCallback2);
-         boolean flag = false;
+    @JvmStatic
+    public static GLFWMonitorCallback resolveGLFWMonitorCallback(GLFWMonitorCallbackI delegate) {
+        INSTANCE.ensurePlatformThread();
+        StateData existing = nestedState;
+        if (existing != null) {
+            GLFWMonitorCallbackI previous = (GLFWMonitorCallbackI) existing.getCallbackI();
+            existing.setCallbackI(delegate);
+            return previous != null ? GLFWMonitorCallback.create(previous) : null;
+        }
+        if (delegate == null) {
+            return GLFWMonitorCallback.createSafe(GLFW.nglfwSetMonitorCallback(0L));
+        }
 
-         try {
-            GLFWMonitorCallback glfwMonitorCallback3 = GLFWMonitorCallback.createSafe(GLFW.nglfwSetMonitorCallback(glfwMonitorCallback2.address()));
-            nestedState = stateData;
-            flag = true;
-            return glfwMonitorCallback3;
-         } finally {
-            if (!flag) {
-               glfwMonitorCallback2.free();
+        StateData created = new StateData(delegate);
+        GLFWMonitorCallback nativeCallback = GLFWMonitorCallback.create(
+            (monitor, event) -> processTarget(created, monitor, event)
+        );
+        created.setCallback(nativeCallback);
+        boolean registered = false;
+        try {
+            GLFWMonitorCallback previousCallback = GLFWMonitorCallback.createSafe(
+                GLFW.nglfwSetMonitorCallback(nativeCallback.address())
+            );
+            nestedState = created;
+            registered = true;
+            return previousCallback;
+        } finally {
+            if (!registered) {
+                nativeCallback.free();
             }
-         }
-      }
-   }
+        }
+    }
 
-   @JvmStatic
-   public static final GLFWKeyCallback resolveGLFWKeyCallback(long longVal, GLFWKeyCallbackI glfwKeyCallbackI) {
-      return (GLFWKeyCallback)invokeWithDefaults(
-         INSTANCE,
-         entryMap,
-         longVal,
-         glfwKeyCallbackI,
-         ((kotlin.jvm.functions.Function1) stateData -> GlfwCallbackRegistry.resolveGLFWKeyCallback((GlfwCallbackRegistry.StateData) stateData)),
-         ((kotlin.jvm.functions.Function1) obj -> GLFWKeyCallback.createSafe((KotlinReflectBridge.unboxLong(obj)))),
-         ((kotlin.jvm.functions.Function1) obj -> GLFWKeyCallback.create(((GLFWKeyCallbackI)obj))),
-         ((kotlin.jvm.functions.Function2) (obj, obj2) -> GLFW.nglfwSetKeyCallback((KotlinReflectBridge.unboxLong(obj)), (KotlinReflectBridge.unboxLong(obj2)))),
-         false,
-         128,
-         null
-      );
-   }
+    @JvmStatic
+    public static GLFWKeyCallback resolveGLFWKeyCallback(long window, GLFWKeyCallbackI delegate) {
+        return (GLFWKeyCallback) invokeWithDefaults(
+            INSTANCE,
+            entryMap,
+            window,
+            delegate,
+            stateData -> resolveGLFWKeyCallback((StateData) stateData),
+            addr -> GLFWKeyCallback.createSafe(KotlinReflectBridge.unboxLong(addr)),
+            cb -> GLFWKeyCallback.create((GLFWKeyCallbackI) cb),
+            (win, addr) -> GLFW.nglfwSetKeyCallback(KotlinReflectBridge.unboxLong(win), KotlinReflectBridge.unboxLong(addr)),
+            false,
+            128,
+            null
+        );
+    }
 
-   @JvmStatic
-   public static final GLFWCursorPosCallback resolveGLFWCursorPosCallback(long longVal, GLFWCursorPosCallbackI glfwCursorPosCallbackI) {
-      return (GLFWCursorPosCallback)INSTANCE.resolveCallback(
-         primaryEntryMap,
-         longVal,
-         glfwCursorPosCallbackI,
-         ((kotlin.jvm.functions.Function1) stateData -> GlfwCallbackRegistry.resolveGLFWCursorPosCallback((GlfwCallbackRegistry.StateData) stateData)),
-         ((kotlin.jvm.functions.Function1) obj -> GLFWCursorPosCallback.createSafe((KotlinReflectBridge.unboxLong(obj)))),
-         ((kotlin.jvm.functions.Function1) obj -> GLFWCursorPosCallback.create(((GLFWCursorPosCallbackI)obj))),
-         ((kotlin.jvm.functions.Function2) (obj, obj2) -> GLFW.nglfwSetCursorPosCallback((KotlinReflectBridge.unboxLong(obj)), (KotlinReflectBridge.unboxLong(obj2)))),
-         true
-      );
-   }
+    @JvmStatic
+    public static GLFWCursorPosCallback resolveGLFWCursorPosCallback(long window, GLFWCursorPosCallbackI delegate) {
+        return (GLFWCursorPosCallback) INSTANCE.resolveCallback(
+            primaryEntryMap,
+            window,
+            delegate,
+            stateData -> resolveGLFWCursorPosCallback((StateData) stateData),
+            addr -> GLFWCursorPosCallback.createSafe(KotlinReflectBridge.unboxLong(addr)),
+            cb -> GLFWCursorPosCallback.create((GLFWCursorPosCallbackI) cb),
+            (win, addr) -> GLFW.nglfwSetCursorPosCallback(KotlinReflectBridge.unboxLong(win), KotlinReflectBridge.unboxLong(addr)),
+            true
+        );
+    }
 
-   @JvmStatic
-   public static final GLFWMouseButtonCallback resolveGLFWMouseButtonCallback(long longVal, GLFWMouseButtonCallbackI glfwMouseButtonCallbackI) {
-      return (GLFWMouseButtonCallback)invokeWithDefaults(
-         INSTANCE,
-         secondaryEntryMap,
-         longVal,
-         glfwMouseButtonCallbackI,
-         ((kotlin.jvm.functions.Function1) stateData -> GlfwCallbackRegistry.resolveGLFWMouseButtonCallback((GlfwCallbackRegistry.StateData) stateData)),
-         ((kotlin.jvm.functions.Function1) obj -> GLFWMouseButtonCallback.createSafe((KotlinReflectBridge.unboxLong(obj)))),
-         ((kotlin.jvm.functions.Function1) obj -> GLFWMouseButtonCallback.create(((GLFWMouseButtonCallbackI)obj))),
-         ((kotlin.jvm.functions.Function2) (obj, obj2) -> GLFW.nglfwSetMouseButtonCallback((KotlinReflectBridge.unboxLong(obj)), (KotlinReflectBridge.unboxLong(obj2)))),
-         false,
-         128,
-         null
-      );
-   }
+    @JvmStatic
+    public static GLFWMouseButtonCallback resolveGLFWMouseButtonCallback(long window, GLFWMouseButtonCallbackI delegate) {
+        return (GLFWMouseButtonCallback) invokeWithDefaults(
+            INSTANCE,
+            secondaryEntryMap,
+            window,
+            delegate,
+            stateData -> resolveGLFWMouseButtonCallback((StateData) stateData),
+            addr -> GLFWMouseButtonCallback.createSafe(KotlinReflectBridge.unboxLong(addr)),
+            cb -> GLFWMouseButtonCallback.create((GLFWMouseButtonCallbackI) cb),
+            (win, addr) -> GLFW.nglfwSetMouseButtonCallback(KotlinReflectBridge.unboxLong(win), KotlinReflectBridge.unboxLong(addr)),
+            false,
+            128,
+            null
+        );
+    }
 
-   @JvmStatic
-   public static final GLFWWindowCloseCallback resolveGLFWWindowCloseCallback(long longVal, GLFWWindowCloseCallbackI glfwWindowCloseCallbackI) {
-      return (GLFWWindowCloseCallback)invokeWithDefaults(
-         INSTANCE,
-         alternateEntryMap,
-         longVal,
-         glfwWindowCloseCallbackI,
-         ((kotlin.jvm.functions.Function1) stateData -> GlfwCallbackRegistry.resolveGLFWWindowCloseCallback((GlfwCallbackRegistry.StateData) stateData)),
-         ((kotlin.jvm.functions.Function1) obj -> GLFWWindowCloseCallback.createSafe((KotlinReflectBridge.unboxLong(obj)))),
-         ((kotlin.jvm.functions.Function1) obj -> GLFWWindowCloseCallback.create(((GLFWWindowCloseCallbackI)obj))),
-         ((kotlin.jvm.functions.Function2) (obj, obj2) -> GLFW.nglfwSetWindowCloseCallback((KotlinReflectBridge.unboxLong(obj)), (KotlinReflectBridge.unboxLong(obj2)))),
-         false,
-         128,
-         null
-      );
-   }
+    @JvmStatic
+    public static GLFWWindowCloseCallback resolveGLFWWindowCloseCallback(long window, GLFWWindowCloseCallbackI delegate) {
+        return (GLFWWindowCloseCallback) invokeWithDefaults(
+            INSTANCE,
+            alternateEntryMap,
+            window,
+            delegate,
+            stateData -> resolveGLFWWindowCloseCallback((StateData) stateData),
+            addr -> GLFWWindowCloseCallback.createSafe(KotlinReflectBridge.unboxLong(addr)),
+            cb -> GLFWWindowCloseCallback.create((GLFWWindowCloseCallbackI) cb),
+            (win, addr) -> GLFW.nglfwSetWindowCloseCallback(KotlinReflectBridge.unboxLong(win), KotlinReflectBridge.unboxLong(addr)),
+            false,
+            128,
+            null
+        );
+    }
 
-   @JvmStatic
-   public static final GLFWFramebufferSizeCallback resolveGLFWFramebufferSizeCallback(long longVal, GLFWFramebufferSizeCallbackI glfwFramebufferSizeCallbackI) {
-      return (GLFWFramebufferSizeCallback)INSTANCE.resolveCallback(
-         fallbackEntryMap,
-         longVal,
-         glfwFramebufferSizeCallbackI,
-         ((kotlin.jvm.functions.Function1) stateData -> GlfwCallbackRegistry.resolveGLFWFramebufferSizeCallback((GlfwCallbackRegistry.StateData) stateData)),
-         ((kotlin.jvm.functions.Function1) obj -> GLFWFramebufferSizeCallback.createSafe((KotlinReflectBridge.unboxLong(obj)))),
-         ((kotlin.jvm.functions.Function1) obj -> GLFWFramebufferSizeCallback.create(((GLFWFramebufferSizeCallbackI)obj))),
-         ((kotlin.jvm.functions.Function2) (obj, obj2) -> GLFW.nglfwSetFramebufferSizeCallback((KotlinReflectBridge.unboxLong(obj)), (KotlinReflectBridge.unboxLong(obj2)))),
-         true
-      );
-   }
+    @JvmStatic
+    public static GLFWFramebufferSizeCallback resolveGLFWFramebufferSizeCallback(
+        long window,
+        GLFWFramebufferSizeCallbackI delegate
+    ) {
+        return (GLFWFramebufferSizeCallback) INSTANCE.resolveCallback(
+            fallbackEntryMap,
+            window,
+            delegate,
+            stateData -> resolveGLFWFramebufferSizeCallback((StateData) stateData),
+            addr -> GLFWFramebufferSizeCallback.createSafe(KotlinReflectBridge.unboxLong(addr)),
+            cb -> GLFWFramebufferSizeCallback.create((GLFWFramebufferSizeCallbackI) cb),
+            (win, addr) -> GLFW.nglfwSetFramebufferSizeCallback(KotlinReflectBridge.unboxLong(win), KotlinReflectBridge.unboxLong(addr)),
+            true
+        );
+    }
 
-   @JvmStatic
-   public static final GLFWWindowPosCallback resolveGLFWWindowPosCallback(long longVal, GLFWWindowPosCallbackI glfwWindowPosCallbackI) {
-      return (GLFWWindowPosCallback)INSTANCE.resolveCallback(
-         extendedEntryMap,
-         longVal,
-         glfwWindowPosCallbackI,
-         ((kotlin.jvm.functions.Function1) stateData -> GlfwCallbackRegistry.resolveGLFWWindowPosCallback((GlfwCallbackRegistry.StateData) stateData)),
-         ((kotlin.jvm.functions.Function1) obj -> GLFWWindowPosCallback.createSafe((KotlinReflectBridge.unboxLong(obj)))),
-         ((kotlin.jvm.functions.Function1) obj -> GLFWWindowPosCallback.create(((GLFWWindowPosCallbackI)obj))),
-         ((kotlin.jvm.functions.Function2) (obj, obj2) -> GLFW.nglfwSetWindowPosCallback((KotlinReflectBridge.unboxLong(obj)), (KotlinReflectBridge.unboxLong(obj2)))),
-         true
-      );
-   }
+    @JvmStatic
+    public static GLFWWindowPosCallback resolveGLFWWindowPosCallback(long window, GLFWWindowPosCallbackI delegate) {
+        return (GLFWWindowPosCallback) INSTANCE.resolveCallback(
+            extendedEntryMap,
+            window,
+            delegate,
+            stateData -> resolveGLFWWindowPosCallback((StateData) stateData),
+            addr -> GLFWWindowPosCallback.createSafe(KotlinReflectBridge.unboxLong(addr)),
+            cb -> GLFWWindowPosCallback.create((GLFWWindowPosCallbackI) cb),
+            (win, addr) -> GLFW.nglfwSetWindowPosCallback(KotlinReflectBridge.unboxLong(win), KotlinReflectBridge.unboxLong(addr)),
+            true
+        );
+    }
 
-   @JvmStatic
-   public static final GLFWWindowSizeCallback resolveGLFWWindowSizeCallback(long longVal, GLFWWindowSizeCallbackI glfwWindowSizeCallbackI) {
-      return (GLFWWindowSizeCallback)INSTANCE.resolveCallback(
-         internalEntryMap,
-         longVal,
-         glfwWindowSizeCallbackI,
-         ((kotlin.jvm.functions.Function1) stateData -> GlfwCallbackRegistry.resolveGLFWWindowSizeCallback((GlfwCallbackRegistry.StateData) stateData)),
-         ((kotlin.jvm.functions.Function1) obj -> GLFWWindowSizeCallback.createSafe((KotlinReflectBridge.unboxLong(obj)))),
-         ((kotlin.jvm.functions.Function1) obj -> GLFWWindowSizeCallback.create(((GLFWWindowSizeCallbackI)obj))),
-         ((kotlin.jvm.functions.Function2) (obj, obj2) -> GLFW.nglfwSetWindowSizeCallback((KotlinReflectBridge.unboxLong(obj)), (KotlinReflectBridge.unboxLong(obj2)))),
-         true
-      );
-   }
+    @JvmStatic
+    public static GLFWWindowSizeCallback resolveGLFWWindowSizeCallback(long window, GLFWWindowSizeCallbackI delegate) {
+        return (GLFWWindowSizeCallback) INSTANCE.resolveCallback(
+            internalEntryMap,
+            window,
+            delegate,
+            stateData -> resolveGLFWWindowSizeCallback((StateData) stateData),
+            addr -> GLFWWindowSizeCallback.createSafe(KotlinReflectBridge.unboxLong(addr)),
+            cb -> GLFWWindowSizeCallback.create((GLFWWindowSizeCallbackI) cb),
+            (win, addr) -> GLFW.nglfwSetWindowSizeCallback(KotlinReflectBridge.unboxLong(win), KotlinReflectBridge.unboxLong(addr)),
+            true
+        );
+    }
 
-   @JvmStatic
-   public static final GLFWWindowContentScaleCallback resolveGLFWWindowContentScaleCallback(long longVal, GLFWWindowContentScaleCallbackI glfwWindowContentScaleCallbackI) {
-      return (GLFWWindowContentScaleCallback)INSTANCE.resolveCallback(
-         directEntryMap,
-         longVal,
-         glfwWindowContentScaleCallbackI,
-         ((kotlin.jvm.functions.Function1) stateData -> GlfwCallbackRegistry.resolveGLFWWindowContentScaleCallback((GlfwCallbackRegistry.StateData) stateData)),
-         ((kotlin.jvm.functions.Function1) obj -> GLFWWindowContentScaleCallback.createSafe((KotlinReflectBridge.unboxLong(obj)))),
-         ((kotlin.jvm.functions.Function1) obj -> GLFWWindowContentScaleCallback.create(((GLFWWindowContentScaleCallbackI)obj))),
-         ((kotlin.jvm.functions.Function2) (obj, obj2) -> GLFW.nglfwSetWindowContentScaleCallback((KotlinReflectBridge.unboxLong(obj)), (KotlinReflectBridge.unboxLong(obj2)))),
-         true
-      );
-   }
+    @JvmStatic
+    public static GLFWWindowContentScaleCallback resolveGLFWWindowContentScaleCallback(
+        long window,
+        GLFWWindowContentScaleCallbackI delegate
+    ) {
+        return (GLFWWindowContentScaleCallback) INSTANCE.resolveCallback(
+            directEntryMap,
+            window,
+            delegate,
+            stateData -> resolveGLFWWindowContentScaleCallback((StateData) stateData),
+            addr -> GLFWWindowContentScaleCallback.createSafe(KotlinReflectBridge.unboxLong(addr)),
+            cb -> GLFWWindowContentScaleCallback.create((GLFWWindowContentScaleCallbackI) cb),
+            (win, addr) -> GLFW.nglfwSetWindowContentScaleCallback(KotlinReflectBridge.unboxLong(win), KotlinReflectBridge.unboxLong(addr)),
+            true
+        );
+    }
 
-   @JvmStatic
-   public static final GLFWWindowFocusCallback resolveGLFWWindowFocusCallback(long longVal, GLFWWindowFocusCallbackI glfwWindowFocusCallbackI) {
-      return (GLFWWindowFocusCallback)invokeWithDefaults(
-         INSTANCE,
-         cachedEntryMap,
-         longVal,
-         glfwWindowFocusCallbackI,
-         ((kotlin.jvm.functions.Function1) stateData -> GlfwCallbackRegistry.resolveGLFWWindowFocusCallback((GlfwCallbackRegistry.StateData) stateData)),
-         ((kotlin.jvm.functions.Function1) obj -> GLFWWindowFocusCallback.createSafe((KotlinReflectBridge.unboxLong(obj)))),
-         ((kotlin.jvm.functions.Function1) obj -> GLFWWindowFocusCallback.create(((GLFWWindowFocusCallbackI)obj))),
-         ((kotlin.jvm.functions.Function2) (obj, obj2) -> GLFW.nglfwSetWindowFocusCallback((KotlinReflectBridge.unboxLong(obj)), (KotlinReflectBridge.unboxLong(obj2)))),
-         false,
-         128,
-         null
-      );
-   }
+    @JvmStatic
+    public static GLFWWindowFocusCallback resolveGLFWWindowFocusCallback(long window, GLFWWindowFocusCallbackI delegate) {
+        return (GLFWWindowFocusCallback) invokeWithDefaults(
+            INSTANCE,
+            cachedEntryMap,
+            window,
+            delegate,
+            stateData -> resolveGLFWWindowFocusCallback((StateData) stateData),
+            addr -> GLFWWindowFocusCallback.createSafe(KotlinReflectBridge.unboxLong(addr)),
+            cb -> GLFWWindowFocusCallback.create((GLFWWindowFocusCallbackI) cb),
+            (win, addr) -> GLFW.nglfwSetWindowFocusCallback(KotlinReflectBridge.unboxLong(win), KotlinReflectBridge.unboxLong(addr)),
+            false,
+            128,
+            null
+        );
+    }
 
-   @JvmStatic
-   public static final GLFWCursorEnterCallback resolveGLFWCursorEnterCallback(long longVal, GLFWCursorEnterCallbackI glfwCursorEnterCallbackI) {
-      return (GLFWCursorEnterCallback)invokeWithDefaults(
-         INSTANCE,
-         resolvedEntryMap,
-         longVal,
-         glfwCursorEnterCallbackI,
-         ((kotlin.jvm.functions.Function1) stateData -> GlfwCallbackRegistry.resolveGLFWCursorEnterCallback((GlfwCallbackRegistry.StateData) stateData)),
-         ((kotlin.jvm.functions.Function1) obj -> GLFWCursorEnterCallback.createSafe((KotlinReflectBridge.unboxLong(obj)))),
-         ((kotlin.jvm.functions.Function1) obj -> GLFWCursorEnterCallback.create(((GLFWCursorEnterCallbackI)obj))),
-         ((kotlin.jvm.functions.Function2) (obj, obj2) -> GLFW.nglfwSetCursorEnterCallback((KotlinReflectBridge.unboxLong(obj)), (KotlinReflectBridge.unboxLong(obj2)))),
-         false,
-         128,
-         null
-      );
-   }
+    @JvmStatic
+    public static GLFWCursorEnterCallback resolveGLFWCursorEnterCallback(long window, GLFWCursorEnterCallbackI delegate) {
+        return (GLFWCursorEnterCallback) invokeWithDefaults(
+            INSTANCE,
+            resolvedEntryMap,
+            window,
+            delegate,
+            stateData -> resolveGLFWCursorEnterCallback((StateData) stateData),
+            addr -> GLFWCursorEnterCallback.createSafe(KotlinReflectBridge.unboxLong(addr)),
+            cb -> GLFWCursorEnterCallback.create((GLFWCursorEnterCallbackI) cb),
+            (win, addr) -> GLFW.nglfwSetCursorEnterCallback(KotlinReflectBridge.unboxLong(win), KotlinReflectBridge.unboxLong(addr)),
+            false,
+            128,
+            null
+        );
+    }
 
-   @JvmStatic
-   public static final GLFWWindowIconifyCallback resolveGLFWWindowIconifyCallback(long longVal, GLFWWindowIconifyCallbackI glfwWindowIconifyCallbackI) {
-      return (GLFWWindowIconifyCallback)invokeWithDefaults(
-         INSTANCE,
-         checkedEntryMap,
-         longVal,
-         glfwWindowIconifyCallbackI,
-         ((kotlin.jvm.functions.Function1) stateData -> GlfwCallbackRegistry.resolveGLFWWindowIconifyCallback((GlfwCallbackRegistry.StateData) stateData)),
-         ((kotlin.jvm.functions.Function1) obj -> GLFWWindowIconifyCallback.createSafe((KotlinReflectBridge.unboxLong(obj)))),
-         ((kotlin.jvm.functions.Function1) obj -> GLFWWindowIconifyCallback.create(((GLFWWindowIconifyCallbackI)obj))),
-         ((kotlin.jvm.functions.Function2) (obj, obj2) -> GLFW.nglfwSetWindowIconifyCallback((KotlinReflectBridge.unboxLong(obj)), (KotlinReflectBridge.unboxLong(obj2)))),
-         false,
-         128,
-         null
-      );
-   }
+    @JvmStatic
+    public static GLFWWindowIconifyCallback resolveGLFWWindowIconifyCallback(long window, GLFWWindowIconifyCallbackI delegate) {
+        return (GLFWWindowIconifyCallback) invokeWithDefaults(
+            INSTANCE,
+            checkedEntryMap,
+            window,
+            delegate,
+            stateData -> resolveGLFWWindowIconifyCallback((StateData) stateData),
+            addr -> GLFWWindowIconifyCallback.createSafe(KotlinReflectBridge.unboxLong(addr)),
+            cb -> GLFWWindowIconifyCallback.create((GLFWWindowIconifyCallbackI) cb),
+            (win, addr) -> GLFW.nglfwSetWindowIconifyCallback(KotlinReflectBridge.unboxLong(win), KotlinReflectBridge.unboxLong(addr)),
+            false,
+            128,
+            null
+        );
+    }
 
-   @JvmStatic
-   public static final void processTimestamp(long longVal) {
-      INSTANCE.processTargetPrimary();
-      GlfwWindowStateTracker.INSTANCE.unregisterWindow(longVal);
-      INSTANCE.removeLookupMap(entryMap, longVal);
-      INSTANCE.removeLookupMap(primaryEntryMap, longVal);
-      INSTANCE.removeLookupMap(secondaryEntryMap, longVal);
-      INSTANCE.removeLookupMap(alternateEntryMap, longVal);
-      INSTANCE.removeLookupMap(fallbackEntryMap, longVal);
-      INSTANCE.removeLookupMap(extendedEntryMap, longVal);
-      INSTANCE.removeLookupMap(internalEntryMap, longVal);
-      INSTANCE.removeLookupMap(directEntryMap, longVal);
-      INSTANCE.removeLookupMap(cachedEntryMap, longVal);
-      INSTANCE.removeLookupMap(resolvedEntryMap, longVal);
-      INSTANCE.removeLookupMap(checkedEntryMap, longVal);
-   }
+    @JvmStatic
+    public static void processTimestamp(long windowHandle) {
+        INSTANCE.ensurePlatformThread();
+        GlfwWindowStateTracker.INSTANCE.unregisterWindow(windowHandle);
+        INSTANCE.removeAndFreeCallback(entryMap, windowHandle);
+        INSTANCE.removeAndFreeCallback(primaryEntryMap, windowHandle);
+        INSTANCE.removeAndFreeCallback(secondaryEntryMap, windowHandle);
+        INSTANCE.removeAndFreeCallback(alternateEntryMap, windowHandle);
+        INSTANCE.removeAndFreeCallback(fallbackEntryMap, windowHandle);
+        INSTANCE.removeAndFreeCallback(extendedEntryMap, windowHandle);
+        INSTANCE.removeAndFreeCallback(internalEntryMap, windowHandle);
+        INSTANCE.removeAndFreeCallback(directEntryMap, windowHandle);
+        INSTANCE.removeAndFreeCallback(cachedEntryMap, windowHandle);
+        INSTANCE.removeAndFreeCallback(resolvedEntryMap, windowHandle);
+        INSTANCE.removeAndFreeCallback(checkedEntryMap, windowHandle);
+    }
 
-   @JvmStatic
-   public static final void removeTimestamp(long longVal) {
-      INSTANCE.processTargetPrimary();
-      GlfwWindowStateTracker.INSTANCE.unregisterWindow(longVal);
-      entryMap.remove(longVal);
-      primaryEntryMap.remove(longVal);
-      secondaryEntryMap.remove(longVal);
-      alternateEntryMap.remove(longVal);
-      fallbackEntryMap.remove(longVal);
-      extendedEntryMap.remove(longVal);
-      internalEntryMap.remove(longVal);
-      directEntryMap.remove(longVal);
-      cachedEntryMap.remove(longVal);
-      resolvedEntryMap.remove(longVal);
-      checkedEntryMap.remove(longVal);
-   }
+    @JvmStatic
+    public static void removeTimestamp(long windowHandle) {
+        INSTANCE.ensurePlatformThread();
+        GlfwWindowStateTracker.INSTANCE.unregisterWindow(windowHandle);
+        entryMap.remove(windowHandle);
+        primaryEntryMap.remove(windowHandle);
+        secondaryEntryMap.remove(windowHandle);
+        alternateEntryMap.remove(windowHandle);
+        fallbackEntryMap.remove(windowHandle);
+        extendedEntryMap.remove(windowHandle);
+        internalEntryMap.remove(windowHandle);
+        directEntryMap.remove(windowHandle);
+        cachedEntryMap.remove(windowHandle);
+        resolvedEntryMap.remove(windowHandle);
+        checkedEntryMap.remove(windowHandle);
+    }
 
-   @JvmStatic
-   public static final void processTarget() {
-      INSTANCE.processTargetPrimary();
-      GlfwWindowStateTracker.INSTANCE.clearAllWindows();
-      if (nestedState != null) {
-         Callback callback = nestedState.getCallback();
-         if (callback != null) {
-            callback.free();
-         }
-      }
-
-      nestedState = null;
-      INSTANCE.processLookupMap(entryMap);
-      INSTANCE.processLookupMap(primaryEntryMap);
-      INSTANCE.processLookupMap(secondaryEntryMap);
-      INSTANCE.processLookupMap(alternateEntryMap);
-      INSTANCE.processLookupMap(fallbackEntryMap);
-      INSTANCE.processLookupMap(extendedEntryMap);
-      INSTANCE.processLookupMap(internalEntryMap);
-      INSTANCE.processLookupMap(directEntryMap);
-      INSTANCE.processLookupMap(cachedEntryMap);
-      INSTANCE.processLookupMap(resolvedEntryMap);
-      INSTANCE.processLookupMap(checkedEntryMap);
-   }
-
-   private Callback resolveCallback(Map map, long longVal, CallbackI callbackI, Function1 callback, Function1 callback2, Function1 callback3, Function2 block, boolean flag) {
-      this.processTargetPrimary();
-      GlfwCallbackRegistry.StateData stateData = (GlfwCallbackRegistry.StateData)map.get(longVal);
-      if (stateData != null) {
-         CallbackI callbackI2 = stateData.getCallbackI();
-         stateData.setCallbackI(callbackI);
-         return callbackI2 != null ? (Callback)callback3.invoke(callbackI2) : null;
-      } else if (callbackI == null && !flag) {
-         return (Callback)callback2.invoke(block.invoke(longVal, 0L));
-      } else {
-         stateData = new GlfwCallbackRegistry.StateData(callbackI);
-         Callback callback4 = (Callback)callback.invoke(stateData);
-         stateData.setCallback(callback4);
-         boolean matched = false;
-
-         try {
-            Callback callback5 = (Callback)callback2.invoke(block.invoke(longVal, callback4.address()));
-            map.put(longVal, stateData);
-            matched = true;
-            return callback5;
-         } finally {
-            if (!matched) {
-               callback4.free();
+    @JvmStatic
+    public static void processTarget() {
+        INSTANCE.ensurePlatformThread();
+        GlfwWindowStateTracker.INSTANCE.clearAllWindows();
+        if (nestedState != null) {
+            Callback monitorCallback = nestedState.getCallback();
+            if (monitorCallback != null) {
+                monitorCallback.free();
             }
-         }
-      }
-   }
-
-   public static Callback invokeWithDefaults(
-      GlfwCallbackRegistry glfwCallbackRegistry,
-      Map map,
-      long longVal,
-      CallbackI callbackI,
-      Function1 callback,
-      Function1 callback2,
-      Function1 callback3,
-      Function2 block,
-      boolean flag,
-      int idx,
-      Object obj
-   ) {
-      if ((idx & 128) != 0) {
-         flag = false;
-      }
-
-      return glfwCallbackRegistry.resolveCallback(map, longVal, callbackI, callback, callback2, callback3, block, flag);
-   }
-
-   private void processTargetPrimary() {
-      if (!ClientBootstrap.isReadyAlt()) {
-         String str = "GLFW callback registry accessed outside the platform thread";
-         throw new IllegalStateException(str.toString());
-      }
-   }
-
-   private void removeLookupMap(Map map, long longVal) {
-      GlfwCallbackRegistry.StateData stateData = (GlfwCallbackRegistry.StateData)map.remove(longVal);
-      if (stateData != null) {
-         Callback callback = stateData.getCallback();
-         if (callback != null) {
-            callback.free();
-         }
-      }
-   }
-
-   private void processLookupMap(Map map) {
-      Iterable values = map.values();
-
-      for (Object item : values) {
-         GlfwCallbackRegistry.StateData stateData = (GlfwCallbackRegistry.StateData)item;
-         stateData.getCallback().free();
-      }
-
-      map.clear();
-   }
-
-   public static final void processTarget(GlfwCallbackRegistry.StateData stateData, long longVal, int idx) {
-      GLFWMonitorCallbackI callbackI = (GLFWMonitorCallbackI)stateData.getCallbackI();
-      if (callbackI != null) {
-         GLFWMonitorCallbackI glfwMonitorCallbackI = callbackI;
-         ClientBootstrap.processGLFWMonitorCallbackI(glfwMonitorCallbackI, longVal, idx);
-      }
-   }
-
-   public static final void processTarget(GlfwCallbackRegistry.StateData stateData, long longVal, int idx, int index, int offset, int step) {
-      ClientBootstrap.processCountPrimary(idx, offset);
-      GLFWKeyCallbackI callbackI = (GLFWKeyCallbackI)stateData.getCallbackI();
-      if (callbackI != null) {
-         callbackI.invoke(longVal, idx, index, offset, step);
-      }
-   }
-
-   public static final GLFWKeyCallback resolveGLFWKeyCallback(GlfwCallbackRegistry.StateData stateData) {
-      return GLFWKeyCallback.create(((org.lwjgl.glfw.GLFWKeyCallbackI) (arg, idx, index, offset, step) -> GlfwCallbackRegistry.processTarget(stateData, arg, idx, index, offset, step)));
-   }
-
-   public static final void processTarget(GlfwCallbackRegistry.StateData stateData, long longVal, double doubleVal, double doubleVal2) {
-      GlfwWindowStateTracker.INSTANCE.onCursorPosChanged(longVal, doubleVal, doubleVal2);
-      GLFWCursorPosCallbackI callbackI = (GLFWCursorPosCallbackI)stateData.getCallbackI();
-      if (callbackI != null) {
-         GLFWCursorPosCallbackI glfwCursorPosCallbackI = callbackI;
-         ClientBootstrap.processGLFWCursorPosCallbackI(glfwCursorPosCallbackI, longVal, doubleVal, doubleVal2);
-      }
-   }
-
-   public static final GLFWCursorPosCallback resolveGLFWCursorPosCallback(GlfwCallbackRegistry.StateData stateData) {
-      return GLFWCursorPosCallback.create(((org.lwjgl.glfw.GLFWCursorPosCallbackI) (arg, doubleVal, doubleVal2) -> GlfwCallbackRegistry.processTarget(stateData, arg, doubleVal, doubleVal2)));
-   }
-
-   public static final void processTarget(GlfwCallbackRegistry.StateData stateData, long longVal, int idx, int index, int offset) {
-      if (!OverlayMouseButtonTracker.onMouseButtonEvent(longVal, idx, index)) {
-         ClientBootstrap.processCountSecondary(idx, index);
-         GLFWMouseButtonCallbackI callbackI = (GLFWMouseButtonCallbackI)stateData.getCallbackI();
-         if (callbackI != null) {
-            callbackI.invoke(longVal, idx, index, offset);
-         }
-      }
-   }
-
-   public static final GLFWMouseButtonCallback resolveGLFWMouseButtonCallback(GlfwCallbackRegistry.StateData stateData) {
-      return GLFWMouseButtonCallback.create(((org.lwjgl.glfw.GLFWMouseButtonCallbackI) (arg, idx, index, offset) -> GlfwCallbackRegistry.processTarget(stateData, arg, idx, index, offset)));
-   }
-
-   public static final void processTarget(GlfwCallbackRegistry.StateData stateData, long longVal) {
-      GLFWWindowCloseCallbackI callbackI = (GLFWWindowCloseCallbackI)stateData.getCallbackI();
-      if (callbackI != null) {
-         GLFWWindowCloseCallbackI glfwWindowCloseCallbackI = callbackI;
-         ClientBootstrap.processGLFWWindowCloseCallbackI(glfwWindowCloseCallbackI, longVal);
-      }
-   }
-
-   public static final GLFWWindowCloseCallback resolveGLFWWindowCloseCallback(GlfwCallbackRegistry.StateData stateData) {
-      return GLFWWindowCloseCallback.create(((org.lwjgl.glfw.GLFWWindowCloseCallbackI) arg -> GlfwCallbackRegistry.processTarget(stateData, arg)));
-   }
-
-   public static final void processTargetAlt(GlfwCallbackRegistry.StateData stateData, long longVal, int idx, int index) {
-      GlfwWindowStateTracker.INSTANCE.onWindowPosChanged(longVal, idx, index);
-      GLFWFramebufferSizeCallbackI callbackI = (GLFWFramebufferSizeCallbackI)stateData.getCallbackI();
-      if (callbackI != null) {
-         GLFWFramebufferSizeCallbackI glfwFramebufferSizeCallbackI = callbackI;
-         ClientBootstrap.processGLFWFramebufferSizeCallbackI(glfwFramebufferSizeCallbackI, longVal, idx, index);
-      }
-   }
-
-   public static final GLFWFramebufferSizeCallback resolveGLFWFramebufferSizeCallback(GlfwCallbackRegistry.StateData stateData) {
-      return GLFWFramebufferSizeCallback.create(((org.lwjgl.glfw.GLFWFramebufferSizeCallbackI) (arg, idx, index) -> GlfwCallbackRegistry.processTargetAlt(stateData, arg, idx, index)));
-   }
-
-   public static final void processTargetPrimary(GlfwCallbackRegistry.StateData stateData, long longVal, int idx, int index) {
-      GlfwWindowStateTracker.INSTANCE.onFramebufferSizeChanged(longVal, idx, index);
-      GLFWWindowPosCallbackI callbackI = (GLFWWindowPosCallbackI)stateData.getCallbackI();
-      if (callbackI != null) {
-         GLFWWindowPosCallbackI glfwWindowPosCallbackI = callbackI;
-         ClientBootstrap.processGLFWWindowPosCallbackI(glfwWindowPosCallbackI, longVal, idx, index);
-      }
-   }
-
-   public static final GLFWWindowPosCallback resolveGLFWWindowPosCallback(GlfwCallbackRegistry.StateData stateData) {
-      return GLFWWindowPosCallback.create(((org.lwjgl.glfw.GLFWWindowPosCallbackI) (arg, idx, index) -> GlfwCallbackRegistry.processTargetPrimary(stateData, arg, idx, index)));
-   }
-
-   public static final void processTargetSecondary(GlfwCallbackRegistry.StateData stateData, long longVal, int idx, int index) {
-      GlfwWindowStateTracker.INSTANCE.onWindowSizeChanged(longVal, idx, index);
-      GLFWWindowSizeCallbackI callbackI = (GLFWWindowSizeCallbackI)stateData.getCallbackI();
-      if (callbackI != null) {
-         GLFWWindowSizeCallbackI glfwWindowSizeCallbackI = callbackI;
-         ClientBootstrap.processGLFWWindowSizeCallbackI(glfwWindowSizeCallbackI, longVal, idx, index);
-      }
-   }
-
-   public static final GLFWWindowSizeCallback resolveGLFWWindowSizeCallback(GlfwCallbackRegistry.StateData stateData) {
-      return GLFWWindowSizeCallback.create(((org.lwjgl.glfw.GLFWWindowSizeCallbackI) (arg, idx, index) -> GlfwCallbackRegistry.processTargetSecondary(stateData, arg, idx, index)));
-   }
-
-   public static final void processGLFWWindowContentScaleCallbackI(GLFWWindowContentScaleCallbackI glfwWindowContentScaleCallbackI, long longVal, float floatVal, float floatVal2) {
-      glfwWindowContentScaleCallbackI.invoke(longVal, floatVal, floatVal2);
-   }
-
-   public static final void processTargetExtra(GlfwCallbackRegistry.StateData stateData, long longVal, float floatVal, float floatVal2) {
-      GlfwWindowStateTracker.INSTANCE.onContentScaleChanged(longVal, floatVal, floatVal2);
-      GLFWWindowContentScaleCallbackI callbackI = (GLFWWindowContentScaleCallbackI)stateData.getCallbackI();
-      if (callbackI != null) {
-         GLFWWindowContentScaleCallbackI glfwWindowContentScaleCallbackI = callbackI;
-         ClientBootstrap.processTask(((Runnable) () -> GlfwCallbackRegistry.processGLFWWindowContentScaleCallbackI(glfwWindowContentScaleCallbackI, longVal, floatVal, floatVal2)));
-      }
-   }
-
-   public static final GLFWWindowContentScaleCallback resolveGLFWWindowContentScaleCallback(GlfwCallbackRegistry.StateData stateData) {
-      return GLFWWindowContentScaleCallback.create(((org.lwjgl.glfw.GLFWWindowContentScaleCallbackI) (arg, floatVal, floatVal2) -> GlfwCallbackRegistry.processTargetExtra(stateData, arg, floatVal, floatVal2)));
-   }
-
-   public static final void processTargetAlt(GlfwCallbackRegistry.StateData stateData, long longVal, boolean flag) {
-      ClientBootstrap.processEnabled(flag);
-      GLFWWindowFocusCallbackI callbackI = (GLFWWindowFocusCallbackI)stateData.getCallbackI();
-      if (callbackI != null) {
-         GLFWWindowFocusCallbackI glfwWindowFocusCallbackI = callbackI;
-         ClientBootstrap.processGLFWWindowFocusCallbackI(glfwWindowFocusCallbackI, longVal, flag);
-      }
-   }
-
-   public static final GLFWWindowFocusCallback resolveGLFWWindowFocusCallback(GlfwCallbackRegistry.StateData stateData) {
-      return GLFWWindowFocusCallback.create(((org.lwjgl.glfw.GLFWWindowFocusCallbackI) (arg, flag) -> GlfwCallbackRegistry.processTargetAlt(stateData, arg, flag)));
-   }
-
-   public static final void processTargetPrimary(GlfwCallbackRegistry.StateData stateData, long longVal, boolean flag) {
-      GLFWCursorEnterCallbackI callbackI = (GLFWCursorEnterCallbackI)stateData.getCallbackI();
-      if (callbackI != null) {
-         GLFWCursorEnterCallbackI glfwCursorEnterCallbackI = callbackI;
-         ClientBootstrap.processGLFWCursorEnterCallbackI(glfwCursorEnterCallbackI, longVal, flag);
-      }
-   }
-
-   public static final GLFWCursorEnterCallback resolveGLFWCursorEnterCallback(GlfwCallbackRegistry.StateData stateData) {
-      return GLFWCursorEnterCallback.create(((org.lwjgl.glfw.GLFWCursorEnterCallbackI) (arg, flag) -> GlfwCallbackRegistry.processTargetPrimary(stateData, arg, flag)));
-   }
-
-   public static final void processTargetSecondary(GlfwCallbackRegistry.StateData stateData, long longVal, boolean flag) {
-      ClientBootstrap.processEnabledPrimary(flag);
-      GLFWWindowIconifyCallbackI callbackI = (GLFWWindowIconifyCallbackI)stateData.getCallbackI();
-      if (callbackI != null) {
-         GLFWWindowIconifyCallbackI glfwWindowIconifyCallbackI = callbackI;
-         ClientBootstrap.processGLFWWindowIconifyCallbackI(glfwWindowIconifyCallbackI, longVal, flag);
-      }
-   }
-
-   public static final GLFWWindowIconifyCallback resolveGLFWWindowIconifyCallback(GlfwCallbackRegistry.StateData stateData) {
-      return GLFWWindowIconifyCallback.create(((org.lwjgl.glfw.GLFWWindowIconifyCallbackI) (arg, flag) -> GlfwCallbackRegistry.processTargetSecondary(stateData, arg, flag)));
-   }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   public static final class StateData {
-      public volatile CallbackI callbackI;
-      public Callback callback;
-
-      public StateData(CallbackI callbackI2) {
-         this.callbackI = callbackI2;
-      }
-
-      public final CallbackI getCallbackI() {
-         return this.callbackI;
-      }
-
-      public final void setCallbackI(CallbackI callbackI2) {
-         this.callbackI = callbackI2;
-      }
-
-      public final Callback getCallback() {
-         return this.callback != null ? this.callback : null;
-      }
-
-      public final void setCallback(Callback callback2) {
-         this.callback = callback2;
-      }
-   }
-
-
+        }
+        nestedState = null;
+
+        INSTANCE.freeAllCallbacks(entryMap);
+        INSTANCE.freeAllCallbacks(primaryEntryMap);
+        INSTANCE.freeAllCallbacks(secondaryEntryMap);
+        INSTANCE.freeAllCallbacks(alternateEntryMap);
+        INSTANCE.freeAllCallbacks(fallbackEntryMap);
+        INSTANCE.freeAllCallbacks(extendedEntryMap);
+        INSTANCE.freeAllCallbacks(internalEntryMap);
+        INSTANCE.freeAllCallbacks(directEntryMap);
+        INSTANCE.freeAllCallbacks(cachedEntryMap);
+        INSTANCE.freeAllCallbacks(resolvedEntryMap);
+        INSTANCE.freeAllCallbacks(checkedEntryMap);
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private Callback resolveCallback(
+        Map map,
+        long windowHandle,
+        CallbackI delegate,
+        Function1 wrapperFactory,
+        Function1 safePointerFactory,
+        Function1 previousAdapterFactory,
+        Function2 nativeSetter,
+        boolean installEvenWhenNull
+    ) {
+        this.ensurePlatformThread();
+        StateData stateData = (StateData) map.get(windowHandle);
+        if (stateData != null) {
+            CallbackI previous = stateData.getCallbackI();
+            stateData.setCallbackI(delegate);
+            return previous != null ? (Callback) previousAdapterFactory.invoke(previous) : null;
+        }
+        if (delegate == null && !installEvenWhenNull) {
+            return (Callback) safePointerFactory.invoke(nativeSetter.invoke(windowHandle, 0L));
+        }
+
+        StateData created = new StateData(delegate);
+        Callback nativeCallback = (Callback) wrapperFactory.invoke(created);
+        created.setCallback(nativeCallback);
+        boolean registered = false;
+        try {
+            Callback previous = (Callback) safePointerFactory.invoke(
+                nativeSetter.invoke(windowHandle, nativeCallback.address())
+            );
+            map.put(windowHandle, created);
+            registered = true;
+            return previous;
+        } finally {
+            if (!registered) {
+                nativeCallback.free();
+            }
+        }
+    }
+
+    @SuppressWarnings("rawtypes")
+    public static Callback invokeWithDefaults(
+        GlfwCallbackRegistry registry,
+        Map map,
+        long windowHandle,
+        CallbackI delegate,
+        Function1 wrapperFactory,
+        Function1 safePointerFactory,
+        Function1 previousAdapterFactory,
+        Function2 nativeSetter,
+        boolean installEvenWhenNull,
+        int defaultMask,
+        Object marker
+    ) {
+        if ((defaultMask & 128) != 0) {
+            installEvenWhenNull = false;
+        }
+        return registry.resolveCallback(
+            map,
+            windowHandle,
+            delegate,
+            wrapperFactory,
+            safePointerFactory,
+            previousAdapterFactory,
+            nativeSetter,
+            installEvenWhenNull
+        );
+    }
+
+    private void ensurePlatformThread() {
+        if (!ClientBootstrap.isReadyAlt()) {
+            throw new IllegalStateException("GLFW callback registry accessed outside the platform thread");
+        }
+    }
+
+    private void removeAndFreeCallback(Map<Long, StateData> map, long windowHandle) {
+        StateData removed = map.remove(windowHandle);
+        if (removed != null) {
+            Callback callback = removed.getCallback();
+            if (callback != null) {
+                callback.free();
+            }
+        }
+    }
+
+    private void freeAllCallbacks(Map<Long, StateData> map) {
+        for (StateData stateData : map.values()) {
+            Callback callback = stateData.getCallback();
+            if (callback != null) {
+                callback.free();
+            }
+        }
+        map.clear();
+    }
+
+    public static void processTarget(StateData stateData, long monitor, int event) {
+        GLFWMonitorCallbackI delegate = (GLFWMonitorCallbackI) stateData.getCallbackI();
+        if (delegate != null) {
+            ClientBootstrap.processGLFWMonitorCallbackI(delegate, monitor, event);
+        }
+    }
+
+    public static void processTarget(StateData stateData, long window, int key, int scancode, int action, int mods) {
+        ClientBootstrap.processCountPrimary(key, action);
+        GLFWKeyCallbackI delegate = (GLFWKeyCallbackI) stateData.getCallbackI();
+        if (delegate != null) {
+            delegate.invoke(window, key, scancode, action, mods);
+        }
+    }
+
+    public static GLFWKeyCallback resolveGLFWKeyCallback(StateData stateData) {
+        return GLFWKeyCallback.create(
+            (window, key, scancode, action, mods) -> processTarget(stateData, window, key, scancode, action, mods)
+        );
+    }
+
+    public static void processTarget(StateData stateData, long window, double xpos, double ypos) {
+        GlfwWindowStateTracker.INSTANCE.onCursorPosChanged(window, xpos, ypos);
+        GLFWCursorPosCallbackI delegate = (GLFWCursorPosCallbackI) stateData.getCallbackI();
+        if (delegate != null) {
+            ClientBootstrap.processGLFWCursorPosCallbackI(delegate, window, xpos, ypos);
+        }
+    }
+
+    public static GLFWCursorPosCallback resolveGLFWCursorPosCallback(StateData stateData) {
+        return GLFWCursorPosCallback.create((window, xpos, ypos) -> processTarget(stateData, window, xpos, ypos));
+    }
+
+    public static void processTarget(StateData stateData, long window, int button, int action, int mods) {
+        if (OverlayMouseButtonTracker.onMouseButtonEvent(window, button, action)) {
+            return;
+        }
+        ClientBootstrap.processCountSecondary(button, action);
+        GLFWMouseButtonCallbackI delegate = (GLFWMouseButtonCallbackI) stateData.getCallbackI();
+        if (delegate != null) {
+            delegate.invoke(window, button, action, mods);
+        }
+    }
+
+    public static GLFWMouseButtonCallback resolveGLFWMouseButtonCallback(StateData stateData) {
+        return GLFWMouseButtonCallback.create(
+            (window, button, action, mods) -> processTarget(stateData, window, button, action, mods)
+        );
+    }
+
+    public static void processTarget(StateData stateData, long window) {
+        GLFWWindowCloseCallbackI delegate = (GLFWWindowCloseCallbackI) stateData.getCallbackI();
+        if (delegate != null) {
+            ClientBootstrap.processGLFWWindowCloseCallbackI(delegate, window);
+        }
+    }
+
+    public static GLFWWindowCloseCallback resolveGLFWWindowCloseCallback(StateData stateData) {
+        return GLFWWindowCloseCallback.create(window -> processTarget(stateData, window));
+    }
+
+    public static void processTargetAlt(StateData stateData, long window, int width, int height) {
+        GlfwWindowStateTracker.INSTANCE.onWindowPosChanged(window, width, height);
+        GLFWFramebufferSizeCallbackI delegate = (GLFWFramebufferSizeCallbackI) stateData.getCallbackI();
+        if (delegate != null) {
+            ClientBootstrap.processGLFWFramebufferSizeCallbackI(delegate, window, width, height);
+        }
+    }
+
+    public static GLFWFramebufferSizeCallback resolveGLFWFramebufferSizeCallback(StateData stateData) {
+        return GLFWFramebufferSizeCallback.create((window, width, height) -> processTargetAlt(stateData, window, width, height));
+    }
+
+    public static void processTargetPrimary(StateData stateData, long window, int xpos, int ypos) {
+        GlfwWindowStateTracker.INSTANCE.onFramebufferSizeChanged(window, xpos, ypos);
+        GLFWWindowPosCallbackI delegate = (GLFWWindowPosCallbackI) stateData.getCallbackI();
+        if (delegate != null) {
+            ClientBootstrap.processGLFWWindowPosCallbackI(delegate, window, xpos, ypos);
+        }
+    }
+
+    public static GLFWWindowPosCallback resolveGLFWWindowPosCallback(StateData stateData) {
+        return GLFWWindowPosCallback.create((window, xpos, ypos) -> processTargetPrimary(stateData, window, xpos, ypos));
+    }
+
+    public static void processTargetSecondary(StateData stateData, long window, int width, int height) {
+        GlfwWindowStateTracker.INSTANCE.onWindowSizeChanged(window, width, height);
+        GLFWWindowSizeCallbackI delegate = (GLFWWindowSizeCallbackI) stateData.getCallbackI();
+        if (delegate != null) {
+            ClientBootstrap.processGLFWWindowSizeCallbackI(delegate, window, width, height);
+        }
+    }
+
+    public static GLFWWindowSizeCallback resolveGLFWWindowSizeCallback(StateData stateData) {
+        return GLFWWindowSizeCallback.create((window, width, height) -> processTargetSecondary(stateData, window, width, height));
+    }
+
+    public static void processGLFWWindowContentScaleCallbackI(
+        GLFWWindowContentScaleCallbackI delegate,
+        long window,
+        float xscale,
+        float yscale
+    ) {
+        delegate.invoke(window, xscale, yscale);
+    }
+
+    public static void processTargetExtra(StateData stateData, long window, float xscale, float yscale) {
+        GlfwWindowStateTracker.INSTANCE.onContentScaleChanged(window, xscale, yscale);
+        GLFWWindowContentScaleCallbackI delegate = (GLFWWindowContentScaleCallbackI) stateData.getCallbackI();
+        if (delegate != null) {
+            ClientBootstrap.processTask(() -> processGLFWWindowContentScaleCallbackI(delegate, window, xscale, yscale));
+        }
+    }
+
+    public static GLFWWindowContentScaleCallback resolveGLFWWindowContentScaleCallback(StateData stateData) {
+        return GLFWWindowContentScaleCallback.create(
+            (window, xscale, yscale) -> processTargetExtra(stateData, window, xscale, yscale)
+        );
+    }
+
+    public static void processTargetAlt(StateData stateData, long window, boolean focused) {
+        ClientBootstrap.processEnabled(focused);
+        GLFWWindowFocusCallbackI delegate = (GLFWWindowFocusCallbackI) stateData.getCallbackI();
+        if (delegate != null) {
+            ClientBootstrap.processGLFWWindowFocusCallbackI(delegate, window, focused);
+        }
+    }
+
+    public static GLFWWindowFocusCallback resolveGLFWWindowFocusCallback(StateData stateData) {
+        return GLFWWindowFocusCallback.create((window, focused) -> processTargetAlt(stateData, window, focused));
+    }
+
+    public static void processTargetPrimary(StateData stateData, long window, boolean entered) {
+        GLFWCursorEnterCallbackI delegate = (GLFWCursorEnterCallbackI) stateData.getCallbackI();
+        if (delegate != null) {
+            ClientBootstrap.processGLFWCursorEnterCallbackI(delegate, window, entered);
+        }
+    }
+
+    public static GLFWCursorEnterCallback resolveGLFWCursorEnterCallback(StateData stateData) {
+        return GLFWCursorEnterCallback.create((window, entered) -> processTargetPrimary(stateData, window, entered));
+    }
+
+    public static void processTargetSecondary(StateData stateData, long window, boolean iconified) {
+        ClientBootstrap.processEnabledPrimary(iconified);
+        GLFWWindowIconifyCallbackI delegate = (GLFWWindowIconifyCallbackI) stateData.getCallbackI();
+        if (delegate != null) {
+            ClientBootstrap.processGLFWWindowIconifyCallbackI(delegate, window, iconified);
+        }
+    }
+
+    public static GLFWWindowIconifyCallback resolveGLFWWindowIconifyCallback(StateData stateData) {
+        return GLFWWindowIconifyCallback.create((window, iconified) -> processTargetSecondary(stateData, window, iconified));
+    }
+
+    public static final class StateData {
+        public volatile CallbackI callbackI;
+        public Callback callback;
+
+        public StateData(CallbackI callbackI) {
+            this.callbackI = callbackI;
+        }
+
+        public CallbackI getCallbackI() {
+            return this.callbackI;
+        }
+
+        public void setCallbackI(CallbackI callbackI) {
+            this.callbackI = callbackI;
+        }
+
+        public Callback getCallback() {
+            return this.callback;
+        }
+
+        public void setCallback(Callback callback) {
+            this.callback = callback;
+        }
+    }
 }

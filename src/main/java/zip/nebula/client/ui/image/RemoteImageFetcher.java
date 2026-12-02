@@ -1,6 +1,5 @@
 package zip.nebula.client.ui.image;
 
-import androidx.compose.runtime.internal.StabilityInferred;
 import java.io.File;
 import java.util.concurrent.CancellationException;
 import kotlin.ResultKt;
@@ -14,190 +13,135 @@ import kotlin.coroutines.jvm.internal.SuspendLambda;
 import kotlin.jvm.functions.Function2;
 import kotlinx.coroutines.BuildersKt;
 import kotlinx.coroutines.CoroutineScope;
-import zip.nebula.client.util.kotlin.KotlinResultUtils;
 import zip.nebula.client.ui.compose.facade.KotlinStdlib;
+import zip.nebula.client.util.kotlin.KotlinResultUtils;
+
 public final class RemoteImageFetcher {
-   public static final RemoteImageFetcher INSTANCE = new RemoteImageFetcher();
+    public static final RemoteImageFetcher INSTANCE = new RemoteImageFetcher();
 
-   // $VF: Handled exception range with multiple entry points by splitting it
-   // $VF: Inserted dummy exception handlers to handle obfuscated exceptions
-   public final Object executeAsync(String str, File file, Continuation continuation) {
-      RemoteImageFetcher.AsyncTask asyncTask;
-      label73: {
-         if (continuation instanceof RemoteImageFetcher.AsyncTask) {
-            asyncTask = (RemoteImageFetcher.AsyncTask)continuation;
-            if ((asyncTask.coroutineLabel & -2147483648) != 0) {
-               asyncTask.coroutineLabel -= Integer.MIN_VALUE;
-               break label73;
-            }
-         }
+    private RemoteImageFetcher() {
+    }
 
-         asyncTask = new RemoteImageFetcher.AsyncTask(this, continuation);
-      }
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public Object executeAsync(String url, File cacheDir, Continuation continuation) {
+        AsyncTask asyncTask;
+        if (continuation instanceof AsyncTask existingTask && (existingTask.coroutineLabel & Integer.MIN_VALUE) != 0) {
+            existingTask.coroutineLabel -= Integer.MIN_VALUE;
+            asyncTask = existingTask;
+        } else {
+            asyncTask = new AsyncTask(this, continuation);
+        }
 
-      Object cancellationException;
-      label85: {
-         label65: {
-            label76: {
-               Object result = asyncTask.result;
-               Object coroutineSuspended = IntrinsicsKt.getCOROUTINE_SUSPENDED();
-               ImageSource imageSource;
-               switch (asyncTask.coroutineLabel) {
-                  case 0:
-                     ResultKt.throwOnFailure(result);
+        Object result = asyncTask.result;
+        Object coroutineSuspended = IntrinsicsKt.getCOROUTINE_SUSPENDED();
 
-                     try {
-                        imageSource = ImageSourceValidator.INSTANCE.resolveContextForLabel(str, file);
-                        asyncTask.coroutineSlot = SpillingKt.nullOutSpilledVariable(str);
-                        asyncTask.coroutineSlotPrimary = SpillingKt.nullOutSpilledVariable(file);
-                        asyncTask.coroutineSlotSecondary = SpillingKt.nullOutSpilledVariable(imageSource);
-                        asyncTask.coroutineLabel = 1;
-                        cancellationException = ImageSourceValidator.INSTANCE.executeAsync(imageSource, asyncTask);
-                     } catch (CancellationException ex) {
-                        cancellationException = ex;
-                        break label85;
-                     } catch (Exception ex2) {
-                        cancellationException = ((ex2));
-                        break label65;
-                     }
-
-                     if (cancellationException == coroutineSuspended) {
+        try {
+            ImageSource imageSource;
+            Object stepResult;
+            switch (asyncTask.coroutineLabel) {
+                case 0:
+                    ResultKt.throwOnFailure(result);
+                    imageSource = ImageSourceValidator.INSTANCE.resolveContextForLabel(url, cacheDir);
+                    asyncTask.coroutineSlot = SpillingKt.nullOutSpilledVariable(url);
+                    asyncTask.coroutineSlotPrimary = SpillingKt.nullOutSpilledVariable(cacheDir);
+                    asyncTask.coroutineSlotSecondary = SpillingKt.nullOutSpilledVariable(imageSource);
+                    asyncTask.coroutineLabel = 1;
+                    stepResult = ImageSourceValidator.INSTANCE.executeAsync(imageSource, asyncTask);
+                    if (stepResult == coroutineSuspended) {
                         return coroutineSuspended;
-                     }
-                     break;
-                  case 1:
-                     imageSource = (ImageSource)asyncTask.coroutineSlotSecondary;
-                     file = (File)asyncTask.coroutineSlotPrimary;
-                     str = (String)asyncTask.coroutineSlot;
-
-                     try {
-                        ResultKt.throwOnFailure(result);
-                        cancellationException = result;
-                        break;
-                     } catch (CancellationException ex3) {
-                        cancellationException = ex3;
-                        break label85;
-                     } catch (Exception ex4) {
-                        cancellationException = ((ex4));
-                        break label65;
-                     }
-                  case 2:
-                     byte[] coroutineSlotFallback = (byte[])asyncTask.coroutineSlotFallback;
-                     imageSource = (ImageSource)asyncTask.coroutineSlotSecondary;
-                     file = (File)asyncTask.coroutineSlotPrimary;
-                     str = (String)asyncTask.coroutineSlot;
-
-                     try {
-                        ResultKt.throwOnFailure(result);
-                        cancellationException = result;
-                        break label76;
-                     } catch (CancellationException ex5) {
-                        cancellationException = ex5;
-                        break label85;
-                     } catch (Exception ex6) {
-                        cancellationException = ((ex6));
-                        break label65;
-                     }
-                  default:
-                     throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
-               }
-
-               try {
-                  Object byteVals = (cancellationException);
-                  CoroutineContext dispatcher = ImageDecodeDispatchers.INSTANCE.getDispatcher();
-                  Function2 codeArrayTask = new RemoteImageFetcher.CodeArrayTask(((byte[]) byteVals), null);
-                  asyncTask.coroutineSlot = SpillingKt.nullOutSpilledVariable(str);
-                  asyncTask.coroutineSlotPrimary = SpillingKt.nullOutSpilledVariable(file);
-                  asyncTask.coroutineSlotSecondary = SpillingKt.nullOutSpilledVariable(imageSource);
-                  asyncTask.coroutineSlotFallback = SpillingKt.nullOutSpilledVariable(byteVals);
-                  asyncTask.coroutineLabel = 2;
-                  cancellationException = BuildersKt.withContext(dispatcher, codeArrayTask, asyncTask);
-               } catch (CancellationException ex7) {
-                  cancellationException = ex7;
-                  break label85;
-               } catch (Exception ex8) {
-                  cancellationException = ((ex8));
-                  break label65;
-               }
-
-               if (cancellationException == coroutineSuspended) {
-                  return coroutineSuspended;
-               }
+                    }
+                    break;
+                case 1:
+                    imageSource = (ImageSource) asyncTask.coroutineSlotSecondary;
+                    cacheDir = (File) asyncTask.coroutineSlotPrimary;
+                    url = (String) asyncTask.coroutineSlot;
+                    ResultKt.throwOnFailure(result);
+                    stepResult = result;
+                    break;
+                case 2:
+                    ResultKt.throwOnFailure(result);
+                    return KotlinResultUtils.of(result);
+                default:
+                    throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
             }
 
-            try {
-               return KotlinResultUtils.of(cancellationException);
-            } catch (CancellationException ex9) {
-               cancellationException = ex9;
-               break label85;
-            } catch (Exception ex10) {
-               cancellationException = ((ex10));
+            byte[] rawBytes = (byte[]) stepResult;
+            CoroutineContext decodeDispatcher = ImageDecodeDispatchers.INSTANCE.getDispatcher();
+            Function2 decodeTask = new CodeArrayTask(rawBytes, null);
+            asyncTask.coroutineSlot = SpillingKt.nullOutSpilledVariable(url);
+            asyncTask.coroutineSlotPrimary = SpillingKt.nullOutSpilledVariable(cacheDir);
+            asyncTask.coroutineSlotSecondary = SpillingKt.nullOutSpilledVariable(imageSource);
+            asyncTask.coroutineSlotFallback = SpillingKt.nullOutSpilledVariable(rawBytes);
+            asyncTask.coroutineLabel = 2;
+            Object decodedAsset = BuildersKt.withContext(decodeDispatcher, decodeTask, asyncTask);
+            if (decodedAsset == coroutineSuspended) {
+                return coroutineSuspended;
             }
-         }
+            return KotlinResultUtils.of(decodedAsset);
+        } catch (CancellationException cancellation) {
+            throw cancellation;
+        } catch (Exception ex) {
+            return KotlinResultUtils.of(ResultKt.createFailure(ex));
+        }
+    }
 
-         Exception ex11 = (Exception) cancellationException;
-         return KotlinResultUtils.of(ResultKt.createFailure(ex11));
-      }
+    public static final class CodeArrayTask extends SuspendLambda implements Function2<Object, Object, Object> {
+        public int label;
+        public final byte[] codeArray;
 
-      CancellationException cancellationException2 = ((CancellationException) cancellationException);
-      throw cancellationException2;
-   }
+        @SuppressWarnings("unchecked")
+        public CodeArrayTask(byte[] codeArray, Continuation<?> continuation) {
+            super(2, (Continuation<Object>) continuation);
+            this.codeArray = codeArray;
+        }
 
-   public static final class CodeArrayTask extends SuspendLambda implements Function2<Object, Object, Object> {
-      public int label;
-      public final byte[] codeArray;
+        @Override
+        public Object invokeSuspend(Object result) {
+            if (this.label != 0) {
+                throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
+            }
+            ResultKt.throwOnFailure(result);
+            return AnimatedImageAsset.COMPANION.decode(this.codeArray);
+        }
 
-      public CodeArrayTask(byte[] codeArray2, Continuation continuation) {
-         super(2, continuation);
-         this.codeArray = codeArray2;
-      }
+        @Override
+        @SuppressWarnings("rawtypes")
+        public Continuation create(Object value, Continuation continuation) {
+            return new CodeArrayTask(this.codeArray, continuation);
+        }
 
-      @Override
-      public final Object invokeSuspend(Object obj) {
-         switch (this.label) {
-            case 0:
-               ResultKt.throwOnFailure(obj);
-               return AnimatedImageAsset.COMPANION.decode(this.codeArray);
-            default:
-               throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
-         }
-      }
+        @SuppressWarnings("rawtypes")
+        public Object launchCoroutine(CoroutineScope scope, Continuation continuation) {
+            return ((CodeArrayTask) this.create(scope, continuation)).invokeSuspend(Unit.INSTANCE);
+        }
 
-      @Override
-      public final Continuation create(Object obj, Continuation continuation) {
-         return new RemoteImageFetcher.CodeArrayTask(this.codeArray, continuation);
-      }
+        @Override
+        public Object invoke(Object scope, Object continuation) {
+            return this.launchCoroutine((CoroutineScope) scope, (Continuation<?>) continuation);
+        }
+    }
 
-      public final Object launchCoroutine(CoroutineScope scope, Continuation continuation) {
-         return ((RemoteImageFetcher.CodeArrayTask)this.create(scope, continuation)).invokeSuspend(Unit.INSTANCE);
-      }
+    public static final class AsyncTask extends ContinuationImpl {
+        public Object coroutineSlot;
+        public Object coroutineSlotPrimary;
+        public Object coroutineSlotSecondary;
+        public Object coroutineSlotFallback;
+        public Object result;
+        public final RemoteImageFetcher this$0;
+        public int coroutineLabel;
 
-      @Override
-      public Object invoke(Object obj, Object obj2) {
-         return this.launchCoroutine((CoroutineScope)obj, (Continuation)obj2);
-      }
-   }
+        @SuppressWarnings("unchecked")
+        public AsyncTask(RemoteImageFetcher owner, Continuation<?> continuation) {
+            super((Continuation<Object>) continuation);
+            this.this$0 = owner;
+        }
 
-   public static final class AsyncTask extends ContinuationImpl {
-      public Object coroutineSlot;
-      public Object coroutineSlotPrimary;
-      public Object coroutineSlotSecondary;
-      public Object coroutineSlotFallback;
-      public Object result;
-      public final RemoteImageFetcher this$0;
-      public int coroutineLabel;
-
-      public AsyncTask(RemoteImageFetcher this0, Continuation continuation) {
-         super(continuation);
-         this.this$0 = this0;
-      }
-
-      @Override
-      public final Object invokeSuspend(Object result2) {
-         this.result = result2;
-         this.coroutineLabel |= Integer.MIN_VALUE;
-         Object obj = this.this$0.executeAsync(null, null, this);
-         return obj == IntrinsicsKt.getCOROUTINE_SUSPENDED() ? obj : KotlinStdlib.resultBox(obj);
-      }
-   }
+        @Override
+        public Object invokeSuspend(Object result) {
+            this.result = result;
+            this.coroutineLabel |= Integer.MIN_VALUE;
+            Object outcome = this.this$0.executeAsync(null, null, this);
+            return outcome == IntrinsicsKt.getCOROUTINE_SUSPENDED() ? outcome : KotlinStdlib.resultBox(outcome);
+        }
+    }
 }

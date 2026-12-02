@@ -1,25 +1,17 @@
 package zip.nebula.client.feature.slayer;
 
-import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
-import java.util.Map;
 import java.util.NoSuchElementException;
-import kotlin.Pair;
+import java.util.Set;
 import kotlin.ResultKt;
-import kotlin.TuplesKt;
 import kotlin.collections.CollectionsKt;
-import kotlin.comparisons.ComparisonsKt;
-import kotlin.jvm.functions.Function1;
 import kotlin.math.MathKt;
-import kotlin.sequences.Sequence;
-import kotlin.sequences.SequencesKt;
 import kotlin.text.Charsets;
 import kotlin.text.MatchResult;
 import kotlin.text.Regex;
@@ -39,588 +31,426 @@ import net.minecraft.world.phys.Vec3;
 import zip.nebula.client.core.NebulaRuntime;
 import zip.nebula.client.event.ChatEvents.ChatEvent;
 import zip.nebula.client.event.ClientLifecycleEvents.ClientTickEvent;
+import zip.nebula.client.feature.slayer.core.SlayerBossType;
+import zip.nebula.client.feature.slayer.hud.SlayerBossEntityTracker;
+import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 import zip.nebula.client.util.entity.MobHeadTextureUtil;
 import zip.nebula.client.util.kotlin.KotlinResultUtils;
 import zip.nebula.client.util.player.MinecraftAccessor;
 import zip.nebula.client.util.rotation.human.AimPointSampler;
 import zip.nebula.client.util.text.NebulaChatLogger;
 import zip.nebula.client.util.world.WorldUtils;
-import zip.nebula.client.ui.compose.facade.KotlinStdlib;
-import zip.nebula.client.feature.slayer.core.SlayerBossType;
-import zip.nebula.client.feature.slayer.hud.SlayerBossEntityTracker;
+
 public final class InfernoPillarTracker {
-   public static final InfernoPillarTracker INSTANCE = new InfernoPillarTracker();
-   public static final Regex HITS_PATTERN = new Regex("^(\\d+)s (\\d+) hits$");
-   public static final HashMap entriesMap = new HashMap();
-   public static final ArrayList entriesList = new ArrayList();
-   public static InfernoBossController.NoneKind entry = InfernoBossController.NoneKind.NONE;
-   public static long timestamp;
-   public static long TIMESTAMP = -1L;
-   public static boolean active;
-   public static Vec3 position;
-   public static long ALT_TIMESTAMP = -1L;
-   public static final Collection items = entriesMap.values();
 
-   public final Collection getItems() {
-      return items;
-   }
+    public static final InfernoPillarTracker INSTANCE = new InfernoPillarTracker();
+    public static final Regex HITS_PATTERN = new Regex("^(\\d+)s (\\d+) hits$");
+    public static final HashMap<Integer, EntitySnapshot> entriesMap = new HashMap<>();
+    public static final ArrayList<ArmorStand> entriesList = new ArrayList<>();
+    public static InfernoBossController.NoneKind entry = InfernoBossController.NoneKind.NONE;
+    public static long timestamp;
+    public static long TIMESTAMP = -1L;
+    public static boolean active;
+    public static Vec3 position;
+    public static long ALT_TIMESTAMP = -1L;
+    public static final Collection<EntitySnapshot> items = entriesMap.values();
 
-   public final Vec3 getEntriesList() {
-      return entriesList.isEmpty() ? null : this.resolveEntriesList();
-   }
+    public final Collection<EntitySnapshot> getItems() {
+        return items;
+    }
 
-   private boolean canHandleArmorStand(ArmorStand armorStand) {
-      String str = MobHeadTextureUtil.resolveLabelForEntity(armorStand, EquipmentSlot.MAINHAND);
-      boolean flag;
-      if (str != null) {
-         String text = str;
+    public final Vec3 getEntriesList() {
+        return entriesList.isEmpty() ? null : this.computeAverageHeadPosition();
+    }
 
-         Object obj;
-         try {
-            byte[] byteVals = Base64.getDecoder().decode(text);
-            Charset UTF_8 = Charsets.UTF_8;
-            obj = KotlinResultUtils.of(KotlinStdlib.containsSeq(new String(byteVals, UTF_8), "texture/9c2e9d8395cacd99", false, 2));
-         } catch (Throwable throwable) {
-            obj = KotlinResultUtils.of(ResultKt.createFailure(throwable));
-         }
-
-         Boolean boolVal = false;
-         flag = (Boolean)(KotlinResultUtils.isFailure(obj) ? boolVal : obj);
-      } else {
-         flag = false;
-      }
-
-      return flag;
-   }
-
-   private void updateActive() {
-      if (active && !entriesList.isEmpty()) {
-         Iterable iterable = entriesList;
-         boolean flag;
-         if (iterable instanceof Collection && ((Collection)iterable).isEmpty()) {
-            flag = true;
-         } else {
-            Iterator it = iterable.iterator();
-
-            flag = true;
-            while (it.hasNext()) {
-
-               Object obj = it.next();
-               ArmorStand armorStand3 = (ArmorStand)obj;
-               if (!armorStand3.isRemoved()) {
-                  flag = false;
-                  break;
-               }
+    public final EntitySnapshot getEntriesMap() {
+        for (EntitySnapshot snapshot : entriesMap.values()) {
+            if (snapshot.isEnabled()) {
+                return snapshot;
             }
-         }
+        }
+        return null;
+    }
 
-         if (flag) {
-            position = this.resolveEntriesList();
-            ALT_TIMESTAMP = InfernoBossController.INSTANCE.getTimestamp();
-         }
-      }
+    @Subscribe
+    public final void onReceive(ChatEvent.Receive receive) {
+        String clean = StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString();
+        if (clean.contains("exploding fire pillar")) {
+            NebulaChatLogger.logText("Inferno Pillar", "Exploded: " + clean);
+        }
+    }
 
-      final kotlin.jvm.functions.Function1 captured1 = armorStand2 -> InfernoPillarTracker.canHandleArmorStandSecondary((ArmorStand) armorStand2);
-      entriesList.removeIf(((java.util.function.Predicate) arg -> InfernoPillarTracker.canHandleHandler(captured1, arg)));
-      LivingEntity livingEntity = SlayerBossEntityTracker.INSTANCE.getLivingEntity();
-      if (livingEntity != null && InfernoBossController.INSTANCE.getEntryAlt() == InfernoBossController.NoneKind.BOSS) {
-         Sequence sequence = MobHeadTextureUtil.resolveSequenceForBounds(livingEntity.getBoundingBox().inflate(5.0));
-         sequence = SequencesKt.filter(SequencesKt.filter(sequence, InfernoPillarTracker.ActionCallback.INSTANCE), ((kotlin.jvm.functions.Function1) armorStand -> InfernoPillarTracker.checkEntriesList((ArmorStand) armorStand)));
-
-         for (Object item : KotlinResultUtils.iterable(sequence)) {
-            ArmorStand armorStand4 = (ArmorStand)item;
-            entriesList.add(armorStand4);
-         }
-      }
-
-      if (!entriesList.isEmpty() && TIMESTAMP < 0L) {
-         TIMESTAMP = InfernoBossController.INSTANCE.getTimestamp();
-         InfernoBossController.NoneKind entryAlt = InfernoBossController.INSTANCE.getEntryAlt();
-         long val = InfernoBossController.INSTANCE.getTimestamp() - timestamp;
-         double value = NebulaRuntime.computeDistance(SlayerBossEntityTracker.INSTANCE.getLivingEntityAlt(), 1);
-         long val2 = val;
-         InfernoBossController.NoneKind noneKind = entryAlt;
-         NebulaChatLogger.logText("Inferno Pillar", "Wind-up: heads at our boss (" + noneKind + " for " + val2 + "t, boss at " + value + "%)");
-      }
-
-      if (!entriesList.isEmpty() && !active && livingEntity != null && WorldUtils.horizontalDistance(this.resolveEntriesList(), livingEntity.position()) > 5.0) {
-         active = true;
-         long val3 = InfernoBossController.INSTANCE.getTimestamp() - TIMESTAMP;
-         int count = entriesList.size();
-         Vec3 vec = this.resolveEntriesList();
-         int idx = count;
-         long val4 = val3;
-         String str = "Inferno Pillar";
-         double value2 = NebulaRuntime.computeDistance(vec.x, 1);
-         double value3 = NebulaRuntime.computeDistance(vec.y, 1);
-         double value4 = NebulaRuntime.computeDistance(vec.z, 1);
-         double value5 = value3;
-         String text = value2 + ", " + value5 + ", " + value4;
-         long val5 = InfernoBossController.INSTANCE.getTimestamp() - timestamp;
-         InfernoBossController.NoneKind entryAlt2 = InfernoBossController.INSTANCE.getEntryAlt();
-         NebulaChatLogger.logText(
-            str, "Heads left our boss " + val4 + "t into the wind-up (" + idx + " heads at " + text + ", " + entryAlt2 + " for " + val5 + "t)"
-         );
-      }
-
-      if (entriesList.isEmpty() && TIMESTAMP >= 0L) {
-         Iterator it2 = entriesMap.values().iterator();
-         Object comparable;
-         if (!it2.hasNext()) {
-            comparable = null;
-         } else {
-            InfernoPillarTracker.EntitySnapshot entitySnapshot = (InfernoPillarTracker.EntitySnapshot)it2.next();
-            Comparable timestamp2 = entitySnapshot.getTimestamp();
-
-            while (it2.hasNext()) {
-               InfernoPillarTracker.EntitySnapshot entitySnapshot2 = (InfernoPillarTracker.EntitySnapshot)it2.next();
-               Comparable timestamp3 = entitySnapshot2.getTimestamp();
-               if (timestamp2.compareTo(timestamp3) < 0) {
-                  timestamp2 = timestamp3;
-               }
-            }
-
-            comparable = timestamp2;
-         }
-
-         label91: {
-            Long val6 = (Long)comparable;
-            if ((Long)comparable != null) {
-               long val7 = val6.longValue();
-               comparable = ", the last pillar landed " + (InfernoBossController.INSTANCE.getTimestamp() - val7) + "t ago";
-               if (comparable != null) {
-                  break label91;
-               }
-            }
-
-            comparable = "";
-         }
-
-         Object text2 = ((comparable));
-         long val8 = InfernoBossController.INSTANCE.getTimestamp() - TIMESTAMP;
-         NebulaChatLogger.logText("Inferno Pillar", "Heads removed " + val8 + "t into the wind-up" + text2);
-         TIMESTAMP = -1L;
-         active = false;
-      }
-   }
-
-   public final boolean canHandleEntry(InfernoPillarTracker.EntitySnapshot entitySnapshot, HitResult hitResult) {
-      return switch ((Object) (hitResult)) {
-         case EntityHitResult _ -> ((EntityHitResult)hitResult).getEntity() instanceof ArmorStand
-         && entitySnapshot.getBounds().inflate(0.2).contains(((EntityHitResult)hitResult).getEntity().position());
-         case BlockHitResult _ -> ((BlockHitResult)hitResult).getType() == HitResult.Type.BLOCK
-         && entitySnapshot.getBounds().contains(Vec3.atCenterOf(((BlockHitResult)hitResult).getBlockPos()));
-         case null, default -> false;
-      };
-   }
-
-   private Vec3 resolveEntriesList() {
-      Iterable iterable = entriesList;
-      Collection list = new ArrayList(CollectionsKt.collectionSizeOrDefault(iterable, 10));
-
-      for (Object item : iterable) {
-         ArmorStand armorStand = (ArmorStand)item;
-         list.add(armorStand.getX());
-      }
-
-      double value = CollectionsKt.averageOfDouble((List)list);
-      iterable = entriesList;
-      double value2 = value;
-      list = new ArrayList(CollectionsKt.collectionSizeOrDefault(iterable, 10));
-
-      for (Object item2 : iterable) {
-         ArmorStand armorStand2 = (ArmorStand)item2;
-         list.add(armorStand2.getY());
-      }
-
-      List list2 = (List)list;
-      double value3 = CollectionsKt.averageOfDouble(list2);
-      iterable = entriesList;
-      double value4 = value3;
-      list = new ArrayList(CollectionsKt.collectionSizeOrDefault(iterable, 10));
-
-      for (Object item3 : iterable) {
-         ArmorStand armorStand3 = (ArmorStand)item3;
-         list.add(armorStand3.getZ());
-      }
-
-      List list3 = (List)list;
-      double value5 = CollectionsKt.averageOfDouble(list3);
-      return new Vec3(value2, value4, value5);
-   }
-
-   public static final boolean canHandleArmorStandSecondary(ArmorStand armorStand) {
-      return armorStand.isRemoved();
-   }
-
-   private final InfernoPillarTracker.EntitySnapshot parsePillarArmorStand(ArmorStand armorStand) {
-      BlockPos pos = new BlockPos(
-         (int) Math.floor(armorStand.getX()),
-         MathKt.roundToInt(armorStand.getY() - 2.13),
-         (int) Math.floor(armorStand.getZ())
-      );
-      AABB bounds = new AABB(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1, pos.getY() + 4, pos.getZ() + 1);
-      long now = InfernoBossController.INSTANCE.getTimestamp();
-      Vec3 headsPos;
-      if (!entriesList.isEmpty()) {
-         headsPos = this.resolveEntriesList();
-      } else if (position != null && now - ALT_TIMESTAMP <= 2L) {
-         headsPos = position;
-      } else {
-         headsPos = null;
-      }
-      boolean isOurs = InfernoBossController.INSTANCE.getEntryAlt() == InfernoBossController.NoneKind.BOSS
-         && armorStand.tickCount <= 2
-         && headsPos != null
-         && headsPos.distanceTo(bounds.getCenter()) <= 4.5;
-      String headDetail;
-      if (headsPos == null) {
-         headDetail = "no heads of our boss";
-      } else if (!entriesList.isEmpty()) {
-         headDetail = entriesList.size() + " heads, " + (now - TIMESTAMP) + "t into the wind-up, " + NebulaRuntime.computeDistance(headsPos.distanceTo(bounds.getCenter()), 1) + " from it";
-      } else {
-         headDetail = "our heads came down " + (now - ALT_TIMESTAMP) + "t ago, " + NebulaRuntime.computeDistance(headsPos.distanceTo(bounds.getCenter()), 1) + " from it";
-      }
-      LivingEntity boss = SlayerBossEntityTracker.INSTANCE.getLivingEntity();
-      String bossDist = boss != null
-         ? String.valueOf(NebulaRuntime.computeDistance(WorldUtils.horizontalDistance(boss.position(), bounds.getCenter()), 1))
-         : "unknown";
-      double playerDist = NebulaRuntime.computeDistance(WorldUtils.horizontalDistance(MinecraftAccessor.getPlayer().position(), bounds.getCenter()), 1);
-      double bossPct = NebulaRuntime.computeDistance(SlayerBossEntityTracker.INSTANCE.getLivingEntityAlt(), 1);
-      NebulaChatLogger.logText(
-         "Inferno Pillar",
-         "#" + armorStand.getId()
-            + " landed at " + pos.toShortString()
-            + ", age " + armorStand.tickCount
-            + ": " + (isOurs ? "ours" : "not ours")
-            + " (" + headDetail + "), "
-            + bossDist + " from our boss, "
-            + playerDist + " from you, "
-            + InfernoBossController.INSTANCE.getEntryAlt() + " for " + (now - timestamp) + "t, boss at " + bossPct + "%"
-      );
-      return new InfernoPillarTracker.EntitySnapshot(armorStand, bounds, now - (long) armorStand.tickCount, isOurs);
-   }
-
-   public final InfernoPillarTracker.EntitySnapshot getEntriesMap() {
-      Iterable values = entriesMap.values();
-      Iterator it = values.iterator();
-
-      Object obj;
-      obj = null;
-      while (it.hasNext()) {
-            Object item = it.next();
-            InfernoPillarTracker.EntitySnapshot entitySnapshot = (InfernoPillarTracker.EntitySnapshot)item;
-            if (!entitySnapshot.isEnabled()) {
-               continue;
-            }
-
-            obj = item;
-            break;
-         }
-
-      return (InfernoPillarTracker.EntitySnapshot)obj;
-   }
-
-   private void updateInfernoPillar() {
-      LocalPlayer player = MinecraftAccessor.getPlayer();
-      HashSet set = new HashSet();
-      Sequence sequence = MobHeadTextureUtil.resolveSequenceForBounds(player.getBoundingBox().inflate(48.0));
-      sequence = SequencesKt.filter(sequence, InfernoPillarTracker.SecondaryActionCallback.INSTANCE);
-
-      for (Object item : KotlinResultUtils.iterable(sequence)) {
-         ArmorStand armorStand = (ArmorStand)item;
-         Component customName = armorStand.getCustomName();
-         if (customName != null) {
-            String text = customName.getString();
-            if (text != null) {
-               String str = NebulaRuntime.parseTextSecondary(text);
-               if (str != null) {
-                  String text2 = StringsKt.trim(str).toString();
-                  if (text2 != null) {
-                     String text3 = text2;
-                     Regex regex = HITS_PATTERN;
-                     CharSequence text4 = text3;
-                     MatchResult match = regex.matchEntire(text4);
-                     if (match != null) {
-                        MatchResult match2 = match;
-                        set.add(armorStand.getId());
-                        Map map = entriesMap;
-                        Integer id = armorStand.getId();
-                        Object obj = map.get(id);
-                        Object item4;
-                        if (obj == null) {
-                           InfernoPillarTracker.EntitySnapshot entitySnapshot = INSTANCE.parsePillarArmorStand(armorStand);
-                           map.put(id, entitySnapshot);
-                           item4 = entitySnapshot;
-                        } else {
-                           item4 = obj;
-                        }
-
-                        InfernoPillarTracker.EntitySnapshot entitySnapshot2 = (InfernoPillarTracker.EntitySnapshot)item4;
-                        int idx = Integer.parseInt((String)match2.getGroupValues().get(1));
-                        int index = Integer.parseInt((String)match2.getGroupValues().get(2));
-                        if (idx != entitySnapshot2.getCount() || index != entitySnapshot2.getSecondaryCount()) {
-                           double value = NebulaRuntime.computeDistance(Math.sqrt(entitySnapshot2.getBounds().distanceToSqr(player.getEyePosition())), 1);
-                           int id2 = armorStand.getId();
-                           long val = InfernoBossController.INSTANCE.getTimestamp() - entitySnapshot2.getTimestamp();
-                           int index2 = id2;
-                           NebulaChatLogger.logText(
-                              "Inferno Pillar", "#" + index2 + ": " + idx + "s " + index + " hits, " + val + "t after landing, " + value + " from your eyes"
-                           );
-                           entitySnapshot2.setCount(idx);
-                           entitySnapshot2.setSecondaryCount(index);
-                        }
-                     }
-                  }
-               }
-            }
-         }
-      }
-
-      Iterable values = entriesMap.values();
-      Collection list = new ArrayList();
-
-      for (Object item2 : values) {
-         InfernoPillarTracker.EntitySnapshot entitySnapshot3 = (InfernoPillarTracker.EntitySnapshot)item2;
-         if (!set.contains(entitySnapshot3.getArmorStand().getId())) {
-            list.add(item2);
-         }
-      }
-
-      Iterable iterable = (List)list;
-
-      for (Object item3 : iterable) {
-         InfernoPillarTracker.EntitySnapshot entitySnapshot4 = (InfernoPillarTracker.EntitySnapshot)item3;
-         entriesMap.remove(entitySnapshot4.getArmorStand().getId());
-         int id3 = entitySnapshot4.getArmorStand().getId();
-         int count = entitySnapshot4.getCount();
-         long val2 = InfernoBossController.INSTANCE.getTimestamp() - entitySnapshot4.getTimestamp();
-         int secondaryCount = entitySnapshot4.getSecondaryCount();
-         int index3 = count;
-         int index4 = id3;
-         NebulaChatLogger.logText("Inferno Pillar", "#" + index4 + " gone at " + index3 + "s " + secondaryCount + " hits, " + val2 + "t after landing");
-      }
-   }
-
-   public static final boolean canHandleHandler(Function1 callback, Object obj) {
-      return (Boolean)callback.invoke(obj);
-   }
-
-private void clearState() {
-      entriesMap.clear();
-      entriesList.clear();
-      entry = InfernoBossController.NoneKind.NONE;
-      TIMESTAMP = -1L;
-      active = false;
-      position = null;
-   }
-
-   @Subscribe
-   public final void onReceive(ChatEvent.Receive receive) {
-      String str = StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString();
-      if (str.contains("exploding fire pillar")) {
-         NebulaChatLogger.logText("Inferno Pillar", "Exploded: " + str);
-      }
-   }
-
-   public final Vec3 resolvePosition(InfernoPillarTracker.EntitySnapshot entitySnapshot) {
-      Vec3 eyePosition = MinecraftAccessor.getPlayer().getEyePosition();
-      Iterable items2 = entitySnapshot.getItems();
-      Collection list = new ArrayList(CollectionsKt.collectionSizeOrDefault(items2, 10));
-
-      for (Object item : items2) {
-         Vec3 vec = (Vec3)item;
-         list.add(vec.add(0.0, 0.49375, 0.0));
-      }
-
-      items2 = (List)list;
-      list = new ArrayList();
-
-      for (Object item2 : items2) {
-         Vec3 vec2 = (Vec3)item2;
-         if (vec2.distanceTo(eyePosition) <= 2.9) {
-            list.add(item2);
-         }
-      }
-
-      items2 = (List)list;
-      List list2 = CollectionsKt.sortedWith(items2, ((java.util.Comparator) (_cmpA1, _cmpB1) -> {
-         Vec3 cmpVec = (Vec3)_cmpA1;
-         Comparable cmpComparable = cmpVec.distanceToSqr((eyePosition));
-         cmpVec = (Vec3)_cmpB1;
-         Comparable cmpComparable2 = cmpComparable;
-         return ComparisonsKt.compareValues(cmpComparable2, cmpVec.distanceToSqr((eyePosition)));
-      }));
-      Iterable iterable = list2;
-      Iterator it = iterable.iterator();
-
-      Object obj;
-      obj = null;
-      while (it.hasNext()) {
-            Object item3 = it.next();
-            Vec3 vec3 = (Vec3)item3;
-            AABB bounds = new AABB(vec3.x - 0.125, vec3.y - 0.49375, vec3.z - 0.125, vec3.x + 0.125, vec3.y + 0.49375, vec3.z + 0.125);
-            if (AimPointSampler.findBestVisiblePointDefault(bounds, eyePosition, 2.9, vec3.subtract(eyePosition).normalize(), null, null, 48, null) == null) {
-               continue;
-            }
-
-            obj = item3;
-            break;
-         }
-
-      if (obj == null) {
-         obj = CollectionsKt.firstOrNull(list2);
-      }
-
-      return ((Vec3)(obj));
-   }
-
-   public final Vec3 resolvePositionSecondary(InfernoPillarTracker.EntitySnapshot entitySnapshot) {
-      Iterable items2 = entitySnapshot.getItems();
-      Iterator it = items2.iterator();
-      if (!it.hasNext()) {
-         throw new NoSuchElementException();
-      } else {
-         Object obj = it.next();
-         Object item;
-         if (!it.hasNext()) {
-            item = obj;
-         } else {
-            Vec3 vec = (Vec3)obj;
-            double distSq = vec.distanceToSqr(MinecraftAccessor.getPlayer().position());
-
-            do {
-               Object item2 = it.next();
-               Vec3 vec2 = (Vec3)item2;
-               double distSq2 = vec2.distanceToSqr(MinecraftAccessor.getPlayer().position());
-               if (Double.compare(distSq, distSq2) > 0) {
-                  obj = item2;
-                  distSq = distSq2;
-               }
-            } while (it.hasNext());
-
-            item = obj;
-         }
-
-         return (Vec3)item;
-      }
-   }
-
-   public static final boolean checkEntriesList(ArmorStand armorStand) {
-      return armorStand.tickCount <= 2 && INSTANCE.canHandleArmorStand(armorStand) && !entriesList.contains(armorStand);
-   }
-
-   @Subscribe
-   public final void onStart(ClientTickEvent.Start start) {
-      if (MinecraftAccessor.getPlayer() != null && SlayerQuestTracker.INSTANCE.getRevenantHorror() == SlayerBossType.InfernoDemonlord) {
-         if (InfernoBossController.INSTANCE.getEntryAlt() != entry) {
+    @Subscribe
+    public final void onStart(ClientTickEvent.Start start) {
+        if (MinecraftAccessor.getPlayer() == null
+            || SlayerQuestTracker.INSTANCE.getRevenantHorror() != SlayerBossType.InfernoDemonlord) {
+            this.clearState();
+            return;
+        }
+        if (InfernoBossController.INSTANCE.getEntryAlt() != entry) {
             entry = InfernoBossController.INSTANCE.getEntryAlt();
             timestamp = InfernoBossController.INSTANCE.getTimestamp();
-         }
+        }
+        this.updateWindupHeads();
+        this.updateActivePillars();
+    }
 
-         this.updateActive();
-         this.updateInfernoPillar();
-      } else {
-         this.clearState();
-      }
-   }
+    public final boolean canHandleEntry(EntitySnapshot snapshot, HitResult hitResult) {
+        return switch (hitResult) {
+            case EntityHitResult entityHit -> entityHit.getEntity() instanceof ArmorStand
+                && snapshot.getBounds().inflate(0.2).contains(entityHit.getEntity().position());
+            case BlockHitResult blockHit -> blockHit.getType() == HitResult.Type.BLOCK
+                && snapshot.getBounds().contains(Vec3.atCenterOf(blockHit.getBlockPos()));
+            case null, default -> false;
+        };
+    }
 
+    public final Vec3 resolvePosition(EntitySnapshot snapshot) {
+        Vec3 eyePos = MinecraftAccessor.getPlayer().getEyePosition();
+        List<Vec3> reachable = new ArrayList<>();
+        for (Vec3 corner : snapshot.getItems()) {
+            Vec3 mid = corner.add(0.0, 0.49375, 0.0);
+            if (mid.distanceTo(eyePos) <= 2.9) {
+                reachable.add(mid);
+            }
+        }
+        reachable.sort(Comparator.comparingDouble(pt -> pt.distanceToSqr(eyePos)));
+        for (Vec3 candidate : reachable) {
+            AABB targetBox = new AABB(
+                candidate.x - 0.125, candidate.y - 0.49375, candidate.z - 0.125,
+                candidate.x + 0.125, candidate.y + 0.49375, candidate.z + 0.125
+            );
+            Vec3 dir = candidate.subtract(eyePos).normalize();
+            if (AimPointSampler.findBestVisiblePointDefault(targetBox, eyePos, 2.9, dir, null, null, 48, null) != null) {
+                return candidate;
+            }
+        }
+        return CollectionsKt.firstOrNull(reachable);
+    }
 
-   public static final class EntitySnapshot {
-      public final ArmorStand armorStand;
-      public final AABB bounds;
-      public final long timestamp;
-      public final boolean enabled;
-      public int count;
-      public int secondaryCount;
-      public final List items;
+    public final Vec3 resolvePositionSecondary(EntitySnapshot snapshot) {
+        List<Vec3> corners = snapshot.getItems();
+        if (corners.isEmpty()) {
+            throw new NoSuchElementException();
+        }
+        Vec3 playerPos = MinecraftAccessor.getPlayer().position();
+        Vec3 closest = corners.get(0);
+        double bestDistSq = closest.distanceToSqr(playerPos);
+        for (int i = 1; i < corners.size(); i++) {
+            Vec3 candidate = corners.get(i);
+            double distSq = candidate.distanceToSqr(playerPos);
+            if (Double.compare(bestDistSq, distSq) > 0) {
+                closest = candidate;
+                bestDistSq = distSq;
+            }
+        }
+        return closest;
+    }
 
-      public final ArmorStand getArmorStand() {
-         return this.armorStand;
-      }
+    private void updateWindupHeads() {
+        if (active && !entriesList.isEmpty() && areAllHeadsRemoved()) {
+            position = this.computeAverageHeadPosition();
+            ALT_TIMESTAMP = InfernoBossController.INSTANCE.getTimestamp();
+        }
+        entriesList.removeIf(ArmorStand::isRemoved);
+        LivingEntity boss = SlayerBossEntityTracker.INSTANCE.getLivingEntity();
+        if (boss != null && InfernoBossController.INSTANCE.getEntryAlt() == InfernoBossController.NoneKind.BOSS) {
+            this.scanNewWindupHeads(boss);
+        }
+        this.logWindupTransitions(boss);
+    }
 
-      public final boolean isEnabled() {
-         return this.enabled;
-      }
+    private static boolean areAllHeadsRemoved() {
+        for (ArmorStand stand : entriesList) {
+            if (!stand.isRemoved()) {
+                return false;
+            }
+        }
+        return true;
+    }
 
-      public final AABB getBounds() {
-         return this.bounds;
-      }
+    private void scanNewWindupHeads(LivingEntity boss) {
+        Iterable<?> entities = KotlinResultUtils.iterable(
+            MobHeadTextureUtil.resolveSequenceForBounds(boss.getBoundingBox().inflate(5.0))
+        );
+        for (Object obj : entities) {
+            if (obj instanceof ArmorStand stand && checkEntriesList(stand)) {
+                entriesList.add(stand);
+            }
+        }
+    }
 
-      public final List getItems() {
-         return this.items;
-      }
+    private void logWindupTransitions(LivingEntity boss) {
+        long now = InfernoBossController.INSTANCE.getTimestamp();
+        if (!entriesList.isEmpty() && TIMESTAMP < 0L) {
+            TIMESTAMP = now;
+            double bossPct = NebulaRuntime.computeDistance(SlayerBossEntityTracker.INSTANCE.getLivingEntityAlt(), 1);
+            NebulaChatLogger.logText(
+                "Inferno Pillar",
+                "Wind-up: heads at our boss (" + InfernoBossController.INSTANCE.getEntryAlt()
+                    + " for " + (now - timestamp) + "t, boss at " + bossPct + "%)"
+            );
+        }
+        if (!entriesList.isEmpty() && !active && boss != null) {
+            Vec3 avgPos = this.computeAverageHeadPosition();
+            if (WorldUtils.horizontalDistance(avgPos, boss.position()) > 5.0) {
+                active = true;
+                String coords = NebulaRuntime.computeDistance(avgPos.x, 1)
+                    + ", " + NebulaRuntime.computeDistance(avgPos.y, 1)
+                    + ", " + NebulaRuntime.computeDistance(avgPos.z, 1);
+                NebulaChatLogger.logText(
+                    "Inferno Pillar",
+                    "Heads left our boss " + (now - TIMESTAMP) + "t into the wind-up (" + entriesList.size()
+                        + " heads at " + coords + ", " + InfernoBossController.INSTANCE.getEntryAlt()
+                        + " for " + (now - timestamp) + "t)"
+                );
+            }
+        }
+        if (entriesList.isEmpty() && TIMESTAMP >= 0L) {
+            Long latestPillarTick = findLatestPillarLandingTick();
+            String landedNote = latestPillarTick != null
+                ? ", the last pillar landed " + (now - latestPillarTick) + "t ago"
+                : "";
+            NebulaChatLogger.logText("Inferno Pillar", "Heads removed " + (now - TIMESTAMP) + "t into the wind-up" + landedNote);
+            TIMESTAMP = -1L;
+            active = false;
+        }
+    }
 
-      public EntitySnapshot(ArmorStand armorStand2, AABB bounds2, long timestamp2, boolean enabled2) {
-         this.armorStand = armorStand2;
-         this.bounds = bounds2;
-         this.timestamp = timestamp2;
-         this.enabled = enabled2;
-         this.count = -1;
-         this.secondaryCount = -1;
-         Pair[] pairs = new Pair[]{
-            TuplesKt.to(this.bounds.minX, this.bounds.minZ),
-            TuplesKt.to(this.bounds.minX, this.bounds.maxZ),
-            TuplesKt.to(this.bounds.maxX, this.bounds.minZ),
-            TuplesKt.to(this.bounds.maxX, this.bounds.maxZ)
-         };
-         Iterable iterable = CollectionsKt.listOf(pairs);
-         Collection list = new ArrayList(CollectionsKt.collectionSizeOrDefault(iterable, 10));
+    private static Long findLatestPillarLandingTick() {
+        Long latest = null;
+        for (EntitySnapshot snapshot : entriesMap.values()) {
+            if (latest == null || snapshot.getTimestamp() > latest) {
+                latest = snapshot.getTimestamp();
+            }
+        }
+        return latest;
+    }
 
-         for (Object item : iterable) {
-            Pair pair = (Pair)item;
-            double value = ((Number)pair.component1()).doubleValue();
-            double value2 = ((Number)pair.component2()).doubleValue();
-            list.add(new Vec3(value, this.bounds.minY, value2));
-         }
+    private void updateActivePillars() {
+        LocalPlayer player = MinecraftAccessor.getPlayer();
+        Set<Integer> seenIds = new HashSet<>();
+        Iterable<?> nearby = KotlinResultUtils.iterable(
+            MobHeadTextureUtil.resolveSequenceForBounds(player.getBoundingBox().inflate(48.0))
+        );
+        for (Object obj : nearby) {
+            if (obj instanceof ArmorStand stand) {
+                this.processCandidatePillarStand(player, stand, seenIds);
+            }
+        }
+        this.pruneRemovedPillars(seenIds);
+    }
 
-         this.items = (List)list;
-      }
+    private void processCandidatePillarStand(LocalPlayer player, ArmorStand stand, Set<Integer> seenIds) {
+        Component customName = stand.getCustomName();
+        if (customName == null) {
+            return;
+        }
+        String cleanName = StringsKt.trim(NebulaRuntime.parseTextSecondary(customName.getString())).toString();
+        MatchResult match = HITS_PATTERN.matchEntire(cleanName);
+        if (match == null) {
+            return;
+        }
+        seenIds.add(stand.getId());
+        EntitySnapshot snapshot = entriesMap.computeIfAbsent(stand.getId(), ignored -> this.parsePillarArmorStand(stand));
+        int seconds = Integer.parseInt(match.getGroupValues().get(1));
+        int hits = Integer.parseInt(match.getGroupValues().get(2));
+        if (seconds != snapshot.getCount() || hits != snapshot.getSecondaryCount()) {
+            double eyeDist = NebulaRuntime.computeDistance(Math.sqrt(snapshot.getBounds().distanceToSqr(player.getEyePosition())), 1);
+            long ageTicks = InfernoBossController.INSTANCE.getTimestamp() - snapshot.getTimestamp();
+            NebulaChatLogger.logText(
+                "Inferno Pillar",
+                "#" + stand.getId() + ": " + seconds + "s " + hits + " hits, " + ageTicks + "t after landing, " + eyeDist + " from your eyes"
+            );
+            snapshot.setCount(seconds);
+            snapshot.setSecondaryCount(hits);
+        }
+    }
 
-      public final int getCount() {
-         return this.count;
-      }
+    private void pruneRemovedPillars(Set<Integer> seenIds) {
+        List<EntitySnapshot> expired = new ArrayList<>();
+        for (EntitySnapshot snapshot : entriesMap.values()) {
+            if (!seenIds.contains(snapshot.getArmorStand().getId())) {
+                expired.add(snapshot);
+            }
+        }
+        for (EntitySnapshot snapshot : expired) {
+            int id = snapshot.getArmorStand().getId();
+            entriesMap.remove(id);
+            long elapsed = InfernoBossController.INSTANCE.getTimestamp() - snapshot.getTimestamp();
+            NebulaChatLogger.logText(
+                "Inferno Pillar",
+                "#" + id + " gone at " + snapshot.getCount() + "s " + snapshot.getSecondaryCount() + " hits, " + elapsed + "t after landing"
+            );
+        }
+    }
 
-      public final void setCount(int count2) {
-         this.count = count2;
-      }
+    private EntitySnapshot parsePillarArmorStand(ArmorStand armorStand) {
+        BlockPos pos = new BlockPos(
+            (int) Math.floor(armorStand.getX()),
+            MathKt.roundToInt(armorStand.getY() - 2.13),
+            (int) Math.floor(armorStand.getZ())
+        );
+        AABB bounds = new AABB(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1, pos.getY() + 4, pos.getZ() + 1);
+        long now = InfernoBossController.INSTANCE.getTimestamp();
+        Vec3 headsPos = this.resolveRecentHeadsPosition(now);
+        boolean isOurs = InfernoBossController.INSTANCE.getEntryAlt() == InfernoBossController.NoneKind.BOSS
+            && armorStand.tickCount <= 2
+            && headsPos != null
+            && headsPos.distanceTo(bounds.getCenter()) <= 4.5;
+        this.logPillarLanding(armorStand, pos, bounds, now, headsPos, isOurs);
+        return new EntitySnapshot(armorStand, bounds, now - (long) armorStand.tickCount, isOurs);
+    }
 
-      public final void setSecondaryCount(int secondaryCount2) {
-         this.secondaryCount = secondaryCount2;
-      }
+    private Vec3 resolveRecentHeadsPosition(long now) {
+        if (!entriesList.isEmpty()) {
+            return this.computeAverageHeadPosition();
+        }
+        if (position != null && now - ALT_TIMESTAMP <= 2L) {
+            return position;
+        }
+        return null;
+    }
 
-      public final int getSecondaryCount() {
-         return this.secondaryCount;
-      }
+    private void logPillarLanding(
+        ArmorStand armorStand,
+        BlockPos pos,
+        AABB bounds,
+        long now,
+        Vec3 headsPos,
+        boolean isOurs
+    ) {
+        String headDetail = formatHeadDetail(now, headsPos, bounds);
+        LivingEntity boss = SlayerBossEntityTracker.INSTANCE.getLivingEntity();
+        String bossDist = boss != null
+            ? String.valueOf(NebulaRuntime.computeDistance(WorldUtils.horizontalDistance(boss.position(), bounds.getCenter()), 1))
+            : "unknown";
+        double playerDist = NebulaRuntime.computeDistance(
+            WorldUtils.horizontalDistance(MinecraftAccessor.getPlayer().position(), bounds.getCenter()), 1
+        );
+        double bossPct = NebulaRuntime.computeDistance(SlayerBossEntityTracker.INSTANCE.getLivingEntityAlt(), 1);
+        String ownerTag = isOurs ? "ours" : "not ours";
+        NebulaChatLogger.logText(
+            "Inferno Pillar",
+            "#" + armorStand.getId() + " landed at " + pos.toShortString() + ", age " + armorStand.tickCount
+                + ": " + ownerTag + " (" + headDetail + "), " + bossDist + " from our boss, " + playerDist
+                + " from you, " + InfernoBossController.INSTANCE.getEntryAlt() + " for " + (now - timestamp)
+                + "t, boss at " + bossPct + "%"
+        );
+    }
 
-      public final long getTimestamp() {
-         return this.timestamp;
-      }
-   }
+    private static String formatHeadDetail(long now, Vec3 headsPos, AABB bounds) {
+        if (headsPos == null) {
+            return "no heads of our boss";
+        }
+        double dist = NebulaRuntime.computeDistance(headsPos.distanceTo(bounds.getCenter()), 1);
+        if (!entriesList.isEmpty()) {
+            return entriesList.size() + " heads, " + (now - TIMESTAMP) + "t into the wind-up, " + dist + " from it";
+        }
+        return "our heads came down " + (now - ALT_TIMESTAMP) + "t ago, " + dist + " from it";
+    }
 
-   public static final class ActionCallback implements Function1 {
-      public static final InfernoPillarTracker.ActionCallback INSTANCE = new InfernoPillarTracker.ActionCallback();
+    private Vec3 computeAverageHeadPosition() {
+        double sumX = 0.0;
+        double sumY = 0.0;
+        double sumZ = 0.0;
+        for (ArmorStand stand : entriesList) {
+            sumX += stand.getX();
+            sumY += stand.getY();
+            sumZ += stand.getZ();
+        }
+        double size = (double) entriesList.size();
+        return new Vec3(sumX / size, sumY / size, sumZ / size);
+    }
 
-      public final Boolean resolveFlag(Object obj) {
-         return obj instanceof ArmorStand;
-      }
+    private boolean hasPillarSkullTexture(ArmorStand armorStand) {
+        String encoded = MobHeadTextureUtil.resolveLabelForEntity(armorStand, EquipmentSlot.MAINHAND);
+        if (encoded == null) {
+            return false;
+        }
+        Object result;
+        try {
+            byte[] decoded = Base64.getDecoder().decode(encoded);
+            String json = new String(decoded, Charsets.UTF_8);
+            result = KotlinResultUtils.of(KotlinStdlib.containsSeq(json, "texture/9c2e9d8395cacd99", false, 2));
+        } catch (Throwable throwable) {
+            result = KotlinResultUtils.of(ResultKt.createFailure(throwable));
+        }
+        return Boolean.TRUE.equals(KotlinResultUtils.isFailure(result) ? Boolean.FALSE : result);
+    }
 
-      @Override
-      public Object invoke(Object obj) {
-         return this.resolveFlag(obj);
-      }
-   }
+    private void clearState() {
+        entriesMap.clear();
+        entriesList.clear();
+        entry = InfernoBossController.NoneKind.NONE;
+        TIMESTAMP = -1L;
+        active = false;
+        position = null;
+    }
 
-   public static final class SecondaryActionCallback implements Function1 {
-      public static final InfernoPillarTracker.SecondaryActionCallback INSTANCE = new InfernoPillarTracker.SecondaryActionCallback();
+    public static final boolean checkEntriesList(ArmorStand armorStand) {
+        return armorStand.tickCount <= 2
+            && INSTANCE.hasPillarSkullTexture(armorStand)
+            && !entriesList.contains(armorStand);
+    }
 
-      public final Boolean resolveFlag(Object obj) {
-         return obj instanceof ArmorStand;
-      }
+    public static final class EntitySnapshot {
 
-      @Override
-      public Object invoke(Object obj) {
-         return this.resolveFlag(obj);
-      }
-   }
+        private final ArmorStand armorStand;
+        private final AABB bounds;
+        private final long timestamp;
+        private final boolean enabled;
+        private int count = -1;
+        private int secondaryCount = -1;
+        private final List<Vec3> items;
+
+        public EntitySnapshot(ArmorStand armorStand, AABB bounds, long timestamp, boolean enabled) {
+            this.armorStand = armorStand;
+            this.bounds = bounds;
+            this.timestamp = timestamp;
+            this.enabled = enabled;
+            this.items = CollectionsKt.listOf(
+                new Vec3(bounds.minX, bounds.minY, bounds.minZ),
+                new Vec3(bounds.minX, bounds.minY, bounds.maxZ),
+                new Vec3(bounds.maxX, bounds.minY, bounds.minZ),
+                new Vec3(bounds.maxX, bounds.minY, bounds.maxZ)
+            );
+        }
+
+        public ArmorStand getArmorStand() {
+            return this.armorStand;
+        }
+
+        public AABB getBounds() {
+            return this.bounds;
+        }
+
+        public long getTimestamp() {
+            return this.timestamp;
+        }
+
+        public boolean isEnabled() {
+            return this.enabled;
+        }
+
+        public int getCount() {
+            return this.count;
+        }
+
+        public void setCount(int count) {
+            this.count = count;
+        }
+
+        public int getSecondaryCount() {
+            return this.secondaryCount;
+        }
+
+        public void setSecondaryCount(int secondaryCount) {
+            this.secondaryCount = secondaryCount;
+        }
+
+        public List<Vec3> getItems() {
+            return this.items;
+        }
+    }
 }

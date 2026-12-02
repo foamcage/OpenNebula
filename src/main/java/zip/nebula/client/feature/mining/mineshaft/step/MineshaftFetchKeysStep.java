@@ -1,20 +1,18 @@
 package zip.nebula.client.feature.mining.mineshaft.step;
-import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
-import androidx.compose.runtime.internal.StabilityInferred;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.BiFunction;
 import kotlin.collections.CollectionsKt;
 import kotlin.collections.MapsKt;
 import kotlin.collections.SetsKt;
-import kotlin.jvm.JvmField;
+import kotlin.jvm.functions.Function1;
 import kotlin.jvm.functions.Function2;
 import kotlin.jvm.internal.DefaultConstructorMarker;
 import kotlin.ranges.RangesKt;
@@ -23,14 +21,6 @@ import zip.nebula.client.feature.inventoryqol.presets.NamedStorageEntry;
 import zip.nebula.client.feature.inventoryqol.presets.StorageContainerKind;
 import zip.nebula.client.feature.inventoryqol.presets.StorageIndexSerializer;
 import zip.nebula.client.feature.inventoryqol.presets.StoragePageKey;
-import zip.nebula.client.feature.miningqol.core.FrozenCorpseTier;
-import zip.nebula.client.feature.miningqol.core.MineshaftCorpseDetector;
-import zip.nebula.client.skyblock.item.SkyBlockItemUtils;
-import zip.nebula.client.skyblock.menu.BackpackStorageTask;
-import zip.nebula.client.skyblock.menu.SkyBlockMenuHelper;
-import zip.nebula.client.util.player.MinecraftAccessor;
-import zip.nebula.client.util.text.NebulaChatLogger;
-import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 import zip.nebula.client.feature.mining.mineshaft.core.MineshaftStasherClient;
 import zip.nebula.client.feature.mining.mineshaft.core.ShaftFacts;
 import zip.nebula.client.feature.mining.mineshaft.corpse.CorpseKeyStorageScanner;
@@ -39,32 +29,32 @@ import zip.nebula.client.feature.mining.mineshaft.corpse.MineshaftKeySlotRef;
 import zip.nebula.client.feature.mining.mineshaft.corpse.MineshaftStorageKeyPlan;
 import zip.nebula.client.feature.mining.mineshaft.plan.MineshaftRunState;
 import zip.nebula.client.feature.mining.mineshaft.plan.MineshaftSessionTracker;
+import zip.nebula.client.feature.miningqol.core.FrozenCorpseTier;
+import zip.nebula.client.feature.miningqol.core.MineshaftCorpseDetector;
+import zip.nebula.client.skyblock.item.SkyBlockItemUtils;
+import zip.nebula.client.skyblock.menu.BackpackStorageTask;
+import zip.nebula.client.skyblock.menu.SkyBlockMenuHelper;
+import zip.nebula.client.ui.compose.facade.KotlinStdlib;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
+import zip.nebula.client.util.player.MinecraftAccessor;
+import zip.nebula.client.util.text.NebulaChatLogger;
+
+@SuppressWarnings({"rawtypes", "unchecked"})
 public final class MineshaftFetchKeysStep extends AbstractMineshaftStep {
 
     public static final MineshaftFetchKeysStep.Companion COMPANION = new MineshaftFetchKeysStep.Companion(null);
 
     public final Set entries;
-
     public final String text;
-
     public final MineshaftSessionTracker mineshaftSessionTracker;
-
     public boolean enabled;
-
     public final LinkedHashMap orderedMap;
-
     public final LinkedHashMap secondaryOrderedMap;
-
     public Set secondaryEntries;
-
     public List items;
-
     public MineshaftStasherClient mineshaftStasherClient;
-
     public Map altEntries;
-
     public int count;
-
 
     public MineshaftFetchKeysStep(MineshaftRunState mineshaftRunState, Set entries2, String text2) {
         super(mineshaftRunState);
@@ -91,501 +81,475 @@ public final class MineshaftFetchKeysStep extends AbstractMineshaftStep {
 
     @Override
     public void stopTask() {
-        if (this.mineshaftStasherClient != null) {
-            MineshaftStasherClient mineshaftStasherClient2 = this.mineshaftStasherClient;
-            this.mineshaftStasherClient = null;
-            this.updateMineshaftSession(mineshaftStasherClient2, "stopped");
-            String took = mineshaftStasherClient2.getTook();
-            if (took != null) {
-                String str = took;
-                this.updateSecondaryOrdered(str);
-            }
+        MineshaftStasherClient activeClient = this.mineshaftStasherClient;
+        if (activeClient == null) {
+            return;
+        }
+        this.mineshaftStasherClient = null;
+        this.updateMineshaftSession(activeClient, "stopped");
+        String took = activeClient.getTook();
+        if (took != null) {
+            this.updateSecondaryOrdered(took);
         }
     }
 
     @Override
     public MineshaftStepOutcome tickTask() {
-        MineshaftStepOutcome mineshaftStepOutcome = this.resolveEnabled();
-        if (mineshaftStepOutcome == MineshaftStepOutcome.RUNNING) {
-            return mineshaftStepOutcome;
-        } else {
-            MineshaftCorpseDetector.INSTANCE.updateStateFallback();
-            String text2 = this.mineshaftSessionTracker.getText();
-            if (text2 == null) {
-                text2 = "";
-            }
-            this.setStatusReason(text2);
-            this.resetTask();
-            return mineshaftStepOutcome;
+        MineshaftStepOutcome outcome = this.resolveEnabled();
+        if (outcome == MineshaftStepOutcome.RUNNING) {
+            return outcome;
         }
+        MineshaftCorpseDetector.INSTANCE.updateStateFallback();
+        String statusText = this.mineshaftSessionTracker.getText();
+        this.setStatusReason(statusText != null ? statusText : "");
+        this.resetTask();
+        return outcome;
     }
 
     private MineshaftStepOutcome resolveEnabled() {
         if (!this.enabled) {
             return this.resolveEnabledSecondary();
-        } else {
-            MineshaftStasherClient mineshaftStasherClient2 = this.mineshaftStasherClient;
-            if (mineshaftStasherClient2 != null) {
-                return this.resolveRunning(mineshaftStasherClient2);
-            } else {
-                return this.resolveRunning();
-            }
         }
+        MineshaftStasherClient activeClient = this.mineshaftStasherClient;
+        return activeClient != null ? this.resolveRunning(activeClient) : this.resolveRunning();
     }
 
     private MineshaftStepOutcome resolveEnabledSecondary() {
         this.enabled = true;
         ShaftFacts shaftFactsAlt = MineshaftCorpseDetector.INSTANCE.getShaftFactsAlt();
-        Iterable entries2 = this.entries;
-        Collection list = new ArrayList();
-        for (Object item : entries2) {
-            FrozenCorpseTier frozenCorpseTier = (FrozenCorpseTier) item;
-            if (shaftFactsAlt.countCorpsesOfType(frozenCorpseTier) > 0) {
-                list.add(item);
-            }
-        }
-        this.secondaryEntries = CollectionsKt.toSet((List) list);
-        for (FrozenCorpseTier frozenCorpseTier2 : ((Iterable<FrozenCorpseTier>)(this.secondaryEntries))) {
-            int idx = shaftFactsAlt.countCorpsesOfType(frozenCorpseTier2);
-            if (!this.mineshaftSessionTracker.getFallbackEntriesMap().containsKey(frozenCorpseTier2) && idx > this.resolveCount(frozenCorpseTier2)) {
-                this.orderedMap.put(frozenCorpseTier2, idx);
-            }
-        }
+        this.populateTargetCorpseMap(shaftFactsAlt);
         if (this.orderedMap.isEmpty()) {
             return this.findOrderedMap(null, false);
+        }
+        MineshaftStorageKeyPlan state = CorpseKeyStorageScanner.INSTANCE.getState();
+        if (state == null) {
+            this.recordMissingForAllOrdered("the Storage overlay is off, so storage shows none");
+        } else if (!state.isEnabled()) {
+            this.recordMissingForAllOrdered("storage isn't fully read, open your Storage once");
         } else {
-            MineshaftStorageKeyPlan state = CorpseKeyStorageScanner.INSTANCE.getState();
-            if (state == null) {
-                Iterable keys = this.orderedMap.keySet();
-                for (Object item2 : keys) {
-                    FrozenCorpseTier frozenCorpseTier3 = (FrozenCorpseTier) item2;
-                    this.recordMineshaftSession(frozenCorpseTier3, "the Storage overlay is off, so storage shows none");
-                }
-            } else if (!state.isEnabled()) {
-                Iterable keys2 = this.orderedMap.keySet();
-                for (Object item3 : keys2) {
-                    FrozenCorpseTier frozenCorpseTier4 = (FrozenCorpseTier) item3;
-                    this.recordMineshaftSession(frozenCorpseTier4, "storage isn't fully read, open your Storage once");
-                }
-            } else {
-                this.processMineshaftStorage(state);
+            this.processMineshaftStorage(state);
+        }
+        return this.items.isEmpty() ? this.findOrderedMap(null, false) : MineshaftStepOutcome.RUNNING;
+    }
+
+    private void populateTargetCorpseMap(ShaftFacts shaftFactsAlt) {
+        List presentTiers = new ArrayList();
+        for (Object item : this.entries) {
+            FrozenCorpseTier tier = (FrozenCorpseTier) item;
+            if (shaftFactsAlt.countCorpsesOfType(tier) > 0) {
+                presentTiers.add(tier);
             }
-            return this.items.isEmpty() ? this.findOrderedMap(null, false) : MineshaftStepOutcome.RUNNING;
+        }
+        this.secondaryEntries = CollectionsKt.toSet(presentTiers);
+        for (FrozenCorpseTier tier : (Iterable<FrozenCorpseTier>) this.secondaryEntries) {
+            int corpseCount = shaftFactsAlt.countCorpsesOfType(tier);
+            boolean alreadyGivenUp = this.mineshaftSessionTracker.getFallbackEntriesMap().containsKey(tier);
+            if (!alreadyGivenUp && corpseCount > this.resolveCount(tier)) {
+                this.orderedMap.put(tier, corpseCount);
+            }
         }
     }
 
-    private void processMineshaftStorage(MineshaftStorageKeyPlan mineshaftStorageKeyPlan) {
-        ArrayList list = new ArrayList();
-        for (FrozenCorpseTier frozenCorpseTier : ((Iterable<FrozenCorpseTier>)(this.orderedMap.keySet()))) {
-            Iterable items2 = mineshaftStorageKeyPlan.getItems();
-            Collection list2 = new ArrayList();
-            int idx = 0;
-            for (Object item : items2) {
-                MineshaftKeySlotRef mineshaftKeySlotRef = (MineshaftKeySlotRef) item;
-                if (mineshaftKeySlotRef.getLapis() == frozenCorpseTier) {
-                    list2.add(item);
-                }
-            }
-            items2 = (List) list2;
-            Map map = new LinkedHashMap();
-            idx = 0;
-            for (Object item2 : items2) {
-                MineshaftKeySlotRef mineshaftKeySlotRef2 = (MineshaftKeySlotRef) item2;
-                StoragePageKey entry = mineshaftKeySlotRef2.getEntry();
-                Object obj = map.get(entry);
-                Object item5;
-                if (obj == null) {
-                    List list3 = new ArrayList();
-                    map.put(entry, list3);
-                    item5 = list3;
-                } else {
-                    item5 = obj;
-                }
-                List list4 = (List) item5;
-                list4.add(item2);
-            }
-            Iterable entries2 = map.entrySet();
-            Iterator it = entries2.iterator();
-            Object item6;
-            if (!it.hasNext()) {
-                item6 = null;
+    private void recordMissingForAllOrdered(String reason) {
+        for (Object item : this.orderedMap.keySet()) {
+            this.recordMineshaftSession((FrozenCorpseTier) item, reason);
+        }
+    }
+
+    private void processMineshaftStorage(MineshaftStorageKeyPlan storagePlan) {
+        ArrayList actionItems = new ArrayList();
+        for (FrozenCorpseTier tier : (Iterable<FrozenCorpseTier>) this.orderedMap.keySet()) {
+            Map<StoragePageKey, List<MineshaftKeySlotRef>> slotsByPage = this.groupSlotsByPage(storagePlan, tier);
+            Entry<StoragePageKey, List<MineshaftKeySlotRef>> bestPage = this.findBestPageEntry(slotsByPage);
+            if (bestPage == null) {
+                String msg = "storage shows none (" + storagePlan.getCount()
+                        + " of " + storagePlan.getSecondaryCount() + " pages read)";
+                this.recordMineshaftSession(tier, msg);
             } else {
-                Object item7 = it.next();
-                if (!it.hasNext()) {
-                    item6 = item7;
-                } else {
-                    Entry entry2 = (Entry) item7;
-                    List value = (List) entry2.getValue();
-                    Iterable iterable = value;
-                    int index = 0;
-                    for (Object item3 : iterable) {
-                        MineshaftKeySlotRef mineshaftKeySlotRef3 = (MineshaftKeySlotRef) item3;
-                        int count2 = mineshaftKeySlotRef3.getCount();
-                        index += count2;
-                    }
-                    idx = index;
-                    do {
-                        Object item8 = it.next();
-                        Entry entry3 = (Entry) item8;
-                        List value2 = (List) entry3.getValue();
-                        Iterable iterable2 = value2;
-                        int index2 = 0;
-                        for (Object item4 : iterable2) {
-                            MineshaftKeySlotRef mineshaftKeySlotRef4 = (MineshaftKeySlotRef) item4;
-                            int count3 = mineshaftKeySlotRef4.getCount();
-                            index2 += count3;
-                        }
-                        if (idx < index2) {
-                            item7 = item8;
-                            idx = index2;
-                        }
-                    } while (it.hasNext());
-                    item6 = item7;
-                }
-            }
-            Entry entry4 = (Entry) item6;
-            if (entry4 == null) {
-                this.recordMineshaftSession(frozenCorpseTier, "storage shows none (" + mineshaftStorageKeyPlan.getCount() + " of " + mineshaftStorageKeyPlan.getSecondaryCount() + " pages read)");
-            } else {
-                StoragePageKey key = (StoragePageKey) entry4.getKey();
-                List value3 = (List) entry4.getValue();
-                this.secondaryOrderedMap.put(frozenCorpseTier, key);
-                String value4 = (String) MapsKt.getValue(MineshaftCorpseKeySelector.INSTANCE.getLookupMap(), frozenCorpseTier);
-                idx = ((Number) MapsKt.getValue(this.orderedMap, frozenCorpseTier)).intValue() - this.resolveCount(frozenCorpseTier);
-                for (MineshaftKeySlotRef mineshaftKeySlotRef5 : ((Iterable<MineshaftKeySlotRef>)(value3))) {
-                    if (idx <= 0) {
-                        break;
-                    }
-                    list.add(new BackpackStorageTask.ActionEntry((String) MapsKt.getValue(MineshaftCorpseKeySelector.INSTANCE.getLookupMapPrimary(), frozenCorpseTier), key, ((kotlin.jvm.functions.Function1) stack -> MineshaftFetchKeysStep.matchesText(value4, (ItemStack) stack))));
-                    idx -= mineshaftKeySlotRef5.getCount();
-                }
+                this.appendActionsForTierPage(actionItems, tier, bestPage.getKey(), bestPage.getValue());
             }
         }
-        this.items = list;
+        this.items = actionItems;
+    }
+
+    private Map<StoragePageKey, List<MineshaftKeySlotRef>> groupSlotsByPage(
+            MineshaftStorageKeyPlan storagePlan,
+            FrozenCorpseTier tier) {
+        Map<StoragePageKey, List<MineshaftKeySlotRef>> slotsByPage = new LinkedHashMap<>();
+        for (Object item : storagePlan.getItems()) {
+            MineshaftKeySlotRef slotRef = (MineshaftKeySlotRef) item;
+            if (slotRef.getLapis() == tier) {
+                slotsByPage.computeIfAbsent(slotRef.getEntry(), k -> new ArrayList<>()).add(slotRef);
+            }
+        }
+        return slotsByPage;
+    }
+
+    private Entry<StoragePageKey, List<MineshaftKeySlotRef>> findBestPageEntry(
+            Map<StoragePageKey, List<MineshaftKeySlotRef>> slotsByPage) {
+        Entry<StoragePageKey, List<MineshaftKeySlotRef>> bestEntry = null;
+        int bestCount = -1;
+        for (Entry<StoragePageKey, List<MineshaftKeySlotRef>> entry : slotsByPage.entrySet()) {
+            int pageTotal = this.sumSlotCounts(entry.getValue());
+            if (bestEntry == null || bestCount < pageTotal) {
+                bestEntry = entry;
+                bestCount = pageTotal;
+            }
+        }
+        return bestEntry;
+    }
+
+    private int sumSlotCounts(List<MineshaftKeySlotRef> slots) {
+        int total = 0;
+        for (MineshaftKeySlotRef slot : slots) {
+            total += slot.getCount();
+        }
+        return total;
+    }
+
+    private void appendActionsForTierPage(
+            List actionItems,
+            FrozenCorpseTier tier,
+            StoragePageKey pageKey,
+            List<MineshaftKeySlotRef> slots) {
+        this.secondaryOrderedMap.put(tier, pageKey);
+        String itemId = (String) MapsKt.getValue(MineshaftCorpseKeySelector.INSTANCE.getLookupMap(), tier);
+        String displayName = (String) MapsKt.getValue(MineshaftCorpseKeySelector.INSTANCE.getLookupMapPrimary(), tier);
+        int remainingNeeded = ((Number) MapsKt.getValue(this.orderedMap, tier)).intValue() - this.resolveCount(tier);
+        for (MineshaftKeySlotRef slotRef : slots) {
+            if (remainingNeeded <= 0) {
+                break;
+            }
+            Function1 matcher = stack -> MineshaftFetchKeysStep.matchesText(itemId, (ItemStack) stack);
+            actionItems.add(new BackpackStorageTask.ActionEntry(displayName, pageKey, matcher));
+            remainingNeeded -= slotRef.getCount();
+        }
     }
 
     private MineshaftStepOutcome resolveRunning() {
         if (!MineshaftCorpseDetector.INSTANCE.isReadyPrimary()) {
             return MineshaftStepOutcome.RUNNING;
-        } else {
-            String str = MineshaftCorpseKeySelector.INSTANCE.resolveLabelForShaftFacts(MineshaftCorpseDetector.INSTANCE.getShaftFactsAlt(), this.getMineshaftContext());
-            if (str == null) {
-                if (MinecraftAccessor.getInstance().gui.screen() != null) {
-                    str = SkyBlockMenuHelper.INSTANCE.getTextAlt();
-                    if (str == null) {
-                        str = "not a menu";
-                    }
-                    str = "a screen is open (" + str + ")";
-                } else {
-                    str = BackpackStorageTask.INSTANCE.isRunning() ? "the backpack stash is busy with another feature" : null;
-                }
-            }
-            String text2 = str;
-            if (text2 != null) {
-                this.count++;
-                return this.count >= 60 ? this.resolveMineshaftSession("no quiet moment in 3 s (" + text2 + ")") : MineshaftStepOutcome.RUNNING;
-            } else if (this.mineshaftSessionTracker.getSecondaryCount() >= 6) {
-                this.processText("6 storage pages were opened in this shaft");
-                return this.findOrderedMap(null, false);
-            } else {
-                MineshaftSessionTracker mineshaftSessionTracker2 = this.mineshaftSessionTracker;
-                mineshaftSessionTracker2.setSecondaryCount(mineshaftSessionTracker2.getSecondaryCount() + CollectionsKt.distinct(this.secondaryOrderedMap.values()).size());
-                this.mineshaftSessionTracker.getAltTrackedSet().clear();
-                Iterable keys = this.orderedMap.keySet();
-                LinkedHashMap map = new LinkedHashMap(RangesKt.coerceAtLeast(MapsKt.mapCapacity(CollectionsKt.collectionSizeOrDefault(keys, 10)), 16));
-                Map map2 = map;
-                for (Object item : keys) {
-                    FrozenCorpseTier frozenCorpseTier = (FrozenCorpseTier) item;
-                    Integer intVal = this.resolveCount(frozenCorpseTier);
-                    map2.put(item, intVal);
-                }
-                this.altEntries = map2;
-                MineshaftStasherClient mineshaftStasherClient2 = new MineshaftStasherClient(this.items);
-                this.mineshaftStasherClient = mineshaftStasherClient2;
-                return this.resolveRunning(mineshaftStasherClient2);
-            }
         }
-    }
-
-    private MineshaftStepOutcome resolveRunning(MineshaftStasherClient mineshaftStasherClient2) {
-        String str = MineshaftCorpseKeySelector.INSTANCE.resolveLabelForShaftFacts(MineshaftCorpseDetector.INSTANCE.getShaftFactsAlt(), this.getMineshaftContext());
-        if (str != null) {
-            String text2 = str;
-            str = mineshaftStasherClient2.isEnabled() ? text2 : null;
-        } else {
-            str = null;
+        String busyReason = this.resolveBusyBlockerReason();
+        if (busyReason != null) {
+            this.count++;
+            return this.count >= 60
+                    ? this.resolveMineshaftSession("no quiet moment in 3 s (" + busyReason + ")")
+                    : MineshaftStepOutcome.RUNNING;
         }
-        String text3 = str;
-        if (text3 != null) {
-            this.updateMineshaftSession(mineshaftStasherClient2, text3);
-        }
-        str = mineshaftStasherClient2.getTook();
-        if (str == null) {
-            return MineshaftStepOutcome.RUNNING;
-        } else {
-            String text4 = str;
-            this.mineshaftStasherClient = null;
-            this.updateSecondaryOrdered(text4);
-            return text3 != null ? this.resolveMineshaftSession(text3) : this.resolveRunningAlt(text4);
-        }
-    }
-
-    private void updateMineshaftSession(MineshaftStasherClient mineshaftStasherClient2, String str) {
-        if (mineshaftStasherClient2.isEnabled()) {
-            Collection altTrackedSet = this.mineshaftSessionTracker.getAltTrackedSet();
-            Iterable values = this.secondaryOrderedMap.values();
-            Collection list = new ArrayList(CollectionsKt.collectionSizeOrDefault(values, 10));
-            for (Object item : values) {
-                StoragePageKey storagePageKey = (StoragePageKey) item;
-                list.add(storagePageKey.getShortCode());
-            }
-            values = (List) list;
-            CollectionsKt.addAll(altTrackedSet, values);
-            this.mineshaftSessionTracker.setTimestamp(MineshaftCorpseDetector.INSTANCE.getShaftFactsAlt().getTick() + 80L);
-        }
-        mineshaftStasherClient2.setText(str);
-    }
-
-    private void updateSecondaryOrdered(String str) {
-        Iterable keys = this.secondaryOrderedMap.keySet();
-        LinkedHashMap map = new LinkedHashMap(RangesKt.coerceAtLeast(MapsKt.mapCapacity(CollectionsKt.collectionSizeOrDefault(keys, 10)), 16));
-        Map map2 = map;
-        int idx = 0;
-        for (Object item : keys) {
-            FrozenCorpseTier frozenCorpseTier = (FrozenCorpseTier) item;
-            Integer intVal = this.resolveCount(frozenCorpseTier) - ((Number) MapsKt.getValue(this.altEntries, frozenCorpseTier)).intValue();
-            map2.put(item, intVal);
-        }
-        map = new LinkedHashMap();
-        for (Entry entry2 : ((Iterable<java.util.Map.Entry>)(map2.entrySet()))) {
-            idx = ((Number) entry2.getValue()).intValue();
-            if (idx > 0) {
-                map.put(entry2.getKey(), entry2.getValue());
-            }
-        }
-        Map map3 = map;
-        for (Entry entry3 : ((Iterable<java.util.Map.Entry>)(map3.entrySet()))) {
-            FrozenCorpseTier key = (FrozenCorpseTier) entry3.getKey();
-            int index = ((Number) entry3.getValue()).intValue();
-            StoragePageKey value = (StoragePageKey) MapsKt.getValue(this.secondaryOrderedMap, key);
-            this.mineshaftSessionTracker.getEntriesMap().merge(key, index, ((java.util.function.BiFunction) (arg, obj) -> MineshaftFetchKeysStep.resolveCount(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (KotlinReflectBridge.unboxInt(objVal)) + (KotlinReflectBridge.unboxInt(obj2))), arg, obj)));
-            this.mineshaftSessionTracker.getSecondaryTrackedSet().add(value.getDisplayName());
-            if (value.getType() == StorageContainerKind.BACKPACK) {
-                this.mineshaftSessionTracker.getAltEntriesMap().put(key, value.getNumber());
-            }
-        }
-        String formatted = KotlinStdlib.joinToString(this.secondaryOrderedMap.entrySet(), null, null, null, 0, null, ((kotlin.jvm.functions.Function1) entry -> MineshaftFetchKeysStep.resolveText(this, (java.util.Map.Entry) entry)), 31);
-        CharSequence formatted2 = KotlinStdlib.joinToString(map3.entrySet(), null, null, null, 0, null, ((kotlin.jvm.functions.Function1) entry -> MineshaftFetchKeysStep.resolveText((java.util.Map.Entry) entry)), 31);
-        Object item2;
-        if (formatted2.length() == 0) {
-            item2 = "none";
-        } else {
-            item2 = formatted2;
-        }
-        String text3 = (String) item2;
-        item2 = "Mineshaft";
-        String text2 = this.text;
-        String text4 = formatted;
-        String text5 = text3;
-        CharSequence text6 = str;
-        Object item3;
-        if (text6.length() == 0) {
-            String text7 = text2;
-            String text8 = "Mineshaft";
-            String text9 = "the stash finished";
-            item2 = text8;
-            text2 = text7;
-            text4 = formatted;
-            text5 = text3;
-            item3 = text9;
-        } else {
-            item3 = text6;
-        }
-        Object item4 = item3;
-        String text10 = text5;
-        String text11 = text4;
-        String text12 = text2;
-        NebulaChatLogger.logText((String) item2, "Keys (" + text12 + "): asked for " + text11 + ", came " + text10 + ", " + item4);
-    }
-
-    private MineshaftStepOutcome resolveRunningAlt(String str) {
-        MineshaftStorageKeyPlan state = CorpseKeyStorageScanner.INSTANCE.getState();
-        boolean flag = false;
-        for (Entry entry : ((Iterable<java.util.Map.Entry>)(this.secondaryOrderedMap.entrySet()))) {
-            FrozenCorpseTier key = (FrozenCorpseTier) entry.getKey();
-            StoragePageKey value = (StoragePageKey) entry.getValue();
-            if (!this.mineshaftSessionTracker.getFallbackEntriesMap().containsKey(key) && this.resolveCount(key) <= ((Number) MapsKt.getValue(this.altEntries, key)).intValue() && this.resolveCount(key) < ((Number) MapsKt.getValue(this.orderedMap, key)).intValue()) {
-                if (SkyBlockMenuHelper.invokeWithDefaultsAlt(SkyBlockMenuHelper.INSTANCE, (String) MapsKt.getValue(MineshaftCorpseKeySelector.INSTANCE.getLookupMap(), key), (String) MapsKt.getValue(MineshaftCorpseKeySelector.INSTANCE.getLookupMapPrimary(), key), 0, 4, null) < 1) {
-                    this.recordMineshaftSession(key, "no room in the inventory");
-                } else {
-                    boolean matched;
-                    label99: {
-                        if (state != null) {
-                            List items2 = state.getItems();
-                            if (items2 != null) {
-                                Iterable iterable = items2;
-                                if (iterable instanceof Collection && ((Collection) iterable).isEmpty()) {
-                                    matched = false;
-                                } else {
-                                    Iterator it = iterable.iterator();
-                                    matched = false;
-                                    while (it.hasNext()) {
-                                        Object obj = it.next();
-                                        MineshaftKeySlotRef mineshaftKeySlotRef = (MineshaftKeySlotRef) obj;
-                                        if (Objects.equals(mineshaftKeySlotRef.getEntry(), value) && mineshaftKeySlotRef.getLapis() == key) {
-                                            matched = true;
-                                            break;
-                                        }
-                                    }
-                                }
-                                break label99;
-                            }
-                        }
-                        matched = false;
-                    }
-                    if (matched) {
-                        flag = true;
-                    } else {
-                        this.recordMineshaftSession(key, "storage shows none now");
-                    }
-                }
-            }
-        }
-        if (flag) {
-            MineshaftFetchKeysStep mineshaftFetchKeysStep = this;
-            CharSequence text2 = str;
-            Object item;
-            if (text2.length() == 0) {
-                item = "a key didn't come out";
-                mineshaftFetchKeysStep = this;
-            } else {
-                item = text2;
-            }
-            return mineshaftFetchKeysStep.resolveMineshaftSession((String) item);
-        } else {
+        if (this.mineshaftSessionTracker.getSecondaryCount() >= 6) {
+            this.processText("6 storage pages were opened in this shaft");
             return this.findOrderedMap(null, false);
         }
+        int distinctPages = CollectionsKt.distinct(this.secondaryOrderedMap.values()).size();
+        this.mineshaftSessionTracker.setSecondaryCount(
+                this.mineshaftSessionTracker.getSecondaryCount() + distinctPages);
+        this.mineshaftSessionTracker.getAltTrackedSet().clear();
+        this.altEntries = this.captureInitialKeyCounts();
+        MineshaftStasherClient client = new MineshaftStasherClient(this.items);
+        this.mineshaftStasherClient = client;
+        return this.resolveRunning(client);
     }
 
-    private MineshaftStepOutcome resolveMineshaftSession(String str) {
-        MineshaftSessionTracker mineshaftSessionTracker2 = this.mineshaftSessionTracker;
-        int count2 = mineshaftSessionTracker2.getCount();
-        mineshaftSessionTracker2.setCount(count2 + 1);
+    private String resolveBusyBlockerReason() {
+        String label = MineshaftCorpseKeySelector.INSTANCE.resolveLabelForShaftFacts(
+                MineshaftCorpseDetector.INSTANCE.getShaftFactsAlt(),
+                this.getMineshaftContext());
+        if (label != null) {
+            return label;
+        }
+        if (MinecraftAccessor.getInstance().gui.screen() != null) {
+            String screenTitle = SkyBlockMenuHelper.INSTANCE.getTextAlt();
+            return "a screen is open (" + (screenTitle != null ? screenTitle : "not a menu") + ")";
+        }
+        return BackpackStorageTask.INSTANCE.isRunning() ? "the backpack stash is busy with another feature" : null;
+    }
+
+    private Map captureInitialKeyCounts() {
+        Collection keys = this.orderedMap.keySet();
+        int capacity = RangesKt.coerceAtLeast(MapsKt.mapCapacity(CollectionsKt.collectionSizeOrDefault(keys, 10)), 16);
+        Map snapshot = new LinkedHashMap(capacity);
+        for (Object item : keys) {
+            FrozenCorpseTier tier = (FrozenCorpseTier) item;
+            snapshot.put(tier, this.resolveCount(tier));
+        }
+        return snapshot;
+    }
+
+    private MineshaftStepOutcome resolveRunning(MineshaftStasherClient stasherClient) {
+        String interruptLabel = MineshaftCorpseKeySelector.INSTANCE.resolveLabelForShaftFacts(
+                MineshaftCorpseDetector.INSTANCE.getShaftFactsAlt(),
+                this.getMineshaftContext());
+        String activeInterrupt = interruptLabel != null && stasherClient.isEnabled() ? interruptLabel : null;
+        if (activeInterrupt != null) {
+            this.updateMineshaftSession(stasherClient, activeInterrupt);
+        }
+        String took = stasherClient.getTook();
+        if (took == null) {
+            return MineshaftStepOutcome.RUNNING;
+        }
+        this.mineshaftStasherClient = null;
+        this.updateSecondaryOrdered(took);
+        return activeInterrupt != null ? this.resolveMineshaftSession(activeInterrupt) : this.resolveRunningAlt(took);
+    }
+
+    private void updateMineshaftSession(MineshaftStasherClient stasherClient, String statusText) {
+        if (stasherClient.isEnabled()) {
+            Collection altTrackedSet = this.mineshaftSessionTracker.getAltTrackedSet();
+            Collection values = this.secondaryOrderedMap.values();
+            List shortCodes = new ArrayList(CollectionsKt.collectionSizeOrDefault(values, 10));
+            for (Object item : values) {
+                shortCodes.add(((StoragePageKey) item).getShortCode());
+            }
+            CollectionsKt.addAll(altTrackedSet, shortCodes);
+            long expiryTick = MineshaftCorpseDetector.INSTANCE.getShaftFactsAlt().getTick() + 80L;
+            this.mineshaftSessionTracker.setTimestamp(expiryTick);
+        }
+        stasherClient.setText(statusText);
+    }
+
+    private void updateSecondaryOrdered(String tookReason) {
+        Map positiveFetched = this.computePositiveFetchedCounts();
+        this.recordFetchedCountsInTracker(positiveFetched);
+        String requestedSummary = KotlinStdlib.joinToString(
+                this.secondaryOrderedMap.entrySet(),
+                null,
+                null,
+                null,
+                0,
+                null,
+                (Function1) entry -> MineshaftFetchKeysStep.resolveText(this, (Entry) entry),
+                31);
+        String fetchedSummary = KotlinStdlib.joinToString(
+                positiveFetched.entrySet(),
+                null,
+                null,
+                null,
+                0,
+                null,
+                (Function1) entry -> MineshaftFetchKeysStep.resolveText((Entry) entry),
+                31);
+        String cameText = fetchedSummary.isEmpty() ? "none" : fetchedSummary;
+        String outcomeText = tookReason.isEmpty() ? "the stash finished" : tookReason;
+        NebulaChatLogger.logText(
+                "Mineshaft",
+                "Keys (" + this.text + "): asked for " + requestedSummary + ", came " + cameText + ", " + outcomeText);
+    }
+
+    private Map computePositiveFetchedCounts() {
+        Map positiveFetched = new LinkedHashMap();
+        for (Object item : this.secondaryOrderedMap.keySet()) {
+            FrozenCorpseTier tier = (FrozenCorpseTier) item;
+            int beforeCount = ((Number) MapsKt.getValue(this.altEntries, tier)).intValue();
+            int delta = this.resolveCount(tier) - beforeCount;
+            if (delta > 0) {
+                positiveFetched.put(tier, delta);
+            }
+        }
+        return positiveFetched;
+    }
+
+    private void recordFetchedCountsInTracker(Map positiveFetched) {
+        for (Entry entry : (Iterable<Entry>) positiveFetched.entrySet()) {
+            FrozenCorpseTier tier = (FrozenCorpseTier) entry.getKey();
+            int countDelta = ((Number) entry.getValue()).intValue();
+            StoragePageKey pageKey = (StoragePageKey) MapsKt.getValue(this.secondaryOrderedMap, tier);
+            BiFunction sumFn = (arg, obj) -> MineshaftFetchKeysStep.resolveCount(
+                    (objVal, obj2) -> KotlinReflectBridge.unboxInt(objVal) + KotlinReflectBridge.unboxInt(obj2),
+                    arg,
+                    obj);
+            this.mineshaftSessionTracker.getEntriesMap().merge(tier, countDelta, sumFn);
+            this.mineshaftSessionTracker.getSecondaryTrackedSet().add(pageKey.getDisplayName());
+            if (pageKey.getType() == StorageContainerKind.BACKPACK) {
+                this.mineshaftSessionTracker.getAltEntriesMap().put(tier, pageKey.getNumber());
+            }
+        }
+    }
+
+    private MineshaftStepOutcome resolveRunningAlt(String tookReason) {
+        MineshaftStorageKeyPlan state = CorpseKeyStorageScanner.INSTANCE.getState();
+        boolean retryableFailure = false;
+        for (Entry entry : (Iterable<Entry>) this.secondaryOrderedMap.entrySet()) {
+            FrozenCorpseTier tier = (FrozenCorpseTier) entry.getKey();
+            StoragePageKey pageKey = (StoragePageKey) entry.getValue();
+            if (this.checkTierStillAvailableAfterMiss(tier, pageKey, state)) {
+                retryableFailure = true;
+            }
+        }
+        if (!retryableFailure) {
+            return this.findOrderedMap(null, false);
+        }
+        String failureReason = tookReason.isEmpty() ? "a key didn't come out" : tookReason;
+        return this.resolveMineshaftSession(failureReason);
+    }
+
+    private boolean checkTierStillAvailableAfterMiss(
+            FrozenCorpseTier tier,
+            StoragePageKey pageKey,
+            MineshaftStorageKeyPlan state) {
+        if (this.mineshaftSessionTracker.getFallbackEntriesMap().containsKey(tier)) {
+            return false;
+        }
+        int currentCount = this.resolveCount(tier);
+        int initialCount = ((Number) MapsKt.getValue(this.altEntries, tier)).intValue();
+        int targetCount = ((Number) MapsKt.getValue(this.orderedMap, tier)).intValue();
+        if (currentCount > initialCount || currentCount >= targetCount) {
+            return false;
+        }
+        String itemId = (String) MapsKt.getValue(MineshaftCorpseKeySelector.INSTANCE.getLookupMap(), tier);
+        String displayName = (String) MapsKt.getValue(MineshaftCorpseKeySelector.INSTANCE.getLookupMapPrimary(), tier);
+        int freeRoom = SkyBlockMenuHelper.invokeWithDefaultsAlt(
+                SkyBlockMenuHelper.INSTANCE,
+                itemId,
+                displayName,
+                0,
+                4,
+                null);
+        if (freeRoom < 1) {
+            this.recordMineshaftSession(tier, "no room in the inventory");
+            return false;
+        }
+        if (this.hasMatchingSlotInPlan(state, pageKey, tier)) {
+            return true;
+        }
+        this.recordMineshaftSession(tier, "storage shows none now");
+        return false;
+    }
+
+    private boolean hasMatchingSlotInPlan(
+            MineshaftStorageKeyPlan state,
+            StoragePageKey pageKey,
+            FrozenCorpseTier tier) {
+        if (state == null || state.getItems() == null) {
+            return false;
+        }
+        for (Object item : state.getItems()) {
+            MineshaftKeySlotRef slotRef = (MineshaftKeySlotRef) item;
+            if (Objects.equals(slotRef.getEntry(), pageKey) && slotRef.getLapis() == tier) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private MineshaftStepOutcome resolveMineshaftSession(String reason) {
+        int nextCount = this.mineshaftSessionTracker.getCount() + 1;
+        this.mineshaftSessionTracker.setCount(nextCount);
         if (this.mineshaftSessionTracker.getCount() >= 3) {
-            this.processText(str + ", " + this.mineshaftSessionTracker.getCount() + " tries ended so");
+            this.processText(reason + ", " + this.mineshaftSessionTracker.getCount() + " tries ended so");
         }
-        return this.findOrderedMap(str, true);
+        return this.findOrderedMap(reason, true);
     }
 
-    private MineshaftStepOutcome findOrderedMap(String str, boolean flag) {
-        for (Entry entry : ((Iterable<java.util.Map.Entry>)(this.orderedMap.entrySet()))) {
-            FrozenCorpseTier key = (FrozenCorpseTier) entry.getKey();
-            int idx = ((Number) entry.getValue()).intValue();
-            if (this.resolveCount(key) >= idx) {
-                this.mineshaftSessionTracker.getFallbackEntriesMap().remove(key);
-            }
+    private MineshaftStepOutcome findOrderedMap(String reason, boolean failedAttempt) {
+        this.clearSatisfiedFallbacks();
+        List<FrozenCorpseTier> missingTiers = this.collectZeroKeyTiers();
+        if (!failedAttempt) {
+            this.recordUnflaggedMissingTiers(missingTiers, reason != null ? reason : "none taken");
         }
-        Iterable secondaryEntries2 = this.secondaryEntries;
-        Collection list = new ArrayList();
-        for (Object item : secondaryEntries2) {
-            FrozenCorpseTier frozenCorpseTier2 = (FrozenCorpseTier) item;
-            if (this.resolveCount(frozenCorpseTier2) == 0) {
-                list.add(item);
-            }
-        }
-        List list2 = (List) list;
-        if (!flag) {
-            secondaryEntries2 = list2;
-            list = new ArrayList();
-            for (Object item2 : secondaryEntries2) {
-                FrozenCorpseTier frozenCorpseTier3 = (FrozenCorpseTier) item2;
-                if (!this.mineshaftSessionTracker.getFallbackEntriesMap().containsKey(frozenCorpseTier3)) {
-                    list.add(item2);
-                }
-            }
-            secondaryEntries2 = (List) list;
-            for (Object item3 : secondaryEntries2) {
-                FrozenCorpseTier frozenCorpseTier4 = (FrozenCorpseTier) item3;
-                String text3 = str;
-                if (str == null) {
-                    text3 = "none taken";
-                }
-                this.recordMineshaftSession(frozenCorpseTier4, text3);
-            }
-        }
-        String text4;
-        if (this.secondaryEntries.isEmpty()) {
-            text4 = "no key corpse left to open";
-        } else if (list2.isEmpty()) {
-            text4 = "at hand: " + KotlinStdlib.joinToString(this.secondaryEntries, null, null, null, 0, null, ((kotlin.jvm.functions.Function1) frozenCorpseTier -> MineshaftFetchKeysStep.resolveTextAlt(this, (FrozenCorpseTier) frozenCorpseTier)), 31);
-        } else {
-            text4 = KotlinStdlib.joinToString(list2, null, null, null, 0, null, ((kotlin.jvm.functions.Function1) frozenCorpseTier -> MineshaftFetchKeysStep.resolveMineshaftSession(this, str, (FrozenCorpseTier) frozenCorpseTier)), 31);
-            Iterable iterable = list2;
-            String text5 = text4;
-            boolean matched;
-            if (iterable instanceof Collection && ((Collection) iterable).isEmpty()) {
-                matched = false;
-            } else {
-                label144: {
-                    for (Object item4 : iterable) {
-                        FrozenCorpseTier frozenCorpseTier5 = (FrozenCorpseTier) item4;
-                        if (!this.mineshaftSessionTracker.getFallbackEntriesMap().containsKey(frozenCorpseTier5)) {
-                            matched = true;
-                            break label144;
-                        }
-                    }
-                    matched = false;
-                }
-            }
-            boolean matched2 = matched;
-            text4 = text5 + (matched2 ? ", Loot tries again" : "");
-        }
-        String text6 = text4;
-        this.mineshaftSessionTracker.setText(text6);
-        this.mineshaftSessionTracker.getEntriesList().add(this.text + ": " + text6);
+        String summary = this.buildStepSummaryText(missingTiers, reason);
+        this.mineshaftSessionTracker.setText(summary);
+        this.mineshaftSessionTracker.getEntriesList().add(this.text + ": " + summary);
         if (!Objects.equals(this.text, "triage")) {
-            String text2 = this.text;
-            String text7 = list2.isEmpty() ? "done" : "skipped";
-            String text8 = text2;
-            NebulaChatLogger.logText("Mineshaft", "Keys (" + text8 + "): " + text7 + ", " + text6);
+            String outcomeWord = missingTiers.isEmpty() ? "done" : "skipped";
+            NebulaChatLogger.logText("Mineshaft", "Keys (" + this.text + "): " + outcomeWord + ", " + summary);
         }
-        return list2.isEmpty() ? MineshaftStepOutcome.DONE : MineshaftStepOutcome.SKIPPED;
+        return missingTiers.isEmpty() ? MineshaftStepOutcome.DONE : MineshaftStepOutcome.SKIPPED;
     }
 
-    private void recordMineshaftSession(FrozenCorpseTier frozenCorpseTier, String str) {
-        if (!this.mineshaftSessionTracker.getFallbackEntriesMap().containsKey(frozenCorpseTier)) {
-            this.mineshaftSessionTracker.getFallbackEntriesMap().put(frozenCorpseTier, str);
-            String text2 = this.text;
-            String text3 = (String) MineshaftCorpseKeySelector.INSTANCE.getLookupMapPrimary().get(frozenCorpseTier);
-            if (text3 == null) {
-                text3 = frozenCorpseTier.getLabel();
-            }
-            String text4 = text3;
-            String text5 = text2;
-            NebulaChatLogger.logText("Mineshaft", "Keys (" + text5 + "): " + text4 + " given up for this shaft, " + str);
-        }
-    }
-
-    private void processText(String str) {
-        for (FrozenCorpseTier frozenCorpseTier : ((Iterable<FrozenCorpseTier>)(this.orderedMap.keySet()))) {
-            int idx = this.resolveCount(frozenCorpseTier);
-            Integer intVal = (Integer) this.orderedMap.get(frozenCorpseTier);
-            if (idx < (intVal != null ? intVal : 0)) {
-                this.recordMineshaftSession(frozenCorpseTier, str);
+    private void clearSatisfiedFallbacks() {
+        for (Entry entry : (Iterable<Entry>) this.orderedMap.entrySet()) {
+            FrozenCorpseTier tier = (FrozenCorpseTier) entry.getKey();
+            int required = ((Number) entry.getValue()).intValue();
+            if (this.resolveCount(tier) >= required) {
+                this.mineshaftSessionTracker.getFallbackEntriesMap().remove(tier);
             }
         }
     }
 
-    private int resolveCount(FrozenCorpseTier frozenCorpseTier) {
-        String str = (String) MineshaftCorpseKeySelector.INSTANCE.getLookupMap().get(frozenCorpseTier);
-        int idx;
-        if (str != null) {
-            String text2 = str;
-            idx = SkyBlockMenuHelper.invokeWithDefaults(SkyBlockMenuHelper.INSTANCE, text2, false, 2, null);
-        } else {
-            idx = 0;
+    private List<FrozenCorpseTier> collectZeroKeyTiers() {
+        List<FrozenCorpseTier> missing = new ArrayList<>();
+        for (Object item : this.secondaryEntries) {
+            FrozenCorpseTier tier = (FrozenCorpseTier) item;
+            if (this.resolveCount(tier) == 0) {
+                missing.add(tier);
+            }
         }
-        return idx;
+        return missing;
+    }
+
+    private void recordUnflaggedMissingTiers(List<FrozenCorpseTier> missingTiers, String fallbackReason) {
+        for (FrozenCorpseTier tier : missingTiers) {
+            if (!this.mineshaftSessionTracker.getFallbackEntriesMap().containsKey(tier)) {
+                this.recordMineshaftSession(tier, fallbackReason);
+            }
+        }
+    }
+
+    private String buildStepSummaryText(List<FrozenCorpseTier> missingTiers, String reason) {
+        if (this.secondaryEntries.isEmpty()) {
+            return "no key corpse left to open";
+        }
+        if (missingTiers.isEmpty()) {
+            return "at hand: " + KotlinStdlib.joinToString(
+                    this.secondaryEntries,
+                    null,
+                    null,
+                    null,
+                    0,
+                    null,
+                    (Function1) tier -> MineshaftFetchKeysStep.resolveTextAlt(this, (FrozenCorpseTier) tier),
+                    31);
+        }
+        String missingSummary = KotlinStdlib.joinToString(
+                missingTiers,
+                null,
+                null,
+                null,
+                0,
+                null,
+                (Function1) tier -> MineshaftFetchKeysStep.resolveMineshaftSession(this, reason, (FrozenCorpseTier) tier),
+                31);
+        return this.hasAnyRetryableMissingTier(missingTiers) ? missingSummary + ", Loot tries again" : missingSummary;
+    }
+
+    private boolean hasAnyRetryableMissingTier(List<FrozenCorpseTier> missingTiers) {
+        for (FrozenCorpseTier tier : missingTiers) {
+            if (!this.mineshaftSessionTracker.getFallbackEntriesMap().containsKey(tier)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void recordMineshaftSession(FrozenCorpseTier tier, String reason) {
+        if (this.mineshaftSessionTracker.getFallbackEntriesMap().containsKey(tier)) {
+            return;
+        }
+        this.mineshaftSessionTracker.getFallbackEntriesMap().put(tier, reason);
+        String keyLabel = (String) MineshaftCorpseKeySelector.INSTANCE.getLookupMapPrimary().get(tier);
+        if (keyLabel == null) {
+            keyLabel = tier.getLabel();
+        }
+        NebulaChatLogger.logText(
+                "Mineshaft",
+                "Keys (" + this.text + "): " + keyLabel + " given up for this shaft, " + reason);
+    }
+
+    private void processText(String reason) {
+        for (FrozenCorpseTier tier : (Iterable<FrozenCorpseTier>) this.orderedMap.keySet()) {
+            Integer required = (Integer) this.orderedMap.get(tier);
+            if (this.resolveCount(tier) < (required != null ? required : 0)) {
+                this.recordMineshaftSession(tier, reason);
+            }
+        }
+    }
+
+    private int resolveCount(FrozenCorpseTier tier) {
+        String itemId = (String) MineshaftCorpseKeySelector.INSTANCE.getLookupMap().get(tier);
+        return itemId != null
+                ? SkyBlockMenuHelper.invokeWithDefaults(SkyBlockMenuHelper.INSTANCE, itemId, false, 2, null)
+                : 0;
     }
 
     public static final boolean matchesText(String str, ItemStack stack) {
@@ -596,62 +560,63 @@ public final class MineshaftFetchKeysStep extends AbstractMineshaftStep {
         return (Integer) block.invoke(obj, obj2);
     }
 
-    public static final CharSequence resolveText(MineshaftFetchKeysStep mineshaftFetchKeysStep, Entry entry) {
+    public static final CharSequence resolveText(MineshaftFetchKeysStep step, Entry entry) {
         FrozenCorpseTier key = (FrozenCorpseTier) entry.getKey();
-        StoragePageKey value = (StoragePageKey) entry.getValue();
-        return ((Number) MapsKt.getValue(mineshaftFetchKeysStep.orderedMap, key)).intValue() - ((Number) MapsKt.getValue(mineshaftFetchKeysStep.altEntries, key)).intValue() + " " + MineshaftCorpseKeySelector.INSTANCE.getLookupMapPrimary().get(key) + " from " + value.getDisplayName();
+        StoragePageKey pageKey = (StoragePageKey) entry.getValue();
+        int needed = ((Number) MapsKt.getValue(step.orderedMap, key)).intValue()
+                - ((Number) MapsKt.getValue(step.altEntries, key)).intValue();
+        Object keyName = MineshaftCorpseKeySelector.INSTANCE.getLookupMapPrimary().get(key);
+        return needed + " " + keyName + " from " + pageKey.getDisplayName();
     }
 
     public static final CharSequence resolveText(Entry entry) {
         return entry.getValue() + " " + MineshaftCorpseKeySelector.INSTANCE.getLookupMapPrimary().get(entry.getKey());
     }
 
-    public static final CharSequence resolveTextAlt(MineshaftFetchKeysStep mineshaftFetchKeysStep, FrozenCorpseTier frozenCorpseTier) {
-        return frozenCorpseTier.getLabel() + " " + mineshaftFetchKeysStep.resolveCount(frozenCorpseTier);
+    public static final CharSequence resolveTextAlt(MineshaftFetchKeysStep step, FrozenCorpseTier tier) {
+        return tier.getLabel() + " " + step.resolveCount(tier);
     }
 
-    public static final CharSequence resolveMineshaftSession(MineshaftFetchKeysStep mineshaftFetchKeysStep, String str, FrozenCorpseTier frozenCorpseTier) {
-        Object obj = MineshaftCorpseKeySelector.INSTANCE.getLookupMapPrimary().get(frozenCorpseTier);
-        String text2 = (String) mineshaftFetchKeysStep.mineshaftSessionTracker.getFallbackEntriesMap().get(frozenCorpseTier);
-        if (text2 == null) {
-            text2 = str;
-        }
-        return "no " + obj + ", " + text2;
+    public static final CharSequence resolveMineshaftSession(
+            MineshaftFetchKeysStep step,
+            String fallbackReason,
+            FrozenCorpseTier tier) {
+        Object keyName = MineshaftCorpseKeySelector.INSTANCE.getLookupMapPrimary().get(tier);
+        String recordedReason = (String) step.mineshaftSessionTracker.getFallbackEntriesMap().get(tier);
+        return "no " + keyName + ", " + (recordedReason != null ? recordedReason : fallbackReason);
     }
-
 
     public static final class Companion {
 
         public Companion() {
         }
 
-        public final void updateMineshaftSession(MineshaftSessionTracker mineshaftSessionTracker2, long longVal) {
-            if (!mineshaftSessionTracker2.getAltTrackedSet().isEmpty() && !BackpackStorageTask.INSTANCE.isRunning()) {
-                if (longVal > mineshaftSessionTracker2.getTimestamp()) {
-                    mineshaftSessionTracker2.getAltTrackedSet().clear();
-                } else if (MinecraftAccessor.getInstance().gui.screen() != null) {
-                    String textAlt = SkyBlockMenuHelper.INSTANCE.getTextAlt();
-                    NamedStorageEntry namedStorageEntry;
-                    if (textAlt != null) {
-                        String str = textAlt;
-                        namedStorageEntry = StorageIndexSerializer.INSTANCE.resolveContextForLabel(str);
-                    } else {
-                        namedStorageEntry = null;
-                    }
-                    NamedStorageEntry namedStorageEntry2 = namedStorageEntry;
-                    String text2 = namedStorageEntry2 instanceof StoragePageKey ? (namedStorageEntry2 instanceof StoragePageKey ? (StoragePageKey) namedStorageEntry2 : null).getShortCode() : null;
-                    if (!CollectionsKt.contains(mineshaftSessionTracker2.getAltTrackedSet(), text2)) {
-                        mineshaftSessionTracker2.getAltTrackedSet().clear();
-                    } else if (MinecraftAccessor.getPlayer().containerMenu.getCarried().isEmpty()) {
-                        mineshaftSessionTracker2.getAltTrackedSet().clear();
-                        SkyBlockMenuHelper.INSTANCE.updateBlockMenu();
-                    }
-                }
-            }
-        }
-
         public Companion(DefaultConstructorMarker defaultMarker) {
             this();
+        }
+
+        public final void updateMineshaftSession(MineshaftSessionTracker sessionTracker, long currentTick) {
+            if (sessionTracker.getAltTrackedSet().isEmpty() || BackpackStorageTask.INSTANCE.isRunning()) {
+                return;
+            }
+            if (currentTick > sessionTracker.getTimestamp()) {
+                sessionTracker.getAltTrackedSet().clear();
+                return;
+            }
+            if (MinecraftAccessor.getInstance().gui.screen() == null) {
+                return;
+            }
+            String screenTitle = SkyBlockMenuHelper.INSTANCE.getTextAlt();
+            NamedStorageEntry storageEntry = screenTitle != null
+                    ? StorageIndexSerializer.INSTANCE.resolveContextForLabel(screenTitle)
+                    : null;
+            String shortCode = storageEntry instanceof StoragePageKey pageKey ? pageKey.getShortCode() : null;
+            if (!CollectionsKt.contains(sessionTracker.getAltTrackedSet(), shortCode)) {
+                sessionTracker.getAltTrackedSet().clear();
+            } else if (MinecraftAccessor.getPlayer().containerMenu.getCarried().isEmpty()) {
+                sessionTracker.getAltTrackedSet().clear();
+                SkyBlockMenuHelper.INSTANCE.updateBlockMenu();
+            }
         }
     }
 }

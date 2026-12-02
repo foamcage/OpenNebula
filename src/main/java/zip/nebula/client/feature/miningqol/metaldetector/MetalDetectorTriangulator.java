@@ -1,407 +1,445 @@
 package zip.nebula.client.feature.miningqol.metaldetector;
-import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
-import androidx.compose.runtime.internal.StabilityInferred;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Map.Entry;
 import java.util.NoSuchElementException;
 import java.util.Set;
 import kotlin.collections.CollectionsKt;
 import kotlin.collections.MapsKt;
-import kotlin.comparisons.ComparisonsKt;
 import kotlin.jvm.functions.Function1;
-import kotlin.jvm.functions.Function2;
 import kotlin.jvm.internal.DefaultConstructorMarker;
 import kotlin.ranges.RangesKt;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
 import zip.nebula.client.feature.mining.core.MetalDetectorSample;
-
-import net.minecraft.core.BlockPos;
 import zip.nebula.client.feature.miningqol.core.TriStateAnswer;
+
 public final class MetalDetectorTriangulator {
 
     public static final MetalDetectorTriangulator INSTANCE = new MetalDetectorTriangulator();
 
-    public final MetalDetectorSolver.TriangulationEstimate resolveComponent(List list, MetalDetectorTriangulator.SearchBounds searchBounds, Collection collection, Collection collection2, Function1 callback) {
-        if (list.isEmpty()) {
+    private static final int MAX_SHELL_CANDIDATES = 250000;
+    private static final int MAX_REPORTED_COLUMNS = 64;
+    private static final double DISTANCE_QUANTIZATION_EPSILON = 0.052000000000000005;
+
+    public static int resolveMetalDetectorTriangulator(
+        MetalDetectorTriangulator triangulator,
+        List<?> samples,
+        BlockPos pos,
+        int maxMismatches,
+        int defaultsMask,
+        Object defaultMarker
+    ) {
+        int limit = (defaultsMask & 4) != 0 ? Integer.MAX_VALUE : maxMismatches;
+        return triangulator.resolveItems(samples, pos, limit);
+    }
+
+    public final int resolveItems(List<?> samples, BlockPos pos, int maxMismatches) {
+        int mismatches = 0;
+        for (Object rawSample : samples) {
+            MetalDetectorSample sample = (MetalDetectorSample) rawSample;
+            if (!sample.isConsistentWithCandidate(pos) && ++mismatches >= maxMismatches) {
+                break;
+            }
+        }
+        return mismatches;
+    }
+
+    @SuppressWarnings("unchecked")
+    public final MetalDetectorSolver.TriangulationEstimate resolveComponent(
+        List<?> rawSamples,
+        SearchBounds searchBounds,
+        Collection<?> knownChests,
+        Collection<?> observedWorldChests,
+        Function1<?, ?> viabilityCallback
+    ) {
+        if (rawSamples.isEmpty()) {
             return new MetalDetectorSolver.TriangulationEstimate(MetalDetectorSolver.EstimateConfidence.NO_DATA);
-        } else {
-            List list2 = this.collectItems(list);
-            if (list2.isEmpty()) {
-                return this.resolveComponent(list, collection);
-            } else {
-                HashSet set = new HashSet();
-                Iterable iterable = list2;
-                for (Object item : iterable) {
-                    MetalDetectorSample metalDetectorSample = (MetalDetectorSample) item;
-                    INSTANCE.handleDetectorReading(metalDetectorSample, searchBounds, set);
-                }
-                if (set.size() > 250000) {
-                    return new MetalDetectorSolver.TriangulationEstimate(MetalDetectorSolver.EstimateConfidence.NO_DATA);
-                } else {
-                    Iterable iterable2 = set;
-                    Collection set2 = new HashSet();
-                    int idx = 0;
-                    for (Object item2 : iterable2) {
-                        BlockPos pos = (BlockPos) item2;
-                        if (callback.invoke(pos) != TriStateAnswer.NO) {
-                            set2.add(item2);
-                        }
-                    }
-                    Object obj;
-                    if (set2.isEmpty()) {
-                        obj = set;
-                    } else {
-                        obj = set2;
-                    }
-                    HashSet set3 = (HashSet) obj;
-                    if (set3.isEmpty()) {
-                        return null;
-                    } else {
-                        Iterable iterable3 = list;
-                        idx = 0;
-                        List list3 = CollectionsKt.sortedWith(iterable3, ((java.util.Comparator) (_cmpA1, _cmpB1) -> {
-         MetalDetectorSample cmpMetalDetectorSample = (MetalDetectorSample)_cmpA1;
-         Comparable cmpMaxSpreadFromFirst = cmpMetalDetectorSample.getMaxSpreadFromFirst();
-         cmpMetalDetectorSample = (MetalDetectorSample)_cmpB1;
-         Comparable cmpComparable = cmpMaxSpreadFromFirst;
-         return ComparisonsKt.compareValues(cmpComparable, cmpMetalDetectorSample.getMaxSpreadFromFirst());
-      }));
-                        Iterable iterable4 = set3;
-                        LinkedHashMap map = new LinkedHashMap(RangesKt.coerceAtLeast(MapsKt.mapCapacity(CollectionsKt.collectionSizeOrDefault(iterable4, 10)), 16));
-                        Map map2 = map;
-                        for (Object item3 : iterable4) {
-                            BlockPos pos2 = (BlockPos) item3;
-                            Integer intVal = INSTANCE.resolveItems(list3, pos2, 4);
-                            map2.put(item3, intVal);
-                        }
-                        Map map3 = map2;
-                        idx = ((Number) CollectionsKt.minOrThrow((Iterable<Integer>) map2.values())).intValue();
-                        Iterable iterable5 = collection2;
-                        Iterator it = iterable5.iterator();
-                        while (true) {
-                            if (it.hasNext()) {
-                                Object item5 = it.next();
-                                BlockPos pos3 = (BlockPos) item5;
-                                obj = map3.get(pos3);
-                                int index = obj != null ? ((Number)(obj)).intValue() : resolveMetalDetectorTriangulator(INSTANCE, list, pos3, 0, 4, null);
-                                if (index != 0 && (index != 1 || list.size() < 4)) {
-                                    continue;
-                                }
-                                obj = item5;
-                                break;
-                            }
-                            obj = null;
-                            break;
-                        }
-                        BlockPos pos4 = (BlockPos) obj;
-                        if (pos4 != null) {
-                            return new MetalDetectorSolver.TriangulationEstimate(MetalDetectorSolver.EstimateConfidence.CONFIRMED, pos4, CollectionsKt.listOf(pos4), 1, idx);
-                        } else {
-                            LinkedHashMap map4 = new LinkedHashMap();
-                            HashMap map5 = new HashMap();
-                            for (Entry entry : ((Iterable<java.util.Map.Entry>)(map3.entrySet()))) {
-                                BlockPos key = (BlockPos) entry.getKey();
-                                int index2 = ((Number) entry.getValue()).intValue();
-                                long val = (long) key.getX() << 32 | (long) key.getZ() & 4294967295L;
-                                map5.merge(val, index2, ((java.util.function.BiFunction) (arg, obj3) -> MetalDetectorTriangulator.dispatchComposeContent(((kotlin.jvm.functions.Function2) (objVal, obj2) -> Math.min((KotlinReflectBridge.unboxInt(objVal)), (KotlinReflectBridge.unboxInt(obj2)))), arg, obj3)));
-                                if (index2 == idx) {
-                                    Map map6 = map4;
-                                    Long val2 = val;
-                                    Object item6 = map6.get(val2);
-                                    if (item6 == null) {
-                                        List list4 = new ArrayList();
-                                        map6.put(val2, list4);
-                                        obj = list4;
-                                    } else {
-                                        obj = item6;
-                                    }
-                                    ((List) obj).add(key);
-                                }
-                            }
-                            Iterable values = map4.values();
-                            Collection list5 = new ArrayList(CollectionsKt.collectionSizeOrDefault(values, 10));
-                            boolean matched = false;
-                            for (Object item4 : values) {
-                                List list6 = (List) item4;
-                                list5.add(INSTANCE.resolveBlockPos(list6, collection, callback));
-                            }
-                            List list7 = CollectionsKt.take((List) list5, 64);
-                            if (map4.size() == 1) {
-                                long val3 = ((Number) CollectionsKt.first(map4.keySet())).longValue();
-                                Map map7 = map5;
-                                LinkedHashMap map8 = new LinkedHashMap();
-                                for (Entry entry2 : ((Iterable<java.util.Map.Entry>)(map7.entrySet()))) {
-                                    long val4 = ((Number) entry2.getKey()).longValue();
-                                    if (val4 != val3) {
-                                        map8.put(entry2.getKey(), entry2.getValue());
-                                    }
-                                }
-                                obj = (CollectionsKt.minOrNull(((Iterable<Comparable>)(map8.values()))));
-                                int index3 = obj != null ? ((Number)(obj)).intValue() : Integer.MAX_VALUE;
-                                if (index3 >= idx + 2 && idx + 1 <= list2.size() - 1) {
-                                    return new MetalDetectorSolver.TriangulationEstimate(MetalDetectorSolver.EstimateConfidence.CONFIRMED, (BlockPos) CollectionsKt.first(list7), list7, 1, idx);
-                                }
-                                if (idx == 0) {
-                                    return new MetalDetectorSolver.TriangulationEstimate(MetalDetectorSolver.EstimateConfidence.LIKELY, (BlockPos) CollectionsKt.first(list7), list7, 1, idx);
-                                }
-                            }
-                            Iterable iterable6 = collection;
-                            Object item7 = null;
-                            matched = false;
-                            Iterator it2 = iterable6.iterator();
-                            while (true) {
-                                if (!it2.hasNext()) {
-                                    obj = (!matched ? null : item7);
-                                    break;
-                                }
-                                Object item8 = it2.next();
-                                BlockPos pos5 = (BlockPos) item8;
-                                if (INSTANCE.resolveItems(list, pos5, 1) == 0) {
-                                    if (matched) {
-                                        obj = null;
-                                        break;
-                                    }
-                                    item7 = item8;
-                                    matched = true;
-                                }
-                            }
-                            BlockPos pos6 = (BlockPos) obj;
-                            if (pos6 != null) {
-                                return new MetalDetectorSolver.TriangulationEstimate(MetalDetectorSolver.EstimateConfidence.LIKELY, pos6, list7, map4.size(), idx);
-                            } else {
-                                return new MetalDetectorSolver.TriangulationEstimate(MetalDetectorSolver.EstimateConfidence.AMBIGUOUS, null, list7, map4.size(), idx);
-                            }
-                        }
-                    }
-                }
+        }
+        List<MetalDetectorSample> samples = (List<MetalDetectorSample>) rawSamples;
+        List<MetalDetectorSample> anchorSamples = selectLowSpreadAnchorSamples(samples);
+        if (anchorSamples.isEmpty()) {
+            return evaluateKnownChestsFallback(samples, (Collection<BlockPos>) knownChests);
+        }
+        Set<BlockPos> shellCandidates = collectSphereShellCandidates(anchorSamples, searchBounds);
+        if (shellCandidates.size() > MAX_SHELL_CANDIDATES) {
+            return new MetalDetectorSolver.TriangulationEstimate(MetalDetectorSolver.EstimateConfidence.NO_DATA);
+        }
+        Function1<BlockPos, TriStateAnswer> blockClassifier = (Function1<BlockPos, TriStateAnswer>) viabilityCallback;
+        Set<BlockPos> feasibleCandidates = filterNonBlockedCandidates(shellCandidates, blockClassifier);
+        if (feasibleCandidates.isEmpty()) {
+            return null;
+        }
+        return rankAndClassifyCandidates(
+            samples,
+            anchorSamples.size(),
+            feasibleCandidates,
+            (Collection<BlockPos>) knownChests,
+            (Collection<BlockPos>) observedWorldChests,
+            blockClassifier
+        );
+    }
+
+    private MetalDetectorSolver.TriangulationEstimate rankAndClassifyCandidates(
+        List<MetalDetectorSample> samples,
+        int anchorCount,
+        Set<BlockPos> feasibleCandidates,
+        Collection<BlockPos> knownChests,
+        Collection<BlockPos> observedWorldChests,
+        Function1<BlockPos, TriStateAnswer> blockClassifier
+    ) {
+        List<MetalDetectorSample> sortedSamples = new ArrayList<>(samples);
+        sortedSamples.sort(Comparator.comparingDouble(MetalDetectorSample::getMaxSpreadFromFirst));
+        Map<BlockPos, Integer> mismatchesByPos = scoreCandidateMismatches(sortedSamples, feasibleCandidates);
+        int minMismatches = CollectionsKt.minOrThrow(mismatchesByPos.values());
+        BlockPos confirmedWorldChest = findConfirmedObservedChest(samples, observedWorldChests, mismatchesByPos);
+        if (confirmedWorldChest != null) {
+            return new MetalDetectorSolver.TriangulationEstimate(
+                MetalDetectorSolver.EstimateConfidence.CONFIRMED,
+                confirmedWorldChest,
+                CollectionsKt.listOf(confirmedWorldChest),
+                1,
+                minMismatches
+            );
+        }
+        Map<Long, List<BlockPos>> bestByColumn = new LinkedHashMap<>();
+        Map<Long, Integer> minMismatchByColumn = new HashMap<>();
+        groupCandidatesByColumn(mismatchesByPos, minMismatches, bestByColumn, minMismatchByColumn);
+        List<BlockPos> representatives = selectColumnRepresentatives(bestByColumn.values(), knownChests, blockClassifier);
+        if (bestByColumn.size() == 1) {
+            MetalDetectorSolver.TriangulationEstimate singleColumn = classifySingleBestColumn(
+                bestByColumn,
+                minMismatchByColumn,
+                representatives,
+                minMismatches,
+                anchorCount
+            );
+            if (singleColumn != null) {
+                return singleColumn;
+            }
+        }
+        BlockPos uniqueKnownChest = findUniqueConsistentChest(samples, knownChests);
+        if (uniqueKnownChest != null) {
+            return new MetalDetectorSolver.TriangulationEstimate(
+                MetalDetectorSolver.EstimateConfidence.LIKELY,
+                uniqueKnownChest,
+                representatives,
+                bestByColumn.size(),
+                minMismatches
+            );
+        }
+        return new MetalDetectorSolver.TriangulationEstimate(
+            MetalDetectorSolver.EstimateConfidence.AMBIGUOUS,
+            null,
+            representatives,
+            bestByColumn.size(),
+            minMismatches
+        );
+    }
+
+    private Map<BlockPos, Integer> scoreCandidateMismatches(
+        List<MetalDetectorSample> sortedSamples,
+        Set<BlockPos> feasibleCandidates
+    ) {
+        int capacity = RangesKt.coerceAtLeast(MapsKt.mapCapacity(feasibleCandidates.size()), 16);
+        Map<BlockPos, Integer> scores = new LinkedHashMap<>(capacity);
+        for (BlockPos candidate : feasibleCandidates) {
+            scores.put(candidate, resolveItems(sortedSamples, candidate, 4));
+        }
+        return scores;
+    }
+
+    private BlockPos findConfirmedObservedChest(
+        List<MetalDetectorSample> samples,
+        Collection<BlockPos> observedWorldChests,
+        Map<BlockPos, Integer> mismatchesByPos
+    ) {
+        for (BlockPos chestPos : observedWorldChests) {
+            Integer cachedMismatch = mismatchesByPos.get(chestPos);
+            int mismatches = cachedMismatch != null ? cachedMismatch : resolveItems(samples, chestPos, Integer.MAX_VALUE);
+            if (mismatches == 0 || (mismatches == 1 && samples.size() >= 4)) {
+                return chestPos;
+            }
+        }
+        return null;
+    }
+
+    private static void groupCandidatesByColumn(
+        Map<BlockPos, Integer> mismatchesByPos,
+        int minMismatches,
+        Map<Long, List<BlockPos>> bestByColumn,
+        Map<Long, Integer> minMismatchByColumn
+    ) {
+        for (Map.Entry<BlockPos, Integer> entry : mismatchesByPos.entrySet()) {
+            BlockPos pos = entry.getKey();
+            int mismatches = entry.getValue();
+            long columnKey = ((long) pos.getX() << 32) | ((long) pos.getZ() & 0xFFFFFFFFL);
+            minMismatchByColumn.merge(columnKey, mismatches, Math::min);
+            if (mismatches == minMismatches) {
+                bestByColumn.computeIfAbsent(columnKey, ignored -> new ArrayList<>()).add(pos);
             }
         }
     }
 
-    public final int resolveItems(List list, BlockPos pos, int idx) {
-        int index = 0;
-        for (MetalDetectorSample metalDetectorSample : ((Iterable<MetalDetectorSample>)(list))) {
-            if (!metalDetectorSample.isConsistentWithCandidate(pos)) {
-                if (++index >= idx) {
-                    break;
-                }
-            }
+    private List<BlockPos> selectColumnRepresentatives(
+        Collection<List<BlockPos>> columnGroups,
+        Collection<BlockPos> knownChests,
+        Function1<BlockPos, TriStateAnswer> blockClassifier
+    ) {
+        List<BlockPos> chosen = new ArrayList<>(columnGroups.size());
+        for (List<BlockPos> columnPositions : columnGroups) {
+            chosen.add(pickRepresentativeInColumn(columnPositions, knownChests, blockClassifier));
         }
-        return index;
+        return CollectionsKt.take(chosen, MAX_REPORTED_COLUMNS);
     }
 
-    public static int resolveMetalDetectorTriangulator(MetalDetectorTriangulator metalDetectorTriangulator, List list, BlockPos pos, int idx, int index, Object obj) {
-        if ((index & 4) != 0) {
-            idx = Integer.MAX_VALUE;
-        }
-        return metalDetectorTriangulator.resolveItems(list, pos, idx);
-    }
-
-    private MetalDetectorSolver.TriangulationEstimate resolveComponent(List list, Collection collection) {
-        Iterable iterable = collection;
-        Collection list2 = new ArrayList();
-        for (Object item : iterable) {
-            BlockPos pos = (BlockPos) item;
-            if (INSTANCE.resolveItems(list, pos, 1) == 0) {
-                list2.add(item);
+    private static MetalDetectorSolver.TriangulationEstimate classifySingleBestColumn(
+        Map<Long, List<BlockPos>> bestByColumn,
+        Map<Long, Integer> minMismatchByColumn,
+        List<BlockPos> representatives,
+        int minMismatches,
+        int anchorCount
+    ) {
+        long winnerColumn = bestByColumn.keySet().iterator().next();
+        int runnerUpMismatch = Integer.MAX_VALUE;
+        for (Map.Entry<Long, Integer> entry : minMismatchByColumn.entrySet()) {
+            if (entry.getKey() != winnerColumn) {
+                runnerUpMismatch = Math.min(runnerUpMismatch, entry.getValue());
             }
         }
-        List list3 = (List) list2;
-        return list3.size() == 1 ? new MetalDetectorSolver.TriangulationEstimate(MetalDetectorSolver.EstimateConfidence.LIKELY, (BlockPos) list3.get(0), list3, 1) : new MetalDetectorSolver.TriangulationEstimate(MetalDetectorSolver.EstimateConfidence.NO_DATA);
+        BlockPos bestTarget = representatives.getFirst();
+        if (runnerUpMismatch >= minMismatches + 2 && minMismatches + 1 <= anchorCount - 1) {
+            return new MetalDetectorSolver.TriangulationEstimate(
+                MetalDetectorSolver.EstimateConfidence.CONFIRMED,
+                bestTarget,
+                representatives,
+                1,
+                minMismatches
+            );
+        }
+        if (minMismatches == 0) {
+            return new MetalDetectorSolver.TriangulationEstimate(
+                MetalDetectorSolver.EstimateConfidence.LIKELY,
+                bestTarget,
+                representatives,
+                1,
+                minMismatches
+            );
+        }
+        return null;
     }
 
-    private List collectItems(List list) {
-        List list2 = new ArrayList();
-        Iterable iterable = list;
-        Collection list3 = new ArrayList();
-        for (Object item : iterable) {
-            MetalDetectorSample metalDetectorSample = (MetalDetectorSample) item;
-            if (metalDetectorSample.getMaxSpreadFromFirst() <= 4.0) {
-                list3.add(item);
+    private BlockPos findUniqueConsistentChest(List<MetalDetectorSample> samples, Collection<BlockPos> knownChests) {
+        BlockPos uniqueMatch = null;
+        for (BlockPos chestPos : knownChests) {
+            if (resolveItems(samples, chestPos, 1) == 0) {
+                if (uniqueMatch != null) {
+                    return null;
+                }
+                uniqueMatch = chestPos;
             }
         }
-        Iterable iterable2 = (List) list3;
-        Comparator candidateRankComparator = ((java.util.Comparator) (_cmpA2, _cmpB2) -> {
-         MetalDetectorSample cmpMetalDetectorSample = (MetalDetectorSample)_cmpA2;
-         Comparable cmpMaxSpreadFromFirst = cmpMetalDetectorSample.getMaxSpreadFromFirst();
-         cmpMetalDetectorSample = (MetalDetectorSample)_cmpB2;
-         Comparable cmpComparable = cmpMaxSpreadFromFirst;
-         return ComparisonsKt.compareValues(cmpComparable, cmpMetalDetectorSample.getMaxSpreadFromFirst());
-      });
-        iterable = CollectionsKt.sortedWith(iterable2, ((java.util.Comparator) (_cmpA3, _cmpB3) -> {
-            int cmpIdx = (candidateRankComparator).compare(_cmpA3, _cmpB3);
-            int cmpIdx2;
-            if (cmpIdx != 0) {
-                cmpIdx2 = cmpIdx;
-            } else {
-                MetalDetectorSample cmpMetalDetectorSample2 = (MetalDetectorSample) _cmpB3;
-                Comparable cmpTimestampMs = cmpMetalDetectorSample2.getTimestampMs();
-                cmpMetalDetectorSample2 = (MetalDetectorSample) _cmpA3;
-                Comparable cmpComparable2 = cmpTimestampMs;
-                cmpIdx2 = ComparisonsKt.compareValues(cmpComparable2, cmpMetalDetectorSample2.getTimestampMs());
-            }
-            return cmpIdx2;
-        }));
-        for (Object item2 : iterable) {
-            MetalDetectorSample metalDetectorSample2 = (MetalDetectorSample) item2;
-            if (list2.size() < 3) {
-                Iterable iterable3 = list2;
-                boolean matched;
-                if (iterable3 instanceof Collection && ((Collection) iterable3).isEmpty()) {
-                    matched = true;
-                } else {
-                    Iterator it = iterable3.iterator();
-                    matched = true;
-                    while (it.hasNext()) {
-                        Object obj = it.next();
-                        MetalDetectorSample metalDetectorSample3 = (MetalDetectorSample) obj;
-                        if (metalDetectorSample2.matchesSample(metalDetectorSample3)) {
-                            matched = false;
-                            break;
-                        }
-                    }
-                }
-                if (matched) {
-                    list2.add(metalDetectorSample2);
-                }
-            }
-        }
-        return list2;
+        return uniqueMatch;
     }
 
-    private void handleDetectorReading(MetalDetectorSample metalDetectorSample, MetalDetectorTriangulator.SearchBounds searchBounds, Set set) {
-        Vec3 vec = (Vec3) metalDetectorSample.getSamplePositions().get(0);
-        double value = metalDetectorSample.getDistance() + 0.052000000000000005 + metalDetectorSample.getMaxSpreadFromFirst();
-        double value2 = RangesKt.coerceAtLeast(metalDetectorSample.getDistance() - 0.052000000000000005 - metalDetectorSample.getMaxSpreadFromFirst(), 0.0);
-        int counter = searchBounds.getCounter();
-        int activeCounter = searchBounds.getActiveCounter();
-        for (; counter <= activeCounter; counter++) {
-                double value3 = (double) counter + 1.0 - vec.y;
-                double value4 = value * value - value3 * value3;
-                if (!(value4 < 0.0)) {
-                    int idx = Math.max(searchBounds.getCurrentCounter(), (int) Math.ceil(vec.x - Math.sqrt(value4)));
-                    int index = Math.min(searchBounds.getPrimaryCounter(), (int) Math.floor(vec.x + Math.sqrt(value4)));
-                    for (int index2 = idx; index2 <= index; index2++) {
-                            double value5 = (double) index2 - vec.x;
-                            double value6 = value4 - value5 * value5;
-                            if (!(value6 < 0.0)) {
-                                double value7 = Math.sqrt(value6);
-                                double value8 = Math.sqrt(Math.max(0.0, value2 * value2 - value3 * value3 - value5 * value5));
-                                this.handleDetectorReading(metalDetectorSample, index2, counter, vec.z - value7, vec.z - value8, searchBounds, set);
-                                this.handleDetectorReading(metalDetectorSample, index2, counter, vec.z + value8, vec.z + value7, searchBounds, set);
-                            }
-                    }
-                }
-        }
-    }
-
-    private void handleDetectorReading(MetalDetectorSample metalDetectorSample, int idx, int offset, double doubleVal, double doubleVal2, MetalDetectorTriangulator.SearchBounds searchBounds, Set set) {
-        int index = Math.max(searchBounds.getSecondaryCounter(), (int) Math.ceil(doubleVal));
-        int index2 = Math.min(searchBounds.getCachedCounter(), (int) Math.floor(doubleVal2));
-        for (; index <= index2; index++) {
-                BlockPos pos = new BlockPos(idx, offset, index);
-                if (metalDetectorSample.isConsistentWithCandidate(pos)) {
-                    set.add(pos);
-                }
-        }
-    }
-
-    private BlockPos resolveBlockPos(List list, Collection collection, Function1 callback) {
-        Object obj = null;
-        BlockPos pos = (BlockPos) CollectionsKt.singleOrNull(list);
-        if (pos == null) {
-            Iterable iterable = list;
-            Iterator it = iterable.iterator();
-            obj = null;
-            while (it.hasNext()) {
-                Object item2 = it.next();
-                BlockPos pos2 = (BlockPos) item2;
-                if (collection.contains(pos2)) {
-                    obj = item2;
-                    break;
-                }
-            }
-            pos = (BlockPos) obj;
-            if ((BlockPos) obj == null) {
-                Iterable iterable2 = list;
-                Collection list2 = new ArrayList();
-                int idx = 0;
-                for (Object item : iterable2) {
-                    BlockPos pos3 = (BlockPos) item;
-                    if (callback.invoke(pos3) == TriStateAnswer.YES) {
-                        list2.add(item);
-                    }
-                }
-                pos = (BlockPos) CollectionsKt.singleOrNull((List) list2);
-                if (pos == null) {
-                    Iterable iterable3 = list;
-                    Iterator it2 = iterable3.iterator();
-                    if (!it2.hasNext()) {
-                        throw new NoSuchElementException();
-                    }
-                    Object item3 = it2.next();
-                    Object item4;
-                    if (!it2.hasNext()) {
-                        item4 = item3;
-                    } else {
-                        BlockPos pos4 = (BlockPos) item3;
-                        idx = pos4.getY();
-                        do {
-                            Object item5 = it2.next();
-                            BlockPos pos5 = (BlockPos) item5;
-                            int y = pos5.getY();
-                            if (idx < y) {
-                                item3 = item5;
-                                idx = y;
-                            }
-                        } while (it2.hasNext());
-                        item4 = item3;
-                    }
-                    pos = (BlockPos) item4;
-                }
+    private MetalDetectorSolver.TriangulationEstimate evaluateKnownChestsFallback(
+        List<MetalDetectorSample> samples,
+        Collection<BlockPos> knownChests
+    ) {
+        List<BlockPos> matching = new ArrayList<>();
+        for (BlockPos chestPos : knownChests) {
+            if (resolveItems(samples, chestPos, 1) == 0) {
+                matching.add(chestPos);
             }
         }
-        return pos;
+        if (matching.size() == 1) {
+            return new MetalDetectorSolver.TriangulationEstimate(
+                MetalDetectorSolver.EstimateConfidence.LIKELY,
+                matching.getFirst(),
+                matching,
+                1
+            );
+        }
+        return new MetalDetectorSolver.TriangulationEstimate(MetalDetectorSolver.EstimateConfidence.NO_DATA);
     }
 
-    public static final Integer dispatchComposeContent(Function2 block, Object obj, Object obj2) {
-        return (Integer) block.invoke(obj, obj2);
+    private static List<MetalDetectorSample> selectLowSpreadAnchorSamples(List<MetalDetectorSample> samples) {
+        List<MetalDetectorSample> lowSpread = new ArrayList<>();
+        for (MetalDetectorSample sample : samples) {
+            if (sample.getMaxSpreadFromFirst() <= 4.0) {
+                lowSpread.add(sample);
+            }
+        }
+        lowSpread.sort(
+            Comparator.comparingDouble(MetalDetectorSample::getMaxSpreadFromFirst)
+                .thenComparing(Comparator.comparingLong(MetalDetectorSample::getTimestampMs).reversed())
+        );
+        List<MetalDetectorSample> distinctAnchors = new ArrayList<>(3);
+        for (MetalDetectorSample candidate : lowSpread) {
+            if (distinctAnchors.size() >= 3) {
+                break;
+            }
+            if (!matchesAnyExisting(distinctAnchors, candidate)) {
+                distinctAnchors.add(candidate);
+            }
+        }
+        return distinctAnchors;
+    }
+
+    private static boolean matchesAnyExisting(List<MetalDetectorSample> existing, MetalDetectorSample candidate) {
+        for (MetalDetectorSample sample : existing) {
+            if (candidate.matchesSample(sample)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private Set<BlockPos> collectSphereShellCandidates(List<MetalDetectorSample> anchors, SearchBounds bounds) {
+        Set<BlockPos> candidates = new HashSet<>();
+        for (MetalDetectorSample sample : anchors) {
+            appendShellForSample(sample, bounds, candidates);
+        }
+        return candidates;
+    }
+
+    private void appendShellForSample(MetalDetectorSample sample, SearchBounds bounds, Set<BlockPos> candidates) {
+        Vec3 origin = (Vec3) sample.getSamplePositions().get(0);
+        double outerRadius = sample.getDistance() + DISTANCE_QUANTIZATION_EPSILON + sample.getMaxSpreadFromFirst();
+        double innerRadius = RangesKt.coerceAtLeast(
+            sample.getDistance() - DISTANCE_QUANTIZATION_EPSILON - sample.getMaxSpreadFromFirst(),
+            0.0
+        );
+        for (int y = bounds.getCounter(); y <= bounds.getActiveCounter(); y++) {
+            double dy = (double) y + 1.0 - origin.y;
+            double outerHorizSq = outerRadius * outerRadius - dy * dy;
+            if (outerHorizSq < 0.0) {
+                continue;
+            }
+            double outerHoriz = Math.sqrt(outerHorizSq);
+            int minX = Math.max(bounds.getCurrentCounter(), (int) Math.ceil(origin.x - outerHoriz));
+            int maxX = Math.min(bounds.getPrimaryCounter(), (int) Math.floor(origin.x + outerHoriz));
+            for (int x = minX; x <= maxX; x++) {
+                double dx = (double) x - origin.x;
+                double outerZSq = outerHorizSq - dx * dx;
+                if (outerZSq < 0.0) {
+                    continue;
+                }
+                double outerDz = Math.sqrt(outerZSq);
+                double innerDz = Math.sqrt(Math.max(0.0, innerRadius * innerRadius - dy * dy - dx * dx));
+                appendZIntervalCandidates(sample, x, y, origin.z - outerDz, origin.z - innerDz, bounds, candidates);
+                appendZIntervalCandidates(sample, x, y, origin.z + innerDz, origin.z + outerDz, bounds, candidates);
+            }
+        }
+    }
+
+    private void appendZIntervalCandidates(
+        MetalDetectorSample sample,
+        int x,
+        int y,
+        double rawMinZ,
+        double rawMaxZ,
+        SearchBounds bounds,
+        Set<BlockPos> candidates
+    ) {
+        int minZ = Math.max(bounds.getSecondaryCounter(), (int) Math.ceil(rawMinZ));
+        int maxZ = Math.min(bounds.getCachedCounter(), (int) Math.floor(rawMaxZ));
+        for (int z = minZ; z <= maxZ; z++) {
+            BlockPos pos = new BlockPos(x, y, z);
+            if (sample.isConsistentWithCandidate(pos)) {
+                candidates.add(pos);
+            }
+        }
+    }
+
+    private static Set<BlockPos> filterNonBlockedCandidates(
+        Set<BlockPos> shellCandidates,
+        Function1<BlockPos, TriStateAnswer> blockClassifier
+    ) {
+        Set<BlockPos> viable = new HashSet<>();
+        for (BlockPos pos : shellCandidates) {
+            if (blockClassifier.invoke(pos) != TriStateAnswer.NO) {
+                viable.add(pos);
+            }
+        }
+        return viable.isEmpty() ? shellCandidates : viable;
+    }
+
+    private BlockPos pickRepresentativeInColumn(
+        List<BlockPos> columnPositions,
+        Collection<BlockPos> knownChests,
+        Function1<BlockPos, TriStateAnswer> blockClassifier
+    ) {
+        if (columnPositions.isEmpty()) {
+            throw new NoSuchElementException("Empty candidate column");
+        }
+        if (columnPositions.size() == 1) {
+            return columnPositions.getFirst();
+        }
+        for (BlockPos pos : columnPositions) {
+            if (knownChests.contains(pos)) {
+                return pos;
+            }
+        }
+        List<BlockPos> solidMatches = new ArrayList<>();
+        for (BlockPos pos : columnPositions) {
+            if (blockClassifier.invoke(pos) == TriStateAnswer.YES) {
+                solidMatches.add(pos);
+            }
+        }
+        if (solidMatches.size() == 1) {
+            return solidMatches.getFirst();
+        }
+        BlockPos highest = columnPositions.getFirst();
+        for (int idx = 1; idx < columnPositions.size(); idx++) {
+            BlockPos candidate = columnPositions.get(idx);
+            if (candidate.getY() > highest.getY()) {
+                highest = candidate;
+            }
+        }
+        return highest;
     }
 
     public static final class SearchBounds {
 
-        public static final MetalDetectorTriangulator.SearchBounds.Companion COMPANION = new MetalDetectorTriangulator.SearchBounds.Companion(null);
+        public static final Companion COMPANION = new Companion(null);
+
+        public static final SearchBounds INSTANCE = new SearchBounds(
+            40,
+            100,
+            -1073741824,
+            1073741823,
+            -1073741824,
+            1073741823
+        );
 
         public final int counter;
-
         public final int activeCounter;
-
         public final int currentCounter;
-
         public final int primaryCounter;
-
         public final int secondaryCounter;
-
         public final int cachedCounter;
 
-        public static final MetalDetectorTriangulator.SearchBounds INSTANCE = new MetalDetectorTriangulator.SearchBounds(40, 100, -1073741824, 1073741823, -1073741824, 1073741823);
-
-        public SearchBounds(int counter2, int activeCounter2, int currentCounter2, int primaryCounter2, int secondaryCounter2, int cachedCounter2) {
-            this.counter = counter2;
-            this.activeCounter = activeCounter2;
-            this.currentCounter = currentCounter2;
-            this.primaryCounter = primaryCounter2;
-            this.secondaryCounter = secondaryCounter2;
-            this.cachedCounter = cachedCounter2;
+        public SearchBounds(
+            int counter,
+            int activeCounter,
+            int currentCounter,
+            int primaryCounter,
+            int secondaryCounter,
+            int cachedCounter
+        ) {
+            this.counter = counter;
+            this.activeCounter = activeCounter;
+            this.currentCounter = currentCounter;
+            this.primaryCounter = primaryCounter;
+            this.secondaryCounter = secondaryCounter;
+            this.cachedCounter = cachedCounter;
         }
 
         public final int getCounter() {
@@ -428,7 +466,7 @@ public final class MetalDetectorTriangulator {
             return this.cachedCounter;
         }
 
-        public static final MetalDetectorTriangulator.SearchBounds getINSTANCE() {
+        public static final SearchBounds getINSTANCE() {
             return INSTANCE;
         }
 
@@ -437,17 +475,13 @@ public final class MetalDetectorTriangulator {
             public Companion() {
             }
 
-            public final MetalDetectorTriangulator.SearchBounds getSearchBounds() {
-                return MetalDetectorTriangulator.SearchBounds.getINSTANCE();
-            }
-
             public Companion(DefaultConstructorMarker defaultMarker) {
                 this();
             }
+
+            public final SearchBounds getSearchBounds() {
+                return SearchBounds.getINSTANCE();
+            }
         }
     }
-
-
-
-
 }

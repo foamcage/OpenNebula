@@ -40,9 +40,10 @@ import zip.nebula.client.core.MacroLifecycleManager;
 import zip.nebula.client.core.NebulaRuntime;
 import zip.nebula.client.event.WorldEvents.WorldChangeEvent;
 import zip.nebula.client.feature.FeatureBase;
+import zip.nebula.client.feature.failsafes.detector.FailsafeDetector;
 import zip.nebula.client.feature.mining.DwarvenCommissionsMacroFeature;
-import zip.nebula.client.feature.mining.commissions.ForgeSetup;
 import zip.nebula.client.feature.mining.MiningMacroFeature;
+import zip.nebula.client.feature.mining.commissions.ForgeSetup;
 import zip.nebula.client.model.Role;
 import zip.nebula.client.module.misc.FailsafesModule;
 import zip.nebula.client.skyblock.tab.TabListStateTracker;
@@ -50,125 +51,123 @@ import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 import zip.nebula.client.util.math.CooldownTimer;
 import zip.nebula.client.util.player.MinecraftAccessor;
 
-import zip.nebula.client.feature.failsafes.detector.FailsafeDetector;
 public final class FakeVoidFailsafeFeature implements FailsafeDetector, FeatureBase {
-   public static final FakeVoidFailsafeFeature INSTANCE = new FakeVoidFailsafeFeature();
-   public static List items;
-   public static boolean active;
-   public static final String FAKE_VOID_LABEL = "Fake Void";
-   public static final SettingCategory failsafeSetting = ConfigManager.getOrCreateCategoryWithDefaults(
-      FailsafesModule.INSTANCE.getConfigManager(), INSTANCE.getFailsafeName() + " Failsafe", null, 2, null
-   );
-   public static final boolean enabled = true;
-   public static final Set entries;
-   public static final CooldownTimer TIMEOUT_DURATION = new CooldownTimer(DurationKt.toDuration(3, DurationUnit.SECONDS));
-   public static final CooldownTimer ALT_TIMEOUT_DURATION = new CooldownTimer(DurationKt.toDuration(10, DurationUnit.SECONDS));
+    public static final FakeVoidFailsafeFeature INSTANCE = new FakeVoidFailsafeFeature();
+    public static List items;
+    public static boolean active;
+    public static final String FAKE_VOID_LABEL = "Fake Void";
+    public static final SettingCategory failsafeSetting = ConfigManager.getOrCreateCategoryWithDefaults(
+        FailsafesModule.INSTANCE.getConfigManager(), INSTANCE.getFailsafeName() + " Failsafe", null, 2, null
+    );
+    public static final boolean enabled = true;
+    public static final Set entries;
+    public static final CooldownTimer TIMEOUT_DURATION = new CooldownTimer(DurationKt.toDuration(3, DurationUnit.SECONDS));
+    public static final CooldownTimer ALT_TIMEOUT_DURATION = new CooldownTimer(DurationKt.toDuration(10, DurationUnit.SECONDS));
 
-   private boolean shouldItems() {
-      List secondaryItems = TabListStateTracker.INSTANCE.getSecondaryItems();
-      if (items != secondaryItems) {
-         items = secondaryItems;
-         Iterable iterable = secondaryItems;
-         boolean flag;
-         if (iterable instanceof Collection && ((Collection)iterable).isEmpty()) {
-            flag = false;
-         } else {
-            Iterator it = iterable.iterator();
+    private boolean shouldItems() {
+        List secondaryItems = TabListStateTracker.INSTANCE.getSecondaryItems();
+        if (items != secondaryItems) {
+            items = secondaryItems;
+            Iterable iterable = secondaryItems;
+            boolean flag;
+            if (iterable instanceof Collection && ((Collection)iterable).isEmpty()) {
+                flag = false;
+            } else {
+                Iterator it = iterable.iterator();
 
-            flag = false;
-            while (it.hasNext()) {
+                flag = false;
+                while (it.hasNext()) {
 
-               Object obj = it.next();
-               String str = (String)obj;
-               CharSequence text = str;
-               String[] strs = new String[]{"Cold: -99", "Cold: -100"};
-               if (NebulaRuntime.valueWithDefaults(text, strs, false, 2, null)) {
-                  flag = true;
-                  break;
-               }
+                    Object obj = it.next();
+                    String str = (String)obj;
+                    CharSequence text = str;
+                    String[] strs = new String[]{"Cold: -99", "Cold: -100"};
+                    if (NebulaRuntime.valueWithDefaults(text, strs, false, 2, null)) {
+                        flag = true;
+                        break;
+                    }
+                }
             }
-         }
 
-         active = flag;
-      }
+            active = flag;
+        }
 
-      return active;
-   }
+        return active;
+    }
 
-   @Override
-   public String getFailsafeName() {
-      return FAKE_VOID_LABEL;
-   }
+    @Override
+    public String getFailsafeName() {
+        return FAKE_VOID_LABEL;
+    }
 
-   @Override
-   public SettingCategory getSettingCategory() {
-      return failsafeSetting;
-   }
+    @Override
+    public SettingCategory getSettingCategory() {
+        return failsafeSetting;
+    }
 
-   @Override
-   public boolean getEnabled() {
-      return enabled;
-   }
+    @Override
+    public boolean getEnabled() {
+        return enabled;
+    }
 
-   @Override
-   public void resetDetector() {
-   }
+    @Override
+    public void resetDetector() {
+    }
 
-   @Subscribe
-   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
-      ALT_TIMEOUT_DURATION.reset();
-   }
+    @Subscribe
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+        ALT_TIMEOUT_DURATION.reset();
+    }
 
-   @Override
-   public void triggerFailsafe(Object obj) {
-      FailsafeGeneralFeature.applyWithDefaults(FailsafeGeneralFeature.INSTANCE, this, 70, null, 4, null);
-   }
+    @Override
+    public void triggerFailsafe(Object obj) {
+        FailsafeGeneralFeature.applyWithDefaults(FailsafeGeneralFeature.INSTANCE, this, 70, null, 4, null);
+    }
 
-   public final boolean isFakeVoidPosition(Vec3 vec) {
-      MacroBase activeMacro = MacroLifecycleManager.INSTANCE.getActiveMacro();
-      if (activeMacro == null) {
-         return false;
-      }
+    public final boolean isFakeVoidPosition(Vec3 vec) {
+        MacroBase activeMacro = MacroLifecycleManager.INSTANCE.getActiveMacro();
+        if (activeMacro == null) {
+            return false;
+        }
 
-      LocalPlayer player = MinecraftAccessor.getPlayer();
-      if (player == null) {
-         return false;
-      }
+        LocalPlayer player = MinecraftAccessor.getPlayer();
+        if (player == null) {
+            return false;
+        }
 
-      if (player.getMaxHealth() <= 20.0F) {
-         return false;
-      }
+        if (player.getMaxHealth() <= 20.0F) {
+            return false;
+        }
 
-      if (!entries.contains(activeMacro) || !this.getEnabled()) {
-         return false;
-      }
+        if (!entries.contains(activeMacro) || !this.getEnabled()) {
+            return false;
+        }
 
-      if (!CooldownTimer.hasElapsedWithDefaults(ALT_TIMEOUT_DURATION, false, 1, null)) {
-         return false;
-      }
+        if (!CooldownTimer.hasElapsedWithDefaults(ALT_TIMEOUT_DURATION, false, 1, null)) {
+            return false;
+        }
 
-      if (this.shouldItems()) {
-         return true;
-      }
+        if (this.shouldItems()) {
+            return true;
+        }
 
-      if (KotlinStdlib.durationCompare(
-            KotlinStdlib.instantMinus(System.INSTANCE.now(), DeathFailsafe.instant),
-            DurationKt.toDuration(5, DurationUnit.SECONDS)
-         )
-         < 0) {
-         return true;
-      }
+        if (KotlinStdlib.durationCompare(
+                KotlinStdlib.instantMinus(System.INSTANCE.now(), DeathFailsafe.instant),
+                DurationKt.toDuration(5, DurationUnit.SECONDS)
+            )
+            < 0) {
+            return true;
+        }
 
-      if (player.getY() < 0.0 || vec.y - player.getY() > 20.0) {
-         if (TIMEOUT_DURATION.hasElapsed(true)) {
-            this.triggerFailsafe(vec);
-         }
-         return true;
-      }
+        if (player.getY() < 0.0 || vec.y - player.getY() > 20.0) {
+            if (TIMEOUT_DURATION.hasElapsed(true)) {
+                this.triggerFailsafe(vec);
+            }
+            return true;
+        }
 
-      return false;
-   }
-
+        return false;
+    }
 
 
 
@@ -187,9 +186,10 @@ public final class FakeVoidFailsafeFeature implements FailsafeDetector, FeatureB
 
 
 
-   static {
-      Object[] objs = new Object[]{DwarvenCommissionsMacroFeature.INSTANCE, MiningMacroFeature.INSTANCE};
-      entries = SetsKt.setOf(objs);
-   }
+
+    static {
+        Object[] objs = new Object[]{DwarvenCommissionsMacroFeature.INSTANCE, MiningMacroFeature.INSTANCE};
+        entries = SetsKt.setOf(objs);
+    }
 
 }

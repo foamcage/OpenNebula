@@ -2,9 +2,9 @@ package zip.nebula.client.network.proxy;
 
 import androidx.compose.runtime.MutableState;
 import androidx.compose.runtime.SnapshotStateKt;
+import androidx.compose.runtime.State;
 import androidx.compose.runtime.snapshots.SnapshotStateList;
 import androidx.compose.runtime.snapshots.SnapshotStateMap;
-import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -21,364 +21,350 @@ import kotlinx.coroutines.BuildersKt;
 import kotlinx.coroutines.CoroutineScope;
 import kotlinx.coroutines.Dispatchers;
 import kotlinx.coroutines.Job;
+import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 import zip.nebula.client.ui.screen.settings.ProxyManagerPanel;
 import zip.nebula.client.util.kotlin.ComposeStateUtils;
 import zip.nebula.client.util.kotlin.CoroutineUtils;
-import zip.nebula.client.ui.compose.facade.KotlinStdlib;
+
 public final class ProxyListViewModel {
-   public final CoroutineScope coroutineScope;
-   public int count;
-   public final SnapshotStateList observableList;
-   public final MutableState uiState;
-   public final MutableState primaryUiState;
-   public final MutableState secondaryUiState;
-   public final SnapshotStateMap observableMap;
-   public final Map lookupMap;
-   public Job activeJob;
+    public final CoroutineScope coroutineScope;
+    public int count;
+    public final SnapshotStateList observableList;
+    public final MutableState uiState;
+    public final MutableState primaryUiState;
+    public final MutableState secondaryUiState;
+    public final SnapshotStateMap observableMap;
+    public final Map lookupMap;
+    public Job activeJob;
 
-   public ProxyListViewModel(CoroutineScope coroutineScope2) {
-      this.coroutineScope = coroutineScope2;
-      SnapshotStateList snapshotStateList = SnapshotStateKt.mutableStateListOf();
-      SnapshotStateList snapshotStateList2 = snapshotStateList;
-      Iterable entries = ProxyStore.INSTANCE.getEntries();
+    @SuppressWarnings("unchecked")
+    public ProxyListViewModel(CoroutineScope coroutineScope2) {
+        this.coroutineScope = coroutineScope2;
+        SnapshotStateList initialList = SnapshotStateKt.mutableStateListOf();
+        for (Object item : ProxyStore.INSTANCE.getEntries()) {
+            initialList.add(new ProxyEntryState(this.count++, (ProxyEntry) item));
+        }
 
-      for (Object item : entries) {
-         ProxyEntry proxyEntry = (ProxyEntry)item;
-         int idx = this.count++;
-         snapshotStateList2.add(new ProxyEntryState(idx, proxyEntry));
-      }
+        this.observableList = initialList;
+        this.uiState = ComposeStateUtils.mutableStateOf(Boolean.valueOf(ProxyStore.INSTANCE.isENABLED()));
+        this.primaryUiState = ComposeStateUtils.mutableStateOf(Integer.valueOf(ProxyStore.INSTANCE.getCount()));
+        this.secondaryUiState = ComposeStateUtils.mutableStateOf(resolveInitialSelectedIndex(initialList));
+        this.observableMap = SnapshotStateKt.mutableStateMapOf();
+        this.lookupMap = new LinkedHashMap();
+    }
 
-      this.observableList = snapshotStateList;
-      this.uiState = ComposeStateUtils.mutableStateOf(ProxyStore.INSTANCE.isENABLED());
-      this.primaryUiState = ComposeStateUtils.mutableStateOf(ProxyStore.INSTANCE.getCount());
-      ProxyEntryState orNull = (ProxyEntryState)CollectionsKt.getOrNull(this.observableList, ProxyStore.INSTANCE.getCount());
-      Integer intVal;
-      if (orNull != null) {
-         intVal = orNull.getIndex();
-      } else {
-         orNull = (ProxyEntryState)CollectionsKt.firstOrNull(this.observableList);
-         intVal = orNull != null ? orNull.getIndex() : null;
-      }
+    private static Integer resolveInitialSelectedIndex(SnapshotStateList list) {
+        ProxyEntryState selected = (ProxyEntryState) CollectionsKt.getOrNull(list, ProxyStore.INSTANCE.getCount());
+        if (selected != null) {
+            return Integer.valueOf(selected.getIndex());
+        }
+        ProxyEntryState first = (ProxyEntryState) CollectionsKt.firstOrNull(list);
+        return first != null ? Integer.valueOf(first.getIndex()) : null;
+    }
 
-      this.secondaryUiState = ComposeStateUtils.mutableStateOf(intVal);
-      this.observableMap = SnapshotStateKt.mutableStateMapOf();
-      this.lookupMap = new LinkedHashMap();
-   }
+    public final SnapshotStateList getObservableList() {
+        return this.observableList;
+    }
 
-   public final SnapshotStateList getObservableList() {
-      return this.observableList;
-   }
+    public final boolean isState() {
+        State uiState2 = this.uiState;
+        return ((Boolean) uiState2.getValue()).booleanValue();
+    }
 
-   public final boolean isState() {
-      androidx.compose.runtime.State uiState2 = this.uiState;
-      return (Boolean)uiState2.getValue();
-   }
+    @SuppressWarnings("unchecked")
+    private void processEnabled(boolean flag) {
+        this.uiState.setValue(Boolean.valueOf(flag));
+    }
 
-   private void processEnabled(boolean flag) {
-      MutableState uiState2 = this.uiState;
-      Boolean boolVal = flag;
-      uiState2.setValue(boolVal);
-   }
+    private int resolveCount() {
+        State primaryUiState2 = this.primaryUiState;
+        return ((Number) primaryUiState2.getValue()).intValue();
+    }
 
-   private int resolveCount() {
-      androidx.compose.runtime.State primaryUiState2 = this.primaryUiState;
-      return ((Number)primaryUiState2.getValue()).intValue();
-   }
+    @SuppressWarnings("unchecked")
+    private void processCount(int idx) {
+        this.primaryUiState.setValue(Integer.valueOf(idx));
+    }
 
-   private void processCount(int idx) {
-      MutableState primaryUiState2 = this.primaryUiState;
-      Integer intVal = idx;
-      primaryUiState2.setValue(intVal);
-   }
+    public final Integer getIndex() {
+        State secondaryUiState2 = this.secondaryUiState;
+        return (Integer) secondaryUiState2.getValue();
+    }
 
-   public final Integer getIndex() {
-      androidx.compose.runtime.State secondaryUiState2 = this.secondaryUiState;
-      return (Integer)secondaryUiState2.getValue();
-   }
+    @SuppressWarnings("unchecked")
+    public final void updateIndex(Integer intVal) {
+        this.secondaryUiState.setValue(intVal);
+    }
 
-   public final void updateIndex(Integer intVal) {
-      MutableState secondaryUiState2 = this.secondaryUiState;
-      secondaryUiState2.setValue(intVal);
-   }
+    public final SnapshotStateMap getObservableMap() {
+        return this.observableMap;
+    }
 
-   public final SnapshotStateMap getObservableMap() {
-      return this.observableMap;
-   }
-
-   public final ProxyEntryState getState() {
-      Iterable observableList2 = this.observableList;
-      Iterator it = observableList2.iterator();
-
-      Object obj;
-      obj = null;
-      while (it.hasNext()) {
-
-         Object item = it.next();
-         ProxyEntryState proxyEntryState = (ProxyEntryState)item;
-         int index = proxyEntryState.getIndex();
-         Integer index2 = this.getIndex();
-         if (index2 != null && index == index2) {
-            obj = item;
-            break;
-         }
-      }
-
-      return (ProxyEntryState)obj;
-   }
-
-   public final ProxyEntryState getStatePrimary() {
-      return this.isState() ? (ProxyEntryState)CollectionsKt.getOrNull(this.observableList, this.resolveCount()) : null;
-   }
-
-   public final ProxyProbeState getState(ProxyEntryState proxyEntryState) {
-      ProxyProbeState proxyProbeState = (ProxyProbeState)this.observableMap.get(proxyEntryState.getIndex());
-      if (proxyProbeState == null) {
-         proxyProbeState = ProxyProbeState.Unknown.INSTANCE;
-      }
-
-      return proxyProbeState;
-   }
-
-   public final void processProxy() {
-      ProxyEntry proxyEntry = new ProxyEntry("Proxy " + (this.observableList.size() + 1), "127.0.0.1", 1080);
-      ProxyStore.INSTANCE.applyProxyEntry(proxyEntry);
-      int idx = this.count++;
-      ProxyEntryState proxyEntryState = new ProxyEntryState(idx, proxyEntry);
-      this.observableList.add(proxyEntryState);
-      this.updateIndex(proxyEntryState.getIndex());
-   }
-
-   public final void processTarget(ProxyEntryState proxyEntryState, ProxyEntry proxyEntry) {
-      int idx = this.observableList.indexOf(proxyEntryState);
-      if (idx >= 0) {
-         boolean flag = !Objects.equals(
-            ProxyEntry.copyWithDefaults(proxyEntry, proxyEntryState.getStatus().getName(), null, 0, null, null, null, 62, null), proxyEntryState.getStatus()
-         );
-         proxyEntryState.setStatus(proxyEntry);
-         ProxyStore.INSTANCE.applyCount(idx, proxyEntry, false);
-         if (flag) {
-            Job job = (Job)this.lookupMap.remove(proxyEntryState.getIndex());
-            if (job != null) {
-               KotlinStdlib.cancelJob(job, null, 1);
+    public final ProxyEntryState getState() {
+        Integer selectedIdx = this.getIndex();
+        if (selectedIdx == null) {
+            return null;
+        }
+        for (Object item : this.observableList) {
+            ProxyEntryState entryState = (ProxyEntryState) item;
+            if (entryState.getIndex() == selectedIdx.intValue()) {
+                return entryState;
             }
+        }
+        return null;
+    }
 
-            this.observableMap.remove(proxyEntryState.getIndex());
-         }
+    public final ProxyEntryState getStatePrimary() {
+        return this.isState()
+            ? (ProxyEntryState) CollectionsKt.getOrNull(this.observableList, this.resolveCount())
+            : null;
+    }
 
-         this.stopTarget();
-      }
-   }
+    public final ProxyProbeState getState(ProxyEntryState proxyEntryState) {
+        ProxyProbeState probeState = (ProxyProbeState) this.observableMap.get(Integer.valueOf(proxyEntryState.getIndex()));
+        return probeState != null ? probeState : ProxyProbeState.Unknown.INSTANCE;
+    }
 
-   public final void applyTarget(ProxyEntryState proxyEntryState) {
-      int idx = this.observableList.indexOf(proxyEntryState);
-      if (idx >= 0) {
-         ProxyStore.INSTANCE.applyCount(idx);
-         this.observableList.remove(idx);
-         Job job = (Job)this.lookupMap.remove(proxyEntryState.getIndex());
-         if (job != null) {
+    @SuppressWarnings("unchecked")
+    public final void processProxy() {
+        ProxyEntry proxyEntry = new ProxyEntry("Proxy " + (this.observableList.size() + 1), "127.0.0.1", 1080);
+        ProxyStore.INSTANCE.applyProxyEntry(proxyEntry);
+        ProxyEntryState proxyEntryState = new ProxyEntryState(this.count++, proxyEntry);
+        this.observableList.add(proxyEntryState);
+        this.updateIndex(Integer.valueOf(proxyEntryState.getIndex()));
+    }
+
+    public final void processTarget(ProxyEntryState proxyEntryState, ProxyEntry proxyEntry) {
+        int idx = this.observableList.indexOf(proxyEntryState);
+        if (idx < 0) {
+            return;
+        }
+        ProxyEntry normalized = ProxyEntry.copyWithDefaults(
+            proxyEntry,
+            proxyEntryState.getStatus().getName(),
+            null,
+            0,
+            null,
+            null,
+            null,
+            62,
+            null
+        );
+        boolean endpointChanged = !Objects.equals(normalized, proxyEntryState.getStatus());
+        proxyEntryState.setStatus(proxyEntry);
+        ProxyStore.INSTANCE.applyCount(idx, proxyEntry, false);
+        if (endpointChanged) {
+            this.cancelProbeForEntry(proxyEntryState.getIndex());
+            this.observableMap.remove(Integer.valueOf(proxyEntryState.getIndex()));
+        }
+        this.stopTarget();
+    }
+
+    public final void applyTarget(ProxyEntryState proxyEntryState) {
+        int idx = this.observableList.indexOf(proxyEntryState);
+        if (idx < 0) {
+            return;
+        }
+        ProxyStore.INSTANCE.applyCount(idx);
+        this.observableList.remove(idx);
+        this.cancelProbeForEntry(proxyEntryState.getIndex());
+        this.observableMap.remove(Integer.valueOf(proxyEntryState.getIndex()));
+        this.processCount(ProxyStore.INSTANCE.getCount());
+
+        int clampedIdx = RangesKt.coerceAtMost(idx, CollectionsKt.getLastIndex(this.observableList));
+        ProxyEntryState nextSelected = (ProxyEntryState) CollectionsKt.getOrNull(this.observableList, clampedIdx);
+        this.updateIndex(nextSelected != null ? Integer.valueOf(nextSelected.getIndex()) : null);
+    }
+
+    public final void applyTargetPrimary(ProxyEntryState proxyEntryState) {
+        ProxyStore.INSTANCE.applyCountPrimary(this.observableList.indexOf(proxyEntryState));
+        this.processCount(ProxyStore.INSTANCE.getCount());
+        this.applyEnabled(true);
+    }
+
+    public final void applyEnabled(boolean flag) {
+        this.processEnabled(flag);
+        ProxyStore.INSTANCE.applyEnabled(flag);
+    }
+
+    @SuppressWarnings("unchecked")
+    public final void removeTarget(ProxyEntryState proxyEntryState) {
+        int entryIdx = proxyEntryState.getIndex();
+        this.cancelProbeForEntry(entryIdx);
+        this.observableMap.put(Integer.valueOf(entryIdx), ProxyProbeState.Testing.INSTANCE);
+        Job probeJob = CoroutineUtils.launch(
+            this.coroutineScope,
+            new PrimaryAsyncTask(proxyEntryState.getStatus(), proxyEntryState, this, null)
+        );
+        this.lookupMap.put(Integer.valueOf(entryIdx), probeJob);
+    }
+
+    private void cancelProbeForEntry(int entryIdx) {
+        Job job = (Job) this.lookupMap.remove(Integer.valueOf(entryIdx));
+        if (job != null) {
             KotlinStdlib.cancelJob(job, null, 1);
-         }
+        }
+    }
 
-         this.observableMap.remove(proxyEntryState.getIndex());
-         this.processCount(ProxyStore.INSTANCE.getCount());
-         ProxyEntryState orNull = (ProxyEntryState)CollectionsKt.getOrNull(
-            this.observableList, RangesKt.coerceAtMost(idx, CollectionsKt.getLastIndex(this.observableList))
-         );
-         this.updateIndex(orNull != null ? orNull.getIndex() : null);
-      }
-   }
+    public final void processTarget() {
+        for (Object item : this.observableList) {
+            this.removeTarget((ProxyEntryState) item);
+        }
+    }
 
-   public final void applyTargetPrimary(ProxyEntryState proxyEntryState) {
-      ProxyStore.INSTANCE.applyCountPrimary(this.observableList.indexOf(proxyEntryState));
-      this.processCount(ProxyStore.INSTANCE.getCount());
-      this.applyEnabled(true);
-   }
+    private void stopTarget() {
+        if (this.activeJob != null) {
+            KotlinStdlib.cancelJob(this.activeJob, null, 1);
+        }
+        this.activeJob = CoroutineUtils.launch(this.coroutineScope, new AsyncTask(null));
+    }
 
-   public final void applyEnabled(boolean flag) {
-      this.processEnabled(flag);
-      ProxyStore.INSTANCE.applyEnabled(flag);
-   }
+    public static final class AsyncTask extends SuspendLambda implements Function2<Object, Object, Object> {
+        public int label;
 
-   public final void removeTarget(ProxyEntryState proxyEntryState) {
-      Job job = (Job)this.lookupMap.remove(proxyEntryState.getIndex());
-      if (job != null) {
-         KotlinStdlib.cancelJob(job, null, 1);
-      }
-
-      this.observableMap.put(proxyEntryState.getIndex(), ProxyProbeState.Testing.INSTANCE);
-      ProxyEntry status = proxyEntryState.getStatus();
-      this.lookupMap
-         .put(proxyEntryState.getIndex(), CoroutineUtils.launch(this.coroutineScope, new ProxyListViewModel.PrimaryAsyncTask(status, proxyEntryState, this, null)));
-   }
-
-   public final void processTarget() {
-      Iterable observableList2 = this.observableList;
-
-      for (Object item : observableList2) {
-         ProxyEntryState proxyEntryState = (ProxyEntryState)item;
-         this.removeTarget(proxyEntryState);
-      }
-   }
-
-   private void stopTarget() {
-      if (this.activeJob != null) {
-         KotlinStdlib.cancelJob(this.activeJob, null, 1);
-      }
-
-      this.activeJob = CoroutineUtils.launch(this.coroutineScope, new ProxyListViewModel.AsyncTask(null));
-   }
-
-   public static final class AsyncTask extends SuspendLambda implements Function2<Object, Object, Object> {
-      public int label;
-
-      public AsyncTask(Continuation continuation) {
-         super(2, continuation);
-      }
-
-      @Override
-      public final Object invokeSuspend(Object obj) {
-         Object coroutineSuspended = IntrinsicsKt.getCOROUTINE_SUSPENDED();
-         switch (this.label) {
-            case 0:
-               ResultKt.throwOnFailure(obj);
-               long timeout_duration = ProxyManagerPanel.getTIMEOUT_DURATION();
-               Continuation continuation = this;
-               this.label = 1;
-               if (KotlinStdlib.delayDuration(timeout_duration, continuation) == coroutineSuspended) {
-                  return coroutineSuspended;
-               }
-               break;
-            case 1:
-               ResultKt.throwOnFailure(obj);
-               break;
-            case 2:
-               ResultKt.throwOnFailure(obj);
-               return Unit.INSTANCE;
-            default:
-               throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
-         }
-
-         CoroutineContext io = Dispatchers.getIO();
-         Function2 asyncTaskEntry = new ProxyListViewModel.AsyncTask.AsyncTaskEntry(null);
-         Continuation continuation2 = this;
-         this.label = 2;
-         return BuildersKt.withContext(io, asyncTaskEntry, continuation2) == coroutineSuspended ? coroutineSuspended : Unit.INSTANCE;
-      }
-
-      @Override
-      public final Continuation create(Object obj, Continuation continuation) {
-         return new ProxyListViewModel.AsyncTask(continuation);
-      }
-
-      public final Object invokeSuspendBody(CoroutineScope scope, Continuation continuation) {
-         return ((ProxyListViewModel.AsyncTask)this.create(scope, continuation)).invokeSuspend(Unit.INSTANCE);
-      }
-
-      @Override
-      public Object invoke(Object obj, Object obj2) {
-         return this.invokeSuspendBody((CoroutineScope)obj, (Continuation)obj2);
-      }
-
-      public static final class AsyncTaskEntry extends SuspendLambda implements Function2<Object, Object, Object> {
-         public int label;
-
-         public AsyncTaskEntry(Continuation continuation) {
+        public AsyncTask(Continuation continuation) {
             super(2, continuation);
-         }
+        }
 
-         @Override
-         public final Object invokeSuspend(Object obj) {
+        @Override
+        @SuppressWarnings("unchecked")
+        public final Object invokeSuspend(Object obj) {
+            Object coroutineSuspended = IntrinsicsKt.getCOROUTINE_SUSPENDED();
             switch (this.label) {
-               case 0:
-                  ResultKt.throwOnFailure(obj);
-                  ProxyStore.INSTANCE.updateStateSecondary();
-                  return Unit.INSTANCE;
-               default:
-                  throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
+                case 0:
+                    ResultKt.throwOnFailure(obj);
+                    this.label = 1;
+                    if (KotlinStdlib.delayDuration(ProxyManagerPanel.getTIMEOUT_DURATION(), this) == coroutineSuspended) {
+                        return coroutineSuspended;
+                    }
+                    break;
+                case 1:
+                    ResultKt.throwOnFailure(obj);
+                    break;
+                case 2:
+                    ResultKt.throwOnFailure(obj);
+                    return Unit.INSTANCE;
+                default:
+                    throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
             }
-         }
 
-         @Override
-         public final Continuation create(Object obj, Continuation continuation) {
-            return new ProxyListViewModel.AsyncTask.AsyncTaskEntry(continuation);
-         }
+            CoroutineContext io = Dispatchers.getIO();
+            this.label = 2;
+            return BuildersKt.withContext(io, new AsyncTaskEntry(null), this) == coroutineSuspended
+                ? coroutineSuspended
+                : Unit.INSTANCE;
+        }
 
-         public final Object invokeSuspendBody(CoroutineScope scope, Continuation continuation) {
-            return ((ProxyListViewModel.AsyncTask.AsyncTaskEntry)this.create(scope, continuation)).invokeSuspend(Unit.INSTANCE);
-         }
+        @Override
+        public final Continuation create(Object obj, Continuation continuation) {
+            return new AsyncTask(continuation);
+        }
 
-         @Override
-         public Object invoke(Object obj, Object obj2) {
-            return this.invokeSuspendBody((CoroutineScope)obj, (Continuation)obj2);
-         }
-      }
-   }
+        public final Object invokeSuspendBody(CoroutineScope scope, Continuation continuation) {
+            return ((AsyncTask) this.create(scope, continuation)).invokeSuspend(Unit.INSTANCE);
+        }
 
-   public static final class PrimaryAsyncTask extends SuspendLambda implements Function2<Object, Object, Object> {
-      public int label;
-      public final ProxyEntry clientClass;
-      public final ProxyEntryState primaryClientClass;
-      public final ProxyListViewModel this$0;
+        @Override
+        public Object invoke(Object obj, Object obj2) {
+            return this.invokeSuspendBody((CoroutineScope) obj, (Continuation) obj2);
+        }
 
-      public PrimaryAsyncTask(ProxyEntry clientClass2, ProxyEntryState primaryClientClass2, ProxyListViewModel this0, Continuation continuation) {
-         super(2, continuation);
-         this.clientClass = clientClass2;
-         this.primaryClientClass = primaryClientClass2;
-         this.this$0 = this0;
-      }
+        public static final class AsyncTaskEntry extends SuspendLambda implements Function2<Object, Object, Object> {
+            public int label;
 
-      @Override
-      public final Object invokeSuspend(Object obj) {
-         Object coroutineSuspended = IntrinsicsKt.getCOROUTINE_SUSPENDED();
-         Object item;
-         switch (this.label) {
-            case 0:
-               ResultKt.throwOnFailure(obj);
-               item = ProxyStore.INSTANCE;
-               ProxyEntry clientClass2 = this.clientClass;
-               Continuation continuation = this;
-               this.label = 1;
-               item = ((ProxyStore)(item)).executeAsync(clientClass2, continuation);
-               if (item == coroutineSuspended) {
-                  return coroutineSuspended;
-               }
-               break;
-            case 1:
-               ResultKt.throwOnFailure(obj);
-               item = obj;
-               break;
-            default:
-               throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
-         }
+            public AsyncTaskEntry(Continuation continuation) {
+                super(2, continuation);
+            }
 
-         ProxyStore.ProxyTestResult proxyTestResult = (ProxyStore.ProxyTestResult)item;
-         if (!Objects.equals(this.primaryClientClass.getStatus(), this.clientClass)) {
+            @Override
+            public final Object invokeSuspend(Object obj) {
+                if (this.label != 0) {
+                    throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
+                }
+                ResultKt.throwOnFailure(obj);
+                ProxyStore.INSTANCE.updateStateSecondary();
+                return Unit.INSTANCE;
+            }
+
+            @Override
+            public final Continuation create(Object obj, Continuation continuation) {
+                return new AsyncTaskEntry(continuation);
+            }
+
+            public final Object invokeSuspendBody(CoroutineScope scope, Continuation continuation) {
+                return ((AsyncTaskEntry) this.create(scope, continuation)).invokeSuspend(Unit.INSTANCE);
+            }
+
+            @Override
+            public Object invoke(Object obj, Object obj2) {
+                return this.invokeSuspendBody((CoroutineScope) obj, (Continuation) obj2);
+            }
+        }
+    }
+
+    public static final class PrimaryAsyncTask extends SuspendLambda implements Function2<Object, Object, Object> {
+        public int label;
+        public final ProxyEntry clientClass;
+        public final ProxyEntryState primaryClientClass;
+        public final ProxyListViewModel this$0;
+
+        public PrimaryAsyncTask(
+            ProxyEntry clientClass2,
+            ProxyEntryState primaryClientClass2,
+            ProxyListViewModel this0,
+            Continuation continuation
+        ) {
+            super(2, continuation);
+            this.clientClass = clientClass2;
+            this.primaryClientClass = primaryClientClass2;
+            this.this$0 = this0;
+        }
+
+        @Override
+        @SuppressWarnings("unchecked")
+        public final Object invokeSuspend(Object obj) {
+            Object coroutineSuspended = IntrinsicsKt.getCOROUTINE_SUSPENDED();
+            Object item;
+            switch (this.label) {
+                case 0:
+                    ResultKt.throwOnFailure(obj);
+                    this.label = 1;
+                    item = ProxyStore.INSTANCE.executeAsync(this.clientClass, this);
+                    if (item == coroutineSuspended) {
+                        return coroutineSuspended;
+                    }
+                    break;
+                case 1:
+                    ResultKt.throwOnFailure(obj);
+                    item = obj;
+                    break;
+                default:
+                    throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
+            }
+
+            ProxyStore.ProxyTestResult result = (ProxyStore.ProxyTestResult) item;
+            if (!Objects.equals(this.primaryClientClass.getStatus(), this.clientClass)) {
+                return Unit.INSTANCE;
+            }
+            ProxyProbeState nextState = result.isSuccess()
+                ? new ProxyProbeState.Reachable(result.getPing())
+                : new ProxyProbeState.Unreachable(ProxyManagerPanel.resolveTextSecondary(result.getMessage()));
+            this.this$0.getObservableMap().put(Integer.valueOf(this.primaryClientClass.getIndex()), nextState);
             return Unit.INSTANCE;
-         } else {
-            this.this$0
-               .getObservableMap()
-               .put(
-                  Integer.valueOf(this.primaryClientClass.getIndex()),
-                  proxyTestResult.isSuccess()
-                     ? new ProxyProbeState.Reachable(proxyTestResult.getPing())
-                     : new ProxyProbeState.Unreachable(ProxyManagerPanel.resolveTextSecondary(proxyTestResult.getMessage()))
-               );
-            return Unit.INSTANCE;
-         }
-      }
+        }
 
-      @Override
-      public final Continuation create(Object obj, Continuation continuation) {
-         return new ProxyListViewModel.PrimaryAsyncTask(this.clientClass, this.primaryClientClass, this.this$0, continuation);
-      }
+        @Override
+        public final Continuation create(Object obj, Continuation continuation) {
+            return new PrimaryAsyncTask(this.clientClass, this.primaryClientClass, this.this$0, continuation);
+        }
 
-      public final Object invokeSuspendBody(CoroutineScope scope, Continuation continuation) {
-         return ((ProxyListViewModel.PrimaryAsyncTask)this.create(scope, continuation)).invokeSuspend(Unit.INSTANCE);
-      }
+        public final Object invokeSuspendBody(CoroutineScope scope, Continuation continuation) {
+            return ((PrimaryAsyncTask) this.create(scope, continuation)).invokeSuspend(Unit.INSTANCE);
+        }
 
-      @Override
-      public Object invoke(Object obj, Object obj2) {
-         return this.invokeSuspendBody((CoroutineScope)obj, (Continuation)obj2);
-      }
-   }
+        @Override
+        public Object invoke(Object obj, Object obj2) {
+            return this.invokeSuspendBody((CoroutineScope) obj, (Continuation) obj2);
+        }
+    }
 }

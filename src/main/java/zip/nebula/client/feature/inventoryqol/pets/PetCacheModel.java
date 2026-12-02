@@ -1,7 +1,5 @@
 package zip.nebula.client.feature.inventoryqol.pets;
-import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
-import androidx.compose.runtime.IntState;
 import androidx.compose.runtime.MutableIntState;
 import androidx.compose.runtime.MutableState;
 import androidx.compose.runtime.SnapshotIntStateKt;
@@ -9,21 +7,16 @@ import androidx.compose.runtime.SnapshotStateKt;
 import androidx.compose.runtime.snapshots.SnapshotStateList;
 import androidx.compose.runtime.snapshots.SnapshotStateMap;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
-import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
 import kotlin.Pair;
 import kotlin.collections.ArraysKt;
 import kotlin.collections.CollectionsKt;
-import kotlin.collections.IntIterator;
 import kotlin.collections.MapsKt;
 import kotlin.jvm.internal.DefaultConstructorMarker;
 import kotlin.jvm.optionals.OptionalsKt;
-import kotlin.ranges.IntRange;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
@@ -33,67 +26,52 @@ import net.minecraft.world.item.ItemStack;
 import zip.nebula.client.skyblock.pet.PetMenuParser;
 import zip.nebula.client.skyblock.pet.SkyBlockPet;
 import zip.nebula.client.util.kotlin.ComposeStateUtils;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 import zip.nebula.client.util.player.MinecraftAccessor;
+
 public final class PetCacheModel {
 
     public static final PetCacheModel.Companion COMPANION = new PetCacheModel.Companion(null);
-
-    public final SnapshotStateMap snapshotStateMap = SnapshotStateKt.mutableStateMapOf();
-
-    public final MutableIntState countState = SnapshotIntStateKt.mutableIntStateOf(0);
-
-    public final SnapshotStateList stateList = SnapshotStateKt.mutableStateListOf();
-
-    public final MutableState uiState = ComposeStateUtils.mutableStateOf(false);
-
-    public final MutableState uiStatePrimary = ComposeStateUtils.mutableStateOf(false);
-
-    public final MutableState uiStateSecondary = ComposeStateUtils.mutableStateOf(null);
-
-    public final MutableState uiStateFallback = ComposeStateUtils.mutableStateOf(null);
-
-    public boolean enabled;
-
     public static final int COUNT = 8;
 
-    public final SkyBlockPet resolveContextForLabel(String str) {
-        Object obj = null;
-        SkyBlockPet skyBlockPet;
-        if (str == null) {
-            skyBlockPet = null;
-        } else {
-            Iterator it = this.snapshotStateMap.values().iterator();
-            skyBlockPet = null;
-            while (it.hasNext()) {
-                List list = (List) it.next();
-                Iterable iterable = list;
-                Iterator it2 = iterable.iterator();
-                obj = null;
-                while (it2.hasNext()) {
-                    Object item = it2.next();
-                    SkyBlockPet skyBlockPet2 = (SkyBlockPet) item;
-                    if (Objects.equals(skyBlockPet2.getUniqueId(), str)) {
-                        obj = item;
-                        break;
-                    }
-                }
-                SkyBlockPet skyBlockPet3 = (SkyBlockPet) obj;
-                if (skyBlockPet3 != null) {
-                    skyBlockPet = skyBlockPet3;
-                    break;
-                }
+    public final SnapshotStateMap snapshotStateMap = SnapshotStateKt.mutableStateMapOf();
+    public final MutableIntState countState = SnapshotIntStateKt.mutableIntStateOf(0);
+    public final SnapshotStateList stateList = SnapshotStateKt.mutableStateListOf();
+    public final MutableState uiState = ComposeStateUtils.mutableStateOf(false);
+    public final MutableState uiStatePrimary = ComposeStateUtils.mutableStateOf(false);
+    public final MutableState uiStateSecondary = ComposeStateUtils.mutableStateOf(null);
+    public final MutableState uiStateFallback = ComposeStateUtils.mutableStateOf(null);
+    public boolean enabled;
+
+    public final SkyBlockPet resolveContextForLabel(String uniqueId) {
+        if (uniqueId == null) {
+            return null;
+        }
+        for (Object pageObj : this.snapshotStateMap.values()) {
+            SkyBlockPet found = findPetById((List) pageObj, uniqueId);
+            if (found != null) {
+                return found;
             }
         }
-        return skyBlockPet;
+        return null;
+    }
+
+    private static SkyBlockPet findPetById(List pets, String uniqueId) {
+        for (Object item : pets) {
+            SkyBlockPet pet = (SkyBlockPet) item;
+            if (Objects.equals(pet.getUniqueId(), uniqueId)) {
+                return pet;
+            }
+        }
+        return null;
     }
 
     public final int getCountState() {
-        IntState countState2 = this.countState;
-        return countState2.getIntValue();
+        return this.countState.getIntValue();
     }
 
-    public static final boolean matchesCount(int idx, int index) {
-        return index == idx;
+    public static final boolean matchesCount(int expected, int actual) {
+        return actual == expected;
     }
 
     private void updateState() {
@@ -103,85 +81,61 @@ public final class PetCacheModel {
         }
     }
 
-    private boolean canHandlePetCacheStatus(PetCacheStatus petCacheStatus, PetCacheStatus petCacheStatus2) {
-        if (petCacheStatus.isEnabled() == petCacheStatus2.isEnabled() && Objects.equals(petCacheStatus.getLabel(), petCacheStatus2.getLabel())) {
-            SkyBlockPet context = petCacheStatus.getContext();
-            String str = context != null ? context.getUniqueId() : null;
-            SkyBlockPet context2 = petCacheStatus2.getContext();
-            if (Objects.equals(str, context2 != null ? context2.getUniqueId() : null)) {
-                return true;
-            }
+    private boolean canHandlePetCacheStatus(PetCacheStatus first, PetCacheStatus second) {
+        if (first.isEnabled() != second.isEnabled() || !Objects.equals(first.getLabel(), second.getLabel())) {
+            return false;
         }
-        return false;
+        SkyBlockPet firstPet = first.getContext();
+        SkyBlockPet secondPet = second.getContext();
+        String firstId = firstPet != null ? firstPet.getUniqueId() : null;
+        String secondId = secondPet != null ? secondPet.getUniqueId() : null;
+        return Objects.equals(firstId, secondId);
     }
 
     public final boolean isUiStatePrimary() {
-        androidx.compose.runtime.State uiStatePrimary2 = this.uiStatePrimary;
-        return (Boolean) uiStatePrimary2.getValue();
+        return (Boolean) this.uiStatePrimary.getValue();
     }
 
     public final boolean isReady() {
-        if (this.getCountState() > 0) {
-            Iterable intRange = new IntRange(1, this.getCountState());
-            boolean flag;
-            if (intRange instanceof Collection && ((Collection) intRange).isEmpty()) {
-                flag = true;
-            } else {
-                Iterator it = intRange.iterator();
-                flag = true;
-                while (it.hasNext()) {
-                    int idx = ((IntIterator) it).nextInt();
-                    if (!this.stateList.contains(idx)) {
-                        flag = false;
-                        break;
-                    }
-                }
-            }
-            if (flag) {
-                return true;
+        int totalPages = this.getCountState();
+        if (totalPages <= 0) {
+            return false;
+        }
+        for (int page = 1; page <= totalPages; page++) {
+            if (!this.stateList.contains(page)) {
+                return false;
             }
         }
-        return false;
+        return true;
     }
 
-    public final void setUiStatePrimary(boolean flag) {
-        MutableState uiStatePrimary2 = this.uiStatePrimary;
-        Boolean boolVal = flag;
-        uiStatePrimary2.setValue(boolVal);
+    public final void setUiStatePrimary(boolean value) {
+        this.uiStatePrimary.setValue(value);
     }
 
     public final List getUiStateFallback() {
-        androidx.compose.runtime.State uiStateFallback2 = this.uiStateFallback;
-        return (List) uiStateFallback2.getValue();
+        return (List) this.uiStateFallback.getValue();
     }
 
-    public final void applyItems(List list) {
-        label34: {
-            List uiStateFallback2 = this.getUiStateFallback();
-            if (uiStateFallback2 != null) {
-                Iterable indices = CollectionsKt.getIndices(uiStateFallback2);
-                boolean flag;
-                if (indices instanceof Collection && ((Collection) indices).isEmpty()) {
-                    flag = true;
-                } else {
-                    Iterator it = indices.iterator();
-                    flag = true;
-                    while (it.hasNext()) {
-                        int idx = ((IntIterator) it).nextInt();
-                        if (!this.canHandlePetCacheStatus((PetCacheStatus) uiStateFallback2.get(idx), (PetCacheStatus) list.get(idx))) {
-                            flag = false;
-                            break;
-                        }
-                    }
-                }
-                if (flag) {
-                    break label34;
-                }
-            }
-            this.setUiStateFallback(list);
+    public final void applyItems(List shares) {
+        List existing = this.getUiStateFallback();
+        if (existing == null || !hasMatchingShareStatuses(existing, shares)) {
+            this.setUiStateFallback(shares);
             this.enabled = true;
         }
         this.updateState();
+    }
+
+    private boolean hasMatchingShareStatuses(List existing, List updated) {
+        if (existing.size() > updated.size()) {
+            return false;
+        }
+        for (int idx = 0; idx < existing.size(); idx++) {
+            if (!this.canHandlePetCacheStatus((PetCacheStatus) existing.get(idx), (PetCacheStatus) updated.get(idx))) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public final boolean isEnabled() {
@@ -189,62 +143,63 @@ public final class PetCacheModel {
     }
 
     public final CompoundTag getCompoundTag() {
-        RegistryOps registryOps = MinecraftAccessor.getPlayer().registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        CompoundTag compoundTag = new CompoundTag();
-        compoundTag.putInt("pages", this.getCountState());
-        compoundTag.putIntArray("seen", CollectionsKt.toIntArray(this.stateList));
-        compoundTag.putBoolean("complete", this.isUiState());
-        String uiStateSecondary2 = this.getUiStateSecondary();
-        if (uiStateSecondary2 != null) {
-            String str = uiStateSecondary2;
-            compoundTag.putString("active", str);
+        RegistryOps<Tag> registryOps = MinecraftAccessor.getPlayer().registryAccess().createSerializationContext(NbtOps.INSTANCE);
+        CompoundTag root = new CompoundTag();
+        root.putInt("pages", this.getCountState());
+        root.putIntArray("seen", CollectionsKt.toIntArray(this.stateList));
+        root.putBoolean("complete", this.isUiState());
+        String activeId = this.getUiStateSecondary();
+        if (activeId != null) {
+            root.putString("active", activeId);
         }
-        ListTag listTag = new ListTag();
-        Iterator it = CollectionsKt.sorted(this.snapshotStateMap.keySet()).iterator();
-        while (it.hasNext()) {
-            int idx = ((Number) it.next()).intValue();
-            CompoundTag compoundTag2 = new CompoundTag();
-            compoundTag2.putInt("page", idx);
-            ListTag listTag2 = new ListTag();
-            List list = (List) this.snapshotStateMap.get(idx);
-            if (list == null) {
-                list = CollectionsKt.emptyList();
-            }
-            for (SkyBlockPet skyBlockPet : ((Iterable<SkyBlockPet>)(list))) {
-                listTag2.add(resolveTagForRegistryOps(registryOps, skyBlockPet.getItemStack()));
-            }
-            compoundTag2.put("pets", listTag2);
-            listTag.add(compoundTag2);
+        root.put("pageList", this.serializePageList(registryOps));
+        List shares = this.getUiStateFallback();
+        if (shares != null) {
+            root.put("shares", serializeShareList(registryOps, shares));
         }
-        compoundTag.put("pageList", listTag);
-        List uiStateFallback2 = this.getUiStateFallback();
-        if (uiStateFallback2 != null) {
-            List list2 = uiStateFallback2;
-            ListTag listTag3 = new ListTag();
-            for (PetCacheStatus petCacheStatus : ((Iterable<PetCacheStatus>)(list2))) {
-                CompoundTag compoundTag3 = new CompoundTag();
-                compoundTag3.putBoolean("active", petCacheStatus.isEnabled());
-                compoundTag3.putString("percent", petCacheStatus.getLabel());
-                SkyBlockPet context = petCacheStatus.getContext();
-                if (context != null) {
-                    SkyBlockPet skyBlockPet2 = context;
-                    compoundTag3.put("pet", resolveTagForRegistryOps(registryOps, skyBlockPet2.getItemStack()));
-                }
-                listTag3.add(compoundTag3);
-            }
-            compoundTag.put("shares", listTag3);
-        }
-        return compoundTag;
+        return root;
     }
 
-    public final void setUiStateSecondary(String str) {
-        MutableState uiStateSecondary2 = this.uiStateSecondary;
-        uiStateSecondary2.setValue(str);
+    private ListTag serializePageList(RegistryOps<Tag> registryOps) {
+        ListTag pageListTag = new ListTag();
+        for (Object keyObj : CollectionsKt.sorted(this.snapshotStateMap.keySet())) {
+            int page = ((Number) keyObj).intValue();
+            CompoundTag pageTag = new CompoundTag();
+            pageTag.putInt("page", page);
+            ListTag petsTag = new ListTag();
+            List pets = (List) this.snapshotStateMap.get(page);
+            if (pets != null) {
+                for (SkyBlockPet pet : (Iterable<SkyBlockPet>) pets) {
+                    petsTag.add(resolveTagForRegistryOps(registryOps, pet.getItemStack()));
+                }
+            }
+            pageTag.put("pets", petsTag);
+            pageListTag.add(pageTag);
+        }
+        return pageListTag;
+    }
+
+    private static ListTag serializeShareList(RegistryOps<Tag> registryOps, List shares) {
+        ListTag sharesTag = new ListTag();
+        for (PetCacheStatus status : (Iterable<PetCacheStatus>) shares) {
+            CompoundTag statusTag = new CompoundTag();
+            statusTag.putBoolean("active", status.isEnabled());
+            statusTag.putString("percent", status.getLabel());
+            SkyBlockPet pet = status.getContext();
+            if (pet != null) {
+                statusTag.put("pet", resolveTagForRegistryOps(registryOps, pet.getItemStack()));
+            }
+            sharesTag.add(statusTag);
+        }
+        return sharesTag;
+    }
+
+    public final void setUiStateSecondary(String activePetId) {
+        this.uiStateSecondary.setValue(activePetId);
     }
 
     public final String getUiStateSecondary() {
-        androidx.compose.runtime.State uiStateSecondary2 = this.uiStateSecondary;
-        return (String) uiStateSecondary2.getValue();
+        return (String) this.uiStateSecondary.getValue();
     }
 
     public final SnapshotStateList getStateList() {
@@ -255,319 +210,241 @@ public final class PetCacheModel {
         return this.snapshotStateMap;
     }
 
-    public final void setEnabled(boolean enabled2) {
-        this.enabled = enabled2;
+    public final void setEnabled(boolean enabled) {
+        this.enabled = enabled;
     }
 
-    public final void setUiState(boolean flag) {
-        MutableState uiState2 = this.uiState;
-        Boolean boolVal = flag;
-        uiState2.setValue(boolVal);
+    public final void setUiState(boolean complete) {
+        this.uiState.setValue(complete);
     }
 
-    public final void applyLabel(String str) {
-        if (!Objects.equals(this.getUiStateSecondary(), str)) {
-            this.setUiStateSecondary(str);
+    public final void applyLabel(String activePetId) {
+        if (!Objects.equals(this.getUiStateSecondary(), activePetId)) {
+            this.setUiStateSecondary(activePetId);
             this.setUiStatePrimary(false);
             this.enabled = true;
         }
     }
 
     public final List getItems() {
-        Iterable iterable = CollectionsKt.sorted(this.snapshotStateMap.keySet());
-        Collection list = new ArrayList();
-        for (Object item : iterable) {
-            int idx = ((Number) item).intValue();
-            List list2 = (List) this.snapshotStateMap.get(idx);
-            if (list2 == null) {
-                list2 = CollectionsKt.emptyList();
+        List result = new ArrayList();
+        for (Object keyObj : CollectionsKt.sorted(this.snapshotStateMap.keySet())) {
+            int page = ((Number) keyObj).intValue();
+            List pagePets = (List) this.snapshotStateMap.get(page);
+            if (pagePets != null) {
+                CollectionsKt.addAll(result, pagePets);
             }
-            Iterable iterable2 = list2;
-            CollectionsKt.addAll(list, iterable2);
         }
-        return (List) list;
+        return result;
     }
 
     public final boolean isUiState() {
-        androidx.compose.runtime.State uiState2 = this.uiState;
-        return (Boolean) uiState2.getValue();
+        return (Boolean) this.uiState.getValue();
     }
 
-    public final Integer resolveIndexForLabel(String str) {
-        Iterable entries = this.snapshotStateMap.entrySet();
-        Iterator it = entries.iterator();
-        Object obj;
-        obj = null;
-        while (it.hasNext()) {
-            Object item = it.next();
-            Entry entry = (Entry) item;
-            List value = (List) entry.getValue();
-            Iterable iterable = value;
-            boolean flag;
-            if (iterable instanceof Collection && ((Collection) iterable).isEmpty()) {
-                flag = false;
-            } else {
-                Iterator it2 = iterable.iterator();
-                flag = false;
-                while (it2.hasNext()) {
-                    Object item2 = it2.next();
-                    SkyBlockPet skyBlockPet = (SkyBlockPet) item2;
-                    if (Objects.equals(skyBlockPet.getUniqueId(), str)) {
-                        flag = true;
-                        break;
-                    }
-                }
-            }
-            if (flag) {
-                obj = item;
-                break;
+    public final Integer resolveIndexForLabel(String uniqueId) {
+        for (Object entryObj : this.snapshotStateMap.entrySet()) {
+            Entry entry = (Entry) entryObj;
+            if (findPetById((List) entry.getValue(), uniqueId) != null) {
+                return (Integer) entry.getKey();
             }
         }
-        return (Entry) obj != null ? (Integer) ((Entry) obj).getKey() : null;
+        return null;
     }
 
-    public final void applyCount(int idx, int offset, List list) {
-        List list2 = (List) this.snapshotStateMap.get(idx);
-        if (this.getCountState() != offset) {
+    public final void applyCount(int pageIndex, int totalPages, List pagePets) {
+        List previousPets = (List) this.snapshotStateMap.get(pageIndex);
+        if (this.getCountState() != totalPages) {
             this.enabled = true;
         }
-        this.setCountState(offset);
-        if (list2 != null) {
-            Iterable iterable = list2;
-            Collection list3 = new ArrayList(CollectionsKt.collectionSizeOrDefault(iterable, 10));
-            for (Object item : iterable) {
-                SkyBlockPet skyBlockPet = (SkyBlockPet) item;
-                list3.add(skyBlockPet.getUniqueId());
-            }
-            List list4 = (List) list3;
-            iterable = list;
-            List list5 = list4;
-            list3 = new ArrayList(CollectionsKt.collectionSizeOrDefault(iterable, 10));
-            for (Object item2 : iterable) {
-                SkyBlockPet skyBlockPet2 = (SkyBlockPet) item2;
-                list3.add(skyBlockPet2.getUniqueId());
-            }
-            if (!Objects.equals(list5, (List) list3)) {
-                CollectionsKt.retainAll(this.stateList, ((kotlin.jvm.functions.Function1) number -> PetCacheModel.matchesCount(idx, KotlinReflectBridge.unboxInt(number))));
-            }
+        this.setCountState(totalPages);
+        if (previousPets != null && !Objects.equals(extractPetIds(previousPets), extractPetIds(pagePets))) {
+            CollectionsKt.retainAll(this.stateList, number -> PetCacheModel.matchesCount(pageIndex, KotlinReflectBridge.unboxInt(number)));
         }
-        Iterable iterable2 = list;
-        Collection set = new HashSet();
-        int index = 0;
-        for (Object item3 : iterable2) {
-            SkyBlockPet skyBlockPet3 = (SkyBlockPet) item3;
-            set.add(skyBlockPet3.getUniqueId());
-        }
-        HashSet set2 = (HashSet) set;
-        for (Pair pair : ((Iterable<kotlin.Pair>)(MapsKt.toList(this.snapshotStateMap)))) {
-            index = ((Number) pair.component1()).intValue();
-            List list6 = (List) pair.component2();
-            if (index != idx) {
-                Iterable iterable3 = list6;
-                boolean matched;
-                if (iterable3 instanceof Collection && ((Collection) iterable3).isEmpty()) {
-                    matched = false;
-                } else {
-                    Iterator it = iterable3.iterator();
-                    matched = false;
-                    while (it.hasNext()) {
-                        Object obj = it.next();
-                        SkyBlockPet skyBlockPet4 = (SkyBlockPet) obj;
-                        if (set2.contains(skyBlockPet4.getUniqueId())) {
-                            matched = true;
-                            break;
-                        }
-                    }
-                }
-                if (matched) {
-                    Map snapshotStateMap2 = this.snapshotStateMap;
-                    Integer intVal = index;
-                    Iterable iterable4 = list6;
-                    Collection list7 = new ArrayList();
-                    for (Object item4 : iterable4) {
-                        SkyBlockPet skyBlockPet5 = (SkyBlockPet) item4;
-                        if (!set2.contains(skyBlockPet5.getUniqueId())) {
-                            list7.add(item4);
-                        }
-                    }
-                    List list8 = (List) list7;
-                    snapshotStateMap2.put(intVal, list8);
-                }
-            }
-        }
-        label151: {
-            if (list2 != null && list2.size() == list.size()) {
-                iterable2 = CollectionsKt.getIndices(list2);
-                boolean matched2;
-                if (iterable2 instanceof Collection && ((Collection) iterable2).isEmpty()) {
-                    matched2 = false;
-                } else {
-                    label215: {
-                        Iterator it2 = iterable2.iterator();
-                        while (it2.hasNext()) {
-                            int index2 = ((IntIterator) it2).nextInt();
-                            if (!((SkyBlockPet) list2.get(index2)).hasSameStateAs((SkyBlockPet) list.get(index2))) {
-                                matched2 = true;
-                                break label215;
-                            }
-                        }
-                        matched2 = false;
-                    }
-                }
-                if (!matched2) {
-                    break label151;
-                }
-            }
-            this.snapshotStateMap.put(idx, list);
+
+        HashSet<String> currentPageIds = new HashSet<>(extractPetIds(pagePets));
+        this.deduplicatePetsFromOtherPages(pageIndex, currentPageIds);
+
+        if (previousPets == null || !hasSamePagePetStates(previousPets, pagePets)) {
+            this.snapshotStateMap.put(pageIndex, pagePets);
             this.enabled = true;
         }
-        if (!this.stateList.contains(idx)) {
-            this.stateList.add(idx);
+        if (!this.stateList.contains(pageIndex)) {
+            this.stateList.add(pageIndex);
         }
-        Iterable iterable5 = list;
-        Iterator it3 = iterable5.iterator();
-        Object item7;
-        item7 = null;
-        while (it3.hasNext()) {
-                Object item8 = it3.next();
-                SkyBlockPet skyBlockPet6 = (SkyBlockPet) item8;
-                if (!skyBlockPet6.isActive()) {
-                    continue;
-                }
-                item7 = item8;
-                break;
-            }
-        SkyBlockPet skyBlockPet7 = (SkyBlockPet) item7;
-        if (skyBlockPet7 != null) {
-            this.applyLabel(skyBlockPet7.getUniqueId());
-        } else if (this.getUiStateSecondary() != null && CollectionsKt.contains(set2, this.getUiStateSecondary())) {
-            this.applyLabel(null);
-        }
-        Iterable keys = this.snapshotStateMap.keySet();
-        Collection list9 = new ArrayList();
-        int index3 = 0;
-        for (Object item5 : keys) {
-            int index4 = ((Number) item5).intValue();
-            if (index4 > offset) {
-                list9.add(item5);
-            }
-        }
-        Iterable iterable6 = (List) list9;
-        for (Object item6 : iterable6) {
-            index3 = ((Number) item6).intValue();
-            this.snapshotStateMap.remove(index3);
-        }
-        CollectionsKt.removeAll(this.stateList, ((kotlin.jvm.functions.Function1) number -> PetCacheModel.matchesCountPrimary(offset, KotlinReflectBridge.unboxInt(number))));
+
+        this.syncActivePetFromPage(pagePets, currentPageIds);
+        this.prunePagesAboveTotal(totalPages);
         this.updateState();
     }
 
-    public static final boolean matchesCountPrimary(int idx, int index) {
-        return index > idx;
-    }
-
-    private static final Tag resolveTagForRegistryOps(RegistryOps registryOps, ItemStack stack) {
-        Tag orNull = (Tag) OptionalsKt.getOrNull(ItemStack.CODEC.encodeStart(registryOps, stack).result());
-        if (orNull == null) {
-            orNull = new CompoundTag();
+    private static List<String> extractPetIds(List pets) {
+        List<String> ids = new ArrayList<>(pets.size());
+        for (Object item : pets) {
+            ids.add(((SkyBlockPet) item).getUniqueId());
         }
-        return orNull;
+        return ids;
     }
 
-    public final void setCountState(int idx) {
-        MutableIntState countState2 = this.countState;
-        countState2.setIntValue(idx);
+    private void deduplicatePetsFromOtherPages(int currentPage, HashSet<String> currentPageIds) {
+        for (Pair pair : (Iterable<Pair>) MapsKt.toList(this.snapshotStateMap)) {
+            int otherPage = ((Number) pair.component1()).intValue();
+            if (otherPage == currentPage) {
+                continue;
+            }
+            List otherPets = (List) pair.component2();
+            if (!containsAnyPetId(otherPets, currentPageIds)) {
+                continue;
+            }
+            List filtered = new ArrayList();
+            for (Object item : otherPets) {
+                if (!currentPageIds.contains(((SkyBlockPet) item).getUniqueId())) {
+                    filtered.add(item);
+                }
+            }
+            this.snapshotStateMap.put(otherPage, filtered);
+        }
     }
 
-    public final void setUiStateFallback(List list) {
-        MutableState uiStateFallback2 = this.uiStateFallback;
-        uiStateFallback2.setValue(list);
+    private static boolean containsAnyPetId(List pets, HashSet<String> targetIds) {
+        for (Object item : pets) {
+            if (targetIds.contains(((SkyBlockPet) item).getUniqueId())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean hasSamePagePetStates(List previousPets, List currentPets) {
+        if (previousPets.size() != currentPets.size()) {
+            return false;
+        }
+        for (int idx = 0; idx < previousPets.size(); idx++) {
+            SkyBlockPet prev = (SkyBlockPet) previousPets.get(idx);
+            SkyBlockPet curr = (SkyBlockPet) currentPets.get(idx);
+            if (!prev.hasSameStateAs(curr)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private void syncActivePetFromPage(List pagePets, HashSet<String> currentPageIds) {
+        for (Object item : pagePets) {
+            SkyBlockPet pet = (SkyBlockPet) item;
+            if (pet.isActive()) {
+                this.applyLabel(pet.getUniqueId());
+                return;
+            }
+        }
+        String activeId = this.getUiStateSecondary();
+        if (activeId != null && currentPageIds.contains(activeId)) {
+            this.applyLabel(null);
+        }
+    }
+
+    private void prunePagesAboveTotal(int totalPages) {
+        List<Integer> extraPages = new ArrayList<>();
+        for (Object keyObj : this.snapshotStateMap.keySet()) {
+            int page = ((Number) keyObj).intValue();
+            if (page > totalPages) {
+                extraPages.add(page);
+            }
+        }
+        for (int page : extraPages) {
+            this.snapshotStateMap.remove(page);
+        }
+        CollectionsKt.removeAll(this.stateList, number -> PetCacheModel.matchesCountPrimary(totalPages, KotlinReflectBridge.unboxInt(number)));
+    }
+
+    public static final boolean matchesCountPrimary(int maxPage, int page) {
+        return page > maxPage;
+    }
+
+    private static Tag resolveTagForRegistryOps(RegistryOps<Tag> registryOps, ItemStack stack) {
+        Tag encoded = OptionalsKt.getOrNull(ItemStack.CODEC.encodeStart(registryOps, stack).result());
+        return encoded != null ? encoded : new CompoundTag();
+    }
+
+    public final void setCountState(int totalPages) {
+        this.countState.setIntValue(totalPages);
+    }
+
+    public final void setUiStateFallback(List shares) {
+        this.uiStateFallback.setValue(shares);
     }
 
     public static final class Companion {
 
-        public final PetCacheModel computePetCacheModel(CompoundTag compoundTag) {
-            RegistryOps registryOps = MinecraftAccessor.getPlayer().registryAccess().createSerializationContext(NbtOps.INSTANCE);
-            PetCacheModel petCacheModel = new PetCacheModel();
-            petCacheModel.setCountState(compoundTag.getIntOr("pages", 0));
-            int[] orNull = (int[]) OptionalsKt.getOrNull(compoundTag.getIntArray("seen"));
-            if (orNull != null) {
-                List list = ArraysKt.distinct(orNull);
-                if (list != null) {
-                    Iterable iterable = list;
-                    for (Object item : iterable) {
-                        int idx = ((Number) item).intValue();
-                        petCacheModel.getStateList().add(idx);
-                    }
-                }
-            }
-            petCacheModel.setUiStateSecondary((String) OptionalsKt.getOrNull(compoundTag.getString("active")));
-            for (Tag tag : compoundTag.getListOrEmpty("pageList")) {
-                CompoundTag compoundTag2 = tag instanceof CompoundTag ? (CompoundTag) tag : null;
-                if (tag instanceof CompoundTag) {
-                    CompoundTag compoundTag3 = compoundTag2;
-                    Map snapshotStateMap2 = petCacheModel.getSnapshotStateMap();
-                    Integer intOr = compoundTag3.getIntOr("page", 0);
-                    Iterable listOrEmpty = compoundTag3.getListOrEmpty("pets");
-                    Collection list2 = new ArrayList();
-                    for (Object item2 : listOrEmpty) {
-                        Tag tag2 = (Tag) item2;
-                        SkyBlockPet skyBlockPet = resolveContextForRegistryOps(registryOps, tag2 instanceof CompoundTag ? (CompoundTag) tag2 : null);
-                        if (skyBlockPet != null) {
-                            SkyBlockPet skyBlockPet2 = skyBlockPet;
-                            list2.add(skyBlockPet2);
-                        }
-                    }
-                    List list3 = (List) list2;
-                    snapshotStateMap2.put(intOr, list3);
-                }
-            }
-            if (compoundTag.contains("shares")) {
-                Iterable listOrEmpty2 = compoundTag.getListOrEmpty("shares");
-                Collection list4 = new ArrayList();
-                for (Object item3 : listOrEmpty2) {
-                    Tag tag3 = (Tag) item3;
-                    CompoundTag compoundTag4 = tag3 instanceof CompoundTag ? (CompoundTag) tag3 : null;
-                    PetCacheStatus petCacheStatus;
-                    if (!(tag3 instanceof CompoundTag)) {
-                        petCacheStatus = null;
-                    } else {
-                        CompoundTag compoundTag5 = compoundTag4;
-                        petCacheStatus = new PetCacheStatus(compoundTag5.getBooleanOr("active", false), compoundTag5.getStringOr("percent", ""), resolveContextForRegistryOps(registryOps, (CompoundTag) OptionalsKt.getOrNull(compoundTag5.getCompound("pet"))));
-                    }
-                    if (petCacheStatus != null) {
-                        PetCacheStatus petCacheStatus2 = petCacheStatus;
-                        list4.add(petCacheStatus2);
-                    }
-                }
-                List list5 = (List) list4;
-                boolean flag = list5.size() == 3;
-                petCacheModel.setUiStateFallback(flag ? list5 : null);
-            }
-            petCacheModel.setUiState(compoundTag.getBooleanOr("complete", petCacheModel.isReady() && petCacheModel.getUiStateFallback() != null));
-            return petCacheModel;
-        }
-
-        private static final SkyBlockPet resolveContextForRegistryOps(RegistryOps registryOps, CompoundTag compoundTag) {
-            if (compoundTag != null && !compoundTag.isEmpty()) {
-                ItemStack orNull = (ItemStack) OptionalsKt.getOrNull(ItemStack.CODEC.parse(registryOps, compoundTag).result());
-                SkyBlockPet skyBlockPet;
-                if (orNull != null) {
-                    ItemStack stack = orNull;
-                    skyBlockPet = PetMenuParser.INSTANCE.parsePetItem(stack);
-                } else {
-                    skyBlockPet = null;
-                }
-                return skyBlockPet;
-            } else {
-                return null;
-            }
+        public Companion() {
         }
 
         public Companion(DefaultConstructorMarker defaultMarker) {
             this();
         }
 
-        public Companion() {
+        public final PetCacheModel computePetCacheModel(CompoundTag root) {
+            RegistryOps<Tag> registryOps = MinecraftAccessor.getPlayer().registryAccess().createSerializationContext(NbtOps.INSTANCE);
+            PetCacheModel model = new PetCacheModel();
+            model.setCountState(root.getIntOr("pages", 0));
+            loadSeenPages(root, model);
+            model.setUiStateSecondary(OptionalsKt.getOrNull(root.getString("active")));
+            loadPageList(root, registryOps, model);
+            if (root.contains("shares")) {
+                List<PetCacheStatus> shares = parseShareList(root, registryOps);
+                model.setUiStateFallback(shares.size() == 3 ? shares : null);
+            }
+            model.setUiState(root.getBooleanOr("complete", model.isReady() && model.getUiStateFallback() != null));
+            return model;
+        }
+
+        private static void loadSeenPages(CompoundTag root, PetCacheModel model) {
+            int[] seen = OptionalsKt.getOrNull(root.getIntArray("seen"));
+            if (seen == null) {
+                return;
+            }
+            for (Integer page : ArraysKt.distinct(seen)) {
+                model.getStateList().add(page.intValue());
+            }
+        }
+
+        private static void loadPageList(CompoundTag root, RegistryOps<Tag> registryOps, PetCacheModel model) {
+            for (Tag tag : root.getListOrEmpty("pageList")) {
+                if (!(tag instanceof CompoundTag pageTag)) {
+                    continue;
+                }
+                int page = pageTag.getIntOr("page", 0);
+                List<SkyBlockPet> pets = new ArrayList<>();
+                for (Tag petEntry : pageTag.getListOrEmpty("pets")) {
+                    CompoundTag petCompound = petEntry instanceof CompoundTag compound ? compound : null;
+                    SkyBlockPet pet = resolveContextForRegistryOps(registryOps, petCompound);
+                    if (pet != null) {
+                        pets.add(pet);
+                    }
+                }
+                model.getSnapshotStateMap().put(page, pets);
+            }
+        }
+
+        private static List<PetCacheStatus> parseShareList(CompoundTag root, RegistryOps<Tag> registryOps) {
+            List<PetCacheStatus> shares = new ArrayList<>();
+            for (Tag tag : root.getListOrEmpty("shares")) {
+                if (!(tag instanceof CompoundTag shareTag)) {
+                    continue;
+                }
+                CompoundTag petTag = OptionalsKt.getOrNull(shareTag.getCompound("pet"));
+                SkyBlockPet pet = resolveContextForRegistryOps(registryOps, petTag);
+                shares.add(new PetCacheStatus(shareTag.getBooleanOr("active", false), shareTag.getStringOr("percent", ""), pet));
+            }
+            return shares;
+        }
+
+        private static SkyBlockPet resolveContextForRegistryOps(RegistryOps<Tag> registryOps, CompoundTag compoundTag) {
+            if (compoundTag == null || compoundTag.isEmpty()) {
+                return null;
+            }
+            ItemStack stack = OptionalsKt.getOrNull(ItemStack.CODEC.parse(registryOps, compoundTag).result());
+            return stack != null ? PetMenuParser.INSTANCE.parsePetItem(stack) : null;
         }
     }
 }

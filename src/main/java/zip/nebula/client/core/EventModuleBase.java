@@ -4,25 +4,21 @@ import zip.nebula.client.module.ModuleBase;
 
 public abstract class EventModuleBase extends ModuleBase {
 
-   @Override
-   public void registerFeatures() {
-      if (this.isAccessible()) {
-         this.getConfigManager().loadConfig();
-      }
-   }
+    public EventModuleBase(String id, String displayName, String description) {
+        super(id, displayName, description);
+    }
 
+    @Override
+    public void registerFeatures() {
+        if (this.isAccessible()) {
+            this.getConfigManager().loadConfig();
+        }
+    }
 
-
-
-   @Override
-   public void unregisterFeatures() {
-      if (this.isAccessible()) {
-         this.getConfigManager().saveConfig();
-      }
-   }
-
-   public EventModuleBase(String str, String str2, String str3) {
-      super(str, str2, str3);
-   }
-
+    @Override
+    public void unregisterFeatures() {
+        if (this.isAccessible()) {
+            this.getConfigManager().saveConfig();
+        }
+    }
 }

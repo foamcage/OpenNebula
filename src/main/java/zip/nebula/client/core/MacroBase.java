@@ -30,10 +30,10 @@ import zip.nebula.client.event.CancellableEvent;
 import zip.nebula.client.event.ChatEvents.ChatEvent;
 import zip.nebula.client.event.ClientEventBus;
 import zip.nebula.client.event.ClientLifecycleEvents.ClientTickEvent;
-import zip.nebula.client.event.InventoryEvents.InventoryEvent;
+import zip.nebula.client.event.DungeonAndMacroEvents.MacroLifecycleEvent;
 import zip.nebula.client.event.InputEvents.KeyPressedEvent;
 import zip.nebula.client.event.InputEvents.KeyStateEvent;
-import zip.nebula.client.event.DungeonAndMacroEvents.MacroLifecycleEvent;
+import zip.nebula.client.event.InventoryEvents.InventoryEvent;
 import zip.nebula.client.feature.combat.healing.HealingPolicy;
 import zip.nebula.client.feature.routes.engine.RunRouteAction;
 import zip.nebula.client.feature.visuals.camera.FreeCamFeature;
@@ -46,6 +46,7 @@ import zip.nebula.client.skyblock.menu.SkyBlockMenuHelper;
 import zip.nebula.client.skyblock.scoreboard.SkyBlockProfileTracker;
 import zip.nebula.client.util.kotlin.KotlinStringUtils;
 import zip.nebula.client.util.pathfinding.engine.MacroTravelSettings;
+import zip.nebula.client.util.pathfinding.engine.PathfindingEngine;
 import zip.nebula.client.util.player.InputController;
 import zip.nebula.client.util.player.InputReleaseMode;
 import zip.nebula.client.util.player.MinecraftAccessor;
@@ -263,6 +264,12 @@ public abstract class MacroBase implements SettingsOwner {
    }
 
    public void onFullPause() {
+   }
+
+   protected final void stopNavigationAndInputs() {
+      InputController.INSTANCE.releaseAllInputs();
+      PathfindingEngine.INSTANCE.updatePathfindingEngineNow();
+      MovementController.OverrideClientInput.INSTANCE.stopAllMovement();
    }
 
    private static final void finishTravelOnMainThread(MacroBase macroBase, MacroBase.ActiveTravelSession activeTravelSession2, MacroTravelTask macroTravelTask, Function0 action) {

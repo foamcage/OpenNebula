@@ -1,30 +1,23 @@
 package zip.nebula.client.ui.compose.bridge;
 
-import zip.nebula.client.util.kotlin.ComposeTextUnitReflectBridge;
-import zip.nebula.client.util.kotlin.ComposeGraphicsReflectBridge;
-import zip.nebula.client.util.kotlin.ComposeUiReflectBridge;
 import androidx.annotation.EmptySuper;
-import androidx.compose.ui.graphics.drawscope.ContentDrawScope;
-import androidx.compose.ui.input.pointer.PointerEvent;
-import androidx.compose.ui.input.pointer.PointerEventPass;
-import androidx.compose.ui.input.pointer.PointerEventType;
-import androidx.compose.ui.node.DrawModifierNode;
-import androidx.compose.ui.node.DrawModifierNodeKt;
-import androidx.compose.ui.node.PointerInputModifierNode;
-import zip.nebula.client.ui.compose.adapter.PointerInputModifierNodeAdapter;
-import zip.nebula.client.ui.compose.facade.ComposeInteraction;
 import androidx.compose.foundation.layout.SpacerKt;
 import androidx.compose.runtime.Composer;
 import androidx.compose.runtime.RecomposeScopeImplKt;
 import androidx.compose.runtime.ScopeUpdateScope;
 import androidx.compose.ui.Modifier;
 import androidx.compose.ui.draw.DrawModifierKt;
-import androidx.compose.ui.geometry.Offset;
 import androidx.compose.ui.geometry.Rect;
 import androidx.compose.ui.graphics.Canvas;
-import androidx.compose.ui.graphics.drawscope.CanvasDrawScope;
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope.DrawParams;
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope;
+import androidx.compose.ui.graphics.drawscope.ContentDrawScope;
 import androidx.compose.ui.graphics.drawscope.DrawScope;
+import androidx.compose.ui.input.pointer.PointerEvent;
+import androidx.compose.ui.input.pointer.PointerEventPass;
+import androidx.compose.ui.input.pointer.PointerEventType;
+import androidx.compose.ui.node.DrawModifierNode;
+import androidx.compose.ui.node.DrawModifierNodeKt;
 import androidx.compose.ui.node.ModifierNodeElement;
 import androidx.compose.ui.scene.ComposeScene;
 import androidx.compose.ui.unit.Density;
@@ -42,499 +35,681 @@ import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.world.entity.player.PlayerSkin;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix3x2fStack;
+import zip.nebula.client.ui.compose.adapter.PointerInputModifierNodeAdapter;
+import zip.nebula.client.ui.compose.facade.ComposeGraphics;
+import zip.nebula.client.ui.compose.facade.ComposeInteraction;
+import zip.nebula.client.ui.compose.facade.ComposeUnits;
+import zip.nebula.client.ui.compose.runtime.NebulaComposeCanvas;
 import zip.nebula.client.ui.render.canvas.ComposeClipMask;
+import zip.nebula.client.ui.render.canvas.NebulaCanvasBase;
 import zip.nebula.client.ui.render.gpu.ComposeGpuResources;
 import zip.nebula.client.ui.render.world.GuiGraphicsComposeSink;
-import zip.nebula.client.ui.render.canvas.NebulaCanvasBase;
+import zip.nebula.client.util.kotlin.ComposeGraphicsReflectBridge;
+import zip.nebula.client.util.kotlin.ComposeTextUnitReflectBridge;
+import zip.nebula.client.util.kotlin.ComposeUiReflectBridge;
 import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 import zip.nebula.client.util.player.MinecraftAccessor;
 
-import zip.nebula.client.ui.compose.facade.ComposeGraphics;
-import zip.nebula.client.ui.compose.facade.ComposeUnits;
-import zip.nebula.client.ui.compose.runtime.NebulaComposeCanvas;
 public final class ComposeGuiBridge {
-   public static final CanvasDrawScope canvasDrawScope = new CanvasDrawScope();
+    private static final long LOWER_32_BIT_MASK = 0xFFFFFFFFL;
+    private static final float ITEM_ICON_SIZE = 16.0F;
+    private static final int PLAYER_FACE_SIZE = 8;
 
-   public static void valueWithDefaults(GuiGraphicsExtractor graphics, Object obj, Density density, boolean flag, Function2 block, int idx, Object obj2) {
-      if ((idx & 2) != 0) {
-         density = resolveDensity();
-      }
+    public static final CanvasDrawScope canvasDrawScope = new CanvasDrawScope();
 
-      if ((idx & 4) != 0) {
-         flag = false;
-      }
+    private ComposeGuiBridge() {
+    }
 
-      processGuiGraphicsAlt(graphics, obj, density, flag, block);
-   }
+    @SuppressWarnings("rawtypes")
+    public static void valueWithDefaults(
+        GuiGraphicsExtractor graphics,
+        Object key,
+        Density density,
+        boolean interactive,
+        Function2 content,
+        int defaultMask,
+        Object marker
+    ) {
+        if ((defaultMask & 2) != 0) {
+            density = resolveDensity();
+        }
+        if ((defaultMask & 4) != 0) {
+            interactive = false;
+        }
+        processGuiGraphicsAlt(graphics, key, density, interactive, content);
+    }
 
-   public static final void processGuiGraphics(GuiGraphicsExtractor graphics, float floatVal, float floatVal2, Function1 callback) {
-      Matrix3x2fStack matrix3x2fStack = graphics.pose();
-      if (matrix3x2fStack != null) {
-         float amount = (float)resolveCountPrimary();
-         float[] floatVals = new float[16];
-         floatVals[0] = matrix3x2fStack.m00();
-         floatVals[1] = matrix3x2fStack.m01();
-         floatVals[4] = matrix3x2fStack.m10();
-         floatVals[5] = matrix3x2fStack.m11();
-         floatVals[10] = 1.0F;
-         floatVals[12] = amount * (matrix3x2fStack.m00() * floatVal + matrix3x2fStack.m10() * floatVal2 + matrix3x2fStack.m20());
-         floatVals[13] = amount * (matrix3x2fStack.m01() * floatVal + matrix3x2fStack.m11() * floatVal2 + matrix3x2fStack.m21());
-         floatVals[15] = 1.0F;
-         Window window = MinecraftAccessor.getInstance().getWindow();
-         ScreenRectangle screenRectangle = graphics.scissorStack.peek();
-         ComposeClipMask composeClipMask = screenRectangle != null
-            ? new ComposeClipMask((float)screenRectangle.left() * amount, (float)screenRectangle.top() * amount, (float)screenRectangle.right() * amount, (float)screenRectangle.bottom() * amount)
-            : ComposeClipMask.COMPANION.createFactor((float)window.getWidth(), (float)window.getHeight());
-         NebulaComposeCanvas nebulaComposeCanvas = new NebulaComposeCanvas(
-            new GuiGraphicsComposeSink(ComposeGpuResources.INSTANCE.getVertexBatchAlt(), graphics, resolveCountPrimary()), window.getWidth(), window.getHeight(), floatVals, composeClipMask
-         );
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static void processGuiGraphics(
+        GuiGraphicsExtractor graphics,
+        float offsetX,
+        float offsetY,
+        Function1 callback
+    ) {
+        Matrix3x2fStack pose = graphics.pose();
+        if (pose == null) {
+            return;
+        }
+        int guiScaleInt = resolveCountPrimary();
+        float guiScale = (float) guiScaleInt;
+        float[] matrix = new float[16];
+        matrix[0] = pose.m00();
+        matrix[1] = pose.m01();
+        matrix[4] = pose.m10();
+        matrix[5] = pose.m11();
+        matrix[10] = 1.0F;
+        matrix[12] = guiScale * (pose.m00() * offsetX + pose.m10() * offsetY + pose.m20());
+        matrix[13] = guiScale * (pose.m01() * offsetX + pose.m11() * offsetY + pose.m21());
+        matrix[15] = 1.0F;
 
-         try {
-            callback.invoke(nebulaComposeCanvas);
-         } finally {
-            nebulaComposeCanvas.flushAndRestoreAll();
-         }
-      }
-   }
+        Window window = MinecraftAccessor.getInstance().getWindow();
+        ScreenRectangle scissor = graphics.scissorStack.peek();
+        ComposeClipMask clipMask = scissor != null
+            ? new ComposeClipMask(
+                (float) scissor.left() * guiScale,
+                (float) scissor.top() * guiScale,
+                (float) scissor.right() * guiScale,
+                (float) scissor.bottom() * guiScale
+            )
+            : ComposeClipMask.COMPANION.createFactor((float) window.getWidth(), (float) window.getHeight());
 
-   public static final Unit resolveScopedContent(Function3 content, DrawScope drawScope) {
-      float amount = (float)resolveCountPrimary();
-      long val = ComposeGraphics.drawScopeSize(drawScope);
-      int idx = (int)(val >> 32);
-      int index = 0;
-      float amount2 = Float.intBitsToFloat(idx) / amount;
-      long val2 = ComposeGraphics.drawScopeSize(drawScope);
-      index = (int)(val2 & 4294967295L);
-      float amount3 = Float.intBitsToFloat(index) / amount;
-      renderDrawScope(
-         drawScope,
-         ComposeTextUnitReflectBridge.SizeKt_toRect_uvyYCjk(ComposeGraphics.drawScopeSize(drawScope)),
-         ((kotlin.jvm.functions.Function1) graphics -> ComposeGuiBridge.resolveScopedContent(content, amount2, amount3, (GuiGraphicsExtractor) graphics))
-      );
-      return Unit.INSTANCE;
-   }
+        GuiGraphicsComposeSink sink = new GuiGraphicsComposeSink(
+            ComposeGpuResources.INSTANCE.getVertexBatchAlt(),
+            graphics,
+            guiScaleInt
+        );
+        NebulaComposeCanvas canvas = new NebulaComposeCanvas(sink, window.getWidth(), window.getHeight(), matrix, clipMask);
+        try {
+            callback.invoke(canvas);
+        } finally {
+            canvas.flushAndRestoreAll();
+        }
+    }
 
-   public static final Density resolveDensity() {
-      return ComposeTextUnitReflectBridge.DensityKt_Density$default(MinecraftAccessor.getWindowContentScale(), 0.0F, 2, null);
-   }
+    @SuppressWarnings("rawtypes")
+    public static Unit resolveScopedContent(Function3 content, DrawScope drawScope) {
+        float guiScale = (float) resolveCountPrimary();
+        long scopeSize = ComposeGraphics.drawScopeSize(drawScope);
+        float scaledWidth = Float.intBitsToFloat((int) (scopeSize >> 32)) / guiScale;
+        float scaledHeight = Float.intBitsToFloat((int) (scopeSize & LOWER_32_BIT_MASK)) / guiScale;
+        Rect rect = ComposeTextUnitReflectBridge.SizeKt_toRect_uvyYCjk(scopeSize);
+        renderDrawScope(
+            drawScope,
+            rect,
+            graphics -> resolveScopedContent(content, scaledWidth, scaledHeight, (GuiGraphicsExtractor) graphics)
+        );
+        return Unit.INSTANCE;
+    }
 
-   public static final Density resolveDensityPrimary() {
-      return DensityKt.Density((float)resolveCountPrimary(), 1.0F);
-   }
+    public static Density resolveDensity() {
+        return ComposeTextUnitReflectBridge.DensityKt_Density$default(MinecraftAccessor.getWindowContentScale(), 0.0F, 2, null);
+    }
 
-   public static final int resolveCount() {
-      return resolveCountPrimary();
-   }
+    public static Density resolveDensityPrimary() {
+        return DensityKt.Density((float) resolveCountPrimary(), 1.0F);
+    }
 
-   public static final void processGuiGraphics(GuiGraphicsExtractor graphics, Density density, Function1 callback) {
-      Window window = MinecraftAccessor.getInstance().getWindow();
-      processGuiGraphics(graphics, 0.0F, 0.0F, (float)window.getGuiScaledWidth(), (float)window.getGuiScaledHeight(), density, callback);
-   }
+    public static int resolveCount() {
+        return resolveCountPrimary();
+    }
 
-   public static final void processGuiGraphics(GuiGraphicsExtractor graphics, ComposeScene composeScene, long longVal, float floatVal, float floatVal2) {
-      processGuiGraphics(graphics, floatVal, floatVal2, ((kotlin.jvm.functions.Function1) nebulaCanvasBase -> ComposeGuiBridge.resolveComposeScene(composeScene, longVal, (NebulaCanvasBase) nebulaCanvasBase)));
-      ComposeSceneManager.applyPointerCursor(graphics, composeScene);
-   }
+    @SuppressWarnings("rawtypes")
+    public static void processGuiGraphics(GuiGraphicsExtractor graphics, Density density, Function1 callback) {
+        Window window = MinecraftAccessor.getInstance().getWindow();
+        processGuiGraphics(
+            graphics,
+            0.0F,
+            0.0F,
+            (float) window.getGuiScaledWidth(),
+            (float) window.getGuiScaledHeight(),
+            density,
+            callback
+        );
+    }
 
-   public static void valueWithDefaults(GuiGraphicsExtractor graphics, Density density, Function1 callback, int idx, Object obj) {
-      if ((idx & 1) != 0) {
-         density = resolveDensityPrimary();
-      }
+    public static void processGuiGraphics(
+        GuiGraphicsExtractor graphics,
+        ComposeScene composeScene,
+        long nanoTime,
+        float offsetX,
+        float offsetY
+    ) {
+        processGuiGraphics(
+            graphics,
+            offsetX,
+            offsetY,
+            canvas -> resolveComposeScene(composeScene, nanoTime, (NebulaCanvasBase) canvas)
+        );
+        ComposeSceneManager.applyPointerCursor(graphics, composeScene);
+    }
 
-      processGuiGraphics(graphics, density, callback);
-   }
+    @SuppressWarnings("rawtypes")
+    public static void valueWithDefaults(
+        GuiGraphicsExtractor graphics,
+        Density density,
+        Function1 callback,
+        int defaultMask,
+        Object marker
+    ) {
+        if ((defaultMask & 1) != 0) {
+            density = resolveDensityPrimary();
+        }
+        processGuiGraphics(graphics, density, callback);
+    }
 
-   public static final void processGuiGraphicsAlt(GuiGraphicsExtractor graphics, Object obj, Density density, boolean flag, Function2 block) {
-      Window window = MinecraftAccessor.getInstance().getWindow();
-      float amount = (float)resolveCountPrimary();
-      processGuiGraphics(graphics, obj, 0.0F, 0.0F, (float)window.getWidth() / amount, (float)window.getHeight() / amount, density, flag, block);
-   }
+    @SuppressWarnings("rawtypes")
+    public static void processGuiGraphicsAlt(
+        GuiGraphicsExtractor graphics,
+        Object key,
+        Density density,
+        boolean interactive,
+        Function2 content
+    ) {
+        Window window = MinecraftAccessor.getInstance().getWindow();
+        float guiScale = (float) resolveCountPrimary();
+        processGuiGraphics(
+            graphics,
+            key,
+            0.0F,
+            0.0F,
+            (float) window.getWidth() / guiScale,
+            (float) window.getHeight() / guiScale,
+            density,
+            interactive,
+            content
+        );
+    }
 
-   public static final Unit resolveTimestamp(long longVal, float floatVal, PlayerSkin playerSkin, GuiGraphicsExtractor graphics) {
-      float amount = (float)resolveCountPrimary();
-      Matrix3x2fStack matrix3x2fStack = graphics.pose();
-      matrix3x2fStack.pushMatrix();
-      int idx = (int)(longVal >> 32);
-      float amount2 = Float.intBitsToFloat(idx) / amount;
-      idx = (int)(longVal & 4294967295L);
-      matrix3x2fStack.translate(amount2, Float.intBitsToFloat(idx) / amount);
-      matrix3x2fStack.scale(floatVal / amount / 8.0F);
-      PlayerFaceExtractor.extractRenderState(graphics, playerSkin, 0, 0, 8);
-      matrix3x2fStack.popMatrix();
-      return Unit.INSTANCE;
-   }
+    public static Unit resolveTimestamp(long packedOffset, float sizePx, PlayerSkin skin, GuiGraphicsExtractor graphics) {
+        float guiScale = (float) resolveCountPrimary();
+        Matrix3x2fStack pose = graphics.pose();
+        pose.pushMatrix();
+        float tx = Float.intBitsToFloat((int) (packedOffset >> 32)) / guiScale;
+        float ty = Float.intBitsToFloat((int) (packedOffset & LOWER_32_BIT_MASK)) / guiScale;
+        pose.translate(tx, ty);
+        pose.scale(sizePx / guiScale / (float) PLAYER_FACE_SIZE);
+        PlayerFaceExtractor.extractRenderState(graphics, skin, 0, 0, PLAYER_FACE_SIZE);
+        pose.popMatrix();
+        return Unit.INSTANCE;
+    }
 
-   public static final Unit resolveComposeScene(ComposeScene composeScene, long longVal, NebulaCanvasBase nebulaCanvasBase) {
-      ComposeSceneManager.renderScene(composeScene, nebulaCanvasBase, longVal);
-      return Unit.INSTANCE;
-   }
+    public static Unit resolveComposeScene(ComposeScene composeScene, long nanoTime, NebulaCanvasBase canvas) {
+        ComposeSceneManager.renderScene(composeScene, canvas, nanoTime);
+        return Unit.INSTANCE;
+    }
 
-   public static final Modifier resolveModifier(Modifier modifier, boolean flag, boolean flag2, Function2 block, Function0 action) {
-      return resolveModifierAlt(flag2 ? resolveModifierPrimary(modifier, action) : modifier, ((kotlin.jvm.functions.Function3) (graphics, number, number2) -> ComposeGuiBridge.resolveActionCallback(action, flag, block, (GuiGraphicsExtractor) graphics, KotlinReflectBridge.unboxFloat(number), KotlinReflectBridge.unboxFloat(number2))));
-   }
+    @SuppressWarnings("rawtypes")
+    public static Modifier resolveModifier(
+        Modifier modifier,
+        boolean showDecorations,
+        boolean showHoverTooltip,
+        Function2 extraOverlay,
+        Function0 itemSupplier
+    ) {
+        Modifier targetModifier = showHoverTooltip ? resolveModifierPrimary(modifier, itemSupplier) : modifier;
+        return resolveModifierAlt(
+            targetModifier,
+            (graphics, widthObj, heightObj) -> resolveActionCallback(
+                itemSupplier,
+                showDecorations,
+                extraOverlay,
+                (GuiGraphicsExtractor) graphics,
+                KotlinReflectBridge.unboxFloat(widthObj),
+                KotlinReflectBridge.unboxFloat(heightObj)
+            )
+        );
+    }
 
-   private static final int resolveCountPrimary() {
-      return MinecraftAccessor.getInstance().getWindow().getGuiScale();
-   }
+    private static int resolveCountPrimary() {
+        return MinecraftAccessor.getInstance().getWindow().getGuiScale();
+    }
 
-   public static final void processDrawScope(DrawScope drawScope, PlayerSkin playerSkin, long longVal, float floatVal) {
-      long val = (long)Float.floatToRawIntBits(floatVal);
-      long val2 = (long)Float.floatToRawIntBits(floatVal);
-      renderDrawScope(
-         drawScope,
-         ComposeTextUnitReflectBridge.RectKt_Rect_tz77jQw(longVal, ComposeUnits.sizeRaw(val << 32 | val2 & 4294967295L)),
-         ((kotlin.jvm.functions.Function1) graphics -> ComposeGuiBridge.resolveTimestamp(longVal, floatVal, playerSkin, (GuiGraphicsExtractor) graphics))
-      );
-   }
+    public static void processDrawScope(DrawScope drawScope, PlayerSkin skin, long topLeftOffset, float sizePx) {
+        long sizeBits = (long) Float.floatToRawIntBits(sizePx);
+        long packedSize = ComposeUnits.sizeRaw((sizeBits << 32) | (sizeBits & LOWER_32_BIT_MASK));
+        renderDrawScope(
+            drawScope,
+            ComposeTextUnitReflectBridge.RectKt_Rect_tz77jQw(topLeftOffset, packedSize),
+            graphics -> resolveTimestamp(topLeftOffset, sizePx, skin, (GuiGraphicsExtractor) graphics)
+        );
+    }
 
-   public static void invokeWithDefaults(GuiGraphicsExtractor graphics, ComposeScene composeScene, long longVal, float floatVal, float floatVal2, int idx, Object obj) {
-      if ((idx & 2) != 0) {
-         longVal = System.nanoTime();
-      }
+    public static void invokeWithDefaults(
+        GuiGraphicsExtractor graphics,
+        ComposeScene composeScene,
+        long nanoTime,
+        float offsetX,
+        float offsetY,
+        int defaultMask,
+        Object marker
+    ) {
+        if ((defaultMask & 2) != 0) {
+            nanoTime = System.nanoTime();
+        }
+        if ((defaultMask & 4) != 0) {
+            offsetX = 0.0F;
+        }
+        if ((defaultMask & 8) != 0) {
+            offsetY = 0.0F;
+        }
+        processGuiGraphics(graphics, composeScene, nanoTime, offsetX, offsetY);
+    }
 
-      if ((idx & 4) != 0) {
-         floatVal = 0.0F;
-      }
+    @SuppressWarnings("rawtypes")
+    public static void valueWithDefaults(
+        GuiGraphicsExtractor graphics,
+        Object key,
+        float offsetX,
+        float offsetY,
+        float width,
+        float height,
+        Density density,
+        boolean interactive,
+        Function2 content,
+        int defaultMask,
+        Object marker
+    ) {
+        if ((defaultMask & 32) != 0) {
+            density = resolveDensityPrimary();
+        }
+        if ((defaultMask & 64) != 0) {
+            interactive = false;
+        }
+        processGuiGraphics(graphics, key, offsetX, offsetY, width, height, density, interactive, content);
+    }
 
-      if ((idx & 8) != 0) {
-         floatVal2 = 0.0F;
-      }
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static void processGuiGraphics(
+        GuiGraphicsExtractor graphics,
+        Object key,
+        float offsetX,
+        float offsetY,
+        float width,
+        float height,
+        Density density,
+        boolean interactive,
+        Function2 content
+    ) {
+        float guiScale = (float) resolveCountPrimary();
+        ComposeScene scene = ComposeSceneCache.INSTANCE.getOrCreateScene(key, interactive, content);
+        int pixelWidth = (int) ((float) Math.ceil((double) (width * guiScale)));
+        int pixelHeight = (int) ((float) Math.ceil((double) (height * guiScale)));
+        long packedIntSize = ComposeUnits.intSize(((long) pixelWidth << 32) | ((long) pixelHeight & LOWER_32_BIT_MASK));
+        ComposeUiReflectBridge.ComposeScene_setSize_fhxjrPA(scene, ComposeUnits.intSizeBox(packedIntSize));
+        scene.setDensity(density);
+        processGuiGraphics(graphics, scene, System.nanoTime(), offsetX, offsetY);
+    }
 
-      processGuiGraphics(graphics, composeScene, longVal, floatVal, floatVal2);
-   }
+    private static void processGuiGraphicsAlt(
+        GuiGraphicsExtractor graphics,
+        ItemStack stack,
+        float width,
+        float height
+    ) {
+        Matrix3x2fStack pose = graphics.pose();
+        Window window = MinecraftAccessor.getInstance().getWindow();
+        double mouseX = MinecraftAccessor.getInstance().mouseHandler.getScaledXPos(window);
+        double mouseY = MinecraftAccessor.getInstance().mouseHandler.getScaledYPos(window);
+        float left = pose.m20();
+        float top = pose.m21();
+        float right = left + width * pose.m00();
+        float bottom = top + height * pose.m11();
+        boolean insideBounds = mouseX >= (double) left
+            && mouseX < (double) right
+            && mouseY >= (double) top
+            && mouseY < (double) bottom;
+        if (insideBounds && graphics.containsPointInScissor((int) mouseX, (int) mouseY)) {
+            graphics.setTooltipForNextFrame(MinecraftAccessor.getInstance().font, stack, (int) mouseX, (int) mouseY);
+        }
+    }
 
-   public static void valueWithDefaults(
-      GuiGraphicsExtractor graphics,
-      Object obj,
-      float floatVal,
-      float floatVal2,
-      float floatVal3,
-      float floatVal4,
-      Density density,
-      boolean flag,
-      Function2 block,
-      int idx,
-      Object obj2
-   ) {
-      if ((idx & 32) != 0) {
-         density = resolveDensityPrimary();
-      }
+    @SuppressWarnings("rawtypes")
+    public static Unit resolveActionCallback(Function0 skinSupplier, DrawScope drawScope) {
+        PlayerSkin skin = (PlayerSkin) skinSupplier.invoke();
+        if (skin != null) {
+            long scopeSize = ComposeGraphics.drawScopeSize(drawScope);
+            float width = Float.intBitsToFloat((int) (scopeSize >> 32));
+            float height = Float.intBitsToFloat((int) (scopeSize & LOWER_32_BIT_MASK));
+            processDrawScope(drawScope, skin, ComposeUnits.offsetZero(), Math.min(width, height));
+        }
+        return Unit.INSTANCE;
+    }
 
-      if ((idx & 64) != 0) {
-         flag = false;
-      }
+    public static void processGuiGraphicsPrimary(
+        GuiGraphicsExtractor graphics,
+        ItemStack stack,
+        float width,
+        float height
+    ) {
+        processGuiGraphicsAlt(graphics, stack, width, height);
+    }
 
-      processGuiGraphics(graphics, obj, floatVal, floatVal2, floatVal3, floatVal4, density, flag, block);
-   }
+    @SuppressWarnings("rawtypes")
+    public static Unit renderContent(
+        Modifier modifier,
+        Function3 content,
+        int changed,
+        int defaultFlags,
+        Composer composer,
+        int scopeChanged
+    ) {
+        renderSection(modifier, content, composer, RecomposeScopeImplKt.updateChangedFlags(changed | 1), defaultFlags);
+        return Unit.INSTANCE;
+    }
 
-   public static final void processGuiGraphics(
-      GuiGraphicsExtractor graphics, Object obj, float floatVal, float floatVal2, float floatVal3, float floatVal4, Density density, boolean flag, Function2 block
-   ) {
-      float amount = (float)resolveCountPrimary();
-      ComposeScene orCreateScene = ComposeSceneCache.INSTANCE.getOrCreateScene(obj, flag, block);
-      int idx = (int)((float)Math.ceil((double)(floatVal3 * amount)));
-      int index = (int)((float)Math.ceil((double)(floatVal4 * amount)));
-      ComposeUiReflectBridge.ComposeScene_setSize_fhxjrPA(
-         orCreateScene, ComposeUnits.intSizeBox(ComposeUnits.intSize((long)idx << 32 | (long)index & 4294967295L))
-      );
-      orCreateScene.setDensity(density);
-      processGuiGraphics(graphics, orCreateScene, System.nanoTime(), floatVal, floatVal2);
-   }
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static Unit resolveScopedContent(
+        Function3 content,
+        float width,
+        float height,
+        GuiGraphicsExtractor graphics
+    ) {
+        content.invoke(graphics, width, height);
+        return Unit.INSTANCE;
+    }
 
-   private static final void processGuiGraphicsAlt(GuiGraphicsExtractor graphics, ItemStack stack, float floatVal, float floatVal2) {
-      Matrix3x2fStack matrix3x2fStack = graphics.pose();
-      Window window = MinecraftAccessor.getInstance().getWindow();
-      double scaledXPos = MinecraftAccessor.getInstance().mouseHandler.getScaledXPos(window);
-      double scaledYPos = MinecraftAccessor.getInstance().mouseHandler.getScaledYPos(window);
-      float amount = matrix3x2fStack.m20();
-      float amount2 = matrix3x2fStack.m21();
-      float amount3 = amount + floatVal * matrix3x2fStack.m00();
-      float amount4 = amount2 + floatVal2 * matrix3x2fStack.m11();
-      boolean flag = scaledXPos >= (double)amount && scaledXPos < (double)amount3 && scaledYPos >= (double)amount2 && scaledYPos < (double)amount4;
-      if (flag && graphics.containsPointInScissor((int)scaledXPos, (int)scaledYPos)) {
-         graphics.setTooltipForNextFrame(MinecraftAccessor.getInstance().font, stack, (int)scaledXPos, (int)scaledYPos);
-      }
-   }
+    @SuppressWarnings("rawtypes")
+    public static Modifier resolveModifier(Modifier modifier, Function0 skinSupplier) {
+        return DrawModifierKt.drawBehind(modifier, drawScope -> resolveActionCallback(skinSupplier, drawScope));
+    }
 
-   public static final Unit resolveActionCallback(Function0 action, DrawScope drawScope) {
-      PlayerSkin playerSkin = (PlayerSkin)action.invoke();
-      if (playerSkin != null) {
-         PlayerSkin playerSkin2 = playerSkin;
-         long val = ComposeUnits.offsetZero();
-         long val2 = ComposeGraphics.drawScopeSize(drawScope);
-         int idx = (int)(val2 >> 32);
-         int index = 0;
-         float amount = Float.intBitsToFloat(idx);
-         long val3 = ComposeGraphics.drawScopeSize(drawScope);
-         index = (int)(val3 & 4294967295L);
-         float amount2 = Float.intBitsToFloat(index);
-         processDrawScope(drawScope, playerSkin2, val, Math.min(amount, amount2));
-      }
+    @SuppressWarnings("rawtypes")
+    public static void renderSection(
+        Modifier modifier,
+        Function3 content,
+        Composer composer,
+        int changed,
+        int defaultFlags
+    ) {
+        composer = composer.startRestartGroup(1402401601);
+        int dirty = changed;
+        if ((defaultFlags & 1) != 0) {
+            dirty |= 6;
+        } else if ((changed & 6) == 0) {
+            dirty |= composer.changed(modifier) ? 4 : 2;
+        }
+        if ((changed & 48) == 0) {
+            dirty |= composer.changedInstance(content) ? 32 : 16;
+        }
 
-      return Unit.INSTANCE;
-   }
+        if (composer.shouldExecute((dirty & 19) != 18, dirty & 1)) {
+            if ((defaultFlags & 1) != 0) {
+                modifier = Modifier.Companion;
+            }
+            SpacerKt.Spacer(resolveModifierAlt(modifier, content), composer, 0);
+        } else {
+            composer.skipToGroupEnd();
+        }
 
-   public static final void processGuiGraphicsPrimary(GuiGraphicsExtractor graphics, ItemStack stack, float floatVal, float floatVal2) {
-      processGuiGraphicsAlt(graphics, stack, floatVal, floatVal2);
-   }
+        ScopeUpdateScope scope = composer.endRestartGroup();
+        if (scope != null) {
+            Modifier capturedModifier = modifier;
+            scope.updateScope((recomposer, flags) -> renderContent(
+                capturedModifier,
+                content,
+                changed,
+                defaultFlags,
+                (Composer) recomposer,
+                ((Number) flags).intValue()
+            ));
+        }
+    }
 
-   public static final Unit renderContent(Modifier modifier, Function3 content, int idx, int index, Composer composer, int changed) {
-      renderSection(modifier, content, composer, RecomposeScopeImplKt.updateChangedFlags(idx | 1), index);
-      return Unit.INSTANCE;
-   }
+    @SuppressWarnings("rawtypes")
+    public static Modifier invokeWithDefaultsAlt(
+        Modifier modifier,
+        boolean showDecorations,
+        boolean showHoverTooltip,
+        Function2 extraOverlay,
+        Function0 itemSupplier,
+        int defaultMask,
+        Object marker
+    ) {
+        if ((defaultMask & 1) != 0) {
+            showDecorations = false;
+        }
+        if ((defaultMask & 2) != 0) {
+            showHoverTooltip = false;
+        }
+        if ((defaultMask & 4) != 0) {
+            extraOverlay = null;
+        }
+        return resolveModifier(modifier, showDecorations, showHoverTooltip, extraOverlay, itemSupplier);
+    }
 
-   public static final Unit resolveScopedContent(Function3 content, float floatVal, float floatVal2, GuiGraphicsExtractor graphics) {
-      content.invoke(graphics, floatVal, floatVal2);
-      return Unit.INSTANCE;
-   }
-
-   public static final Modifier resolveModifier(Modifier modifier, Function0 action) {
-      return DrawModifierKt.drawBehind(modifier, ((kotlin.jvm.functions.Function1) drawScope -> ComposeGuiBridge.resolveActionCallback(action, (androidx.compose.ui.graphics.drawscope.DrawScope) drawScope)));
-   }
-
-   public static final void renderSection(Modifier modifier, Function3 content, Composer composer2, int idx, int defaultFlags) {
-      composer2 = composer2.startRestartGroup(1402401601);
-      int index = idx;
-      if ((defaultFlags & 1) != 0) {
-         index = idx | 6;
-      } else if ((idx & 6) == 0) {
-         index = idx | (composer2.changed(modifier) ? 4 : 2);
-      }
-
-      if ((idx & 48) == 0) {
-         index |= composer2.changedInstance(content) ? 32 : 16;
-      }
-
-      if (composer2.shouldExecute((index & 19) != 18, index & 1)) {
-         if ((defaultFlags & 1) != 0) {
-            modifier = Modifier.Companion;
-         }
-
-         SpacerKt.Spacer(resolveModifierAlt(modifier, content), composer2, 0);
-      } else {
-         composer2.skipToGroupEnd();
-      }
-
-      ScopeUpdateScope scopeUpdateScope = composer2.endRestartGroup();
-      if (scopeUpdateScope != null) {
-         final androidx.compose.ui.Modifier captured1 = modifier;
-         scopeUpdateScope.updateScope(((kotlin.jvm.functions.Function2) (composer, number) -> ComposeGuiBridge.renderContent(captured1, content, idx, defaultFlags, (androidx.compose.runtime.Composer) composer, ((java.lang.Number) number).intValue())));
-      }
-   }
-
-   public static Modifier invokeWithDefaultsAlt(Modifier modifier, boolean flag, boolean flag2, Function2 block, Function0 action, int idx, Object obj) {
-      if ((idx & 1) != 0) {
-         flag = false;
-      }
-
-      if ((idx & 2) != 0) {
-         flag2 = false;
-      }
-
-      if ((idx & 4) != 0) {
-         block = null;
-      }
-
-      return resolveModifier(modifier, flag, flag2, block, action);
-   }
-
-   public static final Unit resolveActionCallback(Function0 action, boolean flag, Function2 block, GuiGraphicsExtractor graphics, float floatVal, float floatVal2) {
-      ItemStack stack = (ItemStack)action.invoke();
-      if (stack.isEmpty()) {
-         return Unit.INSTANCE;
-      } else {
-         Matrix3x2fStack matrix3x2fStack = graphics.pose();
-         matrix3x2fStack.pushMatrix();
-         matrix3x2fStack.scale(floatVal / 16.0F, floatVal2 / 16.0F);
-         graphics.item(stack, 0, 0);
-         if (flag) {
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static Unit resolveActionCallback(
+        Function0 itemSupplier,
+        boolean showDecorations,
+        Function2 extraOverlay,
+        GuiGraphicsExtractor graphics,
+        float width,
+        float height
+    ) {
+        ItemStack stack = (ItemStack) itemSupplier.invoke();
+        if (stack.isEmpty()) {
+            return Unit.INSTANCE;
+        }
+        Matrix3x2fStack pose = graphics.pose();
+        pose.pushMatrix();
+        pose.scale(width / ITEM_ICON_SIZE, height / ITEM_ICON_SIZE);
+        graphics.item(stack, 0, 0);
+        if (showDecorations) {
             graphics.itemDecorations(MinecraftAccessor.getInstance().font, stack, 0, 0);
-         }
+        }
+        if (extraOverlay != null) {
+            extraOverlay.invoke(graphics, stack);
+        }
+        pose.popMatrix();
+        return Unit.INSTANCE;
+    }
 
-         if (block != null) {
-            block.invoke(graphics, stack);
-         }
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static Unit resolveDensity(
+        Density density,
+        float width,
+        float guiScale,
+        float height,
+        Function1 callback,
+        NebulaCanvasBase nebulaCanvas
+    ) {
+        CanvasDrawScope scope = canvasDrawScope;
+        long widthBits = (long) Float.floatToRawIntBits(width * guiScale);
+        long heightBits = (long) Float.floatToRawIntBits(height * guiScale);
+        long targetSize = ComposeUnits.sizeRaw((widthBits << 32) | (heightBits & LOWER_32_BIT_MASK));
 
-         matrix3x2fStack.popMatrix();
-         return Unit.INSTANCE;
-      }
-   }
+        DrawParams saved = scope.getDrawParams();
+        Density prevDensity = saved.component1();
+        LayoutDirection prevDirection = saved.component2();
+        Canvas prevCanvas = saved.component3();
+        long prevSize = ComposeGraphicsReflectBridge.CanvasDrawScope$DrawParams_component4_NH_jbRc(saved);
 
-   public static final Unit resolveDensity(Density density, float floatVal, float floatVal2, float floatVal3, Function1 callback, NebulaCanvasBase nebulaCanvasBase) {
-      CanvasDrawScope canvasDrawScope2 = canvasDrawScope;
-      LayoutDirection Ltr = LayoutDirection.Ltr;
-      Canvas canvas = nebulaCanvasBase;
-      float amount = floatVal * floatVal2;
-      float amount2 = floatVal3 * floatVal2;
-      long val = (long)Float.floatToRawIntBits(amount);
-      long val2 = (long)Float.floatToRawIntBits(amount2);
-      long val3 = ComposeUnits.sizeRaw(val << 32 | val2 & 4294967295L);
-      DrawParams drawParams = canvasDrawScope2.getDrawParams();
-      Density density2 = drawParams.component1();
-      LayoutDirection layoutDirection = drawParams.component2();
-      Canvas canvas2 = drawParams.component3();
-      long val4 = ComposeGraphicsReflectBridge.CanvasDrawScope$DrawParams_component4_NH_jbRc(drawParams);
-      DrawParams drawParams2 = canvasDrawScope2.getDrawParams();
-      drawParams2.setDensity(density);
-      drawParams2.setLayoutDirection(Ltr);
-      drawParams2.setCanvas(canvas);
-      ComposeGraphicsReflectBridge.CanvasDrawScope$DrawParams_setSize_uvyYCjk(drawParams2, val3);
-      canvas.save();
-      callback.invoke(canvasDrawScope2);
-      canvas.restore();
-      drawParams2 = canvasDrawScope2.getDrawParams();
-      drawParams2.setDensity(density2);
-      drawParams2.setLayoutDirection(layoutDirection);
-      drawParams2.setCanvas(canvas2);
-      ComposeGraphicsReflectBridge.CanvasDrawScope$DrawParams_setSize_uvyYCjk(drawParams2, val4);
-      return Unit.INSTANCE;
-   }
+        DrawParams active = scope.getDrawParams();
+        active.setDensity(density);
+        active.setLayoutDirection(LayoutDirection.Ltr);
+        active.setCanvas(nebulaCanvas);
+        ComposeGraphicsReflectBridge.CanvasDrawScope$DrawParams_setSize_uvyYCjk(active, targetSize);
 
-   public static final Modifier resolveModifierPrimary(Modifier modifier, Function0 action) {
-      return modifier.then(new ComposeGuiBridge.CallbackModifierElement(action));
-   }
+        nebulaCanvas.save();
+        try {
+            callback.invoke(scope);
+        } finally {
+            nebulaCanvas.restore();
+            DrawParams restore = scope.getDrawParams();
+            restore.setDensity(prevDensity);
+            restore.setLayoutDirection(prevDirection);
+            restore.setCanvas(prevCanvas);
+            ComposeGraphicsReflectBridge.CanvasDrawScope$DrawParams_setSize_uvyYCjk(restore, prevSize);
+        }
+        return Unit.INSTANCE;
+    }
 
-   public static final void processGuiGraphics(GuiGraphicsExtractor graphics, float floatVal, float floatVal2, float floatVal3, float floatVal4, Density density, Function1 callback) {
-      float amount = (float)resolveCountPrimary();
-      processGuiGraphics(graphics, floatVal, floatVal2, ((kotlin.jvm.functions.Function1) nebulaCanvasBase -> ComposeGuiBridge.resolveDensity(density, floatVal3, amount, floatVal4, callback, (NebulaCanvasBase) nebulaCanvasBase)));
-   }
+    @SuppressWarnings("rawtypes")
+    public static Modifier resolveModifierPrimary(Modifier modifier, Function0 itemSupplier) {
+        return modifier.then(new CallbackModifierElement(itemSupplier));
+    }
 
-   public static final void renderDrawScope(DrawScope drawScope, Rect rect, Function1 callback) {
-      Canvas canvas = drawScope.getDrawContext().getCanvas();
-      if (canvas instanceof NebulaCanvasBase) {
-         (canvas instanceof NebulaCanvasBase ? (NebulaCanvasBase)canvas : null).drawCustomLayer(rect, callback);
-      }
-   }
+    @SuppressWarnings("rawtypes")
+    public static void processGuiGraphics(
+        GuiGraphicsExtractor graphics,
+        float offsetX,
+        float offsetY,
+        float width,
+        float height,
+        Density density,
+        Function1 callback
+    ) {
+        float guiScale = (float) resolveCountPrimary();
+        processGuiGraphics(
+            graphics,
+            offsetX,
+            offsetY,
+            canvas -> resolveDensity(density, width, guiScale, height, callback, (NebulaCanvasBase) canvas)
+        );
+    }
 
-   public static final Modifier resolveModifierAlt(Modifier modifier, Function3 content) {
-      return DrawModifierKt.drawBehind(modifier, ((kotlin.jvm.functions.Function1) drawScope -> ComposeGuiBridge.resolveScopedContent(content, (androidx.compose.ui.graphics.drawscope.DrawScope) drawScope)));
-   }
+    @SuppressWarnings("rawtypes")
+    public static void renderDrawScope(DrawScope drawScope, Rect rect, Function1 callback) {
+        Canvas canvas = drawScope.getDrawContext().getCanvas();
+        if (canvas instanceof NebulaCanvasBase nebulaCanvas) {
+            nebulaCanvas.drawCustomLayer(rect, callback);
+        }
+    }
 
-   public final static class CallbackModifierElement extends ModifierNodeElement {
-      public final Function0 callback;
+    @SuppressWarnings("rawtypes")
+    public static Modifier resolveModifierAlt(Modifier modifier, Function3 content) {
+        return DrawModifierKt.drawBehind(modifier, drawScope -> resolveScopedContent(content, drawScope));
+    }
 
-      public CallbackModifierElement(Function0 callback2) {
-         this.callback = callback2;
-      }
+    @SuppressWarnings("rawtypes")
+    public static final class CallbackModifierElement extends ModifierNodeElement<InteractiveDrawModifierNode> {
+        public final Function0 callback;
 
-      public InteractiveDrawModifierNode createModifierNode() {
-         return new InteractiveDrawModifierNode(this.callback);
-      }
+        public CallbackModifierElement(Function0 callback) {
+            this.callback = callback;
+        }
 
-      public void updateModifierNode(InteractiveDrawModifierNode interactiveDrawModifierNode) {
-         interactiveDrawModifierNode.setActionCallback(this.callback);
-      }
+        public InteractiveDrawModifierNode createModifierNode() {
+            return new InteractiveDrawModifierNode(this.callback);
+        }
 
-      @Override
-      public boolean equals(Object other) {
-         return other instanceof ComposeGuiBridge.CallbackModifierElement && ((ComposeGuiBridge.CallbackModifierElement)other).callback == this.callback;
-      }
+        public void updateModifierNode(InteractiveDrawModifierNode node) {
+            node.setActionCallback(this.callback);
+        }
 
-      @Override
-      public int hashCode() {
-         return this.callback.hashCode();
-      }
+        @Override
+        public boolean equals(Object other) {
+            return other instanceof CallbackModifierElement element && element.callback == this.callback;
+        }
 
-      @Override
-      public androidx.compose.ui.Modifier.Node create() {
-         return this.createModifierNode();
-      }
+        @Override
+        public int hashCode() {
+            return this.callback.hashCode();
+        }
 
-      @Override
-      public void update(androidx.compose.ui.Modifier.Node node) {
-         this.updateModifierNode((InteractiveDrawModifierNode)node);
-      }
-   }
+        @Override
+        public InteractiveDrawModifierNode create() {
+            return this.createModifierNode();
+        }
 
+        @Override
+        public void update(InteractiveDrawModifierNode node) {
+            this.updateModifierNode(node);
+        }
+    }
+
+    @SuppressWarnings("rawtypes")
     public static final class InteractiveDrawModifierNode extends PointerInputModifierNodeAdapter implements DrawModifierNode {
-       public Function0 actionCallback;
-       public boolean active;
+        public Function0 actionCallback;
+        public boolean active;
 
-       public InteractiveDrawModifierNode(Function0 actionCallback2) {
-          this.actionCallback = actionCallback2;
-       }
+        public InteractiveDrawModifierNode(Function0 actionCallback) {
+            this.actionCallback = actionCallback;
+        }
 
-       public final void setActionCallback(Function0 actionCallback2) {
-          this.actionCallback = actionCallback2;
-       }
+        public void setActionCallback(Function0 actionCallback) {
+            this.actionCallback = actionCallback;
+        }
 
-       private void drawModifierNode(boolean flag) {
-          if (this.active != flag) {
-             this.active = flag;
-             DrawModifierNodeKt.invalidateDraw(this);
-          }
-       }
+        private void updateActiveState(boolean nextActive) {
+            if (this.active != nextActive) {
+                this.active = nextActive;
+                DrawModifierNodeKt.invalidateDraw(this);
+            }
+        }
 
-       public void onPointerEvent_H0pRuoY(PointerEvent pointerEvent, PointerEventPass pointerEventPass, long longVal) {
-          if (pointerEventPass == PointerEventPass.Main) {
-             int idx = ComposeInteraction.pointerEventType(pointerEvent);
-             if (ComposeInteraction.pointerEventTypeEquals(idx, ComposeUiReflectBridge.PointerEventType$Companion_getEnter_7fucELk(PointerEventType.Companion))
-                || ComposeInteraction.pointerEventTypeEquals(idx, ComposeUiReflectBridge.PointerEventType$Companion_getMove_7fucELk(PointerEventType.Companion))
-                )
-              {
-                this.drawModifierNode(true);
-             } else if (ComposeInteraction.pointerEventTypeEquals(idx, ComposeUiReflectBridge.PointerEventType$Companion_getExit_7fucELk(PointerEventType.Companion))) {
-                this.drawModifierNode(false);
-             }
-          }
-       }
+        public void onPointerEvent_H0pRuoY(PointerEvent pointerEvent, PointerEventPass pass, long bounds) {
+            if (pass != PointerEventPass.Main) {
+                return;
+            }
+            int eventType = ComposeInteraction.pointerEventType(pointerEvent);
+            int enterType = ComposeUiReflectBridge.PointerEventType$Companion_getEnter_7fucELk(PointerEventType.Companion);
+            int moveType = ComposeUiReflectBridge.PointerEventType$Companion_getMove_7fucELk(PointerEventType.Companion);
+            int exitType = ComposeUiReflectBridge.PointerEventType$Companion_getExit_7fucELk(PointerEventType.Companion);
 
-       @Override
-       public void onCancelPointerInput() {
-          this.drawModifierNode(false);
-       }
+            if (ComposeInteraction.pointerEventTypeEquals(eventType, enterType)
+                || ComposeInteraction.pointerEventTypeEquals(eventType, moveType)) {
+                this.updateActiveState(true);
+            } else if (ComposeInteraction.pointerEventTypeEquals(eventType, exitType)) {
+                this.updateActiveState(false);
+            }
+        }
 
-       @Override
-       public void draw(ContentDrawScope contentDrawScope) {
-          contentDrawScope.drawContent();
-          if (this.active) {
-             ItemStack stack = (ItemStack)this.actionCallback.invoke();
-             if (!stack.isEmpty()) {
-                float amount = (float)ComposeGuiBridge.resolveCount();
-                long val = ComposeGraphics.contentDrawScopeSize(contentDrawScope);
-                int idx = (int)(val >> 32);
-                int index = 0;
-                float amount2 = Float.intBitsToFloat(idx) / amount;
-                long val2 = ComposeGraphics.contentDrawScopeSize(contentDrawScope);
-                index = (int)(val2 & 4294967295L);
-                float amount3 = Float.intBitsToFloat(index) / amount;
-                ComposeGuiBridge.renderDrawScope(
-                   contentDrawScope,
-                   ComposeTextUnitReflectBridge.SizeKt_toRect_uvyYCjk(ComposeGraphics.contentDrawScopeSize(contentDrawScope)),
-                   ((kotlin.jvm.functions.Function1) graphics -> InteractiveDrawModifierNode.handleItemStack(stack, amount2, amount3, (GuiGraphicsExtractor) graphics))
-                );
-             }
-          }
-       }
+        @Override
+        public void onCancelPointerInput() {
+            this.updateActiveState(false);
+        }
 
-       @EmptySuper
-       @Override
-       public void onDensityChange() {
-          super.onDensityChange();
-       }
+        @Override
+        public void draw(ContentDrawScope contentDrawScope) {
+            contentDrawScope.drawContent();
+            if (!this.active) {
+                return;
+            }
+            ItemStack stack = (ItemStack) this.actionCallback.invoke();
+            if (stack.isEmpty()) {
+                return;
+            }
 
-       @Override
-       public boolean interceptOutOfBoundsChildEvents() {
-          return super.interceptOutOfBoundsChildEvents();
-       }
+            float guiScale = (float) ComposeGuiBridge.resolveCount();
+            long scopeSize = ComposeGraphics.contentDrawScopeSize(contentDrawScope);
+            float scaledWidth = Float.intBitsToFloat((int) (scopeSize >> 32)) / guiScale;
+            float scaledHeight = Float.intBitsToFloat((int) (scopeSize & LOWER_32_BIT_MASK)) / guiScale;
+            ComposeGuiBridge.renderDrawScope(
+                contentDrawScope,
+                ComposeTextUnitReflectBridge.SizeKt_toRect_uvyYCjk(scopeSize),
+                graphics -> handleItemStack(stack, scaledWidth, scaledHeight, (GuiGraphicsExtractor) graphics)
+            );
+        }
 
-       @Override
-       public boolean sharePointerInputWithSiblings() {
-          return super.sharePointerInputWithSiblings();
-       }
+        @EmptySuper
+        @Override
+        public void onDensityChange() {
+            super.onDensityChange();
+        }
 
-       @Override
-       public void onViewConfigurationChange() {
-          super.onViewConfigurationChange();
-       }
+        @Override
+        public boolean interceptOutOfBoundsChildEvents() {
+            return super.interceptOutOfBoundsChildEvents();
+        }
 
-       public long getTouchBoundsExpansion_RZrCHBk() {
-          return KotlinReflectBridge.super_PointerInputModifierNode_getTouchBoundsExpansion_RZrCHBk(this);
-       }
+        @Override
+        public boolean sharePointerInputWithSiblings() {
+            return super.sharePointerInputWithSiblings();
+        }
 
-       public static final Unit handleItemStack(ItemStack stack, float floatVal, float floatVal2, GuiGraphicsExtractor graphics) {
-          ComposeGuiBridge.processGuiGraphicsPrimary(graphics, stack, floatVal, floatVal2);
-          return Unit.INSTANCE;
-       }
+        @Override
+        public void onViewConfigurationChange() {
+            super.onViewConfigurationChange();
+        }
+
+        public long getTouchBoundsExpansion_RZrCHBk() {
+            return KotlinReflectBridge.super_PointerInputModifierNode_getTouchBoundsExpansion_RZrCHBk(this);
+        }
+
+        public static Unit handleItemStack(ItemStack stack, float width, float height, GuiGraphicsExtractor graphics) {
+            ComposeGuiBridge.processGuiGraphicsPrimary(graphics, stack, width, height);
+            return Unit.INSTANCE;
+        }
     }
 }

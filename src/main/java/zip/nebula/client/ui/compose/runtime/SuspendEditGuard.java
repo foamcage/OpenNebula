@@ -10,118 +10,87 @@ import kotlin.coroutines.jvm.internal.SpillingKt;
 import kotlin.jvm.functions.Function0;
 import kotlin.jvm.functions.Function1;
 import zip.nebula.client.util.kotlin.KotlinResultUtils;
+
 public final class SuspendEditGuard {
-   public int activeDepth;
-   public Object lastSnapshot;
+    public int activeDepth;
+    public Object lastSnapshot;
 
-   // $VF: Handled exception range with multiple entry points by splitting it
-   // $VF: Inserted dummy exception handlers to handle obfuscated exceptions
-   // $VF: Could not inline inconsistent finally blocks
-   // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
-   public final Object runGuarded(Function0 action, Function1 callback, Continuation continuation) {
-      SuspendEditGuard.RunGuardedContinuation runGuardedContinuation;
-      label154: {
-         if (continuation instanceof SuspendEditGuard.RunGuardedContinuation) {
-            runGuardedContinuation = (SuspendEditGuard.RunGuardedContinuation)continuation;
-            if ((runGuardedContinuation.label & -2147483648) != 0) {
-               runGuardedContinuation.label -= Integer.MIN_VALUE;
-               break label154;
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public Object runGuarded(Function0 snapshotProvider, Function1 block, Continuation continuation) {
+        RunGuardedContinuation state;
+        if (continuation instanceof RunGuardedContinuation existing && (existing.label & Integer.MIN_VALUE) != 0) {
+            existing.label -= Integer.MIN_VALUE;
+            state = existing;
+        } else {
+            state = new RunGuardedContinuation(this, continuation);
+        }
+
+        Object result = state.result;
+        Object coroutineSuspended = IntrinsicsKt.getCOROUTINE_SUSPENDED();
+
+        try {
+            switch (state.label) {
+                case 0:
+                    ResultKt.throwOnFailure(result);
+                    this.activeDepth++;
+                    state.snapshotProvider = snapshotProvider;
+                    state.block = SpillingKt.nullOutSpilledVariable(block);
+                    state.label = 1;
+                    Object outcome = block.invoke(state);
+                    if (outcome == coroutineSuspended) {
+                        return coroutineSuspended;
+                    }
+                    break;
+                case 1:
+                    snapshotProvider = (Function0) state.snapshotProvider;
+                    ResultKt.throwOnFailure(result);
+                    break;
+                default:
+                    throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
             }
-         }
+        } catch (Throwable ex) {
+            this.finishEditScope(snapshotProvider);
+            throw KotlinResultUtils.sneakyThrow(ex);
+        }
 
-         runGuardedContinuation = new SuspendEditGuard.RunGuardedContinuation(this, continuation);
-      }
+        this.finishEditScope(snapshotProvider);
+        return Unit.INSTANCE;
+    }
 
-      Object ex;
-      label158: {
-         Object result = runGuardedContinuation.result;
-         Object coroutineSuspended = IntrinsicsKt.getCOROUTINE_SUSPENDED();
-         switch (runGuardedContinuation.label) {
-            case 0:
-               ResultKt.throwOnFailure(result);
-               int idx = this.activeDepth++;
+    @SuppressWarnings("rawtypes")
+    private void finishEditScope(Function0 snapshotProvider) {
+        this.activeDepth--;
+        if (this.activeDepth == 0) {
+            this.lastSnapshot = snapshotProvider.invoke();
+        }
+    }
 
-               try {
-                  runGuardedContinuation.snapshotProvider = action;
-                  runGuardedContinuation.block = SpillingKt.nullOutSpilledVariable(callback);
-                  runGuardedContinuation.label = 1;
-                  ex = callback.invoke(runGuardedContinuation);
-               } catch (Throwable throwable) {
-                  ex = throwable;
-                  break label158;
-               }
+    public boolean consumeExternalChange(Object currentValue) {
+        if (this.activeDepth <= 0 && !Objects.equals(currentValue, this.lastSnapshot)) {
+            this.lastSnapshot = null;
+            return true;
+        }
+        return false;
+    }
 
-               if (ex == coroutineSuspended) {
-                  return coroutineSuspended;
-               }
-               break;
-            case 1:
-               callback = (Function1)runGuardedContinuation.block;
-               action = (Function0)runGuardedContinuation.snapshotProvider;
+    public static final class RunGuardedContinuation extends ContinuationImpl {
+        public Object snapshotProvider;
+        public Object block;
+        public Object result;
+        public final SuspendEditGuard this$0;
+        public int label;
 
-               try {
-                  ResultKt.throwOnFailure(result);
-                  break;
-               } catch (Throwable throwable2) {
-                  ex = throwable2;
-                  break label158;
-               }
-            default:
-               throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
-         }
+        @SuppressWarnings("unchecked")
+        public RunGuardedContinuation(SuspendEditGuard owner, Continuation<?> continuation) {
+            super((Continuation<Object>) continuation);
+            this.this$0 = owner;
+        }
 
-         try {
-            ;
-         } catch (Throwable throwable3) {
-            ex = throwable3;
-            break label158;
-         }
-
-         int activeDepth2 = this.activeDepth;
-         this.activeDepth = activeDepth2 + -1;
-         if (this.activeDepth == 0) {
-            this.lastSnapshot = action.invoke();
-         }
-
-         return Unit.INSTANCE;
-      }
-
-      Throwable ex2 = (Throwable)ex;
-      int activeDepth3 = this.activeDepth;
-      this.activeDepth = activeDepth3 + -1;
-      if (this.activeDepth == 0) {
-         this.lastSnapshot = action.invoke();
-      }
-
-      throw KotlinResultUtils.sneakyThrow(ex2);
-   }
-
-   public final boolean consumeExternalChange(Object obj) {
-      if (this.activeDepth <= 0 && !Objects.equals(obj, this.lastSnapshot)) {
-         this.lastSnapshot = null;
-         return true;
-      } else {
-         return false;
-      }
-   }
-
-   public static final class RunGuardedContinuation extends ContinuationImpl {
-      public Object snapshotProvider;
-      public Object block;
-      public Object result;
-      public final SuspendEditGuard this$0;
-      public int label;
-
-      @Override
-      public final Object invokeSuspend(Object result2) {
-         this.result = result2;
-         this.label |= Integer.MIN_VALUE;
-         return this.this$0.runGuarded(null, null, this);
-      }
-
-      public RunGuardedContinuation(SuspendEditGuard this0, Continuation continuation) {
-         super(continuation);
-         this.this$0 = this0;
-      }
-   }
+        @Override
+        public Object invokeSuspend(Object result) {
+            this.result = result;
+            this.label |= Integer.MIN_VALUE;
+            return this.this$0.runGuarded(null, null, this);
+        }
+    }
 }

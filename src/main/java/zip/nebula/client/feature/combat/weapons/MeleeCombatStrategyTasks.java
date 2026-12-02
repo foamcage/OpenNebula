@@ -1,7 +1,5 @@
 package zip.nebula.client.feature.combat.weapons;
 
-import zip.nebula.client.util.pathfinding.settings.PathRotationSettings;
-import zip.nebula.client.util.pathfinding.settings.WalkSettings;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -31,6 +29,7 @@ import kotlin.time.DurationUnit;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.player.RemotePlayer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.Entity;
@@ -47,12 +46,16 @@ import net.minecraft.world.entity.monster.Vex;
 import net.minecraft.world.entity.monster.breeze.Breeze;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import zip.nebula.client.core.NebulaRuntime;
 import zip.nebula.client.event.RenderEvents.Render3DEvent;
+import zip.nebula.client.feature.combat.FireVeilController;
+import zip.nebula.client.feature.combat.core.CombatStrategy;
+import zip.nebula.client.feature.combat.weapons.melee.MeleeHitTracker;
 import zip.nebula.client.feature.hunting.MobMotionTracker;
 import zip.nebula.client.feature.rift.crux.CruxTeleportValidator;
 import zip.nebula.client.feature.slayer.core.SlayerFootworkController;
@@ -61,11 +64,13 @@ import zip.nebula.client.util.entity.MobHeadTextureUtil;
 import zip.nebula.client.util.math.CooldownTimer;
 import zip.nebula.client.util.math.JitterRandomizer;
 import zip.nebula.client.util.math.SpatialRegion;
-import zip.nebula.client.util.pathfinding.walk.JumpTrajectorySimulator;
 import zip.nebula.client.util.pathfinding.engine.PathfindingEngine;
-import zip.nebula.client.util.pathfinding.physics.PlayerPhysicsSimulator;
 import zip.nebula.client.util.pathfinding.engine.SpatialTarget;
 import zip.nebula.client.util.pathfinding.engine.VecPathTarget;
+import zip.nebula.client.util.pathfinding.physics.PlayerPhysicsSimulator;
+import zip.nebula.client.util.pathfinding.settings.PathRotationSettings;
+import zip.nebula.client.util.pathfinding.settings.WalkSettings;
+import zip.nebula.client.util.pathfinding.walk.JumpTrajectorySimulator;
 import zip.nebula.client.util.pathfinding.walk.WalkPathExecutor;
 import zip.nebula.client.util.player.InputController;
 import zip.nebula.client.util.player.MinecraftAccessor;
@@ -73,17 +78,13 @@ import zip.nebula.client.util.player.MovementController;
 import zip.nebula.client.util.player.MovementInputTracker;
 import zip.nebula.client.util.render.ColorUtil;
 import zip.nebula.client.util.render.WorldRender3D;
-import zip.nebula.client.util.rotation.human.AimPointSampler;
 import zip.nebula.client.util.rotation.core.EntityAim;
 import zip.nebula.client.util.rotation.core.Rotation;
-import zip.nebula.client.util.rotation.human.RotationHandle;
 import zip.nebula.client.util.rotation.core.RotationTarget;
+import zip.nebula.client.util.rotation.human.AimPointSampler;
+import zip.nebula.client.util.rotation.human.RotationHandle;
 import zip.nebula.client.util.text.NebulaChatLogger;
 import zip.nebula.client.util.world.WorldUtils;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.block.state.BlockState;
-import zip.nebula.client.feature.combat.FireVeilController;
-import zip.nebula.client.feature.combat.core.CombatStrategy;
 
 /** Extracted helper routines for {@link MeleeCombatStrategy}. */
 final class MeleeCombatStrategyTasks {
@@ -153,7 +154,7 @@ final class MeleeCombatStrategyTasks {
          self.primaryCount = matched3 ? 0 : self.primaryCount + 1;
          boolean isForceSneaking = combatSettings.isForceSneaking();
          boolean matched4 = mobMotionTracker4.getBehaviorState() == MobMotionTracker.MotionState.FLEEING;
-         boolean matched5 = self.primaryClientClass.getNestedState() == MeleeCombatStrategy.MeleeHitTracker.Mode.TANKY;
+         boolean matched5 = self.primaryClientClass.getNestedState() == MeleeHitTracker.Mode.TANKY;
          boolean matched6 = (Boolean)self.nestedState.getBackUp().invoke() && !combatSettings.isOneTap();
          Vec3 vec4 = self.resolvePositionAlt(targetEntity2);
          double value2 = targetEntity2.getY() - vec4.y;
@@ -460,8 +461,18 @@ final class MeleeCombatStrategyTasks {
                      boolean matched18 = (Boolean)self.nestedState.getUsePredictedLookVec().invoke() && mobMotionTracker4.getBehaviorState() != MobMotionTracker.MotionState.TELEPORTED;
                      boolean matched19 = matched6 && self.resolvedCount >= self.checkedCount;
                      boolean isInWater = targetEntity2.isInWater();
-                     double value20 = matched4 ? 0.1 : (matched5 ? 0.6 : 0.4);
-                     double value21 = matched4 ? 0.2 : (matched5 ? 0.04 : 0.1);
+                     double value20;
+                     double value21;
+                     if (matched4) {
+                        value20 = 0.1;
+                        value21 = 0.2;
+                     } else if (matched5) {
+                        value20 = 0.6;
+                        value21 = 0.04;
+                     } else {
+                        value20 = 0.4;
+                        value21 = 0.1;
+                     }
                      Function1 transformCallback2 = self.transformCallback;
                      double value22 = value21;
                      double value23 = value20;
@@ -544,7 +555,14 @@ final class MeleeCombatStrategyTasks {
                   boolean matched27 = matched25 && (matched23 || horizDist <= 6.5 || matched26);
                   boolean matched28 = matched27 || matched24;
                   if (matched28 != self.fallbackEnabled) {
-                     String text4 = matched28 ? "target" : (matched25 ? "path, the target is off it" : "path, the target is out of sight");
+                     String text4;
+                     if (matched28) {
+                        text4 = "target";
+                     } else if (matched25) {
+                        text4 = "path, the target is off it";
+                     } else {
+                        text4 = "path, the target is out of sight";
+                     }
                      double value25 = NebulaRuntime.computeDistance(horizDist, 1);
                      NebulaChatLogger.logText("Melee Combat", "View on the " + text4 + " (d=" + value25 + ")");
                   }
@@ -573,13 +591,19 @@ final class MeleeCombatStrategyTasks {
                   }
 
                   Vec3 vec13 = vec12;
+                  PathfindingEngine.SneakPolicy sneakPolicy;
+                  if (isForceSneaking) {
+                     sneakPolicy = PathfindingEngine.SneakPolicy.ALWAYS;
+                  } else if (!((Boolean) self.nestedState.getSneakNear().invoke()).booleanValue()) {
+                     sneakPolicy = PathfindingEngine.SneakPolicy.NEVER;
+                  } else {
+                     sneakPolicy = combatSettings.getPathfindingSettings().getWalk().getSneakPolicy();
+                  }
                   WalkSettings walkSettings = WalkSettings.copyWithDefaults(
                      combatSettings.getPathfindingSettings().getWalk(),
                      new PathRotationSettings(0.0, 0.0, 0.0, 0.0, combatSettings.getRotationSettings().getDurationModifier(), 0.0, false, 111, null),
                      false,
-                     isForceSneaking
-                        ? PathfindingEngine.SneakPolicy.ALWAYS
-                        : ((!((Boolean)(self.nestedState.getSneakNear().invoke())).booleanValue()) ? PathfindingEngine.SneakPolicy.NEVER : combatSettings.getPathfindingSettings().getWalk().getSneakPolicy()),
+                     sneakPolicy,
                      false,
                      false,
                      matched27 || matched24,
@@ -634,9 +658,10 @@ final class MeleeCombatStrategyTasks {
       Vec3 eyePosition = MinecraftAccessor.getPlayer().getEyePosition();
       Rotation rotation = Rotation.COMPANION.resolveRotationAlt(MinecraftAccessor.getPlayer());
       HitResult hitResult = MinecraftAccessor.getInstance().hitResult;
-      Entity entity = hitResult instanceof EntityHitResult
-         ? (hitResult instanceof EntityHitResult ? (EntityHitResult)hitResult : null).getEntity()
-         : null;
+      Entity entity = null;
+      if (hitResult instanceof EntityHitResult entityHitResult) {
+         entity = entityHitResult.getEntity();
+      }
       boolean flag = combatTarget.matchesEntity(entity) || CruxTeleportValidator.canCruxTeleportValidator(CruxTeleportValidator.INSTANCE, eyePosition, combatTarget, value, rotation, null, null, 24, null);
       self.filteredCount = !flag && entity != null && self.isEntity(entity, combatTarget, eyePosition, value, rotation) ? self.filteredCount + 1 : 0;
       boolean matched = !flag

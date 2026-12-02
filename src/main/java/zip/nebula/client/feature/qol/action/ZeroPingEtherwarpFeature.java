@@ -1,17 +1,13 @@
 package zip.nebula.client.feature.qol.action;
-import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
-import com.mojang.blaze3d.platform.InputConstants.Key;
 import java.awt.Color;
 import java.util.LinkedList;
-import java.util.List;
 import kotlin.Pair;
 import kotlin.TuplesKt;
 import kotlin.Unit;
 import kotlin.jvm.functions.Function0;
 import kotlin.jvm.functions.Function1;
 import kotlin.jvm.internal.PropertyReference1Impl;
-import kotlin.reflect.KClass;
 import kotlin.reflect.KProperty;
 import kotlin.time.Clock.System;
 import kotlin.time.DurationKt;
@@ -31,41 +27,29 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult.Type;
 import net.minecraft.world.phys.Vec3;
 import zip.nebula.client.config.ConfigManager;
-import zip.nebula.client.config.setting.ActionSetting;
-import zip.nebula.client.config.setting.BannerSetting;
 import zip.nebula.client.config.setting.ColorSetting;
 import zip.nebula.client.config.setting.DropdownSetting;
-import zip.nebula.client.config.setting.ItemFilterSetting;
-import zip.nebula.client.config.setting.KeybindSetting;
-import zip.nebula.client.config.setting.MultiSelectSetting;
-import zip.nebula.client.config.setting.NamedSettingOption;
-import zip.nebula.client.config.setting.OrderableMultiSelectSetting;
-import zip.nebula.client.config.setting.RangeSliderSetting;
-import zip.nebula.client.config.setting.RouteOptionSetting;
 import zip.nebula.client.config.setting.SettingCategory;
 import zip.nebula.client.config.setting.SliderSetting;
-import zip.nebula.client.config.setting.StringListSetting;
-import zip.nebula.client.config.setting.TextSetting;
 import zip.nebula.client.config.setting.ToggleSetting;
 import zip.nebula.client.core.MacroLifecycleManager;
 import zip.nebula.client.core.NebulaRuntime;
-import zip.nebula.client.event.ChatEvents.ChatEvent;
-import zip.nebula.client.event.InputEvents.ClickInteractionEvent;
 import zip.nebula.client.event.ClientLifecycleEvents.ClientTickEvent;
+import zip.nebula.client.event.InputEvents.ClickInteractionEvent;
 import zip.nebula.client.event.PacketEvents.PacketProcessEvent;
 import zip.nebula.client.event.RenderEvents.Render3DEvent;
 import zip.nebula.client.event.WorldEvents.WorldChangeEvent;
 import zip.nebula.client.feature.FeatureBase;
 import zip.nebula.client.feature.dungeonutils.room.DungeonBossPhaseTracker;
 import zip.nebula.client.feature.dungeonutils.room.RestrictedDungeonRooms;
-import zip.nebula.client.feature.mining.commissions.ForgeSetup;
 import zip.nebula.client.feature.visuals.camera.FreeCamFeature;
-import zip.nebula.client.model.Role;
 import zip.nebula.client.module.general.QolModule;
 import zip.nebula.client.skyblock.item.SkyBlockItemUtils;
 import zip.nebula.client.skyblock.scoreboard.ActionBarStatsParser;
 import zip.nebula.client.skyblock.scoreboard.SkyBlockProfileTracker;
+import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 import zip.nebula.client.util.entity.MobHeadTextureUtil;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 import zip.nebula.client.util.pathfinding.etherwarp.EtherwarpExecutorTask;
 import zip.nebula.client.util.pathfinding.etherwarp.ZeroPingEtherwarpExecutor;
 import zip.nebula.client.util.player.MinecraftAccessor;
@@ -77,175 +61,309 @@ import zip.nebula.client.util.text.NebulaChatLogger;
 import zip.nebula.client.util.world.RaycastUtil;
 import zip.nebula.client.util.world.WorldUtils;
 
-import net.minecraft.world.phys.HitResult;
-import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 public final class ZeroPingEtherwarpFeature implements FeatureBase {
+    private static final String[] ETHERWARP_ITEM_IDS = new String[] {"ASPECT_OF_THE_VOID", "ASPECT_OF_THE_END"};
+    private static final int MODE_CAMERA = 0;
+    private static final int MODE_MOVE_PLAYER = 1;
+    private static final int MAX_UNANSWERED_WARPS = 5;
+    private static final int RIGHT_CLICK_DELAY_TICKS = 4;
+    private static final int M7_RESTRICTED_FLOOR = 7;
+    private static final int SERVER_MARKER_FILL_ALPHA = 50;
+    private static final double MIN_SERVER_MARKER_DIST_SQR = 0.25;
+    private static final double SERVER_MARKER_LINE_WIDTH = 2.0;
+    private static final double ETHERWARP_LANDING_Y_OFFSET = 1.05;
+    private static final double PREDICTION_MATCH_EPSILON = 1.0E-4;
+    private static final float ETHERWARP_RAY_MARGIN = 0.04F;
 
     public static final ZeroPingEtherwarpFeature INSTANCE = new ZeroPingEtherwarpFeature();
 
-    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(ZeroPingEtherwarpFeature.class, "enabled", "getEnabled()Z", 0), new PropertyReference1Impl(ZeroPingEtherwarpFeature.class, "mode", "getMode()I", 0), new PropertyReference1Impl(ZeroPingEtherwarpFeature.class, "timeout", "getTimeout()Ljava/lang/Number;", 0), new PropertyReference1Impl(ZeroPingEtherwarpFeature.class, "showServerPosition", "getShowServerPosition()Z", 0), new PropertyReference1Impl(ZeroPingEtherwarpFeature.class, "serverPositionColor", "getServerPositionColor()Ljava/awt/Color;", 0) };
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] {
+        new PropertyReference1Impl(ZeroPingEtherwarpFeature.class, "enabled", "getEnabled()Z", 0),
+        new PropertyReference1Impl(ZeroPingEtherwarpFeature.class, "mode", "getMode()I", 0),
+        new PropertyReference1Impl(ZeroPingEtherwarpFeature.class, "timeout", "getTimeout()Ljava/lang/Number;", 0),
+        new PropertyReference1Impl(ZeroPingEtherwarpFeature.class, "showServerPosition", "getShowServerPosition()Z", 0),
+        new PropertyReference1Impl(ZeroPingEtherwarpFeature.class, "serverPositionColor", "getServerPositionColor()Ljava/awt/Color;", 0)
+    };
 
-    public static final SettingCategory zeroPingEtherwarpCategory = ConfigManager.getOrCreateCategoryWithDefaults(QolModule.INSTANCE.getConfigManager(), "Zero Ping Etherwarp", null, 2, null);
+    public static final SettingCategory zeroPingEtherwarpCategory = ConfigManager.getOrCreateCategoryWithDefaults(
+        QolModule.INSTANCE.getConfigManager(),
+        "Zero Ping Etherwarp",
+        null,
+        2,
+        null
+    );
 
-    public static final LinkedList pendingQueue = new LinkedList();
+    public static final LinkedList<Pair<Vec3, Instant>> pendingQueue = new LinkedList<>();
 
-    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, false, "Zero Ping Etherwarp", "Takes you to where an etherwarp lands before the server answers it.", null, null, 24, null);
+    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
+        INSTANCE,
+        false,
+        "Zero Ping Etherwarp",
+        "Takes you to where an etherwarp lands before the server answers it.",
+        null,
+        null,
+        24,
+        null
+    );
 
     public static final DropdownSetting modeDelegate;
 
-    public static final SliderSetting timeoutSetting = FeatureBase.numberSettingWithDefaults(INSTANCE, 1000, "Timeout", "How long to wait for the server to answer an etherwarp before giving up on it.", 250, 3000, 0, DurationUnit.MILLISECONDS, ((kotlin.jvm.functions.Function0) ZeroPingEtherwarpFeature::shouldEtherwarpReady), null, 288, null);
+    public static final SliderSetting timeoutSetting = FeatureBase.numberSettingWithDefaults(
+        INSTANCE,
+        1000,
+        "Timeout",
+        "How long to wait for the server to answer an etherwarp before giving up on it.",
+        250,
+        3000,
+        0,
+        DurationUnit.MILLISECONDS,
+        (Function0) ZeroPingEtherwarpFeature::shouldEtherwarpReady,
+        null,
+        288,
+        null
+    );
 
-    public static final ToggleSetting showServerPositionSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, true, "Show Server Position", "Draws a box where the server still has you. A failed etherwarp puts you back there.", ((kotlin.jvm.functions.Function0) ZeroPingEtherwarpFeature::shouldEtherwarpReadyAlt), null, 16, null);
+    public static final ToggleSetting showServerPositionSetting = FeatureBase.booleanSettingWithDefaults(
+        INSTANCE,
+        true,
+        "Show Server Position",
+        "Draws a box where the server still has you. A failed etherwarp puts you back there.",
+        (Function0) ZeroPingEtherwarpFeature::shouldEtherwarpReadyAlt,
+        null,
+        16,
+        null
+    );
 
-    public static final ColorSetting serverPositionColorSetting = FeatureBase.colorSettingWithDefaults(INSTANCE, new Color(255, 170, 0), "Server Position Color", null, ((kotlin.jvm.functions.Function0) ZeroPingEtherwarpFeature::shouldEtherwarpReadySecondary), null, 20, null);
+    public static final ColorSetting serverPositionColorSetting = FeatureBase.colorSettingWithDefaults(
+        INSTANCE,
+        new Color(255, 170, 0),
+        "Server Position Color",
+        null,
+        (Function0) ZeroPingEtherwarpFeature::shouldEtherwarpReadySecondary,
+        null,
+        20,
+        null
+    );
 
     public static boolean active;
-
     public static ClickInteractionEvent entry;
 
-    private void updateZeroPing(String str) {
-        NebulaChatLogger.logText("Zero Ping Etherwarp", "Not predicted: " + str);
+    static {
+        String[] modes = new String[] {"Camera", "Move Player"};
+        modeDelegate = INSTANCE.selectorSetting(
+            MODE_CAMERA,
+            "Mode",
+            "Camera only moves your view and blocks movement until the server answers, which is 100% safe. Move Player puts you on the landing right away and lets you keep moving and clicking. Less legit.",
+            modes,
+            ZeroPingEtherwarpFeature::shouldEtherwarpReadyFallback,
+            number -> ZeroPingEtherwarpFeature.resolvePendingQueue(KotlinReflectBridge.unboxInt(number))
+        );
+    }
+
+    private void logSkippedPrediction(String reason) {
+        NebulaChatLogger.logText("Zero Ping Etherwarp", "Not predicted: " + reason);
     }
 
     @Subscribe
     public final void onRender3DEvent(Render3DEvent render3DEvent) {
-        if (this.getEnabled() && this.getMode() == 1 && this.getShowServerPosition() && ZeroPingEtherwarpController.INSTANCE.isPendingQueue()) {
-            LocalPlayer player = MinecraftAccessor.getPlayer();
-            if (player != null) {
-                LocalPlayer player2 = player;
-                Vec3 serverPosition = ServerPositionTracker.INSTANCE.getServerPosition(player2);
-                if (!(serverPosition.distanceToSqr(player2.position()) < 0.25)) {
-                    Color serverPositionColor = this.getServerPositionColor();
-                    WorldRender3D.handleWorldRender(WorldRender3D.INSTANCE, render3DEvent, player2.getDimensions(player2.getPose()).makeBoundingBox(serverPosition), new Color(serverPositionColor.getRed(), serverPositionColor.getGreen(), serverPositionColor.getBlue(), 50), serverPositionColor, 2.0, false, false, 48, null);
-                }
-            }
+        if (!this.getEnabled()
+            || this.getMode() != MODE_MOVE_PLAYER
+            || !this.getShowServerPosition()
+            || !ZeroPingEtherwarpController.INSTANCE.isPendingQueue()) {
+            return;
         }
-    }
-
-    public static final boolean shouldEtherwarpReady() {
-        return !INSTANCE.getEnabled();
-    }
-
-    private boolean getShowServerPosition() {
-        return (Boolean) showServerPositionSetting.getValueDelegate(this, DELEGATED_PROPERTIES[3]);
-    }
-
-    private int getMode() {
-        return ((Number) modeDelegate.getValueDelegate(this, DELEGATED_PROPERTIES[1])).intValue();
-    }
-
-    public final boolean shouldEntry(ClickInteractionEvent clickInteractionEvent) {
-        return clickInteractionEvent == entry;
-    }
-
-    private Number getTimeout() {
-        return (Number) timeoutSetting.getValueDelegate(this, DELEGATED_PROPERTIES[2]);
-    }
-
-    private boolean getEnabled() {
-        return (Boolean) enabledSetting.getValueDelegate(this, DELEGATED_PROPERTIES[0]);
+        LocalPlayer player = MinecraftAccessor.getPlayer();
+        if (player == null) {
+            return;
+        }
+        Vec3 serverPosition = ServerPositionTracker.INSTANCE.getServerPosition(player);
+        if (serverPosition.distanceToSqr(player.position()) < MIN_SERVER_MARKER_DIST_SQR) {
+            return;
+        }
+        Color outlineColor = this.getServerPositionColor();
+        Color fillColor = new Color(
+            outlineColor.getRed(),
+            outlineColor.getGreen(),
+            outlineColor.getBlue(),
+            SERVER_MARKER_FILL_ALPHA
+        );
+        WorldRender3D.handleWorldRender(
+            WorldRender3D.INSTANCE,
+            render3DEvent,
+            player.getDimensions(player.getPose()).makeBoundingBox(serverPosition),
+            fillColor,
+            outlineColor,
+            SERVER_MARKER_LINE_WIDTH,
+            false,
+            false,
+            48,
+            null
+        );
     }
 
     @Subscribe
     public final void onStartUseItem(ClickInteractionEvent.StartUseItem startUseItem) {
-        if (!startUseItem.isCancelled()) {
-            if (this.getEnabled() && !FreeCamFeature.INSTANCE.isENABLED() && !MacroLifecycleManager.INSTANCE.hasState()) {
-                LocalPlayer player = MinecraftAccessor.getPlayer();
-                ItemStack selectedItem = player.getInventory().getSelectedItem();
-                if (!selectedItem.isEmpty()) {
-                    String str = SkyBlockItemUtils.resolveText(selectedItem);
-                    String[] strs = new String[] { "ASPECT_OF_THE_VOID", "ASPECT_OF_THE_END" };
-                    if (NebulaRuntime.isPayloadAlt(str, strs)) {
-                        if (!MovementController.INSTANCE.isMovementLocked()) {
-                            if (MinecraftAccessor.getInstance().options.keyShift.isDown()) {
-                                this.updateZeroPing("sneak not sent yet");
-                            }
-                            return;
-                        }
-                        if (!SkyBlockProfileTracker.INSTANCE.isSecondaryActive()) {
-                            this.updateZeroPing("not on SkyBlock");
-                            return;
-                        }
-                        if (startUseItem.getHitResult().getType() == Type.BLOCK) {
-                            BlockPos blockPos = ((BlockHitResult) startUseItem.getHitResult()).getBlockPos();
-                            BlockState loadedBlockState = WorldUtils.getLoadedBlockState(blockPos);
-                            if (loadedBlockState.useItemOn(selectedItem, MinecraftAccessor.getLevel(), player, InteractionHand.MAIN_HAND, (BlockHitResult) startUseItem.getHitResult()).consumesAction() || loadedBlockState.useWithoutItem(MinecraftAccessor.getLevel(), player, (BlockHitResult) startUseItem.getHitResult()).consumesAction()) {
-                                return;
-                            }
-                        }
-                        boolean flag = this.getMode() == 1;
-                        if (!flag || !player.isPassenger() && !EtherwarpExecutorTask.INSTANCE.isRunning() && !ZeroPingEtherwarpExecutor.INSTANCE.isRunning()) {
-                            if (flag && ZeroPingEtherwarpController.INSTANCE.checkTimestamp()) {
-                                this.updateZeroPing("a prediction just failed");
-                                return;
-                            }
-                            int idx = flag ? ZeroPingEtherwarpController.INSTANCE.getPendingQueueSecondary() : pendingQueue.size();
-                            Integer intVal = SkyBlockItemUtils.applyWithDefaults(selectedItem, false, 1, null);
-                            if (intVal == null) {
-                                NebulaChatLogger.processTextPrimary("&cFailed to parse mana cost of Etherwarp!");
-                                return;
-                            }
-                            int index = intVal;
-                            if (ActionBarStatsParser.INSTANCE.getCountPrimary() < index * (idx + 1)) {
-                                this.updateZeroPing(ActionBarStatsParser.INSTANCE.getCountPrimary() + " mana for " + (idx + 1) + " warps of " + index);
-                                return;
-                            }
-                            Double etherwarpRange = RaycastUtil.INSTANCE.getEtherwarpRange();
-                            if (etherwarpRange == null) {
-                                this.updateZeroPing("no etherwarp range");
-                                return;
-                            }
-                            double value = etherwarpRange;
-                            Vec3 vec;
-                            if (flag) {
-                                vec = player.position();
-                            } else {
-                                label127: {
-                                    Pair pair = (Pair) pendingQueue.peekLast();
-                                    if (pair != null) {
-                                        vec = (Vec3) pair.getFirst();
-                                        if (vec != null) {
-                                            break label127;
-                                        }
-                                    }
-                                    vec = player.position();
-                                }
-                            }
-                            Vec3 vec2 = vec;
-                            BlockPos etherwarpTargetDefault = RaycastUtil.getEtherwarpTargetDefault(RaycastUtil.INSTANCE, null, value, vec2.add(0.0, MobHeadTextureUtil.resolveDistanceForPlayerPrimary(player), 0.0), 0.04F, 1, null);
-                            if (etherwarpTargetDefault == null) {
-                                this.updateZeroPing("no sure landing in view");
-                                return;
-                            }
-                            BlockPos pos = etherwarpTargetDefault;
-                            if (!this.matchesBlockPos(player.blockPosition(), pos)) {
-                                this.updateZeroPing("not allowed here");
-                                return;
-                            }
-                            Vec3 vec3 = new Vec3((double) pos.getX() + 0.5, (double) pos.getY() + 1.05, (double) pos.getZ() + 0.5);
-                            if (!flag) {
-                                pendingQueue.addLast(TuplesKt.to(vec3, System.INSTANCE.now()));
-                                return;
-                            }
-                            startUseItem.cancel();
-                            ((zip.nebula.client.mixins.accessor.MinecraftAccessor) MinecraftAccessor.getInstance()).nebulaClient$setRightClickDelay(4);
-                            if (ZeroPingEtherwarpController.INSTANCE.isSecondaryEntrySecondary()) {
-                                this.updateZeroPing("second click of the tick, dropped");
-                                return;
-                            }
-                            if (ZeroPingEtherwarpController.INSTANCE.getPendingQueueSecondary() >= 5) {
-                                this.updateZeroPing("5 warps unanswered, dropped");
-                                return;
-                            }
-                            entry = startUseItem;
-                            ZeroPingEtherwarpController.invokeWithDefaults(ZeroPingEtherwarpController.INSTANCE, vec3, new Rotation(player.getYRot(), player.getXRot()), this.getTimeout().longValue(), null, 8, null);
-                            return;
-                        }
-                        return;
-                    }
-                }
-            }
+        if (startUseItem.isCancelled()
+            || !this.getEnabled()
+            || FreeCamFeature.INSTANCE.isENABLED()
+            || MacroLifecycleManager.INSTANCE.hasState()) {
+            return;
         }
+        LocalPlayer player = MinecraftAccessor.getPlayer();
+        ItemStack selectedItem = player.getInventory().getSelectedItem();
+        if (selectedItem.isEmpty()) {
+            return;
+        }
+        String skyblockId = SkyBlockItemUtils.resolveText(selectedItem);
+        if (!NebulaRuntime.isPayloadAlt(skyblockId, ETHERWARP_ITEM_IDS)) {
+            return;
+        }
+        if (!this.validateEtherwarpPreconditions(startUseItem, player, selectedItem)) {
+            return;
+        }
+        boolean movePlayerMode = this.getMode() == MODE_MOVE_PLAYER;
+        if (movePlayerMode && !this.canPredictMovePlayer(player)) {
+            return;
+        }
+
+        Vec3 landingPos = this.computeEtherwarpLanding(player, selectedItem, movePlayerMode);
+        if (landingPos == null) {
+            return;
+        }
+        if (!movePlayerMode) {
+            pendingQueue.addLast(TuplesKt.to(landingPos, System.INSTANCE.now()));
+            return;
+        }
+        this.dispatchMovePlayerPrediction(startUseItem, player, landingPos);
+    }
+
+    private boolean validateEtherwarpPreconditions(
+        ClickInteractionEvent.StartUseItem startUseItem,
+        LocalPlayer player,
+        ItemStack selectedItem
+    ) {
+        if (!MovementController.INSTANCE.isMovementLocked()) {
+            if (MinecraftAccessor.getInstance().options.keyShift.isDown()) {
+                this.logSkippedPrediction("sneak not sent yet");
+            }
+            return false;
+        }
+        if (!SkyBlockProfileTracker.INSTANCE.isSecondaryActive()) {
+            this.logSkippedPrediction("not on SkyBlock");
+            return false;
+        }
+        return !this.isInteractableBlockHit(startUseItem, player, selectedItem);
+    }
+
+    private boolean isInteractableBlockHit(
+        ClickInteractionEvent.StartUseItem startUseItem,
+        LocalPlayer player,
+        ItemStack selectedItem
+    ) {
+        if (startUseItem.getHitResult().getType() != Type.BLOCK) {
+            return false;
+        }
+        BlockHitResult blockHit = (BlockHitResult) startUseItem.getHitResult();
+        BlockState blockState = WorldUtils.getLoadedBlockState(blockHit.getBlockPos());
+        return blockState.useItemOn(selectedItem, MinecraftAccessor.getLevel(), player, InteractionHand.MAIN_HAND, blockHit).consumesAction()
+            || blockState.useWithoutItem(MinecraftAccessor.getLevel(), player, blockHit).consumesAction();
+    }
+
+    private boolean canPredictMovePlayer(LocalPlayer player) {
+        if (player.isPassenger()
+            || EtherwarpExecutorTask.INSTANCE.isRunning()
+            || ZeroPingEtherwarpExecutor.INSTANCE.isRunning()) {
+            return false;
+        }
+        if (ZeroPingEtherwarpController.INSTANCE.checkTimestamp()) {
+            this.logSkippedPrediction("a prediction just failed");
+            return false;
+        }
+        return true;
+    }
+
+    private Vec3 computeEtherwarpLanding(LocalPlayer player, ItemStack selectedItem, boolean movePlayerMode) {
+        int queuedWarps = movePlayerMode
+            ? ZeroPingEtherwarpController.INSTANCE.getPendingQueueSecondary()
+            : pendingQueue.size();
+        Integer manaCost = SkyBlockItemUtils.applyWithDefaults(selectedItem, false, 1, null);
+        if (manaCost == null) {
+            NebulaChatLogger.processTextPrimary("&cFailed to parse mana cost of Etherwarp!");
+            return null;
+        }
+        int currentMana = ActionBarStatsParser.INSTANCE.getCountPrimary();
+        if (currentMana < manaCost * (queuedWarps + 1)) {
+            this.logSkippedPrediction(currentMana + " mana for " + (queuedWarps + 1) + " warps of " + manaCost);
+            return null;
+        }
+        Double etherwarpRange = RaycastUtil.INSTANCE.getEtherwarpRange();
+        if (etherwarpRange == null) {
+            this.logSkippedPrediction("no etherwarp range");
+            return null;
+        }
+        Vec3 rayOrigin = this.resolveRayOrigin(player, movePlayerMode)
+            .add(0.0, MobHeadTextureUtil.resolveDistanceForPlayerPrimary(player), 0.0);
+        BlockPos landingBlock = RaycastUtil.getEtherwarpTargetDefault(
+            RaycastUtil.INSTANCE,
+            null,
+            etherwarpRange,
+            rayOrigin,
+            ETHERWARP_RAY_MARGIN,
+            1,
+            null
+        );
+        if (landingBlock == null) {
+            this.logSkippedPrediction("no sure landing in view");
+            return null;
+        }
+        if (!this.isRoomAllowedForEtherwarp(player.blockPosition(), landingBlock)) {
+            this.logSkippedPrediction("not allowed here");
+            return null;
+        }
+        return new Vec3(
+            landingBlock.getX() + 0.5,
+            landingBlock.getY() + ETHERWARP_LANDING_Y_OFFSET,
+            landingBlock.getZ() + 0.5
+        );
+    }
+
+    private Vec3 resolveRayOrigin(LocalPlayer player, boolean movePlayerMode) {
+        if (movePlayerMode) {
+            return player.position();
+        }
+        Pair<Vec3, Instant> lastQueued = pendingQueue.peekLast();
+        if (lastQueued != null && lastQueued.getFirst() != null) {
+            return lastQueued.getFirst();
+        }
+        return player.position();
+    }
+
+    private void dispatchMovePlayerPrediction(
+        ClickInteractionEvent.StartUseItem startUseItem,
+        LocalPlayer player,
+        Vec3 landingPos
+    ) {
+        startUseItem.cancel();
+        ((zip.nebula.client.mixins.accessor.MinecraftAccessor) MinecraftAccessor.getInstance())
+            .nebulaClient$setRightClickDelay(RIGHT_CLICK_DELAY_TICKS);
+        if (ZeroPingEtherwarpController.INSTANCE.isSecondaryEntrySecondary()) {
+            this.logSkippedPrediction("second click of the tick, dropped");
+            return;
+        }
+        if (ZeroPingEtherwarpController.INSTANCE.getPendingQueueSecondary() >= MAX_UNANSWERED_WARPS) {
+            this.logSkippedPrediction("5 warps unanswered, dropped");
+            return;
+        }
+        entry = startUseItem;
+        ZeroPingEtherwarpController.invokeWithDefaults(
+            ZeroPingEtherwarpController.INSTANCE,
+            landingPos,
+            new Rotation(player.getYRot(), player.getXRot()),
+            this.getTimeout().longValue(),
+            null,
+            8,
+            null
+        );
     }
 
     @Subscribe
@@ -256,134 +374,161 @@ public final class ZeroPingEtherwarpFeature implements FeatureBase {
     @Subscribe
     public final void onStart(ClientTickEvent.Start start) {
         entry = null;
-        Instant instant = System.INSTANCE.now();
-        long val = DurationKt.toDuration(this.getTimeout().longValue(), DurationUnit.MILLISECONDS);
-        final kotlin.jvm.functions.Function1 captured1 = pair -> ZeroPingEtherwarpFeature.canHandleInstant(instant, val, (kotlin.Pair) pair);
-        pendingQueue.removeIf(((java.util.function.Predicate) arg -> ZeroPingEtherwarpFeature.canHandleHandler(captured1, arg)));
+        Instant now = System.INSTANCE.now();
+        long timeoutDuration = DurationKt.toDuration(this.getTimeout().longValue(), DurationUnit.MILLISECONDS);
+        Function1 expiredFilter = pair -> ZeroPingEtherwarpFeature.canHandleInstant(now, timeoutDuration, (Pair) pair);
+        pendingQueue.removeIf(arg -> ZeroPingEtherwarpFeature.canHandleHandler(expiredFilter, arg));
+
         if (this.isEtherwarpReady()) {
             active = true;
             MovementController.OverrideClientInput.INSTANCE.stopNonSneakMovement();
-        } else if (active) {
+            return;
+        }
+        if (active) {
             MovementController.OverrideClientInput.INSTANCE.releaseNonSneakOverrides();
             active = false;
         }
     }
 
-    private boolean matchesBlockPos(BlockPos pos, BlockPos pos2) {
+    private boolean isRoomAllowedForEtherwarp(BlockPos fromPos, BlockPos toPos) {
         if (!DungeonBossPhaseTracker.INSTANCE.isActive()) {
             return true;
-        } else {
-            Integer secondaryUi = DungeonBossPhaseTracker.INSTANCE.getSecondaryUi();
-            byte sizeDp = 7;
-            return !(secondaryUi != null && secondaryUi == sizeDp && DungeonBossPhaseTracker.INSTANCE.isSecondaryActive()) && (!RestrictedDungeonRooms.INSTANCE.isInRestrictedRoom(pos) && !RestrictedDungeonRooms.INSTANCE.isInRestrictedRoom(pos2));
         }
+        Integer floorNumber = DungeonBossPhaseTracker.INSTANCE.getSecondaryUi();
+        if (floorNumber != null && floorNumber == M7_RESTRICTED_FLOOR && DungeonBossPhaseTracker.INSTANCE.isSecondaryActive()) {
+            return false;
+        }
+        return !RestrictedDungeonRooms.INSTANCE.isInRestrictedRoom(fromPos)
+            && !RestrictedDungeonRooms.INSTANCE.isInRestrictedRoom(toPos);
     }
 
     @Subscribe
     public final void onPre(PacketProcessEvent.Pre pre) {
-        if (!pre.isCancelled()) {
-            Packet packet = pre.getPacket();
-            switch ((Object) (packet)) {
-               case ClientboundPlayerPositionPacket _ -> {
-      this.onClientboundPlayerPositionPacket((ClientboundPlayerPositionPacket) packet);
-               }
-               case ClientboundSystemChatPacket _ -> {
-      String text = ((ClientboundSystemChatPacket) packet).content().getString();
-      if (text.contains("There are blocks in the way!") || text.contains("NOT ENOUGH MANA")) {
-                        pendingQueue.clear();
-                    }
-               }
-               case null, default -> {}
+        if (pre.isCancelled()) {
+            return;
+        }
+        Packet<?> packet = pre.getPacket();
+        if (packet instanceof ClientboundPlayerPositionPacket positionPacket) {
+            this.onClientboundPlayerPositionPacket(positionPacket);
+        } else if (packet instanceof ClientboundSystemChatPacket chatPacket) {
+            String text = chatPacket.content().getString();
+            if (text.contains("There are blocks in the way!") || text.contains("NOT ENOUGH MANA")) {
+                pendingQueue.clear();
             }
         }
     }
 
-    public static final Unit resolvePendingQueue(int idx) {
+    private void onClientboundPlayerPositionPacket(ClientboundPlayerPositionPacket positionPacket) {
+        if (!this.getEnabled() || pendingQueue.isEmpty()) {
+            return;
+        }
+        LocalPlayer player = MinecraftAccessor.getPlayer();
+        if (player == null) {
+            return;
+        }
+        Vec3 serverLanding = PositionMoveRotation.calculateAbsolute(
+            PositionMoveRotation.of(player),
+            positionPacket.change(),
+            positionPacket.relatives()
+        ).position();
+
+        while (true) {
+            Pair<Vec3, Instant> polled = pendingQueue.pollFirst();
+            Vec3 expectedLanding = polled != null ? polled.getFirst() : null;
+            if (expectedLanding == null) {
+                NebulaChatLogger.processTextPrimary("Etherwarp prediction failed");
+                pendingQueue.clear();
+                return;
+            }
+            if (expectedLanding.distanceTo(serverLanding) <= PREDICTION_MATCH_EPSILON) {
+                return;
+            }
+            NebulaChatLogger.logText("Expected " + expectedLanding + ", got " + serverLanding);
+        }
+    }
+
+    public static final Unit resolvePendingQueue(int modeIndex) {
         pendingQueue.clear();
         return Unit.INSTANCE;
     }
 
-    public static final boolean canHandleInstant(Instant instant, long longVal, Pair pair) {
-        return KotlinStdlib.durationCompare(KotlinStdlib.instantMinus(instant, (Instant) pair.getSecond()), longVal) > 0;
-    }
-
-
-    public final boolean isEtherwarpReady() {
-        return this.getEnabled() && this.getMode() == 0 && !FreeCamFeature.INSTANCE.isENABLED() && !MacroLifecycleManager.INSTANCE.hasState() && !pendingQueue.isEmpty();
-    }
-
-    public final Vec3 getPendingQueue() {
-        Pair pair = (Pair) pendingQueue.peekLast();
-        if (pair != null) {
-            Vec3 first = (Vec3) pair.getFirst();
-            if (first != null) {
-                return first.add(0.0, (double) MinecraftAccessor.getPlayer().getEyeHeight(), 0.0);
-            }
-        }
-        return null;
-    }
-
-
-
-
-    public final Vec3 getPendingQueueSecondary() {
-        Vec3 vec;
-        if (this.getEnabled() && this.getMode() == 0) {
-            Pair pair = (Pair) pendingQueue.peekLast();
-            vec = pair != null ? (Vec3) pair.getFirst() : null;
-        } else {
-            vec = null;
-        }
-        return vec;
-    }
-
-    private void onClientboundPlayerPositionPacket(ClientboundPlayerPositionPacket clientboundPlayerPositionPacket) {
-        Vec3 vec = null;
-        if (this.getEnabled() && !pendingQueue.isEmpty()) {
-            LocalPlayer player = MinecraftAccessor.getPlayer();
-            if (player != null) {
-                LocalPlayer player2 = player;
-                Vec3 vec2 = PositionMoveRotation.calculateAbsolute(PositionMoveRotation.of(player2), clientboundPlayerPositionPacket.change(), clientboundPlayerPositionPacket.relatives()).position();
-                Vec3 vec3 = null;
-                while (true) {
-                    label33: {
-                        Pair pair = (Pair) pendingQueue.pollFirst();
-                        if (pair != null) {
-                            Vec3 first = (Vec3) pair.getFirst();
-                            if (first != null) {
-                                Vec3 vec4 = first;
-                                vec3 = vec4;
-                                vec = vec4;
-                                break label33;
-                            }
-                        }
-                        vec = null;
-                    }
-                    if (vec == null) {
-                        NebulaChatLogger.processTextPrimary("Etherwarp prediction failed");
-                        pendingQueue.clear();
-                        return;
-                    }
-                    if (vec3.distanceTo(vec2) <= 1.0E-4) {
-                        return;
-                    }
-                    NebulaChatLogger.logText("Expected " + vec3 + ", got " + vec2);
-                }
-            }
-        }
+    public static final boolean canHandleInstant(Instant now, long maxAgeDuration, Pair pair) {
+        return KotlinStdlib.durationCompare(KotlinStdlib.instantMinus(now, (Instant) pair.getSecond()), maxAgeDuration) > 0;
     }
 
     public static final boolean canHandleHandler(Function1 callback, Object obj) {
         return (Boolean) callback.invoke(obj);
     }
 
-    public static final boolean shouldEtherwarpReadySecondary() {
-        return !INSTANCE.getEnabled() || INSTANCE.getMode() != 1 || !INSTANCE.getShowServerPosition();
+    public final boolean shouldEntry(ClickInteractionEvent clickInteractionEvent) {
+        return clickInteractionEvent == entry;
     }
 
+    public final boolean isEtherwarpReady() {
+        return this.getEnabled()
+            && this.getMode() == MODE_CAMERA
+            && !FreeCamFeature.INSTANCE.isENABLED()
+            && !MacroLifecycleManager.INSTANCE.hasState()
+            && !pendingQueue.isEmpty();
+    }
+
+    public final Vec3 getPendingQueue() {
+        Pair<Vec3, Instant> lastQueued = pendingQueue.peekLast();
+        if (lastQueued == null || lastQueued.getFirst() == null) {
+            return null;
+        }
+        return lastQueued.getFirst().add(0.0, MinecraftAccessor.getPlayer().getEyeHeight(), 0.0);
+    }
+
+    public final Vec3 getPendingQueueSecondary() {
+        if (!this.getEnabled() || this.getMode() != MODE_CAMERA) {
+            return null;
+        }
+        Pair<Vec3, Instant> lastQueued = pendingQueue.peekLast();
+        return lastQueued != null ? lastQueued.getFirst() : null;
+    }
+
+    public final Vec3 getPosition() {
+        if (!this.getEnabled() || FreeCamFeature.INSTANCE.isENABLED() || MacroLifecycleManager.INSTANCE.hasState()) {
+            return null;
+        }
+        if (this.getMode() == MODE_MOVE_PLAYER) {
+            return ZeroPingEtherwarpController.INSTANCE.getPendingQueue();
+        }
+        Pair<Vec3, Instant> lastQueued = pendingQueue.peekLast();
+        return lastQueued != null ? lastQueued.getFirst() : null;
+    }
+
+    public static final boolean shouldEtherwarpReady() {
+        return !INSTANCE.getEnabled();
+    }
+
+    public static final boolean shouldEtherwarpReadyFallback() {
+        return !INSTANCE.getEnabled();
+    }
 
     public static final boolean shouldEtherwarpReadyAlt() {
-        return !INSTANCE.getEnabled() || INSTANCE.getMode() != 1;
+        return !INSTANCE.getEnabled() || INSTANCE.getMode() != MODE_MOVE_PLAYER;
+    }
+
+    public static final boolean shouldEtherwarpReadySecondary() {
+        return !INSTANCE.getEnabled() || INSTANCE.getMode() != MODE_MOVE_PLAYER || !INSTANCE.getShowServerPosition();
+    }
+
+    private boolean getEnabled() {
+        return (Boolean) enabledSetting.getValueDelegate(this, DELEGATED_PROPERTIES[0]);
+    }
+
+    private int getMode() {
+        return ((Number) modeDelegate.getValueDelegate(this, DELEGATED_PROPERTIES[1])).intValue();
+    }
+
+    private Number getTimeout() {
+        return (Number) timeoutSetting.getValueDelegate(this, DELEGATED_PROPERTIES[2]);
+    }
+
+    private boolean getShowServerPosition() {
+        return (Boolean) showServerPositionSetting.getValueDelegate(this, DELEGATED_PROPERTIES[3]);
     }
 
     private Color getServerPositionColor() {
@@ -394,39 +539,4 @@ public final class ZeroPingEtherwarpFeature implements FeatureBase {
     public SettingCategory getSettingCategory() {
         return zeroPingEtherwarpCategory;
     }
-
-
-
-
-
-
-
-
-
-
-
-    public final Vec3 getPosition() {
-        Vec3 vec;
-        if (this.getEnabled() && !FreeCamFeature.INSTANCE.isENABLED() && !MacroLifecycleManager.INSTANCE.hasState()) {
-            if (this.getMode() == 1) {
-                vec = ZeroPingEtherwarpController.INSTANCE.getPendingQueue();
-            } else {
-                Pair pair = (Pair) pendingQueue.peekLast();
-                vec = pair != null ? (Vec3) pair.getFirst() : null;
-            }
-        } else {
-            vec = null;
-        }
-        return vec;
-    }
-
-    static {
-String[] strs = new String[] { "Camera", "Move Player" };
-        modeDelegate = INSTANCE.selectorSetting(0, "Mode", "Camera only moves your view and blocks movement until the server answers, which is 100% safe. Move Player puts you on the landing right away and lets you keep moving and clicking. Less legit.", strs, ((kotlin.jvm.functions.Function0) ZeroPingEtherwarpFeature::shouldEtherwarpReadyFallback), ((kotlin.jvm.functions.Function1) number -> ZeroPingEtherwarpFeature.resolvePendingQueue(KotlinReflectBridge.unboxInt(number))));
-    }
-
-    public static final boolean shouldEtherwarpReadyFallback() {
-        return !INSTANCE.getEnabled();
-    }
-
 }

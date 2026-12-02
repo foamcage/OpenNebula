@@ -1,14 +1,12 @@
 package zip.nebula.client.feature.slayer;
 
-import java.util.Collection;
 import java.util.EnumMap;
 import java.util.EnumSet;
-import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.ListIterator;
-import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import kotlin.Pair;
@@ -19,13 +17,9 @@ import kotlin.collections.MapsKt;
 import kotlin.collections.SetsKt;
 import kotlin.enums.EnumEntries;
 import kotlin.enums.EnumEntriesKt;
-import kotlin.jvm.functions.Function1;
 import kotlin.ranges.ClosedFloatingPointRange;
 import kotlin.ranges.RangesKt;
-import kotlin.sequences.Sequence;
-import kotlin.sequences.SequencesKt;
 import me.kbrewster.eventbus.Subscribe;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.skeleton.WitherSkeleton;
@@ -33,296 +27,91 @@ import net.minecraft.world.entity.monster.zombie.ZombifiedPiglin;
 import net.minecraft.world.phys.Vec3;
 import zip.nebula.client.core.NebulaRuntime;
 import zip.nebula.client.event.ClientLifecycleEvents.ClientTickEvent;
-import zip.nebula.client.util.entity.MobHeadTextureUtil;
-import zip.nebula.client.util.kotlin.KotlinResultUtils;
-import zip.nebula.client.util.player.MinecraftAccessor;
-import zip.nebula.client.util.text.NebulaChatLogger;
 import zip.nebula.client.feature.slayer.core.HellionShieldManager;
 import zip.nebula.client.feature.slayer.core.SlayerBossType;
 import zip.nebula.client.feature.slayer.hud.SlayerBossEntityTracker;
 import zip.nebula.client.feature.slayer.inferno.BlazeDemonTracker;
 import zip.nebula.client.feature.slayer.inferno.InfernoDodgeController;
+import zip.nebula.client.util.entity.MobHeadTextureUtil;
+import zip.nebula.client.util.kotlin.KotlinResultUtils;
+import zip.nebula.client.util.player.MinecraftAccessor;
+import zip.nebula.client.util.text.NebulaChatLogger;
+
 public final class InfernoBossController {
 
     public static final InfernoBossController INSTANCE = new InfernoBossController();
+    public static final List<Double> ITEMS = CollectionsKt.listOf(0.5);
+    public static final List<Double> items = CollectionsKt.listOf(2.0 / 3.0, 1.0 / 3.0);
+    public static final ClosedFloatingPointRange<Double> closedFloatingPoint = RangesKt.rangeTo(-0.5, 4.5);
 
-    public static final List ITEMS = CollectionsKt.listOf(Double.valueOf(0.5));
+    public static final EnumMap<QuaziiKind, LivingEntity> enumMap = new EnumMap<>(QuaziiKind.class);
+    public static final EnumSet<QuaziiKind> enumSet = EnumSet.noneOf(QuaziiKind.class);
+    public static final ArrayDeque<Pair<Long, Vec3>> pendingQueue = new ArrayDeque<>();
 
-    public static final List items;
-
-    public static final ClosedFloatingPointRange closedFloatingPoint = RangesKt.rangeTo(-0.5, 4.5);
-
-    public static final EnumMap enumMap = new EnumMap(InfernoBossController.QuaziiKind.class);
-
-    public static final EnumSet enumSet = EnumSet.noneOf(InfernoBossController.QuaziiKind.class);
-
-    public static final ArrayDeque pendingQueue = new ArrayDeque();
-
-    public static InfernoBossController.NoneKind entry = InfernoBossController.NoneKind.NONE;
-
+    public static NoneKind entry = NoneKind.NONE;
     public static HellionShieldManager.Tag secondaryEntry;
-
     public static LivingEntity livingEntity;
-
     public static LivingEntity secondaryLivingEntity;
-
-    public static final Map entries = enumMap;
-
-    public static Map secondaryEntries = MapsKt.emptyMap();
-
+    public static final Map<QuaziiKind, LivingEntity> entries = enumMap;
+    public static Map<QuaziiKind, Vec3> secondaryEntries = MapsKt.emptyMap();
     public static Vec3 position;
-
-    public static Set altEntries = SetsKt.emptySet();
-
+    public static Set<QuaziiKind> altEntries = SetsKt.emptySet();
     public static long timestamp;
-
     public static HellionShieldManager.Tag altEntry;
-
     public static long TIMESTAMP = -1L;
-
     public static long ALT_TIMESTAMP = -1L;
-
     public static float factor;
-
     public static int count = -1;
-
     public static int secondaryCount = -1;
-
     public static long SECONDARY_TIMESTAMP = -1L;
-
     public static float secondaryFactor;
-
     public static boolean active;
-
     public static double amount;
-
     public static double AMOUNT = Double.NaN;
-
     public static double ALT_AMOUNT = Double.NaN;
-
     public static Vec3 secondaryPosition;
-
     public static long FALLBACK_TIMESTAMP = -1L;
-
     public static double SECONDARY_AMOUNT = -1.0;
-
     public static long secondaryTimestamp;
 
-    public final boolean canHandleLivingEntity(LivingEntity livingEntity2) {
-        return !MinecraftAccessor.getLevel().noCollision(livingEntity2, livingEntity2.getBoundingBox().deflate(0.05));
+    public final boolean canHandleLivingEntity(LivingEntity entity) {
+        return !MinecraftAccessor.getLevel().noCollision(entity, entity.getBoundingBox().deflate(0.05));
     }
 
-    public final InfernoBossController.QuaziiKind getSecondaryCount() {
-        return secondaryCount <= 1 ? InfernoBossController.QuaziiKind.QUAZII : InfernoBossController.QuaziiKind.TYPHOEUS;
+    public final QuaziiKind getSecondaryCount() {
+        return secondaryCount <= 1 ? QuaziiKind.QUAZII : QuaziiKind.TYPHOEUS;
     }
 
     public final Vec3 getPosition() {
         return position;
     }
 
-    public final Set getAltEntries() {
+    public final Set<QuaziiKind> getAltEntries() {
         return altEntries;
-    }
-
-    public static final boolean checkLivingEntity(LivingEntity livingEntity2) {
-        return (livingEntity2 instanceof WitherSkeleton || livingEntity2 instanceof ZombifiedPiglin) && livingEntity2.tickCount <= 10 && !MobHeadTextureUtil.matchesEntityPrimaryAlt(livingEntity2);
     }
 
     public final LivingEntity getSecondaryLivingEntity() {
         return secondaryLivingEntity;
     }
 
+    public final LivingEntity getLivingEntity() {
+        return livingEntity;
+    }
+
+    public final NoneKind getEntryAlt() {
+        return entry;
+    }
+
     public final boolean isEntry() {
-        return entry == InfernoBossController.NoneKind.SPLIT || entry == InfernoBossController.NoneKind.DEMONS;
+        return entry == NoneKind.SPLIT || entry == NoneKind.DEMONS;
     }
 
     public final HellionShieldManager.Tag getSecondaryEntry() {
         return secondaryEntry;
     }
 
-    private final void updateBossPrediction(LivingEntity livingEntity2) {
-        SECONDARY_TIMESTAMP = timestamp;
-        secondaryFactor = livingEntity2.getHealth();
-        active = false;
-        amount = livingEntity2.getY();
-        secondaryPosition = new Vec3(livingEntity2.getX(), Double.isNaN(ALT_AMOUNT) ? livingEntity2.getY() : ALT_AMOUNT, livingEntity2.getZ());
-        FALLBACK_TIMESTAMP = -1L;
-        enumSet.clear();
-        altEntries = SetsKt.emptySet();
-        Pair found = null;
-        ListIterator it = pendingQueue.listIterator(pendingQueue.size());
-        while (it.hasPrevious()) {
-            Pair p = (Pair) it.previous();
-            if (((Number) p.getFirst()).longValue() <= SECONDARY_TIMESTAMP - 5L) {
-                found = p;
-                break;
-            }
-        }
-        Vec3 refPos;
-        if (found != null) {
-            refPos = (Vec3) found.getSecond();
-        } else if (!pendingQueue.isEmpty()) {
-            refPos = (Vec3) ((Pair) pendingQueue.first()).getSecond();
-        } else {
-            refPos = MinecraftAccessor.getPlayer().position();
-        }
-        double dx = livingEntity2.getX() - refPos.x;
-        double dz = livingEntity2.getZ() - refPos.z;
-        double dist = Math.hypot(dx, dz);
-        Vec3 perp = dist > 1.0E-6 ? new Vec3(-dz / dist * 3.1, 0.0, dx / dist * 3.1) : new Vec3(3.1, 0.0, 0.0);
-        Vec3 base = new Vec3(livingEntity2.getX(), MinecraftAccessor.getPlayer().getY(), livingEntity2.getZ());
-        secondaryEntries = MapsKt.mapOf(new Pair[]{
-            TuplesKt.to(InfernoBossController.QuaziiKind.QUAZII, base.add(perp)),
-            TuplesKt.to(InfernoBossController.QuaziiKind.TYPHOEUS, base.subtract(perp))
-        });
-        InfernoBossController.QuaziiKind targetKind = this.getSecondaryCount();
-        Vec3 pred = (Vec3) secondaryEntries.get(targetKind);
-        String coordStr = pred != null
-            ? NebulaRuntime.computeDistance(pred.x, 1) + ", " + NebulaRuntime.computeDistance(pred.z, 1)
-            : "unknown";
-        NebulaChatLogger.logText("Inferno Boss", "Split " + secondaryCount + ": " + targetKind + " spawns near " + coordStr);
-    }
-
     public final long getTimestamp() {
         return timestamp;
-    }
-
-    private double resolveSecondaryAmount() {
-        return SECONDARY_AMOUNT - (double) (timestamp - secondaryTimestamp) / 20.0;
-    }
-
-    private void updateSecondaryPosition(LivingEntity livingEntity2) {
-        if (secondaryPosition != null) {
-            Vec3 vec = secondaryPosition;
-            Vec3 vec2 = Math.abs(livingEntity2.getY() - vec.y) < 4.0 ? livingEntity2.position() : vec;
-            Vec3 vec3 = vec2;
-            long val = timestamp - SECONDARY_TIMESTAMP;
-            if (((15L <= val) && (val < 101L)) && enumSet.size() != InfernoBossController.QuaziiKind.getEntries().size()) {
-                Sequence sequence = MobHeadTextureUtil.resolveSequenceForBounds(MinecraftAccessor.getPlayer().getBoundingBox().inflate(24.0));
-                Sequence sequence2 = SequencesKt.filter(SequencesKt.filter(sequence, InfernoBossController.ActionCallback.INSTANCE), ((kotlin.jvm.functions.Function1) livingEntity -> InfernoBossController.checkLivingEntity((LivingEntity) livingEntity)));
-                for (Object item : KotlinResultUtils.iterable(sequence2)) {
-                    LivingEntity livingEntity3 = (LivingEntity) item;
-                    Object str = BlazeDemonTracker.INSTANCE.resolveTextAlt(livingEntity3);
-                    if (str != null) {
-                        String text2 = ((String) str);
-                        Iterable entries2 = InfernoBossController.QuaziiKind.getEntries();
-                        Iterator it = entries2.iterator();
-                        str = null;
-                        while (it.hasNext()) {
-                            Object obj = it.next();
-                            InfernoBossController.QuaziiKind quaziiKind = (InfernoBossController.QuaziiKind) obj;
-                            if (text2.contains(quaziiKind.getText())) {
-                                str = obj;
-                                break;
-                            }
-                        }
-                        Object quaziiKind2 = (str);
-                        if ((InfernoBossController.QuaziiKind)(str) != null) {
-                            InfernoBossController.QuaziiKind quaziiKind3 = ((InfernoBossController.QuaziiKind) quaziiKind2);
-                            if (!enumSet.contains(quaziiKind3)) {
-                                HellionShieldManager.Tag tag = HellionShieldManager.INSTANCE.resolveEntity(livingEntity3);
-                                if (tag != null) {
-                                    int secondsLeft = tag.getSecondsLeft();
-                                    double value3 = Math.hypot(livingEntity3.getX() - vec3.x, livingEntity3.getZ() - vec3.z);
-                                    if (!(Math.abs(value3 - 3.1) > 0.4) && closedFloatingPoint.contains(livingEntity3.getY() - vec.y) && !(Math.abs((double) secondsLeft - INSTANCE.resolveSecondaryAmount()) > 1.5)) {
-                                        enumMap.put(quaziiKind3, livingEntity3);
-                                        enumSet.add(quaziiKind3);
-                                        if (FALLBACK_TIMESTAMP < 0L) {
-                                            FALLBACK_TIMESTAMP = timestamp;
-                                        }
-                                        label143: {
-                                            Vec3 vec4 = (Vec3) secondaryEntries.get(quaziiKind3);
-                                            if (vec4 != null) {
-                                                Vec3 vec5 = vec4;
-                                                str = " " + NebulaRuntime.computeDistance(Math.hypot(livingEntity3.getX() - vec5.x, livingEntity3.getZ() - vec5.z), 2) + " from the prediction";
-                                                if (str != null) {
-                                                    break label143;
-                                                }
-                                            }
-                                            str = "";
-                                        }
-                                        text2 = ((String) str);
-                                        int id = livingEntity3.getId();
-                                        boolean matched = livingEntity3.getVehicle() != null;
-                                        long val2 = timestamp - SECONDARY_TIMESTAMP;
-                                        boolean matched2 = matched;
-                                        int idx = id;
-                                        NebulaChatLogger.logText("Inferno Boss", "Found our " + quaziiKind3 + " #" + idx + " riding=" + matched2 + ", " + val2 + "t after the split," + text2);
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                if (enumSet.size() == InfernoBossController.QuaziiKind.getEntries().size() && !secondaryEntries.isEmpty()) {
-                    Map map = enumMap;
-                    LinkedHashMap map2 = new LinkedHashMap();
-                    for (Entry entry2 : ((Iterable<java.util.Map.Entry>)(map.entrySet()))) {
-                        LivingEntity value = (LivingEntity) entry2.getValue();
-                        if (this.canHandleLivingEntity(value)) {
-                            map2.put(entry2.getKey(), entry2.getValue());
-                        }
-                    }
-                    altEntries = CollectionsKt.toSet(map2.keySet());
-                    Map map3 = enumMap;
-                    Map map4 = new LinkedHashMap(MapsKt.mapCapacity(map3.size()));
-                    Iterable entries3 = map3.entrySet();
-                    Map map5 = map4;
-                    for (Object item2 : entries3) {
-                        Entry entry3 = (Entry) item2;
-                        Object key = entry3.getKey();
-                        Entry entry4 = (Entry) item2;
-                        Object item3 = key;
-                        InfernoBossController.QuaziiKind key2 = (InfernoBossController.QuaziiKind) entry4.getKey();
-                        LivingEntity value2 = (LivingEntity) entry4.getValue();
-                        Vec3 vec6 = altEntries.contains(key2) ? new Vec3(vec.x, MinecraftAccessor.getPlayer().getY(), vec.z) : new Vec3(value2.getX(), MinecraftAccessor.getPlayer().getY(), value2.getZ());
-                        map5.put(item3, vec6);
-                    }
-                    secondaryEntries = map5;
-                    if (!altEntries.isEmpty()) {
-                        Set set = altEntries;
-                        double value4 = NebulaRuntime.computeDistance(vec.x, 1);
-                        double value5 = NebulaRuntime.computeDistance(vec.z, 1);
-                        double value6 = value4;
-                        NebulaChatLogger.logText("Inferno Boss", set + " riding inside a wall, expecting them at the split spot " + value6 + ", " + value5);
-                    }
-                }
-            }
-        }
-    }
-
-    private boolean shouldSecondaryAmount(int idx) {
-        if (SECONDARY_AMOUNT >= 0.0 && Math.abs((double) idx - this.resolveSecondaryAmount()) > 2.0) {
-            return false;
-        } else {
-            SECONDARY_AMOUNT = (double) idx;
-            secondaryTimestamp = timestamp;
-            return true;
-        }
-    }
-
-    public final boolean shouldSecondaryLiving(LivingEntity livingEntity2) {
-        if (livingEntity2 == secondaryLivingEntity && livingEntity2.getVehicle() != null && FALLBACK_TIMESTAMP >= 0L && timestamp >= FALLBACK_TIMESTAMP + (long) 37) {
-            Map map = enumMap;
-            boolean flag;
-            if (map.isEmpty()) {
-                flag = true;
-            } else {
-                Iterator it = map.entrySet().iterator();
-                flag = true;
-                while (it.hasNext()) {
-                    Entry entry2 = (Entry) it.next();
-                    if (entry2.getValue() == livingEntity2 && altEntries.contains(entry2.getKey())) {
-                        flag = false;
-                        break;
-                    }
-                }
-            }
-            if (flag) {
-                return true;
-            }
-        }
-        return false;
     }
 
     public final Vec3 getSecondaryPosition() {
@@ -333,17 +122,48 @@ public final class InfernoBossController {
         return timestamp - SECONDARY_TIMESTAMP;
     }
 
-    public final Map getEntries() {
+    public final Map<QuaziiKind, LivingEntity> getEntries() {
         return entries;
+    }
+
+    public final Map<QuaziiKind, Vec3> getSecondaryEntries() {
+        return secondaryEntries;
     }
 
     public final long getSECONDARY_TIMESTAMP() {
         return SECONDARY_TIMESTAMP;
     }
 
+    public final HellionShieldManager.PrimaryMode getEntry() {
+        if (entry == NoneKind.BOSS || position == null || altEntry == null) {
+            return null;
+        }
+        HellionShieldManager.PrimaryMode attunement = altEntry.getAttunement();
+        if (attunement == null) {
+            return null;
+        }
+        Integer hits = altEntry.getHits();
+        return (hits != null && hits == 1 && ALT_TIMESTAMP > TIMESTAMP) ? attunement.getStatePrimary() : attunement;
+    }
+
+    public final boolean shouldSecondaryLiving(LivingEntity candidate) {
+        if (candidate != secondaryLivingEntity || candidate.getVehicle() == null) {
+            return false;
+        }
+        if (FALLBACK_TIMESTAMP < 0L || timestamp < FALLBACK_TIMESTAMP + 37L) {
+            return false;
+        }
+        for (Entry<QuaziiKind, LivingEntity> demonEntry : enumMap.entrySet()) {
+            if (demonEntry.getValue() == candidate && altEntries.contains(demonEntry.getKey())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     public final void updateCount() {
         count = -1;
-        entry = InfernoBossController.NoneKind.NONE;
+        entry = NoneKind.NONE;
         secondaryEntry = null;
         altEntry = null;
         TIMESTAMP = -1L;
@@ -368,360 +188,418 @@ public final class InfernoBossController {
         SECONDARY_AMOUNT = -1.0;
     }
 
-    public final Map getSecondaryEntries() {
-        return secondaryEntries;
-    }
-
-    private Integer resolveCount(LivingEntity livingEntity2) {
-        double value = MobHeadTextureUtil.resolveDistanceForEntityPrimary(livingEntity2);
-        if (livingEntity2.getHealth() != 1024.0F && value != 1024.0) {
-            int count2 = SlayerQuestTracker.INSTANCE.getCount();
-            List list = ((1 <= count2) && (count2 < 3)) ? ITEMS : items;
-            Iterable iterable = list;
-            int idx;
-            if (iterable instanceof Collection && ((Collection) iterable).isEmpty()) {
-                idx = 0;
-            } else {
-                int index = 0;
-                for (Object item : iterable) {
-                    double value2 = ((Number) item).doubleValue();
-                    if ((double) livingEntity2.getHealth() < value2 * value) {
-                        if (++index < 0) {
-                            CollectionsKt.throwCountOverflow();
-                        }
-                    }
-                }
-                idx = index;
-            }
-            return idx;
-        } else {
-            return null;
-        }
-    }
-
-    static {
-        Double[] doubleVals = new Double[] { 0.6666666666666666, 0.3333333333333333 };
-        items = CollectionsKt.listOf(doubleVals);
-    }
-
-    public final HellionShieldManager.PrimaryMode getEntry() {
-        if (entry == InfernoBossController.NoneKind.BOSS || position == null) {
-            return null;
-        } else if (altEntry == null) {
-            return null;
-        } else {
-            HellionShieldManager.Tag tag = altEntry;
-            HellionShieldManager.PrimaryMode attunement = tag.getAttunement();
-            if (attunement == null) {
-                return null;
-            } else {
-                HellionShieldManager.PrimaryMode primaryMode = attunement;
-                Integer hits = tag.getHits();
-                byte sizeDp = 1;
-                return hits != null && hits == sizeDp && ALT_TIMESTAMP > TIMESTAMP ? primaryMode.getStatePrimary() : primaryMode;
-            }
-        }
-    }
-
-@Subscribe(priority = 1)
+    @Subscribe(priority = 1)
     public final void onStart(ClientTickEvent.Start start) {
-        boolean flag = false;
-        String str = null;
-        int idx = ((int)(timestamp++));
-        LivingEntity livingEntity2 = SlayerBossEntityTracker.INSTANCE.getLivingEntity();
-        if (SlayerQuestTracker.INSTANCE.getRevenantHorror() == SlayerBossType.InfernoDemonlord && livingEntity2 != null && MinecraftAccessor.getPlayer() != null) {
-            if (livingEntity2.getId() != count) {
+        timestamp++;
+        LivingEntity trackedBoss = SlayerBossEntityTracker.INSTANCE.getLivingEntity();
+        if (SlayerQuestTracker.INSTANCE.getRevenantHorror() != SlayerBossType.InfernoDemonlord
+            || trackedBoss == null
+            || MinecraftAccessor.getPlayer() == null) {
+            if (entry != NoneKind.NONE) {
                 this.updateCount();
-                count = livingEntity2.getId();
             }
-            pendingQueue.addLast(TuplesKt.to(timestamp, MinecraftAccessor.getPlayer().position()));
-            if (pendingQueue.size() > 6) {
-                pendingQueue.removeFirst();
+            return;
+        }
+        this.tickActiveBoss(trackedBoss);
+    }
+
+    private void tickActiveBoss(LivingEntity boss) {
+        if (boss.getId() != count) {
+            this.updateCount();
+            count = boss.getId();
+        }
+        recordPlayerPositionSample();
+        updateBossShieldTag(boss);
+        pruneDeadDemonsAndSyncTimers();
+        if (entry == NoneKind.SPLIT || entry == NoneKind.DEMONS) {
+            this.scanSplitDemons(boss);
+        }
+        if (hasAnyUnmountedDemon()) {
+            secondaryEntries = MapsKt.emptyMap();
+        }
+        Map<QuaziiKind, HellionShieldManager.Tag> demonTags = resolveDemonShieldTags();
+        this.updateBossPhase(boss);
+        this.updateCombatTargets(boss, demonTags);
+        InfernoDodgeController.INSTANCE.updateInfernoDodgeSecondary();
+    }
+
+    private static void recordPlayerPositionSample() {
+        pendingQueue.addLast(TuplesKt.to(timestamp, MinecraftAccessor.getPlayer().position()));
+        if (pendingQueue.size() > 6) {
+            pendingQueue.removeFirst();
+        }
+    }
+
+    private void updateBossShieldTag(LivingEntity boss) {
+        HellionShieldManager.Tag resolved = HellionShieldManager.INSTANCE.resolveEntity(boss);
+        HellionShieldManager.Tag validTag = (resolved != null && this.acceptQuestSecondsLeft(resolved.getSecondsLeft()))
+            ? resolved
+            : null;
+        secondaryEntry = validTag;
+        if (boss.getHealth() < factor - 1000000.0F) {
+            ALT_TIMESTAMP = timestamp;
+        }
+        factor = boss.getHealth();
+        if (validTag != null) {
+            HellionShieldManager.PrimaryMode prevAttune = altEntry != null ? altEntry.getAttunement() : null;
+            Integer prevHits = altEntry != null ? altEntry.getHits() : null;
+            if (validTag.getAttunement() != prevAttune || !Objects.equals(validTag.getHits(), prevHits)) {
+                TIMESTAMP = timestamp;
             }
-            Object tag = HellionShieldManager.INSTANCE.resolveEntity(livingEntity2);
+            altEntry = validTag;
+        }
+    }
+
+    private void pruneDeadDemonsAndSyncTimers() {
+        Map<QuaziiKind, LivingEntity> deadDemons = new LinkedHashMap<>();
+        for (Entry<QuaziiKind, LivingEntity> demonEntry : enumMap.entrySet()) {
+            if (MobHeadTextureUtil.matchesEntityPrimaryAlt(demonEntry.getValue())) {
+                deadDemons.put(demonEntry.getKey(), demonEntry.getValue());
+            }
+        }
+        for (Entry<QuaziiKind, LivingEntity> deadEntry : deadDemons.entrySet()) {
+            enumMap.remove(deadEntry.getKey());
+            NebulaChatLogger.logText("Inferno Boss", "Lost our " + deadEntry.getKey() + " #" + deadEntry.getValue().getId());
+            if (enumMap.isEmpty()) {
+                position = deadEntry.getValue().position();
+            }
+        }
+        for (LivingEntity demon : enumMap.values()) {
+            HellionShieldManager.Tag tag = HellionShieldManager.INSTANCE.resolveEntity(demon);
             if (tag != null) {
-                HellionShieldManager.Tag tag2 = ((HellionShieldManager.Tag) tag);
-                tag = INSTANCE.shouldSecondaryAmount(tag2.getSecondsLeft()) ? tag2 : null;
-            } else {
-                tag = null;
+                this.acceptQuestSecondsLeft(tag.getSecondsLeft());
             }
-            HellionShieldManager.Tag tag3 = ((HellionShieldManager.Tag) tag);
-            secondaryEntry = tag3;
-            if (livingEntity2.getHealth() < factor - 1000000.0F) {
-                ALT_TIMESTAMP = timestamp;
+        }
+    }
+
+    private static boolean hasAnyUnmountedDemon() {
+        for (LivingEntity demon : enumMap.values()) {
+            if (demon.getVehicle() == null) {
+                return true;
             }
-            factor = livingEntity2.getHealth();
-            if (tag3 != null) {
-                if (tag3.getAttunement() != (altEntry != null ? altEntry.getAttunement() : null) || !Objects.equals(tag3.getHits(), altEntry != null ? altEntry.getHits() : null)) {
-                    TIMESTAMP = timestamp;
-                }
-                altEntry = tag3;
+        }
+        return false;
+    }
+
+    private static Map<QuaziiKind, HellionShieldManager.Tag> resolveDemonShieldTags() {
+        Map<QuaziiKind, HellionShieldManager.Tag> tags = new LinkedHashMap<>(MapsKt.mapCapacity(enumMap.size()));
+        for (Entry<QuaziiKind, LivingEntity> demonEntry : enumMap.entrySet()) {
+            tags.put(demonEntry.getKey(), HellionShieldManager.INSTANCE.resolveEntityPrimary(demonEntry.getValue()));
+        }
+        return tags;
+    }
+
+    private void updateBossPhase(LivingEntity boss) {
+        NoneKind nextPhase = this.computeNextPhase(boss);
+        AMOUNT = boss.getY();
+        if (nextPhase != entry) {
+            double roundedY = NebulaRuntime.computeDistance(boss.getY(), 1);
+            NebulaChatLogger.logText(
+                "Inferno Boss",
+                "Phase " + entry + " -> " + nextPhase + " (boss #" + boss.getId()
+                    + " hp=" + boss.getHealth() + " y=" + roundedY + " tag=" + secondaryEntry + ")"
+            );
+            if (entry == NoneKind.BOSS && nextPhase == NoneKind.SPLIT) {
+                this.predictDemonSpawnPositions(boss);
             }
-            Map map = enumMap;
-            LinkedHashMap map2 = new LinkedHashMap();
-            for (Entry entry2 : ((Iterable<java.util.Map.Entry>)(map.entrySet()))) {
-                LivingEntity value = (LivingEntity) entry2.getValue();
-                if (MobHeadTextureUtil.matchesEntityPrimaryAlt(value)) {
-                    map2.put(entry2.getKey(), entry2.getValue());
-                }
-            }
-            map = map2;
-            for (Entry entry3 : ((Iterable<java.util.Map.Entry>)(map.entrySet()))) {
-                InfernoBossController.QuaziiKind key = (InfernoBossController.QuaziiKind) entry3.getKey();
-                LivingEntity value2 = (LivingEntity) entry3.getValue();
-                enumMap.remove(key);
-                NebulaChatLogger.logText("Inferno Boss", "Lost our " + key + " #" + value2.getId());
-                if (enumMap.isEmpty()) {
-                    position = value2.position();
-                }
-            }
-            Iterable values = enumMap.values();
-            for (Object item : values) {
-                LivingEntity livingEntity3 = (LivingEntity) item;
-                tag = HellionShieldManager.INSTANCE.resolveEntity(livingEntity3);
-                if (tag != null) {
-                    HellionShieldManager.Tag tag4 = ((HellionShieldManager.Tag) tag);
-                    INSTANCE.shouldSecondaryAmount(tag4.getSecondsLeft());
-                }
-            }
-            if (entry == InfernoBossController.NoneKind.SPLIT || entry == InfernoBossController.NoneKind.DEMONS) {
-                this.updateSecondaryPosition(livingEntity2);
-            }
-            Iterable values2 = enumMap.values();
-            boolean matched;
-            if (((Collection) values2).isEmpty()) {
-                matched = false;
-            } else {
-                label300: {
-                    for (Object item2 : values2) {
-                        LivingEntity livingEntity4 = (LivingEntity) item2;
-                        if (livingEntity4.getVehicle() == null) {
-                            matched = true;
-                            break label300;
-                        }
-                    }
-                    matched = false;
-                }
-            }
-            if (matched) {
+            if (nextPhase == NoneKind.BOSS) {
                 secondaryEntries = MapsKt.emptyMap();
+                position = null;
             }
-            Map map3 = enumMap;
-            Map map4 = new LinkedHashMap(MapsKt.mapCapacity(map3.size()));
-            Iterable entries2 = map3.entrySet();
-            Map map5 = map4;
-            for (Object item3 : entries2) {
-                Entry entry4 = (Entry) item3;
-                Object key2 = entry4.getKey();
-                Entry entry5 = (Entry) item3;
-                Object obj = key2;
-                HellionShieldManager.Tag tag5 = HellionShieldManager.INSTANCE.resolveEntityPrimary((Entity) entry5.getValue());
-                map5.put(obj, tag5);
-            }
-            map = map5;
-            InfernoBossController.NoneKind noneKind = this.resolveEntry(livingEntity2);
-            AMOUNT = livingEntity2.getY();
-            if (noneKind != entry) {
-                InfernoBossController.NoneKind noneKind2 = entry;
-                int id = livingEntity2.getId();
-                float health = livingEntity2.getHealth();
-                double value4 = NebulaRuntime.computeDistance(livingEntity2.getY(), 1);
-                HellionShieldManager.Tag tag6 = secondaryEntry;
-                double value5 = value4;
-                float amount2 = health;
-                int index = id;
-                InfernoBossController.NoneKind noneKind3 = noneKind2;
-                NebulaChatLogger.logText("Inferno Boss", "Phase " + noneKind3 + " -> " + noneKind + " (boss #" + index + " hp=" + amount2 + " y=" + value5 + " tag=" + tag6 + ")");
-                if (entry == InfernoBossController.NoneKind.BOSS && noneKind == InfernoBossController.NoneKind.SPLIT) {
-                    this.updateBossPrediction(livingEntity2);
-                }
-                if (noneKind == InfernoBossController.NoneKind.BOSS) {
-                    secondaryEntries = MapsKt.emptyMap();
-                    position = null;
-                }
-                entry = noneKind;
-            }
-            if (entry == InfernoBossController.NoneKind.BOSS && !livingEntity2.isInvisible()) {
-                ALT_AMOUNT = livingEntity2.getY();
-            }
-            LivingEntity livingEntity5 = switch(entry) {
-                case BOSS ->
-                    livingEntity2;
-                case DEMONS ->
-                    {
-                        entries2 = enumMap.entrySet();
-                        Iterator it = entries2.iterator();
-                        while (true) {
-                            if (!it.hasNext()) {
-                                tag = null;
-                                break;
-                            }
-                            Object item5;
-                            label229: {
-                                item5 = it.next();
-                                Entry entry6 = (Entry) item5;
-                                InfernoBossController.QuaziiKind key3 = (InfernoBossController.QuaziiKind) entry6.getKey();
-                                LivingEntity value3 = (LivingEntity) entry6.getValue();
-                                if (value3.getVehicle() == null) {
-                                    tag = map.get(key3);
-                                    if ((tag != null) && (!((HellionShieldManager.Tag) tag).isImmune())) {
-                                        flag = true;
-                                        break label229;
-                                    }
-                                }
-                                flag = false;
-                            }
-                            if (flag) {
-                                tag = item5;
-                                break;
-                            }
-                        }
-                        yield (java.util.Map.Entry)(tag) != null ? (LivingEntity) ((java.util.Map.Entry)(tag)).getValue() : null;
-                    }
-                default ->
-                    null;
-            };
-            if (!Objects.equals(livingEntity5, livingEntity)) {
-                String text2;
-                label217: {
-                    str = "Inferno Boss";
-                    if (livingEntity5 != null) {
-                        String text3 = "Inferno Boss";
-                        int id2 = livingEntity5.getId();
-                        text2 = EntityType.getKey(livingEntity5.getType()).getPath();
-                        HellionShieldManager.Tag tag7 = HellionShieldManager.INSTANCE.resolveEntity(livingEntity5);
-                        String text4 = text2;
-                        int index2 = id2;
-                        text2 = "#" + index2 + " " + text4 + " tag=" + tag7;
-                        str = text3;
-                        if (text2 != null) {
-                            break label217;
-                        }
-                    }
-                    text2 = "none";
-                }
-                NebulaChatLogger.logText(str, "Target " + text2);
-                livingEntity = livingEntity5;
-            }
-            LivingEntity livingEntity6 = livingEntity5;
-            if (livingEntity5 == null) {
-                Iterable entries3 = enumMap.entrySet();
-                label209: {
-                    for (Object item4 : entries3) {
-                        Entry entry7 = (Entry) item4;
-                        InfernoBossController.QuaziiKind key4 = (InfernoBossController.QuaziiKind) entry7.getKey();
-                        tag = map.get(key4);
-                        if ((tag != null) && (!((HellionShieldManager.Tag) tag).isImmune())) {
-                            tag = item4;
-                            break label209;
-                        }
-                    }
-                    tag = null;
-                }
-                livingEntity6 = (java.util.Map.Entry)(tag) != null ? (LivingEntity) ((java.util.Map.Entry)(tag)).getValue() : null;
-            }
-            LivingEntity livingEntity7 = livingEntity6;
-            if (!Objects.equals(livingEntity7, secondaryLivingEntity) && !Objects.equals(livingEntity7, livingEntity5)) {
-                NebulaChatLogger.logText("Inferno Boss", "Focus #" + (livingEntity7 != null ? livingEntity7.getId() : "none") + " until it can be hit");
-            }
-            secondaryLivingEntity = livingEntity7;
-            InfernoDodgeController.INSTANCE.updateInfernoDodgeSecondary();
-        } else {
-            if (entry != InfernoBossController.NoneKind.NONE) {
-                this.updateCount();
-            }
+            entry = nextPhase;
+        }
+        if (entry == NoneKind.BOSS && !boss.isInvisible()) {
+            ALT_AMOUNT = boss.getY();
         }
     }
 
-    public final LivingEntity getLivingEntity() {
-        return livingEntity;
+    private void updateCombatTargets(LivingEntity boss, Map<QuaziiKind, HellionShieldManager.Tag> demonTags) {
+        LivingEntity directTarget = switch (entry) {
+            case BOSS -> boss;
+            case DEMONS -> findAttackableUnmountedDemon(demonTags);
+            default -> null;
+        };
+        if (!Objects.equals(directTarget, livingEntity)) {
+            String targetDesc = formatTargetSummary(directTarget);
+            NebulaChatLogger.logText("Inferno Boss", "Target " + targetDesc);
+            livingEntity = directTarget;
+        }
+        LivingEntity focusTarget = directTarget != null ? directTarget : findAnyNonImmuneDemon(demonTags);
+        if (!Objects.equals(focusTarget, secondaryLivingEntity) && !Objects.equals(focusTarget, directTarget)) {
+            Object focusId = focusTarget != null ? focusTarget.getId() : "none";
+            NebulaChatLogger.logText("Inferno Boss", "Focus #" + focusId + " until it can be hit");
+        }
+        secondaryLivingEntity = focusTarget;
     }
 
-    public final InfernoBossController.NoneKind getEntryAlt() {
-        return entry;
-    }
-
-    private InfernoBossController.NoneKind resolveEntry(LivingEntity livingEntity2) {
-        Integer intVal = this.resolveCount(livingEntity2);
-        if (intVal == null) {
-            return entry == InfernoBossController.NoneKind.NONE ? InfernoBossController.NoneKind.BOSS : entry;
-        } else {
-            int idx = intVal;
-            if (secondaryCount < 0) {
-                secondaryCount = idx;
-                if (!livingEntity2.isInvisible()) {
-                    return InfernoBossController.NoneKind.BOSS;
-                } else {
-                    secondaryFactor = livingEntity2.getHealth();
-                    active = true;
-                    amount = livingEntity2.getY();
-                    return InfernoBossController.NoneKind.SPLIT;
-                }
-            } else if (idx > secondaryCount) {
-                secondaryCount = idx;
-                return InfernoBossController.NoneKind.SPLIT;
-            } else if (!this.isEntry()) {
-                return InfernoBossController.NoneKind.BOSS;
-            } else {
-                if (livingEntity2.isInvisible()) {
-                    active = true;
-                }
-                amount = Math.max(amount, livingEntity2.getY());
-                boolean flag = livingEntity2.getY() <= amount - 10.0 || amount < ALT_AMOUNT + 10.0;
-                if (active && !livingEntity2.isInvisible() && flag && Math.abs(livingEntity2.getY() - AMOUNT) < 1.0) {
-                    return InfernoBossController.NoneKind.BOSS;
-                } else if (!active && livingEntity2.getHealth() < secondaryFactor) {
-                    return InfernoBossController.NoneKind.BOSS;
-                } else {
-                    return !enumMap.isEmpty() ? InfernoBossController.NoneKind.DEMONS : InfernoBossController.NoneKind.SPLIT;
-                }
+    private static LivingEntity findAttackableUnmountedDemon(Map<QuaziiKind, HellionShieldManager.Tag> demonTags) {
+        for (Entry<QuaziiKind, LivingEntity> demonEntry : enumMap.entrySet()) {
+            LivingEntity demon = demonEntry.getValue();
+            HellionShieldManager.Tag tag = demonTags.get(demonEntry.getKey());
+            if (demon.getVehicle() == null && tag != null && !tag.isImmune()) {
+                return demon;
             }
+        }
+        return null;
+    }
+
+    private static LivingEntity findAnyNonImmuneDemon(Map<QuaziiKind, HellionShieldManager.Tag> demonTags) {
+        for (Entry<QuaziiKind, LivingEntity> demonEntry : enumMap.entrySet()) {
+            HellionShieldManager.Tag tag = demonTags.get(demonEntry.getKey());
+            if (tag != null && !tag.isImmune()) {
+                return demonEntry.getValue();
+            }
+        }
+        return null;
+    }
+
+    private static String formatTargetSummary(LivingEntity target) {
+        if (target == null) {
+            return "none";
+        }
+        String typePath = EntityType.getKey(target.getType()).getPath();
+        HellionShieldManager.Tag tag = HellionShieldManager.INSTANCE.resolveEntity(target);
+        return "#" + target.getId() + " " + typePath + " tag=" + tag;
+    }
+
+    private void predictDemonSpawnPositions(LivingEntity boss) {
+        SECONDARY_TIMESTAMP = timestamp;
+        secondaryFactor = boss.getHealth();
+        active = false;
+        amount = boss.getY();
+        double splitY = Double.isNaN(ALT_AMOUNT) ? boss.getY() : ALT_AMOUNT;
+        secondaryPosition = new Vec3(boss.getX(), splitY, boss.getZ());
+        FALLBACK_TIMESTAMP = -1L;
+        enumSet.clear();
+        altEntries = SetsKt.emptySet();
+
+        Vec3 refPos = findHistoricalPlayerPosition();
+        double dx = boss.getX() - refPos.x;
+        double dz = boss.getZ() - refPos.z;
+        double dist = Math.hypot(dx, dz);
+        Vec3 perp = dist > 1.0E-6 ? new Vec3(-dz / dist * 3.1, 0.0, dx / dist * 3.1) : new Vec3(3.1, 0.0, 0.0);
+        Vec3 base = new Vec3(boss.getX(), MinecraftAccessor.getPlayer().getY(), boss.getZ());
+        secondaryEntries = MapsKt.mapOf(
+            TuplesKt.to(QuaziiKind.QUAZII, base.add(perp)),
+            TuplesKt.to(QuaziiKind.TYPHOEUS, base.subtract(perp))
+        );
+        QuaziiKind primaryKind = this.getSecondaryCount();
+        Vec3 predicted = secondaryEntries.get(primaryKind);
+        String coordStr = predicted != null
+            ? NebulaRuntime.computeDistance(predicted.x, 1) + ", " + NebulaRuntime.computeDistance(predicted.z, 1)
+            : "unknown";
+        NebulaChatLogger.logText("Inferno Boss", "Split " + secondaryCount + ": " + primaryKind + " spawns near " + coordStr);
+    }
+
+    private static Vec3 findHistoricalPlayerPosition() {
+        ListIterator<Pair<Long, Vec3>> it = pendingQueue.listIterator(pendingQueue.size());
+        while (it.hasPrevious()) {
+            Pair<Long, Vec3> sample = it.previous();
+            if (sample.getFirst() <= SECONDARY_TIMESTAMP - 5L) {
+                return sample.getSecond();
+            }
+        }
+        if (!pendingQueue.isEmpty()) {
+            return pendingQueue.first().getSecond();
+        }
+        return MinecraftAccessor.getPlayer().position();
+    }
+
+    private void scanSplitDemons(LivingEntity boss) {
+        Vec3 splitPos = secondaryPosition;
+        if (splitPos == null) {
+            return;
+        }
+        long elapsed = timestamp - SECONDARY_TIMESTAMP;
+        if (elapsed < 15L || elapsed >= 101L || enumSet.size() == QuaziiKind.getEntries().size()) {
+            return;
+        }
+        Vec3 anchor = Math.abs(boss.getY() - splitPos.y) < 4.0 ? boss.position() : splitPos;
+        Iterable<?> candidates = KotlinResultUtils.iterable(
+            MobHeadTextureUtil.resolveSequenceForBounds(MinecraftAccessor.getPlayer().getBoundingBox().inflate(24.0))
+        );
+        for (Object obj : candidates) {
+            if (obj instanceof LivingEntity entity && checkLivingEntity(entity)) {
+                this.tryClaimSplitDemon(entity, splitPos, anchor);
+            }
+        }
+        if (enumSet.size() == QuaziiKind.getEntries().size() && !secondaryEntries.isEmpty()) {
+            this.finalizeDemonSplitPredictions(splitPos);
         }
     }
 
-    public static enum QuaziiKind {
+    private void tryClaimSplitDemon(LivingEntity candidate, Vec3 splitPos, Vec3 anchor) {
+        String label = BlazeDemonTracker.INSTANCE.resolveTextAlt(candidate);
+        if (label == null) {
+            return;
+        }
+        QuaziiKind matchedKind = matchDemonKind(label);
+        if (matchedKind == null || enumSet.contains(matchedKind)) {
+            return;
+        }
+        HellionShieldManager.Tag tag = HellionShieldManager.INSTANCE.resolveEntity(candidate);
+        if (tag == null) {
+            return;
+        }
+        double radialDist = Math.hypot(candidate.getX() - anchor.x, candidate.getZ() - anchor.z);
+        double timerDiff = Math.abs((double) tag.getSecondsLeft() - this.expectedQuestSecondsLeft());
+        if (Math.abs(radialDist - 3.1) > 0.4
+            || !closedFloatingPoint.contains(candidate.getY() - splitPos.y)
+            || timerDiff > 1.5) {
+            return;
+        }
+        enumMap.put(matchedKind, candidate);
+        enumSet.add(matchedKind);
+        if (FALLBACK_TIMESTAMP < 0L) {
+            FALLBACK_TIMESTAMP = timestamp;
+        }
+        Vec3 predicted = secondaryEntries.get(matchedKind);
+        String predOffset = predicted != null
+            ? " " + NebulaRuntime.computeDistance(Math.hypot(candidate.getX() - predicted.x, candidate.getZ() - predicted.z), 2) + " from the prediction"
+            : "";
+        NebulaChatLogger.logText(
+            "Inferno Boss",
+            "Found our " + matchedKind + " #" + candidate.getId()
+                + " riding=" + (candidate.getVehicle() != null)
+                + ", " + (timestamp - SECONDARY_TIMESTAMP) + "t after the split," + predOffset
+        );
+    }
 
-        QUAZII("\u24c6\u24ca\u24b6\u24cf\u24be\u24be"), TYPHOEUS("\u24c9\u24ce\u24c5\u24bd\u24c4\u24ba\u24ca\u24c8");
+    private static QuaziiKind matchDemonKind(String label) {
+        for (QuaziiKind kind : QuaziiKind.getEntries()) {
+            if (label.contains(kind.getText())) {
+                return kind;
+            }
+        }
+        return null;
+    }
 
+    private void finalizeDemonSplitPredictions(Vec3 splitPos) {
+        Map<QuaziiKind, LivingEntity> walled = new LinkedHashMap<>();
+        for (Entry<QuaziiKind, LivingEntity> demonEntry : enumMap.entrySet()) {
+            if (this.canHandleLivingEntity(demonEntry.getValue())) {
+                walled.put(demonEntry.getKey(), demonEntry.getValue());
+            }
+        }
+        altEntries = CollectionsKt.toSet(walled.keySet());
+        double playerY = MinecraftAccessor.getPlayer().getY();
+        Map<QuaziiKind, Vec3> updatedPreds = new LinkedHashMap<>(MapsKt.mapCapacity(enumMap.size()));
+        for (Entry<QuaziiKind, LivingEntity> demonEntry : enumMap.entrySet()) {
+            QuaziiKind kind = demonEntry.getKey();
+            LivingEntity demon = demonEntry.getValue();
+            Vec3 pos = altEntries.contains(kind)
+                ? new Vec3(splitPos.x, playerY, splitPos.z)
+                : new Vec3(demon.getX(), playerY, demon.getZ());
+            updatedPreds.put(kind, pos);
+        }
+        secondaryEntries = updatedPreds;
+        if (!altEntries.isEmpty()) {
+            double rx = NebulaRuntime.computeDistance(splitPos.x, 1);
+            double rz = NebulaRuntime.computeDistance(splitPos.z, 1);
+            NebulaChatLogger.logText(
+                "Inferno Boss",
+                altEntries + " riding inside a wall, expecting them at the split spot " + rx + ", " + rz
+            );
+        }
+    }
+
+    private double expectedQuestSecondsLeft() {
+        return SECONDARY_AMOUNT - (double) (timestamp - secondaryTimestamp) / 20.0;
+    }
+
+    private boolean acceptQuestSecondsLeft(int secondsLeft) {
+        if (SECONDARY_AMOUNT >= 0.0 && Math.abs((double) secondsLeft - this.expectedQuestSecondsLeft()) > 2.0) {
+            return false;
+        }
+        SECONDARY_AMOUNT = (double) secondsLeft;
+        secondaryTimestamp = timestamp;
+        return true;
+    }
+
+    private Integer computePassedSplitThresholds(LivingEntity boss) {
+        double maxHp = MobHeadTextureUtil.resolveDistanceForEntityPrimary(boss);
+        if (boss.getHealth() == 1024.0F || maxHp == 1024.0) {
+            return null;
+        }
+        int tier = SlayerQuestTracker.INSTANCE.getCount();
+        List<Double> thresholds = (tier >= 1 && tier < 3) ? ITEMS : items;
+        int passed = 0;
+        for (Double ratio : thresholds) {
+            if ((double) boss.getHealth() < ratio * maxHp) {
+                passed++;
+            }
+        }
+        return passed;
+    }
+
+    private NoneKind computeNextPhase(LivingEntity boss) {
+        Integer splitCount = this.computePassedSplitThresholds(boss);
+        if (splitCount == null) {
+            return entry == NoneKind.NONE ? NoneKind.BOSS : entry;
+        }
+        if (secondaryCount < 0) {
+            secondaryCount = splitCount;
+            if (!boss.isInvisible()) {
+                return NoneKind.BOSS;
+            }
+            secondaryFactor = boss.getHealth();
+            active = true;
+            amount = boss.getY();
+            return NoneKind.SPLIT;
+        }
+        if (splitCount > secondaryCount) {
+            secondaryCount = splitCount;
+            return NoneKind.SPLIT;
+        }
+        if (!this.isEntry()) {
+            return NoneKind.BOSS;
+        }
+        if (boss.isInvisible()) {
+            active = true;
+        }
+        amount = Math.max(amount, boss.getY());
+        boolean descended = boss.getY() <= amount - 10.0 || amount < ALT_AMOUNT + 10.0;
+        if (active && !boss.isInvisible() && descended && Math.abs(boss.getY() - AMOUNT) < 1.0) {
+            return NoneKind.BOSS;
+        }
+        if (!active && boss.getHealth() < secondaryFactor) {
+            return NoneKind.BOSS;
+        }
+        return !enumMap.isEmpty() ? NoneKind.DEMONS : NoneKind.SPLIT;
+    }
+
+    public static final boolean checkLivingEntity(LivingEntity entity) {
+        return (entity instanceof WitherSkeleton || entity instanceof ZombifiedPiglin)
+            && entity.tickCount <= 10
+            && !MobHeadTextureUtil.matchesEntityPrimaryAlt(entity);
+    }
+
+    public enum QuaziiKind {
+        QUAZII("\u24c6\u24ca\u24b6\u24cf\u24be\u24be"),
+        TYPHOEUS("\u24c9\u24ce\u24c5\u24bd\u24c4\u24ba\u24ca\u24c8");
+
+        public static final EnumEntries<QuaziiKind> ENTRIES = EnumEntriesKt.enumEntries(values());
         public final String text;
 
-        public static final EnumEntries ENTRIES = EnumEntriesKt.enumEntries(values());
-
-        private QuaziiKind(String text2) {
-            this.text = text2;
+        QuaziiKind(String text) {
+            this.text = text;
         }
 
-        public final String getText() {
+        public String getText() {
             return this.text;
         }
 
-        public static EnumEntries getEntries() {
+        public static EnumEntries<QuaziiKind> getEntries() {
             return ENTRIES;
         }
-
     }
 
-    
+    public enum NoneKind {
+        NONE,
+        BOSS,
+        SPLIT,
+        DEMONS;
 
-    public static enum NoneKind {
-
-        NONE, BOSS, SPLIT, DEMONS;
-
-        public static final EnumEntries ENTRIES = EnumEntriesKt.enumEntries(values());
-
-    }
-
-    public static final class ActionCallback implements Function1 {
-
-        public static final InfernoBossController.ActionCallback INSTANCE = new InfernoBossController.ActionCallback();
-
-        public final Boolean resolveFlag(Object obj) {
-            return obj instanceof LivingEntity;
-        }
-
-        @Override
-        public Object invoke(Object obj) {
-            return this.resolveFlag(obj);
-        }
+        public static final EnumEntries<NoneKind> ENTRIES = EnumEntriesKt.enumEntries(values());
     }
 }

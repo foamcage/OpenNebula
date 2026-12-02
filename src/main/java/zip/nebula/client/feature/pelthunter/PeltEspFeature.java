@@ -1,18 +1,13 @@
 package zip.nebula.client.feature.pelthunter;
 
-import androidx.compose.runtime.internal.StabilityInferred;
-import com.mojang.blaze3d.platform.InputConstants.Key;
 import java.awt.Color;
 import java.util.Iterator;
-import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import kotlin.Unit;
-import kotlin.jvm.functions.Function0;
 import kotlin.jvm.functions.Function1;
 import kotlin.jvm.internal.PropertyReference1Impl;
 import kotlin.ranges.RangesKt;
-import kotlin.reflect.KClass;
 import kotlin.reflect.KProperty;
 import kotlin.sequences.Sequence;
 import kotlin.sequences.SequencesKt;
@@ -23,30 +18,17 @@ import kotlin.time.DurationUnit;
 import kotlinx.serialization.json.JsonElementBuildersKt;
 import kotlinx.serialization.json.JsonObjectBuilder;
 import me.kbrewster.eventbus.Subscribe;
-import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.ClickEvent.Action;
 import net.minecraft.network.chat.ClickEvent.RunCommand;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.equine.Horse;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.phys.Vec3;
 import zip.nebula.client.config.ConfigManager;
-import zip.nebula.client.config.setting.ActionSetting;
-import zip.nebula.client.config.setting.BannerSetting;
-import zip.nebula.client.config.setting.ColorSetting;
 import zip.nebula.client.config.setting.DropdownSetting;
-import zip.nebula.client.config.setting.ItemFilterSetting;
-import zip.nebula.client.config.setting.KeybindSetting;
-import zip.nebula.client.config.setting.MultiSelectSetting;
-import zip.nebula.client.config.setting.NamedSettingOption;
-import zip.nebula.client.config.setting.OrderableMultiSelectSetting;
-import zip.nebula.client.config.setting.RangeSliderSetting;
-import zip.nebula.client.config.setting.RouteOptionSetting;
 import zip.nebula.client.config.setting.SettingCategory;
-import zip.nebula.client.config.setting.SliderSetting;
-import zip.nebula.client.config.setting.StringListSetting;
-import zip.nebula.client.config.setting.TextSetting;
 import zip.nebula.client.config.setting.ToggleSetting;
 import zip.nebula.client.core.MacroLifecycleManager;
 import zip.nebula.client.core.NebulaRuntime;
@@ -56,8 +38,6 @@ import zip.nebula.client.event.DungeonAndMacroEvents.MacroLifecycleEvent;
 import zip.nebula.client.event.RenderEvents.Render3DEvent;
 import zip.nebula.client.event.WorldEvents.WorldChangeEvent;
 import zip.nebula.client.feature.FeatureBase;
-import zip.nebula.client.feature.mining.commissions.ForgeSetup;
-import zip.nebula.client.model.Role;
 import zip.nebula.client.module.combat.PeltHunterModule;
 import zip.nebula.client.network.telemetry.NebulaTelemetryClient;
 import zip.nebula.client.skyblock.menu.SkyBlockMenuHelper;
@@ -67,380 +47,423 @@ import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 import zip.nebula.client.util.kotlin.KotlinResultUtils;
 import zip.nebula.client.util.kotlin.KotlinStringUtils;
 import zip.nebula.client.util.math.CooldownTimer;
-import zip.nebula.client.util.pathfinding.engine.PathfindingEngine;
 import zip.nebula.client.util.player.MinecraftAccessor;
 import zip.nebula.client.util.render.ColorUtil;
 import zip.nebula.client.util.render.WorldRender3D;
 import zip.nebula.client.util.rotation.core.RotationController;
 import zip.nebula.client.util.text.NebulaChatLogger;
+
 public final class PeltEspFeature implements FeatureBase {
-   public static final PeltEspFeature INSTANCE = new PeltEspFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
-         new PropertyReference1Impl(PeltEspFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(PeltEspFeature.class, "showTraces", "getShowTraces()Z", 0),
-         new PropertyReference1Impl(PeltEspFeature.class, "autoAccept", "getAutoAccept()Z", 0),
-         new PropertyReference1Impl(PeltEspFeature.class, "afterHuntAction", "getAfterHuntAction()I", 0)
-      };
-   public static final SettingCategory peltEspCategory = ConfigManager.getOrCreateCategoryWithDefaults(PeltHunterModule.INSTANCE.getConfigManager(), "Pelt ESP", null, 2, null);
-   public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, true, "Pelt ESP", null, null, null, 28, null);
-   public static final ToggleSetting showTracesSetting = FeatureBase.booleanSettingWithDefaults(
-      INSTANCE, true, "Show Traces", "Shows lines from the middle of the screen to the pelts.", null, null, 24, null
-   );
-   public static final ToggleSetting autoAcceptSetting = FeatureBase.booleanSettingWithDefaults(
-      INSTANCE, true, "Auto Accept", "Automatically accepts Trevor quest.", null, null, 24, null
-   );
-   public static final DropdownSetting afterHuntActionDelegate;
-   public static PeltRarity peltRarity;
-   public static Animal animal;
-   public static Vec3 targetPosition;
-   public static final CooldownTimer timeoutTimer = new CooldownTimer(DurationKt.toDuration(3, DurationUnit.SECONDS));
-   public static CooldownTimer cooldownTimer;
+    public static final PeltEspFeature INSTANCE = new PeltEspFeature();
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+        new PropertyReference1Impl(PeltEspFeature.class, "enabled", "getEnabled()Z", 0),
+        new PropertyReference1Impl(PeltEspFeature.class, "showTraces", "getShowTraces()Z", 0),
+        new PropertyReference1Impl(PeltEspFeature.class, "autoAccept", "getAutoAccept()Z", 0),
+        new PropertyReference1Impl(PeltEspFeature.class, "afterHuntAction", "getAfterHuntAction()I", 0)
+    };
+    public static final SettingCategory peltEspCategory = ConfigManager.getOrCreateCategoryWithDefaults(
+        PeltHunterModule.INSTANCE.getConfigManager(),
+        "Pelt ESP",
+        null,
+        2,
+        null
+    );
+    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
+        INSTANCE,
+        true,
+        "Pelt ESP",
+        null,
+        null,
+        null,
+        28,
+        null
+    );
+    public static final ToggleSetting showTracesSetting = FeatureBase.booleanSettingWithDefaults(
+        INSTANCE,
+        true,
+        "Show Traces",
+        "Shows lines from the middle of the screen to the pelts.",
+        null,
+        null,
+        24,
+        null
+    );
+    public static final ToggleSetting autoAcceptSetting = FeatureBase.booleanSettingWithDefaults(
+        INSTANCE,
+        true,
+        "Auto Accept",
+        "Automatically accepts Trevor quest.",
+        null,
+        null,
+        24,
+        null
+    );
+    public static final DropdownSetting afterHuntActionDelegate;
+    public static PeltRarity peltRarity;
+    public static Animal animal;
+    public static Vec3 targetPosition;
+    public static final CooldownTimer timeoutTimer = new CooldownTimer(DurationKt.toDuration(3, DurationUnit.SECONDS));
+    public static CooldownTimer cooldownTimer;
 
-   private boolean getShowTraces() {
-      return (Boolean)showTracesSetting.getValueDelegate(this, DELEGATED_PROPERTIES[1]);
-   }
+    static {
+        String[] actions = new String[]{"None", "Warp to Trapper", "Call Trapper"};
+        afterHuntActionDelegate = FeatureBase.selectorSettingWithDefaults(
+            INSTANCE,
+            0,
+            "After Hunt Action",
+            null,
+            actions,
+            null,
+            number -> PeltEspFeature.handlePeltEsp(KotlinReflectBridge.unboxInt(number)),
+            20,
+            null
+        );
+    }
 
-   private boolean getAutoAccept() {
-      return (Boolean)autoAcceptSetting.getValueDelegate(this, DELEGATED_PROPERTIES[2]);
-   }
+    private boolean getEnabled() {
+        return (Boolean) enabledSetting.getValueDelegate(this, DELEGATED_PROPERTIES[0]);
+    }
 
-   private boolean getEnabled() {
-      return (Boolean)enabledSetting.getValueDelegate(this, DELEGATED_PROPERTIES[0]);
-   }
+    private boolean getShowTraces() {
+        return (Boolean) showTracesSetting.getValueDelegate(this, DELEGATED_PROPERTIES[1]);
+    }
 
+    private boolean getAutoAccept() {
+        return (Boolean) autoAcceptSetting.getValueDelegate(this, DELEGATED_PROPERTIES[2]);
+    }
 
-   private int getAfterHuntAction() {
-      return ((Number)afterHuntActionDelegate.getValueDelegate(this, DELEGATED_PROPERTIES[3])).intValue();
-   }
+    private int getAfterHuntAction() {
+        return ((Number) afterHuntActionDelegate.getValueDelegate(this, DELEGATED_PROPERTIES[3])).intValue();
+    }
 
-   public final PeltRarity getPeltRarity() {
-      return peltRarity;
-   }
+    public final PeltRarity getPeltRarity() {
+        return peltRarity;
+    }
 
+    public final Animal getAnimal() {
+        return animal;
+    }
 
+    @Override
+    public SettingCategory getSettingCategory() {
+        return peltEspCategory;
+    }
 
+    public final void updatePeltEsp() {
+        cooldownTimer = null;
+        peltRarity = null;
+        animal = null;
+        targetPosition = null;
+    }
 
-   @Subscribe
-   public final void onStart(ClientTickEvent.Start start) {
-      if (MacroLifecycleManager.INSTANCE.getActiveMacro() != null) {
-         cooldownTimer = null;
-      }
+    public static Unit handlePeltEsp(int actionIndex) {
+        cooldownTimer = null;
+        return Unit.INSTANCE;
+    }
 
-      if (SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.THE_FARMING_ISLAND
-         && MinecraftAccessor.getPlayer() != null
-         && ((cooldownTimer != null) && (cooldownTimer.hasElapsed(true)))) {
-         String[] strs = new String[]{"ABIPHONE"};
-         if (SkyBlockMenuHelper.INSTANCE.resolveCount(strs) == null) {
+    @Subscribe
+    public final void onStart(ClientTickEvent.Start start) {
+        if (MacroLifecycleManager.INSTANCE.getActiveMacro() != null) {
+            cooldownTimer = null;
+        }
+        if (SkyBlockProfileTracker.INSTANCE.getEntry() != SkyBlockProfileTracker.Stage.THE_FARMING_ISLAND) {
+            return;
+        }
+
+        tickAutoCallTrapper();
+        if (this.getEnabled()) {
+            tickTrackedAnimal();
+        }
+    }
+
+    private void tickAutoCallTrapper() {
+        if (MinecraftAccessor.getPlayer() == null || cooldownTimer == null || !cooldownTimer.hasElapsed(true)) {
+            return;
+        }
+        if (SkyBlockMenuHelper.INSTANCE.resolveCount(new String[]{"ABIPHONE"}) == null) {
             cooldownTimer = null;
             NebulaChatLogger.processTextPrimary("Pelt Hunter", "No Abiphone in the hotbar, cannot call Trevor.");
-         } else {
-            NebulaChatLogger.processTextAlt("/call trevor", true);
-         }
-      }
+            return;
+        }
+        NebulaChatLogger.processTextAlt("/call trevor", true);
+    }
 
-      if (this.getEnabled() && SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.THE_FARMING_ISLAND) {
-         PeltRarity peltRarity2 = peltRarity;
-         if (peltRarity2 != null) {
-            animal = PeltEspFeature.PeltAnimalMatcher.INSTANCE.resolveAnimal(peltRarity2);
-         } else if (timeoutTimer.hasElapsed(true)) {
-            for (PeltRarity peltRarity3 : ((Iterable<PeltRarity>)(PeltRarity.getEntries()))) {
-               Animal animal2 = PeltEspFeature.PeltAnimalMatcher.INSTANCE.resolveAnimal(peltRarity3);
-               if (animal2 != null) {
-                  animal = animal2;
-                  peltRarity = peltRarity3;
-                  NebulaChatLogger.processText("Pelt Hunter", "Found " + peltRarity3.name() + " animal");
-                  break;
-               }
-            }
-         }
+    private void tickTrackedAnimal() {
+        PeltRarity currentRarity = peltRarity;
+        if (currentRarity != null) {
+            animal = PeltAnimalMatcher.INSTANCE.resolveAnimal(currentRarity);
+        } else if (timeoutTimer.hasElapsed(true)) {
+            scanForAnyPeltAnimal();
+        }
 
-         if (animal != null) {
+        if (animal != null) {
             targetPosition = animal.position();
-         }
-      }
-   }
+        }
+    }
 
-   public static final Unit handlePeltEsp(int idx) {
-      cooldownTimer = null;
-      return Unit.INSTANCE;
-   }
-
-   @Subscribe
-   public final void onRender3DEvent(Render3DEvent render3DEvent) {
-      if (this.getEnabled() && SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.THE_FARMING_ISLAND) {
-         Animal animal2 = animal;
-         if (peltRarity != null) {
-            Color color = peltRarity.getColor();
-            if (color != null) {
-               Color color2 = color;
-               if (animal2 != null && animal2.isAlive()) {
-                  WorldRender3D.handleWorldRender(
-                     WorldRender3D.INSTANCE,
-                     render3DEvent,
-                     MobHeadTextureUtil.resolveBoundsForEntity(animal2, render3DEvent.getTickDelta()),
-                     ColorUtil.withAlpha(color2, 80),
-                     ColorUtil.withAlpha(color2, 150),
-                     0.0,
-                     false,
-                     false,
-                     8,
-                     null
-                  );
-                  if (this.getShowTraces()) {
-                     WorldRender3D.handleWorldRender(
-                        WorldRender3D.INSTANCE, render3DEvent, MobHeadTextureUtil.resolveVecForEntity(animal2, render3DEvent.getTickDelta()), color2, 3.0, false, 8, null
-                     );
-                  }
-               } else if (targetPosition != null && this.getShowTraces()) {
-                  WorldRender3D.handleWorldRender(WorldRender3D.INSTANCE, render3DEvent, targetPosition, Color.GRAY, 0.0, false, 12, null);
-               }
-
-               return;
+    private void scanForAnyPeltAnimal() {
+        for (PeltRarity candidate : (Iterable<PeltRarity>) PeltRarity.getEntries()) {
+            Animal found = PeltAnimalMatcher.INSTANCE.resolveAnimal(candidate);
+            if (found != null) {
+                animal = found;
+                peltRarity = candidate;
+                NebulaChatLogger.processText("Pelt Hunter", "Found " + candidate.name() + " animal");
+                return;
             }
-         }
-      }
-   }
+        }
+    }
 
-   public final void updatePeltEsp() {
-      cooldownTimer = null;
-      peltRarity = null;
-      animal = null;
-      targetPosition = null;
-   }
+    @Subscribe
+    public final void onRender3DEvent(Render3DEvent render3DEvent) {
+        if (!this.getEnabled() || SkyBlockProfileTracker.INSTANCE.getEntry() != SkyBlockProfileTracker.Stage.THE_FARMING_ISLAND) {
+            return;
+        }
+        if (peltRarity == null || peltRarity.getColor() == null) {
+            return;
+        }
 
-   @Subscribe
-   public final void onReceive(ChatEvent.Receive receive) {
-      try {
-      if (SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.THE_FARMING_ISLAND) {
-         String str = StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString();
-         if (MacroLifecycleManager.INSTANCE.getActiveMacro() != null) {
+        Color espColor = peltRarity.getColor();
+        Animal currentAnimal = animal;
+        if (currentAnimal != null && currentAnimal.isAlive()) {
+            WorldRender3D.handleWorldRender(
+                WorldRender3D.INSTANCE,
+                render3DEvent,
+                MobHeadTextureUtil.resolveBoundsForEntity(currentAnimal, render3DEvent.getTickDelta()),
+                ColorUtil.withAlpha(espColor, 80),
+                ColorUtil.withAlpha(espColor, 150),
+                0.0,
+                false,
+                false,
+                8,
+                null
+            );
+            if (this.getShowTraces()) {
+                WorldRender3D.handleWorldRender(
+                    WorldRender3D.INSTANCE,
+                    render3DEvent,
+                    MobHeadTextureUtil.resolveVecForEntity(currentAnimal, render3DEvent.getTickDelta()),
+                    espColor,
+                    3.0,
+                    false,
+                    8,
+                    null
+                );
+            }
+            return;
+        }
+
+        if (targetPosition != null && this.getShowTraces()) {
+            WorldRender3D.handleWorldRender(WorldRender3D.INSTANCE, render3DEvent, targetPosition, Color.GRAY, 0.0, false, 12, null);
+        }
+    }
+
+    @Subscribe
+    public final void onReceive(ChatEvent.Receive receive) {
+        try {
+            if (SkyBlockProfileTracker.INSTANCE.getEntry() != SkyBlockProfileTracker.Stage.THE_FARMING_ISLAND) {
+                return;
+            }
+            handleFarmingIslandChat(receive);
+        } catch (Throwable _sneaky) {
+            throw KotlinResultUtils.sneakyThrow(_sneaky);
+        }
+    }
+
+    private void handleFarmingIslandChat(ChatEvent.Receive receive) {
+        String message = StringsKt.trim(NebulaRuntime.parseTextSecondary(receive.getMessage().getString())).toString();
+        if (MacroLifecycleManager.INSTANCE.getActiveMacro() != null) {
             cooldownTimer = null;
-         }
+        }
+        if (cooldownTimer != null) {
+            updateAbiphoneCooldown(message);
+        }
 
-         if (cooldownTimer != null) {
-            if (Objects.equals(str, "Unknown Abiphone Contact!") || Objects.equals(str, "You have not added this Contact to your Abiphone!")) {
-               cooldownTimer = null;
-               NebulaChatLogger.processTextPrimary("Pelt Hunter", "Trevor is not an available Abiphone contact.");
-            } else if (str.startsWith("[NPC] Trevor: You already have a mob spawned")) {
-               cooldownTimer = null;
-            } else if (str.startsWith("[NPC] Trevor: Try coming back in")) {
-               if (cooldownTimer != null) {
-                  CooldownTimer cooldownTimer2 = cooldownTimer;
-                  CharSequence text = str;
-                  Appendable sb = new StringBuilder();
-                  int idx = 0;
+        if (message.startsWith("Accept the trapper")) {
+            handleAcceptTrapperPrompt(receive.getMessage());
+            return;
+        }
+        if (message.startsWith("[NPC] Trevor: You can find your")) {
+            handleAnimalLocationMessage(message);
+            return;
+        }
+        if (message.startsWith("Killing the animal rewarded you") || message.startsWith("Your mob died randomly")) {
+            handleAnimalKilledMessage(message);
+            return;
+        }
+        if (isHuntEndedMessage(message)) {
+            handleHuntEndedMessage();
+            return;
+        }
+        if (message.startsWith("You may now Fast Travel to Mushroom Desert - Trapper's Den!")) {
+            NebulaChatLogger.processText("Pelt Hunter", "Fast Travel to Trapper's Den unlocked!");
+        }
+    }
 
-                  for (int i = text.length(); idx < i; idx++) {
-                     char ch = text.charAt(idx);
-                     if (Character.isDigit(ch)) {
-                        sb.append(ch);
-                     }
-                  }
+    private boolean isHuntEndedMessage(String message) {
+        return message.startsWith("Return to the Trapper soon to get a new animal to hunt!")
+            || message.startsWith("You ran out of time and the animal disappeared!")
+            || message.startsWith("The animal saw you and disappeared!");
+    }
 
-                  String text2 = ((StringBuilder)sb).toString();
-                  CooldownTimer cooldownTimer3 = cooldownTimer2;
-                  Integer parsedInt = StringsKt.toIntOrNull(text2);
-                  long val;
-                  if (parsedInt != null) {
-                     int index = parsedInt.intValue();
-                     long val2 = DurationKt.toDuration(RangesKt.coerceAtLeast(index - 2, 0), DurationUnit.SECONDS);
-                     cooldownTimer3 = cooldownTimer2;
-                     val = val2;
-                  } else {
-                     val = DurationKt.toDuration(10, DurationUnit.SECONDS);
-                  }
-
-                  cooldownTimer3.rewindByDuration(val);
-               }
-            } else if (str.startsWith("\u2706 RING...")
-               || str.startsWith("[NPC] Trevor:")) {
-               if (cooldownTimer != null) {
-                  cooldownTimer.rewindByDuration(DurationKt.toDuration(10, DurationUnit.SECONDS));
-               }
-            }
-         }
-
-         if (str.startsWith("Accept the trapper")) {
+    private void updateAbiphoneCooldown(String message) {
+        if (Objects.equals(message, "Unknown Abiphone Contact!")
+            || Objects.equals(message, "You have not added this Contact to your Abiphone!")) {
             cooldownTimer = null;
-            if (this.getAutoAccept()) {
-               Iterable siblings = receive.getMessage().getSiblings();
-               Iterator it = siblings.iterator();
-
-               Object obj;
-               obj = null;
-               while (it.hasNext()) {
-                     Object item = it.next();
-                     Component component = (Component)item;
-                     ClickEvent clickEvent = component.getStyle().getClickEvent();
-                     if ((clickEvent != null ? clickEvent.action() : null) != Action.RUN_COMMAND
-                        || !(((RunCommand)clickEvent).command()).endsWith("YES")) {
-                        continue;
-                     }
-
-                     obj = item;
-                     break;
-                  }
-
-               Component component2 = (Component)obj;
-               if (component2 != null) {
-                  String text3 = ((RunCommand)component2.getStyle().getClickEvent()).command();
-                  NebulaChatLogger.processTextAlt(text3, true);
-               }
-            }
-         } else if (!str.startsWith("[NPC] Trevor: You can find your")) {
-            if (str.startsWith("Killing the animal rewarded you")
-               || str.startsWith("Your mob died randomly")) {
-               Integer parsedInt2 = StringsKt.toIntOrNull(
-                  KotlinStringUtils.substringAfterLast(KotlinReflectBridge.StringsKt_substringBefore$default(str, " pelts.", null, 2, null), " ")
-               );
-               int index2 = parsedInt2 != null ? parsedInt2 : 0;
-               if (index2 > 0 && Objects.equals(MacroLifecycleManager.INSTANCE.getActiveMacro(), PeltHunterFeature.INSTANCE)) {
-                  RotationController.INSTANCE.stopTask();
-                  PeltHunterFeature.INSTANCE.getPeltsStat().applyDistance((double)index2);
-                  PeltHunterFeature.INSTANCE.getKilledStat().applyDistance(1.0);
-                  if (peltRarity == PeltRarity.ELUSIVE) {
-                     JsonObjectBuilder jsonObjectBuilder = new JsonObjectBuilder();
-                     String text4 = "PELT_ELUSIVE_KILL";
-                     JsonElementBuildersKt.put(jsonObjectBuilder, "peltsEarned", index2);
-                     JsonElementBuildersKt.put(jsonObjectBuilder, "totalPeltsEarned", PeltHunterFeature.INSTANCE.getPeltsStat().toString());
-                     NebulaTelemetryClient.INSTANCE.sendTelemetryPayload(text4, jsonObjectBuilder.build());
-                  }
-               }
-
-               this.updatePeltEsp();
-            } else if (str.startsWith("Return to the Trapper soon to get a new animal to hunt!")
-               || str.startsWith("You ran out of time and the animal disappeared!")
-               || str.startsWith("The animal saw you and disappeared!")) {
-               if (Objects.equals(MacroLifecycleManager.INSTANCE.getActiveMacro(), PeltHunterFeature.INSTANCE)) {
-                  PeltHunterFeature.INSTANCE.executePeltHunterNativeSafe();
-               }
-
-               this.updatePeltEsp();
-               if (MacroLifecycleManager.INSTANCE.getActiveMacro() == null) {
-                  switch (this.getAfterHuntAction()) {
-                     case 1:
-                        NebulaChatLogger.processTextAlt("/warp trapper", true);
-                        break;
-                     case 2:
-                        CooldownTimer cooldownTimer4 = new CooldownTimer(DurationKt.toDuration(3, DurationUnit.SECONDS));
-                        boolean matched = false;
-                        cooldownTimer4.rewindByDuration(DurationKt.toDuration(0, DurationUnit.SECONDS));
-                        cooldownTimer = cooldownTimer4;
-                  }
-               }
-            } else if (str.startsWith("You may now Fast Travel to Mushroom Desert - Trapper's Den!")) {
-               NebulaChatLogger.processText("Pelt Hunter", "Fast Travel to Trapper's Den unlocked!");
-            }
-         } else {
+            NebulaChatLogger.processTextPrimary("Pelt Hunter", "Trevor is not an available Abiphone contact.");
+            return;
+        }
+        if (message.startsWith("[NPC] Trevor: You already have a mob spawned")) {
             cooldownTimer = null;
-            String text5 = str.toLowerCase(Locale.ROOT);
-            Iterable entries = PeltRarity.getEntries();
-            Iterator it2 = entries.iterator();
-
-            Object item2;
-            item2 = null;
-            while (it2.hasNext()) {
-                  Object item3 = it2.next();
-                  PeltRarity peltRarity2 = (PeltRarity)item3;
-                  CharSequence text6 = text5;
-                  if (!new Regex("\\b" + peltRarity2.name().toLowerCase(Locale.ROOT) + "\\b").containsMatchIn(text6)) {
-                     continue;
-                  }
-
-                  item2 = item3;
-                  break;
-               }
-
-            peltRarity = (PeltRarity)item2;
-            animal = null;
-            targetPosition = null;
-         }
-      }
-   
-      } catch (Throwable _sneaky) { throw KotlinResultUtils.sneakyThrow(_sneaky); }
-   }
-
-
-   @Override
-   public SettingCategory getSettingCategory() {
-      return peltEspCategory;
-   }
-
-
-
-
-
-
-
-
-
-
-
-   static {
-FeatureBase featureBase = INSTANCE;
-      String[] strs = new String[]{"None", "Warp to Trapper", "Call Trapper"};
-      afterHuntActionDelegate = FeatureBase.selectorSettingWithDefaults(featureBase, 0, "After Hunt Action", null, strs, null, ((kotlin.jvm.functions.Function1) number -> PeltEspFeature.handlePeltEsp(KotlinReflectBridge.unboxInt(number))), 20, null);
-   }
-
-   public final Animal getAnimal() {
-      return animal;
-   }
-
-   @Subscribe
-   public final void onResumed(MacroLifecycleEvent.Resumed resumed) {
-      cooldownTimer = null;
-   }
-
-   @Subscribe
-   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
-      this.updatePeltEsp();
-   }
-
-
-   public final static class PeltAnimalMatcher {
-      public static final PeltEspFeature.PeltAnimalMatcher INSTANCE = new PeltEspFeature.PeltAnimalMatcher();
-
-      public final boolean canAnimal(Animal animal2, PeltRarity peltRarity2) {
-         double value = MobHeadTextureUtil.resolveDistanceForEntity(animal2);
-         if (animal2 instanceof Horse && ((30000.0 <= value) && (value <= 60000.0))) {
-            return peltRarity2 == PeltRarity.ELUSIVE;
-         } else {
-            double value2 = animal2 instanceof Horse ? value / 2.0 : value;
-            return (int)value2 == peltRarity2.getCounter();
-         }
-      }
-
-      public final Animal resolveAnimal(PeltRarity peltRarity2) {
-         Sequence sequence = MobHeadTextureUtil.getSequence();
-         sequence = SequencesKt.filter(sequence, PeltEspFeature.PeltAnimalMatcher.AnimalFilter.INSTANCE);
-         Iterator it = sequence.iterator();
-
-         Object obj;
-         obj = null;
-         while (it.hasNext()) {
-
-            Object item = it.next();
-            Animal animal2 = (Animal)item;
-            if (!(animal2 instanceof Wolf) && animal2.tickCount > 30 && INSTANCE.canAnimal(animal2, peltRarity2)) {
-               obj = item;
-               break;
+            return;
+        }
+        if (message.startsWith("[NPC] Trevor: Try coming back in")) {
+            CooldownTimer timer = cooldownTimer;
+            if (timer != null) {
+                timer.rewindByDuration(parseRetryDuration(message));
             }
-         }
+            return;
+        }
+        if (message.startsWith("\u2706 RING...") || message.startsWith("[NPC] Trevor:")) {
+            CooldownTimer timer = cooldownTimer;
+            if (timer != null) {
+                timer.rewindByDuration(DurationKt.toDuration(10, DurationUnit.SECONDS));
+            }
+        }
+    }
 
-         return (Animal)obj;
-      }
+    private long parseRetryDuration(String message) {
+        StringBuilder digits = new StringBuilder();
+        for (int i = 0; i < message.length(); i++) {
+            char ch = message.charAt(i);
+            if (Character.isDigit(ch)) {
+                digits.append(ch);
+            }
+        }
+        Integer seconds = StringsKt.toIntOrNull(digits.toString());
+        if (seconds != null) {
+            return DurationKt.toDuration(RangesKt.coerceAtLeast(seconds - 2, 0), DurationUnit.SECONDS);
+        }
+        return DurationKt.toDuration(10, DurationUnit.SECONDS);
+    }
 
-      public static final class AnimalFilter implements Function1 {
-         public static final PeltEspFeature.PeltAnimalMatcher.AnimalFilter INSTANCE = new PeltEspFeature.PeltAnimalMatcher.AnimalFilter();
+    private void handleAcceptTrapperPrompt(Component rootMessage) {
+        cooldownTimer = null;
+        if (!this.getAutoAccept()) {
+            return;
+        }
+        for (Component sibling : rootMessage.getSiblings()) {
+            ClickEvent clickEvent = sibling.getStyle().getClickEvent();
+            if (clickEvent != null && clickEvent.action() == Action.RUN_COMMAND) {
+                String command = ((RunCommand) clickEvent).command();
+                if (command.endsWith("YES")) {
+                    NebulaChatLogger.processTextAlt(command, true);
+                    return;
+                }
+            }
+        }
+    }
 
-         public final Boolean canAnimalFilter(Object obj) {
-            return obj instanceof Animal;
-         }
+    private void handleAnimalLocationMessage(String message) {
+        cooldownTimer = null;
+        String lowerText = message.toLowerCase(Locale.ROOT);
+        PeltRarity matchedRarity = null;
+        for (PeltRarity candidate : (Iterable<PeltRarity>) PeltRarity.getEntries()) {
+            Regex pattern = new Regex("\\b" + candidate.name().toLowerCase(Locale.ROOT) + "\\b");
+            if (pattern.containsMatchIn(lowerText)) {
+                matchedRarity = candidate;
+                break;
+            }
+        }
+        peltRarity = matchedRarity;
+        animal = null;
+        targetPosition = null;
+    }
 
-         @Override
-         public Object invoke(Object obj) {
-            return this.canAnimalFilter(obj);
-         }
-      }
-   }
+    private void handleAnimalKilledMessage(String message) {
+        String beforePelts = KotlinReflectBridge.StringsKt_substringBefore$default(message, " pelts.", null, 2, null);
+        Integer parsedPelts = StringsKt.toIntOrNull(KotlinStringUtils.substringAfterLast(beforePelts, " "));
+        int peltsEarned = parsedPelts != null ? parsedPelts : 0;
+
+        if (peltsEarned > 0 && Objects.equals(MacroLifecycleManager.INSTANCE.getActiveMacro(), PeltHunterFeature.INSTANCE)) {
+            RotationController.INSTANCE.stopTask();
+            PeltHunterFeature.INSTANCE.getPeltsStat().applyDistance(peltsEarned);
+            PeltHunterFeature.INSTANCE.getKilledStat().applyDistance(1.0);
+            if (peltRarity == PeltRarity.ELUSIVE) {
+                JsonObjectBuilder payload = new JsonObjectBuilder();
+                JsonElementBuildersKt.put(payload, "peltsEarned", peltsEarned);
+                JsonElementBuildersKt.put(payload, "totalPeltsEarned", PeltHunterFeature.INSTANCE.getPeltsStat().toString());
+                NebulaTelemetryClient.INSTANCE.sendTelemetryPayload("PELT_ELUSIVE_KILL", payload.build());
+            }
+        }
+        this.updatePeltEsp();
+    }
+
+    private void handleHuntEndedMessage() {
+        if (Objects.equals(MacroLifecycleManager.INSTANCE.getActiveMacro(), PeltHunterFeature.INSTANCE)) {
+            PeltHunterFeature.INSTANCE.executePeltHunterNativeSafe();
+        }
+        this.updatePeltEsp();
+        if (MacroLifecycleManager.INSTANCE.getActiveMacro() != null) {
+            return;
+        }
+
+        switch (this.getAfterHuntAction()) {
+            case 1 -> NebulaChatLogger.processTextAlt("/warp trapper", true);
+            case 2 -> {
+                CooldownTimer nextCallTimer = new CooldownTimer(DurationKt.toDuration(3, DurationUnit.SECONDS));
+                nextCallTimer.rewindByDuration(DurationKt.toDuration(0, DurationUnit.SECONDS));
+                cooldownTimer = nextCallTimer;
+            }
+            default -> {
+            }
+        }
+    }
+
+    @Subscribe
+    public final void onResumed(MacroLifecycleEvent.Resumed resumed) {
+        cooldownTimer = null;
+    }
+
+    @Subscribe
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+        this.updatePeltEsp();
+    }
+
+    public static final class PeltAnimalMatcher {
+        public static final PeltAnimalMatcher INSTANCE = new PeltAnimalMatcher();
+
+        public final boolean canAnimal(Animal candidate, PeltRarity rarity) {
+            double maxHealth = MobHeadTextureUtil.resolveDistanceForEntity(candidate);
+            if (candidate instanceof Horse && maxHealth >= 30000.0 && maxHealth <= 60000.0) {
+                return rarity == PeltRarity.ELUSIVE;
+            }
+            double scaledHealth = candidate instanceof Horse ? maxHealth / 2.0 : maxHealth;
+            return (int) scaledHealth == rarity.getCounter();
+        }
+
+        public final Animal resolveAnimal(PeltRarity rarity) {
+            Sequence filtered = SequencesKt.filter(MobHeadTextureUtil.getSequence(), AnimalFilter.INSTANCE);
+            Iterator iterator = filtered.iterator();
+            while (iterator.hasNext()) {
+                Animal candidate = (Animal) iterator.next();
+                if (!(candidate instanceof Wolf) && candidate.tickCount > 30 && INSTANCE.canAnimal(candidate, rarity)) {
+                    return candidate;
+                }
+            }
+            return null;
+        }
+
+        public static final class AnimalFilter implements Function1 {
+            public static final AnimalFilter INSTANCE = new AnimalFilter();
+
+            public final Boolean canAnimalFilter(Object obj) {
+                return obj instanceof Animal;
+            }
+
+            @Override
+            public Object invoke(Object obj) {
+                return this.canAnimalFilter(obj);
+            }
+        }
+    }
 }

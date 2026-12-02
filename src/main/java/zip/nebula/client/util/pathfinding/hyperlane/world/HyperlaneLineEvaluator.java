@@ -13,6 +13,38 @@ public final class HyperlaneLineEvaluator {
     private static final double PLAYER_HEIGHT = 1.8;
     private static final double BIG_Y_THRESHOLD = 1.75;
     private static final double EPS = 1.0E-4;
+    private static final int LIQUID_FLAGS = HyperlaneSurfaceEvaluator.SURF_WATER | HyperlaneSurfaceEvaluator.SURF_LAVA;
+
+    private record LineWalkPricing(
+        double maxJump,
+        double stepHeight,
+        double leapExtra,
+        double liquidStep,
+        double liquidTransition,
+        float jumpTuning,
+        float dropTuning,
+        float fallTuning,
+        float sneakSpeed,
+        float hazardTuning,
+        float lavaTuning
+    ) {
+        static LineWalkPricing resolve(HyperlaneWorldState world, WalkCosts costs) {
+            WalkCosts active = costs != null ? costs : world.getMovementProfile();
+            return new LineWalkPricing(
+                active != null ? Math.max(1.25, active.getJumpHeight()) : 1.25,
+                active != null ? Math.max(0.6, active.stepHeight) : 0.6,
+                active != null ? active.getLeap() : 0.0,
+                active != null ? active.getLiquidStep() : 3.5,
+                active != null ? active.getLiquidTransition() : 1.0,
+                world.getTuningFloat("walk.jump", 6.0F),
+                world.getTuningFloat("walk.drop", 2.0F),
+                world.getTuningFloat("walk.fall", 4.0F),
+                Math.max(0.05F, world.getTuningFloat("walk.sneak_speed", 0.23F)),
+                world.getTuningFloat("walk.hazard", 20.0F),
+                world.getTuningFloat("walk.lava", 1.0F)
+            );
+        }
+    }
 
     private HyperlaneLineEvaluator() {
     }
@@ -34,25 +66,33 @@ public final class HyperlaneLineEvaluator {
         boolean bigY = Math.abs(endSurf.getTop() - startSurf.getTop()) > BIG_Y_THRESHOLD;
         double dx = to.x - from.x;
         double dz = to.z - from.z;
-        double horizDist = Math.sqrt(dx * dx + dz * dz);
-        int steps = Math.max(1, (int) Math.ceil(horizDist * 3.0));
+        int steps = Math.max(1, (int) Math.ceil(Math.hypot(dx, dz) * 3.0));
         if (steps > 4096) {
             return new NativePathfinderBridge.LineCheck(false, bigY, false);
         }
+        return stepDirectLineCheck(world, from, dx, dz, steps, startSurf, endSurf, bigY);
+    }
 
+    private static NativePathfinderBridge.LineCheck stepDirectLineCheck(
+        HyperlaneWorldState world,
+        Vec3 from,
+        double dx,
+        double dz,
+        int steps,
+        SurfaceInfo startSurf,
+        SurfaceInfo endSurf,
+        boolean bigY
+    ) {
         WalkCosts profile = world.getMovementProfile();
         double maxJump = profile != null ? Math.max(1.25, profile.getJumpHeight()) : 1.25;
-        boolean hasLiquid = ((startSurf.getFlags() | endSurf.getFlags())
-            & (HyperlaneSurfaceEvaluator.SURF_WATER | HyperlaneSurfaceEvaluator.SURF_LAVA)) != 0;
-
+        boolean hasLiquid = ((startSurf.getFlags() | endSurf.getFlags()) & LIQUID_FLAGS) != 0;
         double prevTop = startSurf.getTop();
+
         for (int i = 1; i <= steps; i++) {
             double t = (double) i / (double) steps;
             double sx = from.x + dx * t;
             double sz = from.z + dz * t;
-            double expectedY = prevTop;
-
-            SurfaceInfo curSurf = world.querySurfaceAtPoint(sx, expectedY, sz);
+            SurfaceInfo curSurf = world.querySurfaceAtPoint(sx, prevTop, sz);
             if (curSurf == null) {
                 return new NativePathfinderBridge.LineCheck(false, bigY, hasLiquid);
             }
@@ -64,16 +104,14 @@ public final class HyperlaneLineEvaluator {
             if (!world.isPassableBody(sx, highTop + EPS, sz, PLAYER_HALF_WIDTH * 2.0, PLAYER_HEIGHT - EPS)) {
                 return new NativePathfinderBridge.LineCheck(false, bigY, hasLiquid);
             }
-            if ((curSurf.getFlags() & (HyperlaneSurfaceEvaluator.SURF_WATER | HyperlaneSurfaceEvaluator.SURF_LAVA)) != 0) {
+            if ((curSurf.getFlags() & LIQUID_FLAGS) != 0) {
                 hasLiquid = true;
             }
             prevTop = curSurf.getTop();
         }
 
-        if (Math.abs(prevTop - endSurf.getTop()) > 1.25) {
-            return new NativePathfinderBridge.LineCheck(false, bigY, hasLiquid);
-        }
-        return new NativePathfinderBridge.LineCheck(true, bigY, hasLiquid);
+        boolean reachesEnd = Math.abs(prevTop - endSurf.getTop()) <= 1.25;
+        return new NativePathfinderBridge.LineCheck(reachesEnd, bigY, hasLiquid);
     }
 
     public static Double measureLineWalkCost(
@@ -91,25 +129,12 @@ public final class HyperlaneLineEvaluator {
             return null;
         }
 
-        WalkCosts activeCosts = costs != null ? costs : world.getMovementProfile();
-        double maxJump = activeCosts != null ? Math.max(1.25, activeCosts.getJumpHeight()) : 1.25;
-        double stepHeight = activeCosts != null ? Math.max(0.6, activeCosts.stepHeight) : 0.6;
-        double leapExtra = activeCosts != null ? activeCosts.getLeap() : 0.0;
-        double liquidStep = activeCosts != null ? activeCosts.getLiquidStep() : 3.5;
-        double liquidTransition = activeCosts != null ? activeCosts.getLiquidTransition() : 1.0;
-
-        float jumpTuning = world.getTuningFloat("walk.jump", 6.0F);
-        float dropTuning = world.getTuningFloat("walk.drop", 2.0F);
-        float fallTuning = world.getTuningFloat("walk.fall", 4.0F);
-        float sneakSpeed = Math.max(0.05F, world.getTuningFloat("walk.sneak_speed", 0.23F));
-        float hazardTuning = world.getTuningFloat("walk.hazard", 20.0F);
-        float lavaTuning = world.getTuningFloat("walk.lava", 1.0F);
-
+        LineWalkPricing pricing = LineWalkPricing.resolve(world, costs);
         double dx = to.x - from.x;
         double dz = to.z - from.z;
-        double horizDist = Math.sqrt(dx * dx + dz * dz);
+        double horizDist = Math.hypot(dx, dz);
         if (horizDist < 1.0E-5) {
-            return Math.abs(endSurf.getTop() - startSurf.getTop()) <= maxJump ? 0.0 : null;
+            return Math.abs(endSurf.getTop() - startSurf.getTop()) <= pricing.maxJump() ? 0.0 : null;
         }
 
         int steps = Math.max(1, (int) Math.ceil(horizDist * 3.0));
@@ -120,68 +145,94 @@ public final class HyperlaneLineEvaluator {
         double stepLen = horizDist / steps;
         double totalCost = 0.0;
         SurfaceInfo prev = startSurf;
-
         for (int i = 1; i <= steps; i++) {
             double t = (double) i / (double) steps;
             double sx = from.x + dx * t;
             double sz = from.z + dz * t;
-
             SurfaceInfo cur = world.querySurfaceAtPoint(sx, prev.getTop(), sz);
-            if (cur == null) {
+            double segCost = evaluateWalkLineStep(world, sx, sz, prev, cur, stepLen, pricing);
+            if (!Double.isFinite(segCost)) {
                 return null;
             }
-            double rise = cur.getTop() - prev.getTop();
-            if (rise > maxJump + 0.0625 || rise < -8.0) {
-                return null;
-            }
-            double highTop = Math.max(prev.getTop(), cur.getTop());
-            boolean sneak = ((prev.getFlags() | cur.getFlags()) & HyperlaneSurfaceEvaluator.SURF_SNEAK_ONLY) != 0;
-            double reqH = sneak && Math.abs(rise) <= stepHeight ? 1.5 : PLAYER_HEIGHT;
-            if (!world.isPassableBody(sx, highTop + EPS, sz, PLAYER_HALF_WIDTH * 2.0, reqH - EPS)) {
-                return null;
-            }
-
-            boolean curWater = (cur.getFlags() & HyperlaneSurfaceEvaluator.SURF_WATER) != 0;
-            boolean prevWater = (prev.getFlags() & HyperlaneSurfaceEvaluator.SURF_WATER) != 0;
-            boolean curLava = (cur.getFlags() & HyperlaneSurfaceEvaluator.SURF_LAVA) != 0;
-
-            double segCost = stepLen;
-            if (sneak) {
-                segCost /= sneakSpeed;
-            } else if (curLava) {
-                segCost *= 25.0 * lavaTuning;
-            } else if (curWater) {
-                segCost *= Math.max(1.0, liquidStep);
-            }
-
-            if (curWater != prevWater) {
-                segCost += liquidTransition;
-            }
-
-            if (!cur.getBlock().equals(prev.getBlock())) {
-                if (rise > stepHeight + 1.0E-4) {
-                    segCost += jumpTuning * Math.pow(rise, 1.5) + leapExtra;
-                } else if (rise < -0.6001) {
-                    double drop = -rise;
-                    if (drop <= 1.25) {
-                        segCost += dropTuning;
-                    } else {
-                        segCost += fallTuning * drop;
-                    }
-                }
-                if ((cur.getFlags() & HyperlaneSurfaceEvaluator.SURF_HAZARD) != 0 && !curLava) {
-                    segCost += hazardTuning;
-                }
-            }
-
             totalCost += segCost;
             prev = cur;
         }
+        return Math.abs(prev.getTop() - endSurf.getTop()) <= 1.25 ? totalCost : null;
+    }
 
-        if (Math.abs(prev.getTop() - endSurf.getTop()) > 1.25) {
-            return null;
+    private static double evaluateWalkLineStep(
+        HyperlaneWorldState world,
+        double sx,
+        double sz,
+        SurfaceInfo prev,
+        SurfaceInfo cur,
+        double stepLen,
+        LineWalkPricing p
+    ) {
+        if (cur == null) {
+            return Double.NaN;
         }
-        return totalCost;
+        double rise = cur.getTop() - prev.getTop();
+        if (rise > p.maxJump() + 0.0625 || rise < -8.0) {
+            return Double.NaN;
+        }
+        double highTop = Math.max(prev.getTop(), cur.getTop());
+        boolean sneak = ((prev.getFlags() | cur.getFlags()) & HyperlaneSurfaceEvaluator.SURF_SNEAK_ONLY) != 0;
+        double reqH = sneak && Math.abs(rise) <= p.stepHeight() ? 1.5 : PLAYER_HEIGHT;
+        if (!world.isPassableBody(sx, highTop + EPS, sz, PLAYER_HALF_WIDTH * 2.0, reqH - EPS)) {
+            return Double.NaN;
+        }
+
+        boolean curWater = (cur.getFlags() & HyperlaneSurfaceEvaluator.SURF_WATER) != 0;
+        boolean prevWater = (prev.getFlags() & HyperlaneSurfaceEvaluator.SURF_WATER) != 0;
+        boolean curLava = (cur.getFlags() & HyperlaneSurfaceEvaluator.SURF_LAVA) != 0;
+
+        double segCost = baseLineStepCost(stepLen, sneak, curLava, curWater, p);
+        if (curWater != prevWater) {
+            segCost += p.liquidTransition();
+        }
+        if (!cur.getBlock().equals(prev.getBlock())) {
+            segCost += blockTransitionExtraCost(cur, rise, curLava, p);
+        }
+        return segCost;
+    }
+
+    private static double baseLineStepCost(
+        double stepLen,
+        boolean sneak,
+        boolean curLava,
+        boolean curWater,
+        LineWalkPricing p
+    ) {
+        if (sneak) {
+            return stepLen / p.sneakSpeed();
+        }
+        if (curLava) {
+            return stepLen * 25.0 * p.lavaTuning();
+        }
+        if (curWater) {
+            return stepLen * Math.max(1.0, p.liquidStep());
+        }
+        return stepLen;
+    }
+
+    private static double blockTransitionExtraCost(
+        SurfaceInfo cur,
+        double rise,
+        boolean curLava,
+        LineWalkPricing p
+    ) {
+        double extra = 0.0;
+        if (rise > p.stepHeight() + 1.0E-4) {
+            extra += p.jumpTuning() * Math.pow(rise, 1.5) + p.leapExtra();
+        } else if (rise < -0.6001) {
+            double drop = -rise;
+            extra += drop <= 1.25 ? p.dropTuning() : p.fallTuning() * drop;
+        }
+        if ((cur.getFlags() & HyperlaneSurfaceEvaluator.SURF_HAZARD) != 0 && !curLava) {
+            extra += p.hazardTuning();
+        }
+        return extra;
     }
 
     public static boolean hasDirectLineOfWalk(
@@ -203,54 +254,68 @@ public final class HyperlaneLineEvaluator {
 
         WalkCosts activeCosts = costs != null ? costs : world.getMovementProfile();
         double stepHeight = activeCosts != null ? Math.max(0.6, activeCosts.stepHeight) : 0.6;
-
         int steps = Math.max(1, (int) Math.ceil(dist3d * 2.0));
+
         double prevX = from.x;
         double prevY = from.y;
         double prevZ = from.z;
-
         for (int s = 1; s <= steps; s++) {
             double t = (double) s / (double) steps;
             double curX = from.x + dx * t;
             double curY = from.y + dy * t;
             double curZ = from.z + dz * t;
-
-            double minX = Math.min(prevX, curX) - LINE_WALK_HALF_WIDTH;
-            double maxX = Math.max(prevX, curX) + LINE_WALK_HALF_WIDTH;
-            double minZ = Math.min(prevZ, curZ) - LINE_WALK_HALF_WIDTH;
-            double maxZ = Math.max(prevZ, curZ) + LINE_WALK_HALF_WIDTH;
-
-            double upperMinY = Math.min(prevY, curY) + stepHeight + EPS;
-            double upperMaxY = Math.max(prevY, curY) + PLAYER_HEIGHT - EPS;
-            if (upperMaxY > upperMinY) {
-                AABB upperSweep = new AABB(minX, upperMinY, minZ, maxX, upperMaxY, maxZ);
-                if (intersectsLoadedOrUnloaded(world, upperSweep)) {
-                    return false;
-                }
-            }
-
-            // Check that the step does not run into an unsteppable low wall above curY + 0.05 when floor doesn't rise
-            SurfaceInfo curSurf = world.querySurfaceAtPoint(curX, curY, curZ);
-            if (curSurf == null) {
+            double nextTop = validateDirectWalkStep(world, prevX, prevY, prevZ, curX, curY, curZ, stepHeight);
+            if (Double.isNaN(nextTop)) {
                 return false;
             }
-            if ((curSurf.getFlags() & (HyperlaneSurfaceEvaluator.SURF_LAVA | HyperlaneSurfaceEvaluator.SURF_HAZARD)) != 0) {
-                return false;
-            }
-            double floorDiff = curSurf.getTop() - prevY;
-            if (floorDiff > stepHeight + 0.05 || floorDiff < -1.25) {
-                return false;
-            }
-            if (!world.isPassableBody(curX, curSurf.getTop() + EPS, curZ, LINE_WALK_HALF_WIDTH * 2.0, PLAYER_HEIGHT - EPS)) {
-                return false;
-            }
-
             prevX = curX;
-            prevY = curSurf.getTop();
+            prevY = nextTop;
             prevZ = curZ;
         }
-
         return Math.abs(prevY - to.y) <= Math.max(0.75, stepHeight + 0.25);
+    }
+
+    private static double validateDirectWalkStep(
+        HyperlaneWorldState world,
+        double prevX,
+        double prevY,
+        double prevZ,
+        double curX,
+        double curY,
+        double curZ,
+        double stepHeight
+    ) {
+        double upperMinY = Math.min(prevY, curY) + stepHeight + EPS;
+        double upperMaxY = Math.max(prevY, curY) + PLAYER_HEIGHT - EPS;
+        if (upperMaxY > upperMinY) {
+            AABB upperSweep = new AABB(
+                Math.min(prevX, curX) - LINE_WALK_HALF_WIDTH,
+                upperMinY,
+                Math.min(prevZ, curZ) - LINE_WALK_HALF_WIDTH,
+                Math.max(prevX, curX) + LINE_WALK_HALF_WIDTH,
+                upperMaxY,
+                Math.max(prevZ, curZ) + LINE_WALK_HALF_WIDTH
+            );
+            if (intersectsLoadedOrUnloaded(world, upperSweep)) {
+                return Double.NaN;
+            }
+        }
+        SurfaceInfo curSurf = world.querySurfaceAtPoint(curX, curY, curZ);
+        if (curSurf == null) {
+            return Double.NaN;
+        }
+        int dangerMask = HyperlaneSurfaceEvaluator.SURF_LAVA | HyperlaneSurfaceEvaluator.SURF_HAZARD;
+        if ((curSurf.getFlags() & dangerMask) != 0) {
+            return Double.NaN;
+        }
+        double floorDiff = curSurf.getTop() - prevY;
+        if (floorDiff > stepHeight + 0.05 || floorDiff < -1.25) {
+            return Double.NaN;
+        }
+        if (!world.isPassableBody(curX, curSurf.getTop() + EPS, curZ, LINE_WALK_HALF_WIDTH * 2.0, PLAYER_HEIGHT - EPS)) {
+            return Double.NaN;
+        }
+        return curSurf.getTop();
     }
 
     public static boolean hasClearFlightCorridor(
@@ -262,7 +327,7 @@ public final class HyperlaneLineEvaluator {
         if (from == null || to == null) {
             return false;
         }
-        double safeMargin = Math.max(0.0, Math.min(margin, 4.0));
+        double safeMargin = Math.clamp(margin, 0.0, 4.0);
         double halfW = PLAYER_HALF_WIDTH + safeMargin;
         double minRelY = -safeMargin;
         double maxRelY = PLAYER_HEIGHT + safeMargin;
@@ -303,7 +368,7 @@ public final class HyperlaneLineEvaluator {
         if (feetPos == null || !(maxRadius > 0.0)) {
             return 0.0;
         }
-        int r = Math.max(1, Math.min(15, (int) Math.ceil(maxRadius)));
+        int radius = Math.clamp((int) Math.ceil(maxRadius), 1, 15);
         double centerX = feetPos.x;
         double centerY = feetPos.y + 0.9;
         double centerZ = feetPos.z;
@@ -312,9 +377,9 @@ public final class HyperlaneLineEvaluator {
         int bz0 = Mth.floor(centerZ);
 
         double minDistSq = maxRadius * maxRadius;
-        for (int dx = -r; dx <= r; dx++) {
-            for (int dz = -r; dz <= r; dz++) {
-                if (dx * dx + dz * dz > r * r + 2) {
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dz = -radius; dz <= radius; dz++) {
+                if (dx * dx + dz * dz > radius * radius + 2) {
                     continue;
                 }
                 int bx = bx0 + dx;
@@ -322,28 +387,45 @@ public final class HyperlaneLineEvaluator {
                 if (!world.isChunkLoaded(bx >> 4, bz >> 4)) {
                     continue;
                 }
-                for (int dy = -r; dy <= r; dy++) {
-                    int by = by0 + dy;
-                    HyperlaneBlockEntry entry = world.getBlockEntryAt(bx, by, bz);
-                    if (entry.isAir()) {
-                        continue;
-                    }
-                    if (!entry.collisionBoxes.isEmpty() || entry.isLiquid() || entry.isHazard()) {
-                        double clampedX = Mth.clamp(centerX, bx, bx + 1.0);
-                        double clampedY = Mth.clamp(centerY, by, by + 1.0);
-                        double clampedZ = Mth.clamp(centerZ, bz, bz + 1.0);
-                        double ox = centerX - clampedX;
-                        double oy = centerY - clampedY;
-                        double oz = centerZ - clampedZ;
-                        double dSq = ox * ox + oy * oy + oz * oz;
-                        if (dSq < minDistSq) {
-                            minDistSq = dSq;
-                        }
-                    }
+                double colDistSq = minColumnClearanceSq(world, centerX, centerY, centerZ, bx, by0, bz, radius, minDistSq);
+                if (colDistSq < minDistSq) {
+                    minDistSq = colDistSq;
                 }
             }
         }
         return Math.min(maxRadius, Math.sqrt(minDistSq));
+    }
+
+    private static double minColumnClearanceSq(
+        HyperlaneWorldState world,
+        double centerX,
+        double centerY,
+        double centerZ,
+        int bx,
+        int by0,
+        int bz,
+        int radius,
+        double currentBestSq
+    ) {
+        double bestSq = currentBestSq;
+        for (int dy = -radius; dy <= radius; dy++) {
+            int by = by0 + dy;
+            HyperlaneBlockEntry entry = world.getBlockEntryAt(bx, by, bz);
+            if (entry.isAir()) {
+                continue;
+            }
+            if (entry.collisionBoxes.isEmpty() && !entry.isLiquid() && !entry.isHazard()) {
+                continue;
+            }
+            double ox = centerX - Mth.clamp(centerX, bx, bx + 1.0);
+            double oy = centerY - Mth.clamp(centerY, by, by + 1.0);
+            double oz = centerZ - Mth.clamp(centerZ, bz, bz + 1.0);
+            double dSq = ox * ox + oy * oy + oz * oz;
+            if (dSq < bestSq) {
+                bestSq = dSq;
+            }
+        }
+        return bestSq;
     }
 
     private static boolean intersectsLoadedOrUnloaded(HyperlaneWorldState world, AABB box) {
@@ -370,12 +452,19 @@ public final class HyperlaneLineEvaluator {
         int maxZ = Mth.floor(box.maxZ);
         for (int x = minX; x <= maxX; x++) {
             for (int z = minZ; z <= maxZ; z++) {
-                for (int y = minY; y <= maxY; y++) {
-                    HyperlaneBlockEntry entry = world.getBlockEntryAt(x, y, z);
-                    if (entry.isLiquid() || entry.isDamageHazard()) {
-                        return true;
-                    }
+                if (columnTouchesFluidOrHazard(world, x, z, minY, maxY)) {
+                    return true;
                 }
+            }
+        }
+        return false;
+    }
+
+    private static boolean columnTouchesFluidOrHazard(HyperlaneWorldState world, int x, int z, int minY, int maxY) {
+        for (int y = minY; y <= maxY; y++) {
+            HyperlaneBlockEntry entry = world.getBlockEntryAt(x, y, z);
+            if (entry.isLiquid() || entry.isDamageHazard()) {
+                return true;
             }
         }
         return false;
@@ -383,9 +472,9 @@ public final class HyperlaneLineEvaluator {
 
     public static byte[] serializeLineCheckResponse(NativePathfinderBridge.LineCheck check) {
         if (check == null) {
-            return new byte[] { 0, 1, 0 };
+            return new byte[]{0, 1, 0};
         }
-        return new byte[] {
+        return new byte[]{
             (byte) (check.isExists() ? 1 : 0),
             (byte) (check.hasBigYChange() ? 1 : 0),
             (byte) (check.hasLiquid() ? 1 : 0)
@@ -394,7 +483,7 @@ public final class HyperlaneLineEvaluator {
 
     public static byte[] serializeMeasureLineWalkCostResponse(Double cost) {
         if (cost == null || !Double.isFinite(cost)) {
-            return new byte[] { 0 };
+            return new byte[]{0};
         }
         return new HyperlaneBinaryCodec.Writer(9)
             .writeU8(1)

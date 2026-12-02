@@ -1,9 +1,6 @@
 package zip.nebula.client.feature.mining.vein.solver;
-import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
-import androidx.compose.runtime.internal.StabilityInferred;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -12,256 +9,268 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import kotlin.collections.ArrayDeque;
 import kotlin.collections.CollectionsKt;
 import kotlin.collections.MapsKt;
 import kotlin.comparisons.ComparisonsKt;
-import kotlin.jvm.JvmField;
 import kotlin.jvm.functions.Function2;
-import kotlin.jvm.functions.Function4;
-import kotlin.jvm.internal.DefaultConstructorMarker;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-import net.minecraft.core.BlockPos;
 public final class VeinAnchorCluster {
-   public final int count;
-   public final int countPrimary;
-   public final List items;
-   public final double distance;
-   public final double distancePrimary;
-   public final Function2 function;
-   public final Function2 functionPrimary;
-   public final long timestamp;
 
-   public VeinAnchorCluster(int count2, int countPrimary2, List items2, double distance2, double distancePrimary2, Function2 function2, Function2 functionPrimary2, long timestamp2) {
-      this.count = count2;
-      this.countPrimary = countPrimary2;
-      this.items = items2;
-      this.distance = distance2;
-      this.distancePrimary = distancePrimary2;
-      this.function = function2;
-      this.functionPrimary = functionPrimary2;
-      this.timestamp = timestamp2;
-   }
+    public final int count;
+    public final int countPrimary;
+    public final List items;
+    public final double distance;
+    public final double distancePrimary;
+    public final Function2 function;
+    public final Function2 functionPrimary;
+    public final long timestamp;
 
-   public final int getCount() {
-      return this.count;
-   }
+    public VeinAnchorCluster(
+        int count,
+        int countPrimary,
+        List items,
+        double distance,
+        double distancePrimary,
+        Function2 function,
+        Function2 functionPrimary,
+        long timestamp
+    ) {
+        this.count = count;
+        this.countPrimary = countPrimary;
+        this.items = items;
+        this.distance = distance;
+        this.distancePrimary = distancePrimary;
+        this.function = function;
+        this.functionPrimary = functionPrimary;
+        this.timestamp = timestamp;
+    }
 
-   public final int getCountPrimary() {
-      return this.countPrimary;
-   }
+    public final int getCount() {
+        return this.count;
+    }
 
-   public final double getDistance() {
-      return this.distance;
-   }
+    public final int getCountPrimary() {
+        return this.countPrimary;
+    }
 
-   public final double getDistancePrimary() {
-      return this.distancePrimary;
-   }
+    public final double getDistance() {
+        return this.distance;
+    }
 
-   public final long getTimestamp() {
-      return this.timestamp;
-   }
+    public final double getDistancePrimary() {
+        return this.distancePrimary;
+    }
 
-   public final List getItems() {
-      double value2 = this.distancePrimary - 0.3;
-      double value3 = value2 * value2;
-      int idx = (int)Math.ceil(value2 + 0.5);
-      int index = (int)Math.floor(-value2 - 1.0 - this.distance);
-      int index2 = (int)Math.ceil(1.0 + value2 - this.distance);
-      HashMap map = new HashMap();
-      LinkedHashMap map2 = new LinkedHashMap();
+    public final long getTimestamp() {
+        return this.timestamp;
+    }
 
-      for (BlockPos pos2 : ((Iterable<BlockPos>)(this.items))) {
-         AABB bounds = new AABB(pos2);
-         int index3 = -idx;
-         for (; index3 <= idx; index3++) {
-               int index4 = -idx;
-               for (; index4 <= idx; index4++) {
-                     for (int index5 = index; index5 <= index2; index5++) {
-                           BlockPos pos3 = pos2.offset(index3, index5, index4);
-                           Object vec2;
-                           if (map.containsKey(pos3)) {
-                              vec2 = map.get(pos3);
-                           } else {
-                              Vec3 vec3 = MiningVeinSiteEvaluator.INSTANCE.resolveStandFootPosition(pos3, this.function, this.functionPrimary);
-                              map.put(pos3, vec3);
-                              vec2 = vec3;
-                           }
+    public final List getItems() {
+        HashMap<BlockPos, Vec3> footPosCache = new HashMap<>();
+        LinkedHashMap<BlockPos, List<BlockPos>> reachableByStand = collectReachableByStand(footPosCache);
+        HashMap<Long, List<BlockPos>> standsByColumn = groupStandsByColumn(reachableByStand.keySet());
 
-                           Vec3 vec4 = ((Vec3) vec2);
-                           if (vec4 != null && !(bounds.distanceToSqr(vec4.add(0.0, this.distance, 0.0)) > value3)) {
-                              Map map3 = map2;
-                              Object obj = map3.get(pos3);
-                              if (obj == null) {
-                                 Object list = new ArrayList();
-                                 map3.put(pos3, ((List) list));
-                                 vec2 = ((list));
-                              } else {
-                                 vec2 = obj;
-                              }
-
-                              ((Collection)vec2).add(pos2);
-                           }
-
-                     }
-
-                                    }
-
-                        }
-      }
-
-      HashMap map4 = new HashMap();
-
-      for (BlockPos pos4 : ((Iterable<BlockPos>)(map2.keySet()))) {
-         Map map5 = map4;
-         Long val = this.resolveTimestampForCount(pos4.getX(), pos4.getZ());
-         Object item5 = map5.get(val);
-         Object item6;
-         if (item5 == null) {
-            List list2 = new ArrayList();
-            map5.put(val, list2);
-            item6 = list2;
-         } else {
-            item6 = item5;
-         }
-
-         ((Collection)item6).add(pos4);
-      }
-
-      Function4 function4 = (pos, vec, number, number2) -> VeinAnchorCluster.resolveItemsForCacheMap(map4, this, map, (BlockPos) pos, (Vec3) vec, KotlinReflectBridge.unboxInt(number), KotlinReflectBridge.unboxInt(number2));
-      HashSet set = new HashSet();
-      ArrayList list3 = new ArrayList();
-
-      for (BlockPos pos5 : ((Iterable<BlockPos>)(map2.keySet()))) {
-         if (set.add(pos5)) {
-            ArrayList list4 = new ArrayList();
-            ArrayDeque arrayDeque = new ArrayDeque(CollectionsKt.listOf(pos5));
-
-            while (!arrayDeque.isEmpty()) {
-               BlockPos pos6 = (BlockPos)arrayDeque.removeFirst();
-               list4.add(pos6);
-               Vec3 value = (Vec3)MapsKt.getValue(map, pos6);
-
-               for (int i = -1; i < 2; i++) {
-                  for (int j = -1; j < 2; j++) {
-                     if ((i != 0 || j != 0)
-                        && (
-                           i == 0
-                              || j == 0
-                              || !((List)function4.invoke(pos6, value, i, 0)).isEmpty() && !((List)function4.invoke(pos6, value, 0, j)).isEmpty()
-                        )) {
-                        for (BlockPos pos7 : ((Iterable<BlockPos>)((List)function4.invoke(pos6, value, i, j)))) {
-                           if (set.add(pos7)) {
-                              arrayDeque.add(pos7);
-                           }
-                        }
-                     }
-                  }
-               }
+        Set<BlockPos> visited = new HashSet<>();
+        List<MiningSite> sites = new ArrayList<>();
+        for (BlockPos rootStand : reachableByStand.keySet()) {
+            if (!visited.add(rootStand)) {
+                continue;
             }
+            List<BlockPos> clusterStands = floodFillCluster(rootStand, visited, footPosCache, standsByColumn);
+            sites.add(buildMiningSite(clusterStands, footPosCache, reachableByStand));
+        }
 
-            Iterable iterable = list4;
-            Collection list5 = new ArrayList(CollectionsKt.collectionSizeOrDefault(iterable, 10));
+        Comparator<MiningSite> byDescendingBlocks = (a, b) -> ComparisonsKt.compareValues(
+            b.getBlockPositions().size(),
+            a.getBlockPositions().size()
+        );
+        return CollectionsKt.sortedWith(sites, byDescendingBlocks);
+    }
 
-            for (Object item : iterable) {
-               BlockPos pos8 = (BlockPos)item;
-               list5.add(new VeinStandSpot(pos8, (Vec3)MapsKt.getValue(map, pos8), (List)MapsKt.getValue(map2, pos8)));
+    private LinkedHashMap<BlockPos, List<BlockPos>> collectReachableByStand(HashMap<BlockPos, Vec3> footPosCache) {
+        double effectiveReach = this.distancePrimary - 0.3;
+        double maxReachSq = effectiveReach * effectiveReach;
+        int horizRadius = (int) Math.ceil(effectiveReach + 0.5);
+        int minDy = (int) Math.floor(-effectiveReach - 1.0 - this.distance);
+        int maxDy = (int) Math.ceil(1.0 + effectiveReach - this.distance);
+
+        LinkedHashMap<BlockPos, List<BlockPos>> reachableByStand = new LinkedHashMap<>();
+        for (Object rawOre : this.items) {
+            BlockPos orePos = (BlockPos) rawOre;
+            scanStandNeighborhood(orePos, horizRadius, minDy, maxDy, maxReachSq, footPosCache, reachableByStand);
+        }
+        return reachableByStand;
+    }
+
+    private void scanStandNeighborhood(
+        BlockPos orePos,
+        int horizRadius,
+        int minDy,
+        int maxDy,
+        double maxReachSq,
+        HashMap<BlockPos, Vec3> footPosCache,
+        LinkedHashMap<BlockPos, List<BlockPos>> reachableByStand
+    ) {
+        AABB oreBounds = new AABB(orePos);
+        for (int dx = -horizRadius; dx <= horizRadius; dx++) {
+            for (int dz = -horizRadius; dz <= horizRadius; dz++) {
+                for (int dy = minDy; dy <= maxDy; dy++) {
+                    BlockPos standPos = orePos.offset(dx, dy, dz);
+                    Vec3 footPos = lookupOrComputeFootPos(standPos, footPosCache);
+                    if (footPos != null && oreBounds.distanceToSqr(footPos.add(0.0, this.distance, 0.0)) <= maxReachSq) {
+                        reachableByStand.computeIfAbsent(standPos, k -> new ArrayList<>()).add(orePos);
+                    }
+                }
             }
+        }
+    }
 
-            List list6 = (List)list5;
-            Iterable iterable2 = list6;
-            Collection set2 = new LinkedHashSet();
+    private Vec3 lookupOrComputeFootPos(BlockPos standPos, HashMap<BlockPos, Vec3> footPosCache) {
+        if (footPosCache.containsKey(standPos)) {
+            return footPosCache.get(standPos);
+        }
+        Vec3 computed = MiningVeinSiteEvaluator.INSTANCE.resolveStandFootPosition(standPos, this.function, this.functionPrimary);
+        footPosCache.put(standPos, computed);
+        return computed;
+    }
 
-            for (Object item2 : iterable2) {
-               VeinStandSpot veinStandSpot = (VeinStandSpot)item2;
-               Iterable items2 = veinStandSpot.getItems();
-               CollectionsKt.addAll(set2, items2);
+    private HashMap<Long, List<BlockPos>> groupStandsByColumn(Set<BlockPos> standPositions) {
+        HashMap<Long, List<BlockPos>> byColumn = new HashMap<>();
+        for (BlockPos pos : standPositions) {
+            long columnKey = this.packColumnCoords(pos.getX(), pos.getZ());
+            byColumn.computeIfAbsent(columnKey, k -> new ArrayList<>()).add(pos);
+        }
+        return byColumn;
+    }
+
+    private List<BlockPos> floodFillCluster(
+        BlockPos rootStand,
+        Set<BlockPos> visited,
+        HashMap<BlockPos, Vec3> footPosCache,
+        HashMap<Long, List<BlockPos>> standsByColumn
+    ) {
+        List<BlockPos> cluster = new ArrayList<>();
+        ArrayDeque<BlockPos> queue = new ArrayDeque<>(CollectionsKt.listOf(rootStand));
+        while (!queue.isEmpty()) {
+            BlockPos current = queue.removeFirst();
+            cluster.add(current);
+            Vec3 currentFoot = (Vec3) MapsKt.getValue(footPosCache, current);
+            enqueueAdjacentStands(current, currentFoot, visited, footPosCache, standsByColumn, queue);
+        }
+        return cluster;
+    }
+
+    private void enqueueAdjacentStands(
+        BlockPos current,
+        Vec3 currentFoot,
+        Set<BlockPos> visited,
+        HashMap<BlockPos, Vec3> footPosCache,
+        HashMap<Long, List<BlockPos>> standsByColumn,
+        ArrayDeque<BlockPos> queue
+    ) {
+        for (int dx = -1; dx < 2; dx++) {
+            for (int dz = -1; dz < 2; dz++) {
+                if (!canStepOffset(current, currentFoot, dx, dz, footPosCache, standsByColumn)) {
+                    continue;
+                }
+                List<?> neighbors = resolveItemsForCacheMap(standsByColumn, this, footPosCache, current, currentFoot, dx, dz);
+                for (Object rawNeighbor : neighbors) {
+                    BlockPos neighbor = (BlockPos) rawNeighbor;
+                    if (visited.add(neighbor)) {
+                        queue.add(neighbor);
+                    }
+                }
             }
+        }
+    }
 
-            List list7 = CollectionsKt.toList(set2);
-            Iterable iterable3 = list6;
-            Collection list8 = new ArrayList(CollectionsKt.collectionSizeOrDefault(iterable3, 10));
+    private boolean canStepOffset(
+        BlockPos current,
+        Vec3 currentFoot,
+        int dx,
+        int dz,
+        HashMap<BlockPos, Vec3> footPosCache,
+        HashMap<Long, List<BlockPos>> standsByColumn
+    ) {
+        if (dx == 0 && dz == 0) {
+            return false;
+        }
+        if (dx == 0 || dz == 0) {
+            return true;
+        }
+        return !resolveItemsForCacheMap(standsByColumn, this, footPosCache, current, currentFoot, dx, 0).isEmpty()
+            && !resolveItemsForCacheMap(standsByColumn, this, footPosCache, current, currentFoot, 0, dz).isEmpty();
+    }
 
-            for (Object item3 : iterable3) {
-               VeinStandSpot veinStandSpot2 = (VeinStandSpot)item3;
-               list8.add(
-                  new AABB(
-                     (double)veinStandSpot2.getBlockPos().getX(),
-                     (double)veinStandSpot2.getBlockPos().getY(),
-                     (double)veinStandSpot2.getBlockPos().getZ(),
-                     (double)veinStandSpot2.getBlockPos().getX() + 1.0,
-                     (double)veinStandSpot2.getBlockPos().getY() + 3.0,
-                     (double)veinStandSpot2.getBlockPos().getZ() + 1.0
-                  )
-               );
+    private MiningSite buildMiningSite(
+        List<BlockPos> clusterStands,
+        HashMap<BlockPos, Vec3> footPosCache,
+        LinkedHashMap<BlockPos, List<BlockPos>> reachableByStand
+    ) {
+        List<VeinStandSpot> spots = new ArrayList<>(clusterStands.size());
+        Set<BlockPos> oreSet = new LinkedHashSet<>();
+        List<AABB> boxes = new ArrayList<>();
+
+        for (BlockPos standPos : clusterStands) {
+            Vec3 footPos = (Vec3) MapsKt.getValue(footPosCache, standPos);
+            List<BlockPos> ores = (List<BlockPos>) MapsKt.getValue(reachableByStand, standPos);
+            spots.add(new VeinStandSpot(standPos, footPos, ores));
+            oreSet.addAll(ores);
+            boxes.add(new AABB(
+                standPos.getX(),
+                standPos.getY(),
+                standPos.getZ(),
+                (double) standPos.getX() + 1.0,
+                (double) standPos.getY() + 3.0,
+                (double) standPos.getZ() + 1.0
+            ));
+        }
+
+        List<BlockPos> blockPositions = CollectionsKt.toList(oreSet);
+        for (BlockPos orePos : blockPositions) {
+            boxes.add(new AABB(orePos));
+        }
+        Iterator<AABB> it = boxes.iterator();
+        if (!it.hasNext()) {
+            throw new UnsupportedOperationException("Empty collection can't be reduced.");
+        }
+        AABB combined = it.next();
+        while (it.hasNext()) {
+            combined = combined.minmax(it.next());
+        }
+        return new MiningSite(this.count, spots, blockPositions, combined);
+    }
+
+    private long packColumnCoords(int x, int z) {
+        return ((long) x << 32) | ((long) z & 0xFFFFFFFFL);
+    }
+
+    public static final List resolveItemsForCacheMap(
+        HashMap columnMap,
+        VeinAnchorCluster cluster,
+        HashMap footPosMap,
+        BlockPos origin,
+        Vec3 originFoot,
+        int dx,
+        int dz
+    ) {
+        List<?> candidates = (List<?>) columnMap.get(cluster.packColumnCoords(origin.getX() + dx, origin.getZ() + dz));
+        if (candidates == null) {
+            return CollectionsKt.emptyList();
+        }
+        List<BlockPos> valid = new ArrayList<>();
+        for (Object raw : candidates) {
+            BlockPos pos = (BlockPos) raw;
+            Vec3 foot = (Vec3) MapsKt.getValue(footPosMap, pos);
+            if (Math.abs(foot.y - originFoot.y) <= 0.6) {
+                valid.add(pos);
             }
-
-            Collection collection = (List)list8;
-            Iterable iterable4 = list7;
-            Collection collection2 = collection;
-            list8 = new ArrayList(CollectionsKt.collectionSizeOrDefault(iterable4, 10));
-
-            for (Object item4 : iterable4) {
-               BlockPos pos9 = (BlockPos)item4;
-               list8.add(new AABB(pos9));
-            }
-
-            Iterable iterable5 = CollectionsKt.plus(collection2, (List)list8);
-            Iterator it = iterable5.iterator();
-            if (!it.hasNext()) {
-               throw new UnsupportedOperationException("Empty collection can't be reduced.");
-            }
-
-            Object item7 = it.next();
-
-            while (it.hasNext()) {
-               AABB bounds2 = (AABB)it.next();
-               AABB bounds3 = (AABB)item7;
-               item7 = bounds3.minmax(bounds2);
-            }
-
-            AABB bounds4 = (AABB)item7;
-            list3.add(new MiningSite(this.count, list6, list7, bounds4));
-         }
-      }
-
-      Iterable iterable6 = list3;
-      return CollectionsKt.sortedWith(iterable6, ((java.util.Comparator) (_cmpA1, _cmpB1) -> {
-         MiningSite cmpMiningSite = (MiningSite)_cmpB1;
-         Comparable cmpCount2 = cmpMiningSite.getBlockPositions().size();
-         cmpMiningSite = (MiningSite)_cmpA1;
-         Comparable cmpComparable = cmpCount2;
-         return ComparisonsKt.compareValues(cmpComparable, cmpMiningSite.getBlockPositions().size());
-      }));
-   }
-
-   private long resolveTimestampForCount(int idx, int index) {
-      return (long)idx << 32 | (long)index & 4294967295L;
-   }
-
-   public static final List resolveItemsForCacheMap(
-      HashMap map, VeinAnchorCluster veinAnchorCluster, HashMap map2, BlockPos pos, Vec3 vec, int idx, int index
-   ) {
-      List list = (List)map.get(veinAnchorCluster.resolveTimestampForCount(pos.getX() + idx, pos.getZ() + index));
-      if (list == null) {
-         list = CollectionsKt.emptyList();
-      }
-
-      Iterable iterable = list;
-      Collection list2 = new ArrayList();
-
-      for (Object item : iterable) {
-         BlockPos pos2 = (BlockPos)item;
-         if (Math.abs(((Vec3)MapsKt.getValue(map2, pos2)).y - vec.y) <= 0.6) {
-            list2.add(item);
-         }
-      }
-
-      return (List)list2;
-   }
-
-
+        }
+        return valid;
+    }
 }

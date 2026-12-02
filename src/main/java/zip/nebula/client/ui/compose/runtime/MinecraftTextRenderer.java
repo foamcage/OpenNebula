@@ -1,6 +1,5 @@
 package zip.nebula.client.ui.compose.runtime;
 
-import zip.nebula.client.util.kotlin.ComposeTextUnitReflectBridge;
 import androidx.compose.foundation.layout.BoxKt;
 import androidx.compose.foundation.text.InlineTextContentKt;
 import androidx.compose.runtime.Composer;
@@ -8,13 +7,12 @@ import androidx.compose.runtime.RecomposeScopeImplKt;
 import androidx.compose.runtime.ScopeUpdateScope;
 import androidx.compose.ui.Modifier;
 import androidx.compose.ui.graphics.Color;
-import androidx.compose.ui.text.AnnotatedString;
 import androidx.compose.ui.text.AnnotatedString.Builder;
+import androidx.compose.ui.text.AnnotatedString;
 import androidx.compose.ui.text.SpanStyle;
 import androidx.compose.ui.text.font.FontStyle;
 import androidx.compose.ui.text.font.FontWeight;
 import androidx.compose.ui.text.style.TextDecoration;
-import androidx.compose.ui.text.style.TextDecoration.Companion;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -29,12 +27,18 @@ import kotlin.text.StringsKt;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.util.FormattedCharSequence;
 import org.joml.Matrix3x2fStack;
+import zip.nebula.client.ui.compose.bridge.ComposeGuiBridge;
+import zip.nebula.client.ui.compose.facade.ComposeGraphics;
+import zip.nebula.client.ui.compose.facade.ComposeLayout;
+import zip.nebula.client.ui.compose.facade.ComposeUnits;
 import zip.nebula.client.ui.font.MinecraftLine;
+import zip.nebula.client.util.kotlin.ComposeTextUnitReflectBridge;
 import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 import zip.nebula.client.util.kotlin.KotlinResultUtils;
 import zip.nebula.client.util.kotlin.KotlinStringUtils;
@@ -42,289 +46,397 @@ import zip.nebula.client.util.player.MinecraftAccessor;
 import zip.nebula.client.util.text.DynamicTextStyleHelper;
 import zip.nebula.client.util.text.LegacyColorTextParser;
 import zip.nebula.client.util.text.TextRun;
-import net.minecraft.network.chat.FormattedText;
-import net.minecraft.util.FormattedCharSink;
-import zip.nebula.client.ui.compose.facade.ComposeGraphics;
-import zip.nebula.client.ui.compose.facade.ComposeLayout;
-import zip.nebula.client.ui.compose.facade.ComposeUnits;
-import zip.nebula.client.ui.compose.bridge.ComposeGuiBridge;
+
 public final class MinecraftTextRenderer {
-   public static final CharSequence extractRunText(TextRun textRun) {
-      return textRun.getText();
-   }
+    private static final char LEGACY_SECTION_SIGN = '\u00A7';
+    private static final int PRIVATE_USE_CHAR_TYPE = 18;
+    private static final String SPAN_STYLE_SYNTHETIC_DESC =
+        "(Landroidx/compose/ui/text/style/TextForegroundStyle;J"
+            + "Landroidx/compose/ui/text/font/FontWeight;"
+            + "Landroidx/compose/ui/text/font/FontStyle;"
+            + "Landroidx/compose/ui/text/font/FontSynthesis;"
+            + "Landroidx/compose/ui/text/font/FontFamily;"
+            + "Ljava/lang/String;J"
+            + "Landroidx/compose/ui/text/style/BaselineShift;"
+            + "Landroidx/compose/ui/text/style/TextGeometricTransform;"
+            + "Landroidx/compose/ui/text/intl/LocaleList;J"
+            + "Landroidx/compose/ui/text/style/TextDecoration;"
+            + "Landroidx/compose/ui/graphics/Shadow;"
+            + "Landroidx/compose/ui/text/PlatformSpanStyle;"
+            + "Landroidx/compose/ui/graphics/drawscope/DrawStyle;"
+            + "ILkotlin/jvm/internal/DefaultConstructorMarker;)V";
 
-   public static final void appendCodePointOrInline(Function2 block, TextRun textRun, Builder builder, int idx) {
-      String str = (String)block.invoke(textRun, idx);
-      char[] chs = Character.toChars(idx);
-      String text = new String(chs);
-      if (str == null) {
-         builder.append(text);
-      } else {
-         InlineTextContentKt.appendInlineContent(builder, str, text);
-      }
-   }
+    private MinecraftTextRenderer() {
+    }
 
-   private static final void parseLegacyFormattedString(List list, String str, TextRun textRun) {
-      ObjectRef objectRef = new ObjectRef();
-      objectRef.element = textRun;
-      StringBuilder sb = new StringBuilder();
-      int idx = 0;
+    public static CharSequence extractRunText(TextRun textRun) {
+        return textRun.getText();
+    }
 
-      while (idx < str.length()) {
-         if (str.charAt(idx) != 167) {
-            sb.append(str.charAt(idx++));
-         } else {
-            Character orNull = StringsKt.getOrNull(str, idx + 1);
-            ChatFormatting chatFormatting;
-            if (orNull != null) {
-               char ch = orNull;
-               chatFormatting = ChatFormatting.getByCode(Character.toLowerCase(ch));
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static void appendCodePointOrInline(Function2 inlineResolver, TextRun textRun, Builder builder, int codePoint) {
+        String inlineId = (String) inlineResolver.invoke(textRun, codePoint);
+        String glyphText = new String(Character.toChars(codePoint));
+        if (inlineId == null) {
+            builder.append(glyphText);
+        } else {
+            InlineTextContentKt.appendInlineContent(builder, inlineId, glyphText);
+        }
+    }
+
+    private static void parseLegacyFormattedString(List<TextRun> runs, String rawText, TextRun baseStyle) {
+        ObjectRef<TextRun> currentRun = new ObjectRef<>();
+        currentRun.element = baseStyle;
+        StringBuilder buffer = new StringBuilder();
+        int index = 0;
+
+        while (index < rawText.length()) {
+            if (rawText.charAt(index) != LEGACY_SECTION_SIGN) {
+                buffer.append(rawText.charAt(index++));
+                continue;
+            }
+            Character codeChar = StringsKt.getOrNull(rawText, index + 1);
+            ChatFormatting formatting = codeChar != null
+                ? ChatFormatting.getByCode(Character.toLowerCase(codeChar))
+                : null;
+            index += 2;
+            if (formatting != null) {
+                flushRunBuffer(runs, currentRun, buffer);
+                currentRun.element = applyChatFormatting(currentRun.element, baseStyle, formatting);
+            }
+        }
+        flushRunBuffer(runs, currentRun, buffer);
+    }
+
+    private static TextRun applyChatFormatting(TextRun active, TextRun baseStyle, ChatFormatting formatting) {
+        return switch (formatting) {
+            case RESET -> baseStyle;
+            case BOLD -> TextRun.copyWithDefaults(active, null, null, true, false, false, false, null, 123, null);
+            case ITALIC -> TextRun.copyWithDefaults(active, null, null, false, true, false, false, null, 119, null);
+            case UNDERLINE -> TextRun.copyWithDefaults(active, null, null, false, false, true, false, null, 111, null);
+            case STRIKETHROUGH -> TextRun.copyWithDefaults(active, null, null, false, false, false, true, null, 95, null);
+            case OBFUSCATED -> active;
+            default -> {
+                TextColor textColor = TextColor.fromLegacyFormat(formatting);
+                yield new TextRun("", textColor != null ? textColor.getValue() : null);
+            }
+        };
+    }
+
+    public static List<TextRun> parseFormattedString(String text) {
+        return parseFormattedCharSequence(
+            LegacyColorTextParser.invokeWithDefaults(LegacyColorTextParser.INSTANCE, text, null, 2, null)
+        );
+    }
+
+    private static int computeInstanceDirtyBit(Composer composer, int changed, int stabilityMask, Object value, int trueBit, int falseBit) {
+        boolean modified = (changed & stabilityMask) == 0
+            ? composer.changed(value)
+            : composer.changedInstance(value);
+        return modified ? trueBit : falseBit;
+    }
+
+    @SuppressWarnings("rawtypes")
+    public static void renderMinecraftLine(
+        MinecraftLine minecraftLine,
+        float scale,
+        Modifier modifier,
+        Composer composer,
+        int changed,
+        int defaultFlags
+    ) {
+        composer = composer.startRestartGroup(-811158652);
+        int dirty = changed;
+        if ((changed & 6) == 0) {
+            dirty |= computeInstanceDirtyBit(composer, changed, 8, minecraftLine, 4, 2);
+        }
+        if ((changed & 48) == 0) {
+            dirty |= composer.changed(scale) ? 32 : 16;
+        }
+        if ((defaultFlags & 4) != 0) {
+            dirty |= 384;
+        } else if ((changed & 384) == 0) {
+            dirty |= composer.changed(modifier) ? 256 : 128;
+        }
+
+        if (composer.shouldExecute((dirty & 147) != 146, dirty & 1)) {
+            if ((defaultFlags & 4) != 0) {
+                modifier = Modifier.Companion;
+            }
+            float widthDp = ComposeUnits.dp(scale * (float) minecraftLine.getCount());
+            float heightDp = ComposeUnits.dp(scale * (float) minecraftLine.getCountAlt());
+            Modifier sizedModifier = ComposeLayout.sizeWH(modifier, widthDp, heightDp);
+
+            boolean lineChanged = (dirty & 14) == 4 || ((dirty & 8) != 0 && composer.changedInstance(minecraftLine));
+            Object remembered = composer.rememberedValue();
+            Function3 drawContent;
+            if (!lineChanged && remembered != Composer.Companion.getEmpty()) {
+                drawContent = (Function3) remembered;
             } else {
-               chatFormatting = null;
+                drawContent = (graphics, widthObj, heightObj) -> drawMinecraftLineCanvas(
+                    minecraftLine,
+                    (GuiGraphicsExtractor) graphics,
+                    KotlinReflectBridge.unboxFloat(widthObj),
+                    KotlinReflectBridge.unboxFloat(heightObj)
+                );
+                composer.updateRememberedValue(drawContent);
             }
+            BoxKt.Box(ComposeGuiBridge.resolveModifierAlt(sizedModifier, drawContent), composer, 0);
+        } else {
+            composer.skipToGroupEnd();
+        }
 
-            ChatFormatting chatFormatting2 = chatFormatting;
-            idx += 2;
-            if (chatFormatting2 != null) {
-               flushRunBuffer(list, objectRef, sb);
+        ScopeUpdateScope scope = composer.endRestartGroup();
+        if (scope != null) {
+            Modifier capturedModifier = modifier;
+            scope.updateScope((recomposer, flags) -> recomposeMinecraftLine(
+                minecraftLine,
+                scale,
+                capturedModifier,
+                changed,
+                defaultFlags,
+                (Composer) recomposer,
+                ((Number) flags).intValue()
+            ));
+        }
+    }
 
-               objectRef.element = switch (chatFormatting2) {
-                  case RESET -> textRun;
-                  case BOLD -> TextRun.copyWithDefaults((TextRun)objectRef.element, null, null, true, false, false, false, null, 123, null);
-                  case ITALIC -> TextRun.copyWithDefaults((TextRun)objectRef.element, null, null, false, true, false, false, null, 119, null);
-                  case UNDERLINE -> TextRun.copyWithDefaults((TextRun)objectRef.element, null, null, false, false, true, false, null, 111, null);
-                  case STRIKETHROUGH -> TextRun.copyWithDefaults((TextRun)objectRef.element, null, null, false, false, false, true, null, 95, null);
-                  case OBFUSCATED -> (TextRun)objectRef.element;
-                  default -> {
-                     TextColor textColor = TextColor.fromLegacyFormat(chatFormatting2);
-                     yield new TextRun("", textColor != null ? textColor.getValue() : null);
-                  }
-               };
-            }
-         }
-      }
-
-      flushRunBuffer(list, objectRef, sb);
-   }
-
-   public static final List parseFormattedString(String str) {
-      return parseFormattedCharSequence(LegacyColorTextParser.invokeWithDefaults(LegacyColorTextParser.INSTANCE, str, null, 2, null));
-   }
-
-   public static final void renderMinecraftLine(MinecraftLine minecraftLine, float floatVal, Modifier modifier, Composer composer2, int idx, int defaultFlags) {
-      composer2 = composer2.startRestartGroup(-811158652);
-      int index = idx;
-      if ((idx & 6) == 0) {
-         index = idx | (((idx & 8) == 0 ? composer2.changed(minecraftLine) : composer2.changedInstance(minecraftLine)) ? 4 : 2);
-      }
-
-      if ((idx & 48) == 0) {
-         index |= composer2.changed(floatVal) ? 32 : 16;
-      }
-
-      if ((defaultFlags & 4) != 0) {
-         index |= 384;
-      } else if ((idx & 384) == 0) {
-         index |= composer2.changed(modifier) ? 256 : 128;
-      }
-
-      if (composer2.shouldExecute((index & 147) != 146, index & 1)) {
-         if ((defaultFlags & 4) != 0) {
-            modifier = Modifier.Companion;
-         }
-
-         int count = minecraftLine.getCount();
-         float dpSize = ComposeUnits.dp(floatVal * (float)count + 0.0F);
-         count = minecraftLine.getCountAlt();
-         Modifier modifier2 = ComposeLayout.sizeWH(modifier, dpSize, ComposeUnits.dp(floatVal * (float)count + 0.0F));
-         boolean matched = (index & 14) == 4 || (index & 8) != 0 && composer2.changedInstance(minecraftLine);
-         Object obj = composer2.rememberedValue();
-         Object item;
-         if (!matched && obj != Composer.Companion.getEmpty()) {
-            item = obj;
-         } else {
-            Modifier modifier3 = modifier2;
-            Function3 content = (graphics, number, number2) -> MinecraftTextRenderer.drawMinecraftLineCanvas(minecraftLine, (GuiGraphicsExtractor) graphics, KotlinReflectBridge.unboxFloat(number), KotlinReflectBridge.unboxFloat(number2));
-            modifier2 = modifier3;
-            Function3 content2 = content;
-            composer2.updateRememberedValue(content2);
-            item = content2;
-         }
-
-         BoxKt.Box(ComposeGuiBridge.resolveModifierAlt(modifier2, (Function3)item), composer2, 0);
-      } else {
-         composer2.skipToGroupEnd();
-      }
-
-      ScopeUpdateScope scopeUpdateScope = composer2.endRestartGroup();
-      if (scopeUpdateScope != null) {
-         final androidx.compose.ui.Modifier captured1 = modifier;
-         scopeUpdateScope.updateScope(((kotlin.jvm.functions.Function2) (composer, number) -> MinecraftTextRenderer.recomposeMinecraftLine(minecraftLine, floatVal, captured1, idx, defaultFlags, (androidx.compose.runtime.Composer) composer, ((java.lang.Number) number).intValue())));
-      }
-   }
-
-   private static final void appendOrMergeRun(List list, TextRun textRun, CharSequence str) {
-      if (str.length() != 0) {
-         TextRun textRun2 = (TextRun)CollectionsKt.lastOrNull(list);
-         if (textRun2 != null && Objects.equals(TextRun.copyWithDefaults(textRun2, "", null, false, false, false, false, null, 126, null), textRun)) {
-            list.set(
-               CollectionsKt.getLastIndex(list),
-               TextRun.copyWithDefaults(textRun2, textRun2.getText() + str, null, false, false, false, false, null, 126, null)
+    private static void appendOrMergeRun(List<TextRun> runs, TextRun templateRun, CharSequence text) {
+        if (text.isEmpty()) {
+            return;
+        }
+        TextRun lastRun = CollectionsKt.lastOrNull(runs);
+        if (lastRun != null
+            && Objects.equals(TextRun.copyWithDefaults(lastRun, "", null, false, false, false, false, null, 126, null), templateRun)) {
+            runs.set(
+                CollectionsKt.getLastIndex(runs),
+                TextRun.copyWithDefaults(lastRun, lastRun.getText() + text, null, false, false, false, false, null, 126, null)
             );
-         } else {
-            Boolean.valueOf(list.add(TextRun.copyWithDefaults(textRun, str.toString(), null, false, false, false, false, null, 126, null)));
-         }
-      }
-   }
+        } else {
+            runs.add(TextRun.copyWithDefaults(templateRun, text.toString(), null, false, false, false, false, null, 126, null));
+        }
+    }
 
-   private static final TextRun styleToTextRun(Style style) {
-      TextColor color = style.getColor();
-      return new TextRun(
-         "",
-         color != null ? color.getValue() : null,
-         style.isBold(),
-         style.isItalic(),
-         style.isUnderlined(),
-         style.isStrikethrough(),
-         DynamicTextStyleHelper.getDynamicTextEffect(style)
-      );
-   }
+    private static TextRun styleToTextRun(Style style) {
+        TextColor color = style.getColor();
+        return new TextRun(
+            "",
+            color != null ? color.getValue() : null,
+            style.isBold(),
+            style.isItalic(),
+            style.isUnderlined(),
+            style.isStrikethrough(),
+            DynamicTextStyleHelper.getDynamicTextEffect(style)
+        );
+    }
 
-   public static final List parseComponent(Component component) {
-      ArrayList list = new ArrayList();
-      component.visit(new FormattedText.StyledContentConsumer() {
-         @Override
-         public java.util.Optional accept(Style style, java.lang.String str) {
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static List<TextRun> parseComponent(Component component) {
+        ArrayList<TextRun> runs = new ArrayList<>();
+        component.visit((FormattedText.StyledContentConsumer) (style, segment) -> {
             try {
-               return MinecraftTextRenderer.visitComponentSegment(list, style, str);
-            } catch (Throwable _t) {
-               throw KotlinResultUtils.sneakyThrow(_t);
+                return visitComponentSegment(runs, style, segment);
+            } catch (Throwable ex) {
+                throw KotlinResultUtils.sneakyThrow(ex);
             }
-         }
-      }, Style.EMPTY);
-      return list;
-   }
+        }, Style.EMPTY);
+        return runs;
+    }
 
-   public static final Optional visitComponentSegment(ArrayList list, Style style, String str) {
-      parseLegacyFormattedString(list, str, styleToTextRun(style));
-      return Optional.empty();
-   }
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static Optional<?> visitComponentSegment(ArrayList runs, Style style, String segment) {
+        parseLegacyFormattedString(runs, segment, styleToTextRun(style));
+        return Optional.empty();
+    }
 
-   public static final Unit drawMinecraftLineCanvas(MinecraftLine minecraftLine, GuiGraphicsExtractor graphics, float floatVal, float floatVal2) {
-      Matrix3x2fStack matrix3x2fStack = graphics.pose();
-      matrix3x2fStack.pushMatrix();
-      matrix3x2fStack.scale(floatVal / (float)minecraftLine.getCount());
-      graphics.text(MinecraftAccessor.getInstance().font, minecraftLine.getFormattedCharSequence(), 0, 0, -1, minecraftLine.isShadow());
-      matrix3x2fStack.popMatrix();
-      return Unit.INSTANCE;
-   }
+    public static Unit drawMinecraftLineCanvas(
+        MinecraftLine minecraftLine,
+        GuiGraphicsExtractor graphics,
+        float width,
+        float height
+    ) {
+        Matrix3x2fStack pose = graphics.pose();
+        pose.pushMatrix();
+        pose.scale(width / (float) minecraftLine.getCount());
+        graphics.text(
+            MinecraftAccessor.getInstance().font,
+            minecraftLine.getFormattedCharSequence(),
+            0,
+            0,
+            -1,
+            minecraftLine.isShadow()
+        );
+        pose.popMatrix();
+        return Unit.INSTANCE;
+    }
 
-   public static final List parseFormattedCharSequence(FormattedCharSequence formattedCharSequence) {
-      ArrayList list = new ArrayList();
-      formattedCharSequence.accept(((FormattedCharSink) (arg, style, idx) -> MinecraftTextRenderer.acceptFormattedChar(list, arg, style, idx)));
-      return list;
-   }
+    public static List<TextRun> parseFormattedCharSequence(FormattedCharSequence sequence) {
+        ArrayList<TextRun> runs = new ArrayList<>();
+        sequence.accept((index, style, codePoint) -> acceptFormattedChar(runs, index, style, codePoint));
+        return runs;
+    }
 
-   public static final String joinRunsToPlainText(List list) {
-      return KotlinStringUtils.joinToString(list, "", ((kotlin.jvm.functions.Function1) textRun -> MinecraftTextRenderer.extractRunText((TextRun) textRun)));
-   }
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static String joinRunsToPlainText(List runs) {
+        return KotlinStringUtils.joinToString(runs, "", run -> extractRunText((TextRun) run));
+    }
 
-   private static final void flushRunBuffer(List list, ObjectRef objectRef, StringBuilder stringBuilder) {
-      appendOrMergeRun(list, (TextRun)objectRef.element, stringBuilder);
-      StringsKt.clear(stringBuilder);
-   }
+    private static void flushRunBuffer(List<TextRun> runs, ObjectRef<TextRun> currentRun, StringBuilder buffer) {
+        appendOrMergeRun(runs, currentRun.element, buffer);
+        StringsKt.clear(buffer);
+    }
 
-   public static final AnnotatedString toAnnotatedString(List list, FontWeight fontWeight, Function2 block, Function1 callback) {
-      Builder builder = KotlinReflectBridge.newSynthetic(Builder.class, "(IILkotlin/jvm/internal/DefaultConstructorMarker;)V", 0, 1, null);
-      Builder builder2 = builder;
+    private static TextDecoration resolveTextDecoration(TextRun textRun) {
+        if (textRun.isUnderlined() && textRun.isStrikethrough()) {
+            TextDecoration[] combined = new TextDecoration[] {
+                TextDecoration.Companion.getUnderline(),
+                TextDecoration.Companion.getLineThrough()
+            };
+            return TextDecoration.Companion.combine(CollectionsKt.listOf(combined));
+        }
+        if (textRun.isUnderlined()) {
+            return TextDecoration.Companion.getUnderline();
+        }
+        if (textRun.isStrikethrough()) {
+            return TextDecoration.Companion.getLineThrough();
+        }
+        return null;
+    }
 
-      for (TextRun textRun : ((Iterable<TextRun>)(list))) {
-         TextDecoration textDecoration;
-         if (textRun.isUnderlined() && textRun.isStrikethrough()) {
-            Companion Companion = TextDecoration.Companion;
-            TextDecoration[] textDecorations = new TextDecoration[]{TextDecoration.Companion.getUnderline(), TextDecoration.Companion.getLineThrough()};
-            textDecoration = Companion.combine(CollectionsKt.listOf(textDecorations));
-         } else {
-            textDecoration = textRun.isUnderlined() ? TextDecoration.Companion.getUnderline() : (textRun.isStrikethrough() ? TextDecoration.Companion.getLineThrough() : null);
-         }
+    private static FontStyle resolveFontStyle(TextRun textRun) {
+        if (!textRun.isItalic()) {
+            return null;
+        }
+        return ComposeTextUnitReflectBridge.FontStyle_box_impl(
+            ComposeTextUnitReflectBridge.FontStyle$Companion_getItalic___LCdwA(FontStyle.Companion)
+        );
+    }
 
-         TextDecoration textDecoration2 = textDecoration;
-         SpanStyle spanStyle = KotlinReflectBridge.newSynthetic(SpanStyle.class, "(Landroidx/compose/ui/text/style/TextForegroundStyle;JLandroidx/compose/ui/text/font/FontWeight;Landroidx/compose/ui/text/font/FontStyle;Landroidx/compose/ui/text/font/FontSynthesis;Landroidx/compose/ui/text/font/FontFamily;Ljava/lang/String;JLandroidx/compose/ui/text/style/BaselineShift;Landroidx/compose/ui/text/style/TextGeometricTransform;Landroidx/compose/ui/text/intl/LocaleList;JLandroidx/compose/ui/text/style/TextDecoration;Landroidx/compose/ui/graphics/Shadow;Landroidx/compose/ui/text/PlatformSpanStyle;Landroidx/compose/ui/graphics/drawscope/DrawStyle;ILkotlin/jvm/internal/DefaultConstructorMarker;)V", ComposeGraphics.colorUnbox((Color)callback.invoke(textRun)), 0L, textRun.isBold() ? fontWeight : null, textRun.isItalic() ? ComposeTextUnitReflectBridge.FontStyle_box_impl(ComposeTextUnitReflectBridge.FontStyle$Companion_getItalic___LCdwA(FontStyle.Companion)) : null, null, null, null, 0L, null, null, null, 0L, textDecoration2, null, null, null, 61426, null);
-         Builder builder3 = builder2;
-         int idx = builder2.pushStyle(spanStyle);
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static AnnotatedString toAnnotatedString(
+        List runs,
+        FontWeight boldWeight,
+        Function2 inlineResolver,
+        Function1 colorResolver
+    ) {
+        Builder builder = KotlinReflectBridge.newSynthetic(
+            Builder.class,
+            "(IILkotlin/jvm/internal/DefaultConstructorMarker;)V",
+            0,
+            1,
+            null
+        );
 
-         try {
-            if (block == null) {
-               builder3.append(textRun.getText());
-            } else {
-               textRun.getText().codePoints().forEach(((java.util.function.IntConsumer) arg -> MinecraftTextRenderer.appendCodePointOrInline(block, textRun, builder3, arg)));
+        for (Object item : runs) {
+            TextRun textRun = (TextRun) item;
+            TextDecoration decoration = resolveTextDecoration(textRun);
+            FontWeight resolvedWeight = textRun.isBold() ? boldWeight : null;
+            FontStyle resolvedStyle = resolveFontStyle(textRun);
+            long colorValue = ComposeGraphics.colorUnbox((Color) colorResolver.invoke(textRun));
+
+            SpanStyle spanStyle = KotlinReflectBridge.newSynthetic(
+                SpanStyle.class,
+                SPAN_STYLE_SYNTHETIC_DESC,
+                colorValue,
+                0L,
+                resolvedWeight,
+                resolvedStyle,
+                null,
+                null,
+                null,
+                0L,
+                null,
+                null,
+                null,
+                0L,
+                decoration,
+                null,
+                null,
+                null,
+                61426,
+                null
+            );
+
+            int styleHandle = builder.pushStyle(spanStyle);
+            try {
+                if (inlineResolver == null) {
+                    builder.append(textRun.getText());
+                } else {
+                    textRun.getText().codePoints().forEach(
+                        codePoint -> appendCodePointOrInline(inlineResolver, textRun, builder, codePoint)
+                    );
+                }
+            } finally {
+                builder.pop(styleHandle);
             }
+        }
+        return builder.toAnnotatedString();
+    }
 
-         } finally {
-            builder2.pop(idx);
-         }
-      }
+    public static Unit recomposeMinecraftLine(
+        MinecraftLine minecraftLine,
+        float scale,
+        Modifier modifier,
+        int changed,
+        int defaultFlags,
+        Composer composer,
+        int scopeChanged
+    ) {
+        renderMinecraftLine(
+            minecraftLine,
+            scale,
+            modifier,
+            composer,
+            RecomposeScopeImplKt.updateChangedFlags(changed | 1),
+            defaultFlags
+        );
+        return Unit.INSTANCE;
+    }
 
-      return builder.toAnnotatedString();
-   }
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static boolean acceptFormattedChar(ArrayList runs, int index, Style style, int codePoint) {
+        appendOrMergeRun(runs, styleToTextRun(style), new String(Character.toChars(codePoint)));
+        return true;
+    }
 
-   public static final Unit recomposeMinecraftLine(MinecraftLine minecraftLine, float floatVal, Modifier modifier, int idx, int index, Composer composer, int changed) {
-      renderMinecraftLine(minecraftLine, floatVal, modifier, composer, RecomposeScopeImplKt.updateChangedFlags(idx | 1), index);
-      return Unit.INSTANCE;
-   }
+    @SuppressWarnings("rawtypes")
+    public static AnnotatedString toAnnotatedStringDefault(
+        List runs,
+        FontWeight boldWeight,
+        Function2 inlineResolver,
+        Function1 colorResolver,
+        int defaultMask,
+        Object marker
+    ) {
+        if ((defaultMask & 1) != 0) {
+            boldWeight = FontWeight.Companion.getBold();
+        }
+        if ((defaultMask & 2) != 0) {
+            inlineResolver = null;
+        }
+        return toAnnotatedString(runs, boldWeight, inlineResolver, colorResolver);
+    }
 
-   public static final boolean acceptFormattedChar(ArrayList list, int idx, Style style, int index) {
-      List list2 = list;
-      TextRun textRun = styleToTextRun(style);
-      char[] chs = Character.toChars(index);
-      appendOrMergeRun(list2, textRun, new String(chs));
-      return true;
-   }
+    @SuppressWarnings("rawtypes")
+    public static Component toMinecraftComponent(List runs) {
+        MutableComponent root = Component.empty();
+        for (Object item : runs) {
+            TextRun textRun = (TextRun) item;
+            Integer rgb = textRun.getColor();
+            TextColor textColor = rgb != null ? TextColor.fromRgb(rgb) : null;
+            Style baseStyle = Style.EMPTY
+                .withColor(textColor)
+                .withBold(textRun.isBold())
+                .withItalic(textRun.isItalic())
+                .withUnderlined(textRun.isUnderlined())
+                .withStrikethrough(textRun.isStrikethrough());
+            Style styled = DynamicTextStyleHelper.withDynamicTextEffect(baseStyle, textRun.getEffect());
+            root.append(Component.literal(textRun.getText()).setStyle(styled));
+        }
+        return root;
+    }
 
-   public static AnnotatedString toAnnotatedStringDefault(List list, FontWeight fontWeight, Function2 block, Function1 callback, int idx, Object obj) {
-      if ((idx & 1) != 0) {
-         fontWeight = FontWeight.Companion.getBold();
-      }
-
-      if ((idx & 2) != 0) {
-         block = null;
-      }
-
-      return toAnnotatedString(list, fontWeight, block, callback);
-   }
-
-   public static final Component toMinecraftComponent(List list) {
-      MutableComponent mutableComponent = Component.empty();
-      MutableComponent mutableComponent2 = mutableComponent;
-
-      for (TextRun textRun : ((Iterable<TextRun>)(list))) {
-         Style EMPTY = Style.EMPTY;
-         Integer color = textRun.getColor();
-         TextColor textColor;
-         if (color != null) {
-            int idx = color.intValue();
-            Style style = EMPTY;
-            textColor = TextColor.fromRgb(idx);
-            EMPTY = style;
-         } else {
-            textColor = null;
-         }
-
-         Style style2 = EMPTY.withColor(textColor)
-            .withBold(textRun.isBold())
-            .withItalic(textRun.isItalic())
-            .withUnderlined(textRun.isUnderlined())
-            .withStrikethrough(textRun.isStrikethrough());
-         Style style3 = DynamicTextStyleHelper.withDynamicTextEffect(style2, textRun.getEffect());
-         mutableComponent2.append(Component.literal(textRun.getText()).setStyle(style3));
-      }
-
-      return mutableComponent;
-   }
-
-   public static final boolean isPrivateUseCodePoint(int idx) {
-      return Character.getType(idx) == 18;
-   }
-
-   
+    public static boolean isPrivateUseCodePoint(int codePoint) {
+        return Character.getType(codePoint) == PRIVATE_USE_CHAR_TYPE;
+    }
 }

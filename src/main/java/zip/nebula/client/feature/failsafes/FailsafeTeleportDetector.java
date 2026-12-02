@@ -25,12 +25,14 @@ import net.minecraft.network.protocol.game.ServerboundUseItemPacket;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Relative;
 import net.minecraft.world.item.Item.TooltipContext;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.phys.Vec3;
 import zip.nebula.client.core.NebulaRuntime;
 import zip.nebula.client.core.ServerTickTracker;
 import zip.nebula.client.event.PacketEvents.PacketEvent;
+import zip.nebula.client.feature.failsafes.detector.FailedEtherwarpFailsafeFeature;
 import zip.nebula.client.network.telemetry.ServerPingTracker;
 import zip.nebula.client.skyblock.item.SkyBlockItemUtils;
 import zip.nebula.client.util.kotlin.KotlinStringUtils;
@@ -38,8 +40,7 @@ import zip.nebula.client.util.player.MinecraftAccessor;
 import zip.nebula.client.util.player.MovementController;
 import zip.nebula.client.util.player.ServerPositionTracker;
 import zip.nebula.client.util.rotation.core.Rotation;
-import net.minecraft.world.item.Item;
-import zip.nebula.client.feature.failsafes.detector.FailedEtherwarpFailsafeFeature;
+
 public final class FailsafeTeleportDetector {
 
     public static final FailsafeTeleportDetector INSTANCE = new FailsafeTeleportDetector();
@@ -98,28 +99,15 @@ public final class FailsafeTeleportDetector {
         }
     }
 
-    public final boolean isUnexpectedTeleportPacket(ClientboundPlayerPositionPacket clientboundPlayerPositionPacket) {
+    public final boolean isUnexpectedTeleportPacket(ClientboundPlayerPositionPacket packet) {
         LocalPlayer player = MinecraftAccessor.getPlayer();
         if (player == null) {
             return false;
         }
-
-        Set<Relative> relatives = clientboundPlayerPositionPacket.relatives();
-        double x = relatives.contains(Relative.X)
-            ? player.getX() + clientboundPlayerPositionPacket.change().position().x
-            : clientboundPlayerPositionPacket.change().position().x;
-        double y = relatives.contains(Relative.Y)
-            ? player.getY() + clientboundPlayerPositionPacket.change().position().y
-            : clientboundPlayerPositionPacket.change().position().y;
-        double z = relatives.contains(Relative.Z)
-            ? player.getZ() + clientboundPlayerPositionPacket.change().position().z
-            : clientboundPlayerPositionPacket.change().position().z;
-        Vec3 targetPos = new Vec3(x, y, z);
-
+        Vec3 targetPos = resolvePacketTargetPos(player, packet);
         if (Math.abs(targetPos.x % 0.5) > 0.01 || Math.abs(targetPos.z % 0.5) > 0.01) {
             return false;
         }
-
         long nowMs = System.currentTimeMillis();
         final kotlin.jvm.functions.Function1 expiredPred = teleportData -> FailsafeTeleportDetector.canHandleTimestampSecondary(
             nowMs, (FailsafeTeleportDetector.TeleportData) teleportData
@@ -128,18 +116,35 @@ public final class FailsafeTeleportDetector {
         if (concurrentLinkedDeque.isEmpty()) {
             return false;
         }
+        return matchAndConsumeExpectedTeleport(player, packet, targetPos, nowMs);
+    }
 
+    private static Vec3 resolvePacketTargetPos(LocalPlayer player, ClientboundPlayerPositionPacket packet) {
+        Set<Relative> relatives = packet.relatives();
+        Vec3 delta = packet.change().position();
+        double x = relatives.contains(Relative.X) ? player.getX() + delta.x : delta.x;
+        double y = relatives.contains(Relative.Y) ? player.getY() + delta.y : delta.y;
+        double z = relatives.contains(Relative.Z) ? player.getZ() + delta.z : delta.z;
+        return new Vec3(x, y, z);
+    }
+
+    private static boolean matchAndConsumeExpectedTeleport(
+            LocalPlayer player,
+            ClientboundPlayerPositionPacket packet,
+            Vec3 targetPos,
+            long nowMs) {
+        Set<Relative> relatives = packet.relatives();
         float yaw = relatives.contains(Relative.Y_ROT)
-            ? player.getYRot() + clientboundPlayerPositionPacket.change().yRot()
-            : clientboundPlayerPositionPacket.change().yRot();
+            ? player.getYRot() + packet.change().yRot()
+            : packet.change().yRot();
         float pitch = relatives.contains(Relative.X_ROT)
-            ? player.getXRot() + clientboundPlayerPositionPacket.change().xRot()
-            : clientboundPlayerPositionPacket.change().xRot();
+            ? player.getXRot() + packet.change().xRot()
+            : packet.change().xRot();
         Rotation targetRot = new Rotation(yaw, pitch);
         boolean relativeZeroRot = relatives.contains(Relative.Y_ROT)
             && relatives.contains(Relative.X_ROT)
-            && clientboundPlayerPositionPacket.change().yRot() == 0.0F
-            && clientboundPlayerPositionPacket.change().xRot() == 0.0F;
+            && packet.change().yRot() == 0.0F
+            && packet.change().xRot() == 0.0F;
 
         Iterator it = concurrentLinkedDeque.iterator();
         while (it.hasNext()) {
@@ -154,7 +159,6 @@ public final class FailsafeTeleportDetector {
                 return true;
             }
         }
-
         return false;
     }
 
@@ -254,92 +258,86 @@ public final class FailsafeTeleportDetector {
         setText("FAnN0");
     }
 
-@Subscribe
+    @Subscribe
     public final void onSendAlt(PacketEvent.Send send) {
-        Integer intVal = null;
+        LocalPlayer player = MinecraftAccessor.getPlayer();
         Packet packet = send.getPacket();
-        if (MinecraftAccessor.getPlayer() != null && MinecraftAccessor.getLevel() != null && (packet instanceof ServerboundUseItemPacket || packet instanceof ServerboundUseItemOnPacket)) {
-            long nowMs = System.currentTimeMillis();
-            InteractionHand interactionHand = packet instanceof ServerboundUseItemPacket ? ((ServerboundUseItemPacket) packet).getHand() : ((ServerboundUseItemOnPacket) packet).getHand();
-            if (interactionHand == InteractionHand.MAIN_HAND && (!(packet instanceof ServerboundUseItemPacket) || nowMs - secondaryTimestamp >= 50L)) {
-                ItemStack mainHandItem = MinecraftAccessor.getPlayer().getMainHandItem();
-                if (!mainHandItem.isEmpty()) {
-                    if (SkyBlockItemUtils.resolveText(mainHandItem).contains("SHADOW_FURY")) {
-                        secondaryPosition = MinecraftAccessor.getPlayer().position();
-                        altTimestamp = ServerTickTracker.INSTANCE.getTotalServerTicks();
-                    } else {
-                        String str = KotlinStringUtils.joinToString(mainHandItem.getTooltipLines(TooltipContext.EMPTY, MinecraftAccessor.getPlayer(), TooltipFlag.NORMAL), "\n", ((kotlin.jvm.functions.Function1) component -> FailsafeTeleportDetector.resolveText((Component) component)));
-                        if (str.contains("Transmission") || str.contains("Wither Impact")) {
-                            Integer intVal2;
-                            label108: {
-                                instant = kotlin.time.Clock.System.INSTANCE.now();
-                                boolean flag = MinecraftAccessor.getPlayer().isShiftKeyDown() || MovementController.INSTANCE.isMovementLocked();
-                                if (flag) {
-                                    CharSequence text2 = SkyBlockItemUtils.resolveText(mainHandItem);
-                                    String[] strs = new String[] { "ASPECT_OF_THE_END", "ASPECT_OF_THE_VOID" };
-                                    if (NebulaRuntime.valueWithDefaults(text2, strs, false, 2, null)) {
-                                        MatchResult match = KotlinStringUtils.regexFind(BLOCKS_AWAY_PATTERN, str);
-                                        if (match != null) {
-                                            MatchGroupCollection groups = match.getGroups();
-                                            if (groups != null) {
-                                                MatchGroup matchGroup = groups.get(1);
-                                                if (matchGroup != null) {
-                                                    String value = matchGroup.getValue();
-                                                    if (value != null) {
-                                                        intVal2 = StringsKt.toIntOrNull(value);
-                                                        break label108;
-                                                    }
-                                                }
-                                            }
-                                        }
-                                        intVal2 = null;
-                                        break label108;
-                                    }
-                                }
-                                intVal2 = null;
-                            }
-                            Integer intVal3 = intVal2;
-                            int idx;
-                            if (intVal3 != null) {
-                                idx = intVal3;
-                            } else {
-                                label95: {
-                                    MatchResult match2 = KotlinStringUtils.regexFind(TELEPORTS_BLOCKS_PATTERN, str);
-                                    if (match2 != null) {
-                                        MatchGroupCollection groups2 = match2.getGroups();
-                                        if (groups2 != null) {
-                                            MatchGroup matchGroup2 = groups2.get(1);
-                                            if (matchGroup2 != null) {
-                                                String value2 = matchGroup2.getValue();
-                                                if (value2 != null) {
-                                                    intVal = StringsKt.toIntOrNull(value2);
-                                                    break label95;
-                                                }
-                                            }
-                                        }
-                                    }
-                                    intVal = null;
-                                }
-                                if (intVal == null) {
-                                    return;
-                                }
-                                idx = intVal;
-                            }
-                            int index = idx;
-                            if (packet instanceof ServerboundUseItemOnPacket) {
-                                secondaryTimestamp = nowMs;
-                            }
-                            final kotlin.jvm.functions.Function1 captured2 = teleportData -> FailsafeTeleportDetector.canHandleTimestamp(nowMs, (FailsafeTeleportDetector.TeleportData) teleportData);
-                            concurrentLinkedDeque.removeIf(((java.util.function.Predicate) arg -> FailsafeTeleportDetector.canHandleHandler(captured2, arg)));
-                            Rotation rotation = packet instanceof ServerboundUseItemPacket ? new Rotation(((ServerboundUseItemPacket) packet).getYRot(), ((ServerboundUseItemPacket) packet).getXRot()) : new Rotation(MinecraftAccessor.getPlayer().getYRot(), MinecraftAccessor.getPlayer().getXRot());
-                            concurrentLinkedDeque.add(new FailsafeTeleportDetector.TeleportData(index, MinecraftAccessor.getPlayer().position(), ServerPositionTracker.INSTANCE.getServerPosition(MinecraftAccessor.getPlayer()), rotation.getRotationSecondary().getRotation(), nowMs, ServerTickTracker.INSTANCE.getTotalServerTicks()));
-                            FailedEtherwarpFailsafeFeature.INSTANCE.updateEtherwarpFailsafe();
-                            TeleportFailsafeFeature.INSTANCE.clearPendingChecks();
-                        }
-                    }
-                }
+        if (player == null
+                || MinecraftAccessor.getLevel() == null
+                || (!(packet instanceof ServerboundUseItemPacket) && !(packet instanceof ServerboundUseItemOnPacket))) {
+            return;
+        }
+        long nowMs = System.currentTimeMillis();
+        InteractionHand hand = packet instanceof ServerboundUseItemPacket useItem
+                ? useItem.getHand()
+                : ((ServerboundUseItemOnPacket) packet).getHand();
+        if (hand != InteractionHand.MAIN_HAND || (packet instanceof ServerboundUseItemPacket && nowMs - secondaryTimestamp < 50L)) {
+            return;
+        }
+        ItemStack mainHandItem = player.getMainHandItem();
+        if (mainHandItem.isEmpty()) {
+            return;
+        }
+        if (SkyBlockItemUtils.resolveText(mainHandItem).contains("SHADOW_FURY")) {
+            secondaryPosition = player.position();
+            altTimestamp = ServerTickTracker.INSTANCE.getTotalServerTicks();
+            return;
+        }
+        this.recordTransmissionTeleportIfPresent(player, packet, mainHandItem, nowMs);
+    }
+
+    private void recordTransmissionTeleportIfPresent(LocalPlayer player, Packet packet, ItemStack item, long nowMs) {
+        String tooltip = KotlinStringUtils.joinToString(
+                item.getTooltipLines(TooltipContext.EMPTY, player, TooltipFlag.NORMAL),
+                "\n",
+                (kotlin.jvm.functions.Function1) component -> FailsafeTeleportDetector.resolveText((Component) component));
+        if (!tooltip.contains("Transmission") && !tooltip.contains("Wither Impact")) {
+            return;
+        }
+        instant = kotlin.time.Clock.System.INSTANCE.now();
+        Integer distance = resolveTeleportDistance(player, item, tooltip);
+        if (distance == null) {
+            return;
+        }
+        if (packet instanceof ServerboundUseItemOnPacket) {
+            secondaryTimestamp = nowMs;
+        }
+        final kotlin.jvm.functions.Function1 expiredPred = teleportData ->
+                FailsafeTeleportDetector.canHandleTimestamp(nowMs, (FailsafeTeleportDetector.TeleportData) teleportData);
+        concurrentLinkedDeque.removeIf(arg -> FailsafeTeleportDetector.canHandleHandler(expiredPred, arg));
+        Rotation rotation = packet instanceof ServerboundUseItemPacket useItem
+                ? new Rotation(useItem.getYRot(), useItem.getXRot())
+                : new Rotation(player.getYRot(), player.getXRot());
+        concurrentLinkedDeque.add(new FailsafeTeleportDetector.TeleportData(
+                distance,
+                player.position(),
+                ServerPositionTracker.INSTANCE.getServerPosition(player),
+                rotation.getRotationSecondary().getRotation(),
+                nowMs,
+                ServerTickTracker.INSTANCE.getTotalServerTicks()));
+        FailedEtherwarpFailsafeFeature.INSTANCE.updateEtherwarpFailsafe();
+        TeleportFailsafeFeature.INSTANCE.clearPendingChecks();
+    }
+
+    private static Integer resolveTeleportDistance(LocalPlayer player, ItemStack item, String tooltip) {
+        boolean sneaking = player.isShiftKeyDown() || MovementController.INSTANCE.isMovementLocked();
+        String[] etherwarpIds = new String[]{"ASPECT_OF_THE_END", "ASPECT_OF_THE_VOID"};
+        if (sneaking && NebulaRuntime.valueWithDefaults(SkyBlockItemUtils.resolveText(item), etherwarpIds, false, 2, null)) {
+            Integer etherwarpBlocks = extractRegexIntGroup(BLOCKS_AWAY_PATTERN, tooltip);
+            if (etherwarpBlocks != null) {
+                return etherwarpBlocks;
             }
         }
+        return extractRegexIntGroup(TELEPORTS_BLOCKS_PATTERN, tooltip);
+    }
+
+    private static Integer extractRegexIntGroup(kotlin.text.Regex pattern, String text) {
+        MatchResult match = KotlinStringUtils.regexFind(pattern, text);
+        if (match == null || match.getGroups() == null) {
+            return null;
+        }
+        MatchGroup group = match.getGroups().get(1);
+        return group != null && group.getValue() != null ? StringsKt.toIntOrNull(group.getValue()) : null;
     }
 
     public final Vec3 getPosition() {

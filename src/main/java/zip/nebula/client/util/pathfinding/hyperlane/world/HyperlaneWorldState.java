@@ -10,6 +10,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import zip.nebula.client.NebulaClient;
 import zip.nebula.client.util.pathfinding.NativePathfinderBridge;
 import zip.nebula.client.util.pathfinding.aotv.AotvLanding;
 import zip.nebula.client.util.pathfinding.engine.SurfaceInfo;
@@ -85,7 +86,8 @@ public final class HyperlaneWorldState {
                         return built;
                     }
                 }
-            } catch (Throwable ignored) {
+            } catch (RuntimeException ex) {
+                NebulaClient.INSTANCE.getLOGGER().debug("Deferred Hyperlane block palette initialization", ex);
             }
             return null;
         }
@@ -134,10 +136,7 @@ public final class HyperlaneWorldState {
 
     public HyperlaneBlockEntry getBlockEntry(int stateId) {
         HyperlaneBlockPalette p = ensurePalette();
-        if (p == null) {
-            return HyperlaneBlockEntry.AIR_ENTRY;
-        }
-        return p.getEntry(stateId);
+        return p != null ? p.getEntry(stateId) : HyperlaneBlockEntry.AIR_ENTRY;
     }
 
     public HyperlaneBlockEntry getBlockEntryAt(int x, int y, int z) {
@@ -146,10 +145,7 @@ public final class HyperlaneWorldState {
             return HyperlaneBlockEntry.AIR_ENTRY;
         }
         int id = this.chunkStore.getBlockStateId(x, y, z, p.airStateId, p.size());
-        if (id < 0) {
-            return p.getEntry(p.airStateId);
-        }
-        return p.getEntry(id);
+        return p.getEntry(id < 0 ? p.airStateId : id);
     }
 
     public HyperlaneBlockEntry getBlockEntryAt(BlockPos pos) {
@@ -175,14 +171,7 @@ public final class HyperlaneWorldState {
         List<AABB> out = new ArrayList<>(local.size());
         for (int i = 0, n = local.size(); i < n; i++) {
             AABB b = local.get(i);
-            out.add(new AABB(
-                x + b.minX,
-                y + b.minY,
-                z + b.minZ,
-                x + b.maxX,
-                y + b.maxY,
-                z + b.maxZ
-            ));
+            out.add(new AABB(x + b.minX, y + b.minY, z + b.minZ, x + b.maxX, y + b.maxY, z + b.maxZ));
         }
         return out;
     }
@@ -200,28 +189,37 @@ public final class HyperlaneWorldState {
 
         for (int x = minX; x <= maxX; x++) {
             for (int z = minZ; z <= maxZ; z++) {
-                for (int y = minY; y <= maxY; y++) {
-                    if (this.chunkStore.isEntityBlocked(x, y, z)) {
-                        if (worldBox.maxX > x && worldBox.minX < x + 1.0
-                            && worldBox.maxY > y && worldBox.minY < y + 1.0
-                            && worldBox.maxZ > z && worldBox.minZ < z + 1.0) {
-                            return true;
-                        }
-                    }
-                    HyperlaneBlockEntry entry = getBlockEntryAt(x, y, z);
-                    List<AABB> boxes = entry.collisionBoxes;
-                    if (boxes.isEmpty()) {
-                        continue;
-                    }
-                    for (int i = 0, n = boxes.size(); i < n; i++) {
-                        AABB b = boxes.get(i);
-                        if (worldBox.maxX > x + b.minX && worldBox.minX < x + b.maxX
-                            && worldBox.maxY > y + b.minY && worldBox.minY < y + b.maxY
-                            && worldBox.maxZ > z + b.minZ && worldBox.minZ < z + b.maxZ) {
-                            return true;
-                        }
-                    }
+                if (this.columnIntersectsWorldBox(worldBox, x, z, minY, maxY)) {
+                    return true;
                 }
+            }
+        }
+        return false;
+    }
+
+    private boolean columnIntersectsWorldBox(AABB worldBox, int x, int z, int minY, int maxY) {
+        for (int y = minY; y <= maxY; y++) {
+            if (this.cellIntersectsWorldBox(worldBox, x, y, z)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean cellIntersectsWorldBox(AABB worldBox, int x, int y, int z) {
+        if (this.chunkStore.isEntityBlocked(x, y, z)
+            && worldBox.maxX > x && worldBox.minX < x + 1.0
+            && worldBox.maxY > y && worldBox.minY < y + 1.0
+            && worldBox.maxZ > z && worldBox.minZ < z + 1.0) {
+            return true;
+        }
+        List<AABB> boxes = getBlockEntryAt(x, y, z).collisionBoxes;
+        for (int i = 0, n = boxes.size(); i < n; i++) {
+            AABB b = boxes.get(i);
+            if (worldBox.maxX > x + b.minX && worldBox.minX < x + b.maxX
+                && worldBox.maxY > y + b.minY && worldBox.minY < y + b.maxY
+                && worldBox.maxZ > z + b.minZ && worldBox.minZ < z + b.maxZ) {
+                return true;
             }
         }
         return false;
@@ -241,10 +239,7 @@ public final class HyperlaneWorldState {
     }
 
     public SurfaceInfo querySurfaceAtPoint(Vec3 point) {
-        if (point == null) {
-            return null;
-        }
-        return querySurfaceAtPoint(point.x, point.y, point.z);
+        return point != null ? querySurfaceAtPoint(point.x, point.y, point.z) : null;
     }
 
     public SurfaceInfo querySurfaceAtPoint(double x, double y, double z) {
@@ -252,10 +247,7 @@ public final class HyperlaneWorldState {
     }
 
     public SurfaceInfo querySurfaceAtBlock(BlockPos pos) {
-        if (pos == null) {
-            return null;
-        }
-        return querySurfaceAtBlock(pos.getX(), pos.getY(), pos.getZ());
+        return pos != null ? querySurfaceAtBlock(pos.getX(), pos.getY(), pos.getZ()) : null;
     }
 
     public SurfaceInfo querySurfaceAtBlock(int x, int y, int z) {
@@ -307,10 +299,7 @@ public final class HyperlaneWorldState {
     }
 
     public boolean isEtherwarpLandingValid(BlockPos pos) {
-        if (pos == null) {
-            return false;
-        }
-        return isEtherwarpLandingValid(pos.getX(), pos.getY(), pos.getZ());
+        return pos != null && isEtherwarpLandingValid(pos.getX(), pos.getY(), pos.getZ());
     }
 
     public boolean isEtherwarpLandingValid(int x, int y, int z) {
@@ -364,7 +353,8 @@ public final class HyperlaneWorldState {
                     this.chunkStore.getOrPopulateChunk(p.getX() >> 4, p.getZ() >> 4, getAirStateId());
                     count = this.chunkStore.getChunkCount();
                 }
-            } catch (Throwable ignored) {
+            } catch (RuntimeException ex) {
+                NebulaClient.INSTANCE.getLOGGER().debug("Failed to probe player chunk for Hyperlane status", ex);
             }
         }
         return count;
@@ -376,17 +366,13 @@ public final class HyperlaneWorldState {
 
     public byte[] handleSetActiveWorldNameOpcode(byte[] payload) {
         HyperlaneBinaryCodec.Reader reader = new HyperlaneBinaryCodec.Reader(payload);
-        String name = reader.readUtf8();
-        setActiveWorldName(name);
+        setActiveWorldName(reader.readUtf8());
         return HyperlaneBinaryCodec.EMPTY_RESPONSE;
     }
 
     public byte[] handleGetBlockStateIdOpcode(byte[] payload) {
         HyperlaneBinaryCodec.Reader reader = new HyperlaneBinaryCodec.Reader(payload);
-        int x = reader.readI32();
-        int y = reader.readI32();
-        int z = reader.readI32();
-        int stateId = getBlockStateId(x, y, z);
+        int stateId = getBlockStateId(reader.readI32(), reader.readI32(), reader.readI32());
         return new HyperlaneBinaryCodec.Writer(4).writeI32(stateId).toByteArray();
     }
 
@@ -402,28 +388,17 @@ public final class HyperlaneWorldState {
 
     public byte[] handleUpdateMovementProfileOpcode(byte[] payload) {
         HyperlaneBinaryCodec.Reader reader = new HyperlaneBinaryCodec.Reader(payload);
-        float leap = reader.readFiniteF32();
-        float liquidStep = reader.readFiniteF32();
-        float liquidTransition = reader.readFiniteF32();
-        float jumpHeight = reader.readFiniteF32();
-        float jumpVelocity = reader.readFiniteF32();
-        float sprintSpeed = reader.readFiniteF32();
-        float jumpStrength = reader.readFiniteF32();
-        float gravity = reader.readFiniteF32();
-        float stepHeight = reader.readFiniteF32();
-        boolean parkour = reader.readBool();
-
         this.movementProfile = new WalkCosts(
-            leap,
-            liquidStep,
-            liquidTransition,
-            jumpHeight,
-            jumpVelocity,
-            sprintSpeed,
-            jumpStrength,
-            gravity,
-            stepHeight,
-            parkour
+            reader.readFiniteF32(),
+            reader.readFiniteF32(),
+            reader.readFiniteF32(),
+            reader.readFiniteF32(),
+            reader.readFiniteF32(),
+            reader.readFiniteF32(),
+            reader.readFiniteF32(),
+            reader.readFiniteF32(),
+            reader.readFiniteF32(),
+            reader.readBool()
         );
         this.movementProfileKnown = true;
         return HyperlaneBinaryCodec.EMPTY_RESPONSE;
@@ -445,7 +420,6 @@ public final class HyperlaneWorldState {
         boolean playerKnown = this.movementProfileKnown || MinecraftAccessor.getPlayer() != null;
         boolean hasWalkIndex = paletteReady && chunks > 0;
         boolean matchesPlayer = hasWalkIndex && playerKnown;
-        boolean componentsReady = hasWalkIndex;
         boolean roadmapBuilt = hasWalkIndex && this.roadmapRequested;
         int rows = roadmapBuilt ? chunks : 0;
 
@@ -453,7 +427,7 @@ public final class HyperlaneWorldState {
             .writeBool(playerKnown)
             .writeBool(hasWalkIndex)
             .writeBool(matchesPlayer)
-            .writeBool(componentsReady)
+            .writeBool(hasWalkIndex)
             .writeBool(roadmapBuilt)
             .writeBool(this.roadmapRequested)
             .writeI32(rows)

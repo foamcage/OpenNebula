@@ -38,6 +38,7 @@ import zip.nebula.client.config.setting.StringListSetting;
 import zip.nebula.client.config.setting.TextSetting;
 import zip.nebula.client.config.setting.ToggleSetting;
 import zip.nebula.client.feature.FeatureBase;
+import zip.nebula.client.feature.failsafes.detector.FailsafeDetector;
 import zip.nebula.client.feature.mining.commissions.ForgeSetup;
 import zip.nebula.client.model.Role;
 import zip.nebula.client.module.misc.FailsafesModule;
@@ -45,81 +46,80 @@ import zip.nebula.client.util.math.CooldownTimer;
 import zip.nebula.client.util.player.MinecraftAccessor;
 import zip.nebula.client.util.rotation.core.Rotation;
 
-import zip.nebula.client.feature.failsafes.detector.FailsafeDetector;
 public final class UpcomingStaffCheckFailsafeFeature implements FailsafeDetector, FeatureBase {
-   public static final UpcomingStaffCheckFailsafeFeature INSTANCE = new UpcomingStaffCheckFailsafeFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(UpcomingStaffCheckFailsafeFeature.class, "enabled", "getEnabled()Z", 0)};
-   public static final String UPCOMING_STAFF_CHECK_LABEL = "Upcoming Staff Check";
-   public static final SettingCategory failsafeSetting = ConfigManager.getOrCreateCategoryWithDefaults(
-      FailsafesModule.INSTANCE.getConfigManager(), INSTANCE.getFailsafeName() + " Failsafe", null, 2, null
-   );
-   public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, true, "Enabled", null, null, null, 28, null);
-   public static final CooldownTimer TIMEOUT_DURATION = new CooldownTimer(DurationKt.toDuration(10, DurationUnit.SECONDS));
+    public static final UpcomingStaffCheckFailsafeFeature INSTANCE = new UpcomingStaffCheckFailsafeFeature();
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{new PropertyReference1Impl(UpcomingStaffCheckFailsafeFeature.class, "enabled", "getEnabled()Z", 0)};
+    public static final String UPCOMING_STAFF_CHECK_LABEL = "Upcoming Staff Check";
+    public static final SettingCategory failsafeSetting = ConfigManager.getOrCreateCategoryWithDefaults(
+        FailsafesModule.INSTANCE.getConfigManager(), INSTANCE.getFailsafeName() + " Failsafe", null, 2, null
+    );
+    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, true, "Enabled", null, null, null, 28, null);
+    public static final CooldownTimer TIMEOUT_DURATION = new CooldownTimer(DurationKt.toDuration(10, DurationUnit.SECONDS));
 
-   @Override
-   public String getFailsafeName() {
-      return UPCOMING_STAFF_CHECK_LABEL;
-   }
+    @Override
+    public String getFailsafeName() {
+        return UPCOMING_STAFF_CHECK_LABEL;
+    }
 
-   @Override
-   public SettingCategory getSettingCategory() {
-      return failsafeSetting;
-   }
+    @Override
+    public SettingCategory getSettingCategory() {
+        return failsafeSetting;
+    }
 
-   @Override
-   public boolean getEnabled() {
-      return (Boolean)enabledSetting.getValueDelegate(this, DELEGATED_PROPERTIES[0]);
-   }
+    @Override
+    public boolean getEnabled() {
+        return (Boolean)enabledSetting.getValueDelegate(this, DELEGATED_PROPERTIES[0]);
+    }
 
-   @Override
-   public void resetDetector() {
-   }
+    @Override
+    public void resetDetector() {
+    }
 
-   @Override
-   public void triggerFailsafe(Object obj) {
-   }
+    @Override
+    public void triggerFailsafe(Object obj) {
+    }
 
-   public final boolean isStaffCheckTeleportPacket(ClientboundPlayerPositionPacket clientboundPlayerPositionPacket) {
-      LocalPlayer player = MinecraftAccessor.getPlayer();
-      if (player == null) {
-         return false;
-      }
+    public final boolean isStaffCheckTeleportPacket(ClientboundPlayerPositionPacket clientboundPlayerPositionPacket) {
+        LocalPlayer player = MinecraftAccessor.getPlayer();
+        if (player == null) {
+            return false;
+        }
 
-      Set<Relative> relatives = clientboundPlayerPositionPacket.relatives();
-      double x = relatives.contains(Relative.X)
-         ? player.getX() + clientboundPlayerPositionPacket.change().position().x
-         : clientboundPlayerPositionPacket.change().position().x;
-      double y = relatives.contains(Relative.Y)
-         ? player.getY() + clientboundPlayerPositionPacket.change().position().y
-         : clientboundPlayerPositionPacket.change().position().y;
-      double z = relatives.contains(Relative.Z)
-         ? player.getZ() + clientboundPlayerPositionPacket.change().position().z
-         : clientboundPlayerPositionPacket.change().position().z;
-      Vec3 targetPos = new Vec3(x, y, z);
+        Set<Relative> relatives = clientboundPlayerPositionPacket.relatives();
+        double x = relatives.contains(Relative.X)
+            ? player.getX() + clientboundPlayerPositionPacket.change().position().x
+            : clientboundPlayerPositionPacket.change().position().x;
+        double y = relatives.contains(Relative.Y)
+            ? player.getY() + clientboundPlayerPositionPacket.change().position().y
+            : clientboundPlayerPositionPacket.change().position().y;
+        double z = relatives.contains(Relative.Z)
+            ? player.getZ() + clientboundPlayerPositionPacket.change().position().z
+            : clientboundPlayerPositionPacket.change().position().z;
+        Vec3 targetPos = new Vec3(x, y, z);
 
-      float yaw = relatives.contains(Relative.Y_ROT)
-         ? player.getYRot() + clientboundPlayerPositionPacket.change().yRot()
-         : clientboundPlayerPositionPacket.change().yRot();
-      float pitch = relatives.contains(Relative.X_ROT)
-         ? player.getXRot() + clientboundPlayerPositionPacket.change().xRot()
-         : clientboundPlayerPositionPacket.change().xRot();
-      Rotation targetRot = new Rotation(yaw, pitch);
+        float yaw = relatives.contains(Relative.Y_ROT)
+            ? player.getYRot() + clientboundPlayerPositionPacket.change().yRot()
+            : clientboundPlayerPositionPacket.change().yRot();
+        float pitch = relatives.contains(Relative.X_ROT)
+            ? player.getXRot() + clientboundPlayerPositionPacket.change().xRot()
+            : clientboundPlayerPositionPacket.change().xRot();
+        Rotation targetRot = new Rotation(yaw, pitch);
 
-      double targetDistSqr = targetPos.distanceToSqr(Vec3.ZERO);
-      double playerDistSqr = player.position().distanceToSqr(Vec3.ZERO);
-      if (targetDistSqr < 0.01 && playerDistSqr > 4.0) {
-         if (this.getEnabled() && TIMEOUT_DURATION.hasElapsed(true)) {
-            Pair[] pairs = new Pair[]{
-               TuplesKt.to("position", targetPos.toString()),
-               TuplesKt.to("rotation", targetRot.toString())
-            };
-            FailsafeGeneralFeature.INSTANCE.triggerFailsafeAction(this, 50, MapsKt.mapOf(pairs));
-         }
-         return true;
-      }
+        double targetDistSqr = targetPos.distanceToSqr(Vec3.ZERO);
+        double playerDistSqr = player.position().distanceToSqr(Vec3.ZERO);
+        if (targetDistSqr < 0.01 && playerDistSqr > 4.0) {
+            if (this.getEnabled() && TIMEOUT_DURATION.hasElapsed(true)) {
+                Pair[] pairs = new Pair[]{
+                    TuplesKt.to("position", targetPos.toString()),
+                    TuplesKt.to("rotation", targetRot.toString())
+                };
+                FailsafeGeneralFeature.INSTANCE.triggerFailsafeAction(this, 50, MapsKt.mapOf(pairs));
+            }
+            return true;
+        }
 
-      return false;
-   }
+        return false;
+    }
 
 
 

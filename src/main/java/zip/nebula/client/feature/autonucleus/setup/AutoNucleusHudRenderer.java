@@ -1,30 +1,22 @@
 package zip.nebula.client.feature.autonucleus.setup;
-import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
-import zip.nebula.client.util.kotlin.ComposeGraphicsReflectBridge;
 import androidx.compose.foundation.ImageKt;
-import androidx.compose.foundation.layout.Arrangement;
 import androidx.compose.foundation.layout.Arrangement.Horizontal;
 import androidx.compose.foundation.layout.BoxKt;
-import androidx.compose.foundation.layout.BoxScope;
-import androidx.compose.foundation.layout.BoxScopeInstance;
 import androidx.compose.foundation.layout.ColumnScope;
 import androidx.compose.foundation.layout.RowKt;
 import androidx.compose.foundation.layout.RowScope;
 import androidx.compose.foundation.layout.RowScopeInstance;
 import androidx.compose.foundation.shape.RoundedCornerShape;
-import androidx.compose.runtime.Applier;
 import androidx.compose.runtime.Composable;
 import androidx.compose.runtime.ComposableTarget;
 import androidx.compose.runtime.Composer;
-import androidx.compose.runtime.ComposerKt;
 import androidx.compose.runtime.CompositionLocal;
-import androidx.compose.runtime.CompositionLocalMap;
 import androidx.compose.runtime.RecomposeScopeImplKt;
 import androidx.compose.runtime.ScopeUpdateScope;
 import androidx.compose.runtime.internal.ComposableLambdaKt;
-import androidx.compose.ui.Alignment;
 import androidx.compose.ui.Alignment.Vertical;
+import androidx.compose.ui.Alignment;
 import androidx.compose.ui.Modifier;
 import androidx.compose.ui.graphics.Color;
 import androidx.compose.ui.graphics.FilterQuality;
@@ -38,195 +30,178 @@ import kotlin.Unit;
 import kotlin.collections.CollectionsKt;
 import kotlin.jvm.functions.Function0;
 import kotlin.jvm.functions.Function1;
+import kotlin.jvm.functions.Function2;
+import kotlin.jvm.functions.Function3;
 import kotlin.time.DurationKt;
 import kotlin.time.DurationUnit;
 import zip.nebula.client.core.NebulaRuntime;
-import zip.nebula.client.network.telemetry.MacroStatsTracker;
-import zip.nebula.client.ui.hud.core.HudComposeLocals;
-import zip.nebula.client.ui.hud.layout.HudLayoutRegistry;
-import zip.nebula.client.ui.hud.core.HudStat;
-import zip.nebula.client.ui.hud.core.MacroHudComponents;
-import zip.nebula.client.ui.image.ComposeImageResources;
-import zip.nebula.client.ui.theme.ThemeColors;
-
-import zip.nebula.client.ui.compose.runtime.ComposeLayoutHelpers;
-import zip.nebula.client.ui.compose.facade.ComposeGraphics;
-import zip.nebula.client.ui.compose.facade.ComposeLayout;
-import zip.nebula.client.ui.compose.facade.ComposeUnits;
 import zip.nebula.client.feature.autonucleus.AutoNucleusFeature;
 import zip.nebula.client.feature.autonucleus.crystal.CrystalAcquisitionState;
 import zip.nebula.client.feature.autonucleus.crystal.CrystalPlacementTracker;
+import zip.nebula.client.network.telemetry.MacroStatsTracker;
+import zip.nebula.client.ui.compose.facade.ComposeGraphics;
+import zip.nebula.client.ui.compose.facade.ComposeLayout;
+import zip.nebula.client.ui.compose.facade.ComposeUnits;
+import zip.nebula.client.ui.compose.runtime.ComposeLayoutHelpers;
+import zip.nebula.client.ui.hud.core.HudComposeLocals;
+import zip.nebula.client.ui.hud.core.HudStat;
+import zip.nebula.client.ui.hud.core.MacroHudComponents;
+import zip.nebula.client.ui.hud.layout.HudLayoutRegistry;
+import zip.nebula.client.ui.image.ComposeImageResources;
+import zip.nebula.client.ui.theme.ThemeColors;
+import zip.nebula.client.util.kotlin.ComposeGraphicsReflectBridge;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
+
 public final class AutoNucleusHudRenderer {
 
     public static final List items;
 
+    static {
+        CrystalAcquisitionState[] previewStates = new CrystalAcquisitionState[] {
+            CrystalAcquisitionState.FOUND,
+            CrystalAcquisitionState.FOUND,
+            CrystalAcquisitionState.FOUND,
+            CrystalAcquisitionState.NOT_FOUND,
+            CrystalAcquisitionState.NOT_FOUND
+        };
+        items = CollectionsKt.listOf(previewStates);
+    }
+
     @Composable
     @ComposableTarget(applier = "androidx.compose.ui.UiComposable")
-    public static final void renderContent(Composer composer2, int idx) {
-        composer2 = composer2.startRestartGroup(1245518249);
-        if (composer2.shouldExecute(idx != 0, idx & 1)) {
+    public static final void renderContent(Composer composer, int idx) {
+        composer = composer.startRestartGroup(1245518249);
+        if (composer.shouldExecute(idx != 0, idx & 1)) {
             HudLayoutRegistry.INSTANCE.getTimestamp();
-            CompositionLocal local_hud_edit_mode = HudComposeLocals.getLOCAL_HUD_EDIT_MODE();
-            Object obj = composer2.consume(local_hud_edit_mode);
-            boolean flag = (Boolean) obj;
-            long distance = (long) AutoNucleusFeature.INSTANCE.getAltEntry().getDistance();
-            int index = 0;
-            Object cachedValue = composer2.rememberedValue();
-            boolean matched = false;
-            Object item3;
-            if (cachedValue == Composer.Companion.getEmpty()) {
-                Function1 callback = number -> AutoNucleusHudRenderer.resolveText(KotlinReflectBridge.unboxLong(number));
-                composer2.updateRememberedValue(callback);
-                item3 = callback;
-            } else {
-                item3 = cachedValue;
+            CompositionLocal editModeLocal = HudComposeLocals.getLOCAL_HUD_EDIT_MODE();
+            boolean editMode = (Boolean) composer.consume(editModeLocal);
+            long completedRuns = (long) AutoNucleusFeature.INSTANCE.getAltEntry().getDistance();
+
+            Object cachedFormatter = composer.rememberedValue();
+            if (cachedFormatter == Composer.Companion.getEmpty()) {
+                Function1 formatter = number -> AutoNucleusHudRenderer.resolveText(KotlinReflectBridge.unboxLong(number));
+                composer.updateRememberedValue(formatter);
+                cachedFormatter = formatter;
             }
-            Function1 callback2 = (Function1) item3;
-            String str = flag ? "2m 10s" : (String) callback2.invoke(AutoNucleusFeature.INSTANCE.getFallbackTimestamp() > 0L ? System.currentTimeMillis() - AutoNucleusFeature.INSTANCE.getFallbackTimestamp() : 0L);
-            if (flag) {
-                item3 = items;
-            } else {
-                Iterable items2 = CrystalPlacementTracker.INSTANCE.getItems();
-                cachedValue = CrystalPlacementTracker.INSTANCE;
-                matched = false;
-                Collection list = new ArrayList(CollectionsKt.collectionSizeOrDefault(items2, 10));
-                for (Object item : items2) {
-                    String text = (String) item;
-                    list.add(((CrystalPlacementTracker) cachedValue).computeSecondaryEntries(text));
-                }
-                item3 = list;
+            Function1 durationFormatter = (Function1) cachedFormatter;
+
+            String currentRunText = formatCurrentRunDuration(editMode, durationFormatter);
+            List crystalStates = editMode ? items : loadLiveCrystalStates();
+            int foundCount = countFoundCrystals(crystalStates);
+            String statusText = editMode ? "Talking to King Yolkar" : AutoNucleusFeature.INSTANCE.getStarting();
+
+            boolean progressChanged = composer.changed(foundCount) | composer.changedInstance(crystalStates);
+            Object cachedProgress = composer.rememberedValue();
+            if (progressChanged || cachedProgress == Composer.Companion.getEmpty()) {
+                Function0 progressAction = () -> AutoNucleusHudRenderer.resolveFactor(foundCount, crystalStates);
+                composer.updateRememberedValue(progressAction);
+                cachedProgress = progressAction;
             }
-            obj = item3;
-            cachedValue = obj;
-            matched = false;
-            int index2;
-            if (cachedValue instanceof Collection && ((Collection) cachedValue).isEmpty()) {
-                index2 = 0;
-            } else {
-                int index3 = 0;
-                for (Object item2 : ((Iterable)(cachedValue))) {
-                    CrystalAcquisitionState crystalAcquisitionState = (CrystalAcquisitionState) item2;
-                    if (crystalAcquisitionState != CrystalAcquisitionState.NOT_FOUND) {
-                        if (++index3 < 0) {
-                            CollectionsKt.throwCountOverflow();
-                        }
-                    }
-                }
-                index2 = index3;
-            }
-            index = index2;
-            item3 = "Auto Nucleus";
-            String text2 = "mining/heads/amethyst.png";
-            Object item4 = null;
-            String text3 = flag ? "Talking to King Yolkar" : AutoNucleusFeature.INSTANCE.getStarting();
-            long val = 0L;
-            matched = composer2.changed(index) | composer2.changedInstance(obj);
-            Object cachedValue2 = composer2.rememberedValue();
-            Object item5;
-            if (!matched && cachedValue2 != Composer.Companion.getEmpty()) {
-                item5 = cachedValue2;
-            } else {
-                long val2 = 0L;
-                String text4 = text3;
-                Object item6 = null;
-                String text5 = "mining/heads/amethyst.png";
-                String text6 = "Auto Nucleus";
-                final int captured1 = index;
-                final java.util.List captured2 = (List) obj;
-                Function0 action = () -> AutoNucleusHudRenderer.resolveFactor(captured1, captured2);
-                item3 = text6;
-                text2 = text5;
-                item4 = item6;
-                text3 = text4;
-                val = val2;
-                composer2.updateRememberedValue(action);
-                item5 = action;
-            }
-            final int captured3 = index;
-            final java.util.List captured4 = (List) obj;
-            MacroHudComponents.renderSection((String) item3, text2, (Painter) item4, text3, val, (Function0) item5, null, 0.0F, true, false, ComposableLambdaKt.rememberComposableLambda(2002552648, true, ((kotlin.jvm.functions.Function3) (columnScope, composer, number) -> AutoNucleusHudRenderer.renderRun(str, captured3, captured4, flag, callback2, distance, (androidx.compose.foundation.layout.ColumnScope) columnScope, (androidx.compose.runtime.Composer) composer, ((java.lang.Number) number).intValue())), composer2, 54), composer2, 100663350, 6, 724);
+
+            Composer activeComposer = composer;
+            Function3 runContent = (columnScope, innerComposer, number) -> AutoNucleusHudRenderer.renderRun(
+                currentRunText,
+                foundCount,
+                crystalStates,
+                editMode,
+                durationFormatter,
+                completedRuns,
+                (ColumnScope) columnScope,
+                (Composer) innerComposer,
+                ((Number) number).intValue()
+            );
+            MacroHudComponents.renderSection(
+                "Auto Nucleus",
+                "mining/heads/amethyst.png",
+                null,
+                statusText,
+                0L,
+                (Function0) cachedProgress,
+                null,
+                0.0F,
+                true,
+                false,
+                ComposableLambdaKt.rememberComposableLambda(2002552648, true, runContent, activeComposer, 54),
+                activeComposer,
+                100663350,
+                6,
+                724
+            );
         } else {
-            composer2.skipToGroupEnd();
+            composer.skipToGroupEnd();
         }
-        ScopeUpdateScope scopeUpdateScope = composer2.endRestartGroup();
+        ScopeUpdateScope scopeUpdateScope = composer.endRestartGroup();
         if (scopeUpdateScope != null) {
-            scopeUpdateScope.updateScope(((kotlin.jvm.functions.Function2) (composer, number) -> AutoNucleusHudRenderer.renderPanelAlt(idx, (androidx.compose.runtime.Composer) composer, ((java.lang.Number) number).intValue())));
+            scopeUpdateScope.updateScope((Function2) (recomposeComposer, number) ->
+                AutoNucleusHudRenderer.renderPanelAlt(idx, (Composer) recomposeComposer, ((Number) number).intValue())
+            );
         }
     }
 
     @Composable
     @ComposableTarget(applier = "androidx.compose.ui.UiComposable")
-    private static final void renderPanel(List list, Composer composer2, int idx) {
-        composer2 = composer2.startRestartGroup(-1525568466);
-        int index = idx;
-        if ((idx & 6) == 0) {
-            index = idx | (((idx & 8) == 0 ? composer2.changed(list) : composer2.changedInstance(list)) ? 4 : 2);
-        }
-        if (composer2.shouldExecute((index & 3) != 2, index & 1)) {
-            CompositionLocal composition_local = MacroHudComponents.getCOMPOSITION_LOCAL();
-            byte sizeDp = 0;
-            Object obj = composer2.consume(composition_local);
-            long val = ComposeGraphics.colorUnbox((Color) obj);
-            byte sizeDp2 = 6;
-            sizeDp = 0;
-            RoundedCornerShape roundedCornerShape = ComposeGraphics.roundedCornerShape(ComposeUnits.dp((float) sizeDp2));
-            Modifier modifier = ComposeLayout.fillMaxWidth(Modifier.Companion, 0.0F, 1);
-            sizeDp = 6;
-            Horizontal horizontal = ComposeLayout.spacedBy(ComposeUnits.dp((float) sizeDp));
-            byte sizeDp3 = 54;
-            Vertical top = Alignment.Companion.getTop();
-            MeasurePolicy measurePolicy = RowKt.rowMeasurePolicy(horizontal, top, composer2, 14 & sizeDp3 >> 3 | 112 & sizeDp3 >> 3);
-            ComposeLayoutHelpers.beginLayoutNode(composer2, measurePolicy, modifier);
-            Composer composer4 = composer2;
+    private static final void renderPanel(List list, Composer composer, int idx) {
+        composer = composer.startRestartGroup(-1525568466);
+        int dirty = resolveListDirtyFlags(composer, list, idx);
+        if (composer.shouldExecute((dirty & 3) != 2, dirty & 1)) {
+            CompositionLocal accentLocal = MacroHudComponents.getCOMPOSITION_LOCAL();
+            long accentColor = ComposeGraphics.colorUnbox((Color) composer.consume(accentLocal));
+            RoundedCornerShape slotShape = ComposeGraphics.roundedCornerShape(ComposeUnits.dp(6.0F));
+            Modifier rowModifier = ComposeLayout.fillMaxWidth(Modifier.Companion, 0.0F, 1);
+            Horizontal spacing = ComposeLayout.spacedBy(ComposeUnits.dp(6.0F));
+            Vertical topAlignment = Alignment.Companion.getTop();
+            int rowMeasureFlags = (14 & (54 >> 3)) | (112 & (54 >> 3));
+            MeasurePolicy rowPolicy = RowKt.rowMeasurePolicy(spacing, topAlignment, composer, rowMeasureFlags);
+            ComposeLayoutHelpers.beginLayoutNode(composer, rowPolicy, rowModifier);
             RowScope rowScope = RowScopeInstance.INSTANCE;
-            composer2.startReplaceGroup(325616456);
-            Iterable items2 = CrystalPlacementTracker.INSTANCE.getItems();
-            int index2 = 0;
-            for (Object item : items2) {
-                int index3 = index2++;
-                if (index3 < 0) {
+            composer.startReplaceGroup(325616456);
+            int crystalIndex = 0;
+            for (Object item : CrystalPlacementTracker.INSTANCE.getItems()) {
+                int currentIndex = crystalIndex++;
+                if (currentIndex < 0) {
                     CollectionsKt.throwIndexOverflow();
                 }
-                String str = (String) item;
-                CrystalAcquisitionState crystalAcquisitionState = (CrystalAcquisitionState) list.get(index3);
-                Alignment center = Alignment.Companion.getCenter();
-                Modifier modifier3 = ComposeLayout.rowWeight(rowScope, Modifier.Companion, 1.0F, false, 2);
-                byte sizeDp4 = 26;
-                modifier3 = ComposeLayout.height(modifier3, ComposeUnits.dp((float) sizeDp4));
-                long val2;
-                if (crystalAcquisitionState == CrystalAcquisitionState.NOT_FOUND) {
-                    composer4.startReplaceGroup(-622088699);
-                    long color = ThemeColors.INSTANCE.progressTrack(composer4, 6);
-                    composer4.endReplaceGroup();
-                    val2 = color;
+                String crystalName = (String) item;
+                CrystalAcquisitionState state = (CrystalAcquisitionState) list.get(currentIndex);
+                Modifier slotModifier = ComposeLayout.rowWeight(rowScope, Modifier.Companion, 1.0F, false, 2);
+                slotModifier = ComposeLayout.height(slotModifier, ComposeUnits.dp(26.0F));
+                long slotBackground;
+                if (state == CrystalAcquisitionState.NOT_FOUND) {
+                    composer.startReplaceGroup(-622088699);
+                    slotBackground = ThemeColors.INSTANCE.progressTrack(composer, 6);
+                    composer.endReplaceGroup();
                 } else {
-                    composer4.startReplaceGroup(-622087861);
-                    composer4.endReplaceGroup();
-                    val2 = ComposeGraphics.colorWithAlpha(val, 0.16F);
+                    composer.startReplaceGroup(-622087861);
+                    composer.endReplaceGroup();
+                    slotBackground = ComposeGraphics.colorWithAlpha(accentColor, 0.16F);
                 }
-                modifier3 = ComposeGraphics.background(modifier3, val2, roundedCornerShape);
-                sizeDp4 = 1;
-                Modifier modifier4 = ComposeGraphics.border(modifier3, ComposeUnits.dp((float) sizeDp4), crystalAcquisitionState == CrystalAcquisitionState.PLACED ? val : ComposeGraphics.colorTransparent(), roundedCornerShape);
-                byte sizeDp5 = 48;
-                boolean matched = false;
-                MeasurePolicy measurePolicy2 = BoxKt.maybeCachedBoxMeasurePolicy(center, matched);
-                ComposeLayoutHelpers.beginLayoutNode(composer4, measurePolicy2, modifier4);
-                Painter painter = ComposeImageResources.rememberImagePainter("mining/heads/" + str.toLowerCase(Locale.ROOT) + ".png", ComposeGraphicsReflectBridge.FilterQuality$Companion_getMedium_f_v9h1I(FilterQuality.Companion), composer4, 0, 0);
-                float amount = crystalAcquisitionState == CrystalAcquisitionState.NOT_FOUND ? 0.3F : 1.0F;
-                modifier3 = Modifier.Companion;
-                byte sizeDp6 = 18;
-                Modifier modifier6 = ComposeLayout.size(modifier3, ComposeUnits.dp((float) sizeDp6));
-                ImageKt.Image(painter, null, modifier6, null, null, amount, null, composer4, 432 | Painter.$stable, 88);
-                composer4.endNode();
+                slotModifier = ComposeGraphics.background(slotModifier, slotBackground, slotShape);
+                long borderColor = state == CrystalAcquisitionState.PLACED ? accentColor : ComposeGraphics.colorTransparent();
+                Modifier borderedModifier = ComposeGraphics.border(slotModifier, ComposeUnits.dp(1.0F), borderColor, slotShape);
+                MeasurePolicy boxPolicy = BoxKt.maybeCachedBoxMeasurePolicy(Alignment.Companion.getCenter(), false);
+                ComposeLayoutHelpers.beginLayoutNode(composer, boxPolicy, borderedModifier);
+                Painter painter = ComposeImageResources.rememberImagePainter(
+                    "mining/heads/" + crystalName.toLowerCase(Locale.ROOT) + ".png",
+                    ComposeGraphicsReflectBridge.FilterQuality$Companion_getMedium_f_v9h1I(FilterQuality.Companion),
+                    composer,
+                    0,
+                    0
+                );
+                float iconAlpha = state == CrystalAcquisitionState.NOT_FOUND ? 0.3F : 1.0F;
+                Modifier iconModifier = ComposeLayout.size(Modifier.Companion, ComposeUnits.dp(18.0F));
+                ImageKt.Image(painter, null, iconModifier, null, null, iconAlpha, null, composer, 432 | Painter.$stable, 88);
+                composer.endNode();
             }
-            composer4.endReplaceGroup();
-            composer2.endNode();
+            composer.endReplaceGroup();
+            composer.endNode();
         } else {
-            composer2.skipToGroupEnd();
+            composer.skipToGroupEnd();
         }
-        ScopeUpdateScope scopeUpdateScope = composer2.endRestartGroup();
+        ScopeUpdateScope scopeUpdateScope = composer.endRestartGroup();
         if (scopeUpdateScope != null) {
-            scopeUpdateScope.updateScope(((kotlin.jvm.functions.Function2) (composer, number) -> AutoNucleusHudRenderer.renderPanel(list, idx, (androidx.compose.runtime.Composer) composer, ((java.lang.Number) number).intValue())));
+            scopeUpdateScope.updateScope((Function2) (recomposeComposer, number) ->
+                AutoNucleusHudRenderer.renderPanel(list, idx, (Composer) recomposeComposer, ((Number) number).intValue())
+            );
         }
     }
 
@@ -251,14 +226,59 @@ public final class AutoNucleusHudRenderer {
 
     @Composable
     @ComposableTarget(applier = "androidx.compose.ui.UiComposable")
-    public static final Unit renderRun(String str, int idx, List list, boolean flag, Function1 callback, long longVal, ColumnScope columnScope2, Composer composer2, int changed) {
+    public static final Unit renderRun(
+        String str,
+        int idx,
+        List list,
+        boolean flag,
+        Function1 callback,
+        long longVal,
+        ColumnScope columnScope2,
+        Composer composer2,
+        int changed
+    ) {
         if (composer2.shouldExecute((changed & 17) != 16, changed & 1)) {
             MacroHudComponents.renderSection("This Run", str, 0L, composer2, 6, 4);
-            MacroHudComponents.renderSectionSecondary("Crystals " + idx + "/" + list.size(), ComposableLambdaKt.rememberComposableLambda(-2063281974, true, ((kotlin.jvm.functions.Function3) (columnScope, composer, number) -> AutoNucleusHudRenderer.renderContent(list, (androidx.compose.foundation.layout.ColumnScope) columnScope, (androidx.compose.runtime.Composer) composer, ((java.lang.Number) number).intValue())), composer2, 54), composer2, 48);
-            HudStat[] hudStats = new HudStat[] { flag ? new HudStat("Runs", "4 (9/h)") : MacroHudComponents.resolveText("Runs", AutoNucleusFeature.INSTANCE.getAltEntry()), new HudStat("Avg Run", flag ? "6m 40s" : (String) callback.invoke(longVal > 0L ? AutoNucleusFeature.INSTANCE.getTimestamp() / longVal : 0L)), new HudStat("Best Run", flag ? "5m 52s" : (String) callback.invoke(AutoNucleusFeature.INSTANCE.getAltTimestamp())) };
-            List list2 = CollectionsKt.listOf(hudStats);
-            hudStats = new HudStat[] { MacroHudComponents.createSessionTime(AutoNucleusFeature.INSTANCE.getSessionStats()), new HudStat("Last Run", flag ? "6m 12s" : (String) callback.invoke(AutoNucleusFeature.INSTANCE.getSecondaryTimestamp())), MacroHudComponents.rememberUiValuePrimary(AutoNucleusFeature.INSTANCE.getSessionStats(), composer2, MacroStatsTracker.COUNT) };
-            MacroHudComponents.renderSectionExtra(list2, CollectionsKt.listOf(hudStats), composer2, HudStat.COMPOSE_STABILITY | HudStat.COMPOSE_STABILITY << 3);
+            Function3 crystalsRow = (columnScope, composer, number) -> AutoNucleusHudRenderer.renderContent(
+                list,
+                (ColumnScope) columnScope,
+                (Composer) composer,
+                ((Number) number).intValue()
+            );
+            MacroHudComponents.renderSectionSecondary(
+                "Crystals " + idx + "/" + list.size(),
+                ComposableLambdaKt.rememberComposableLambda(-2063281974, true, crystalsRow, composer2, 54),
+                composer2,
+                48
+            );
+            long avgRunMillis = longVal > 0L ? AutoNucleusFeature.INSTANCE.getTimestamp() / longVal : 0L;
+            HudStat runsStat = flag
+                ? new HudStat("Runs", "4 (9/h)")
+                : MacroHudComponents.resolveText("Runs", AutoNucleusFeature.INSTANCE.getAltEntry());
+            HudStat avgRunStat = new HudStat("Avg Run", flag ? "6m 40s" : (String) callback.invoke(avgRunMillis));
+            HudStat bestRunStat = new HudStat(
+                "Best Run",
+                flag ? "5m 52s" : (String) callback.invoke(AutoNucleusFeature.INSTANCE.getAltTimestamp())
+            );
+            List primaryStats = CollectionsKt.listOf(new HudStat[] { runsStat, avgRunStat, bestRunStat });
+
+            HudStat sessionTimeStat = MacroHudComponents.createSessionTime(AutoNucleusFeature.INSTANCE.getSessionStats());
+            HudStat lastRunStat = new HudStat(
+                "Last Run",
+                flag ? "6m 12s" : (String) callback.invoke(AutoNucleusFeature.INSTANCE.getSecondaryTimestamp())
+            );
+            HudStat sessionCountStat = MacroHudComponents.rememberUiValuePrimary(
+                AutoNucleusFeature.INSTANCE.getSessionStats(),
+                composer2,
+                MacroStatsTracker.COUNT
+            );
+            List secondaryStats = CollectionsKt.listOf(new HudStat[] { sessionTimeStat, lastRunStat, sessionCountStat });
+            MacroHudComponents.renderSectionExtra(
+                primaryStats,
+                secondaryStats,
+                composer2,
+                HudStat.COMPOSE_STABILITY | (HudStat.COMPOSE_STABILITY << 3)
+            );
         } else {
             composer2.skipToGroupEnd();
         }
@@ -275,8 +295,47 @@ public final class AutoNucleusHudRenderer {
         return Unit.INSTANCE;
     }
 
-    static {
-        CrystalAcquisitionState[] crystalAcquisitionStates = new CrystalAcquisitionState[] { CrystalAcquisitionState.FOUND, CrystalAcquisitionState.FOUND, CrystalAcquisitionState.FOUND, CrystalAcquisitionState.NOT_FOUND, CrystalAcquisitionState.NOT_FOUND };
-        items = CollectionsKt.listOf(crystalAcquisitionStates);
+    private static String formatCurrentRunDuration(boolean editMode, Function1 durationFormatter) {
+        if (editMode) {
+            return "2m 10s";
+        }
+        long startTimestamp = AutoNucleusFeature.INSTANCE.getFallbackTimestamp();
+        long elapsedMillis = startTimestamp > 0L ? System.currentTimeMillis() - startTimestamp : 0L;
+        return (String) durationFormatter.invoke(elapsedMillis);
+    }
+
+    private static List loadLiveCrystalStates() {
+        Iterable crystalNames = CrystalPlacementTracker.INSTANCE.getItems();
+        List result = new ArrayList(CollectionsKt.collectionSizeOrDefault(crystalNames, 10));
+        for (Object item : crystalNames) {
+            result.add(CrystalPlacementTracker.INSTANCE.computeSecondaryEntries((String) item));
+        }
+        return result;
+    }
+
+    private static int countFoundCrystals(List states) {
+        if (states instanceof Collection && ((Collection) states).isEmpty()) {
+            return 0;
+        }
+        int found = 0;
+        for (Object item : states) {
+            if ((CrystalAcquisitionState) item != CrystalAcquisitionState.NOT_FOUND && ++found < 0) {
+                CollectionsKt.throwCountOverflow();
+            }
+        }
+        return found;
+    }
+
+    private static int resolveListDirtyFlags(Composer composer, List list, int changed) {
+        if ((changed & 6) != 0) {
+            return changed;
+        }
+        boolean listChanged;
+        if ((changed & 8) == 0) {
+            listChanged = composer.changed(list);
+        } else {
+            listChanged = composer.changedInstance(list);
+        }
+        return changed | (listChanged ? 4 : 2);
     }
 }

@@ -1,8 +1,7 @@
 package zip.nebula.client.util.math;
 
-import java.util.Arrays;
 import java.util.ArrayList;
-import java.util.Collection;
+import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 import kotlin.collections.ArraysKt;
@@ -10,358 +9,333 @@ import kotlin.collections.CollectionsKt;
 import net.minecraft.world.phys.Vec3;
 
 public final class TrajectoryPolynomialFitter {
-   public final int count;
-   public final List items;
-   public final TrajectoryPolynomialFitter.PolynomialRegression[] clientClassArray;
-   public TrajectoryPolynomialFitter.PolynomialCurve clientClass;
-   public static final int COUNT;
+    public static final int COUNT = 8;
+    public final int count;
+    public final List items;
+    public final PolynomialRegression[] clientClassArray;
+    public PolynomialCurve clientClass;
 
+    public TrajectoryPolynomialFitter(int degree) {
+        this.count = degree;
+        this.items = new ArrayList();
+        PolynomialRegression[] regressions = new PolynomialRegression[3];
+        for (int axis = 0; axis < 3; axis++) {
+            regressions[axis] = new PolynomialRegression(this.count);
+        }
+        this.clientClassArray = regressions;
+    }
 
-   public final Vec3 predictLandingPosition() {
-      TrajectoryPolynomialFitter.PolynomialCurve curve = this.resolveTarget();
-      if (curve == null) {
-         return null;
-      }
-      Vec3 derivative = curve.createPosition(0.0);
-      if (derivative.length() == 0.0) {
-         return null;
-      }
-      double pitchWeight = this.computeTrajectoryError(derivative);
-      double endT = 3.0 * pitchWeight / derivative.length();
-      return curve.createPositionPrimary(endT);
-   }
+    public final Vec3 predictLandingPosition() {
+        PolynomialCurve curve = this.resolveTarget();
+        if (curve == null) {
+            return null;
+        }
+        Vec3 derivative = curve.createPosition(0.0);
+        double speed = derivative.length();
+        if (speed == 0.0) {
+            return null;
+        }
+        double pitchWeight = this.computeTrajectoryError(derivative);
+        double endT = 3.0 * pitchWeight / speed;
+        return curve.createPositionPrimary(endT);
+    }
 
-   public final void resetState() {
-      this.items.clear();
-      TrajectoryPolynomialFitter.PolynomialRegression[] clientClassArray2 = this.clientClassArray;
-      int idx = 0;
+    public final void resetState() {
+        this.items.clear();
+        for (PolynomialRegression regression : this.clientClassArray) {
+            regression.clear();
+        }
+        this.clientClass = null;
+    }
 
-      for (int i = clientClassArray2.length; idx < i; idx++) {
-         TrajectoryPolynomialFitter.PolynomialRegression polynomialRegression = clientClassArray2[idx];
-         polynomialRegression.clear();
-      }
+    public final void applyPosition(Vec3 sample) {
+        if (!Double.isFinite(sample.x) || !Double.isFinite(sample.y) || !Double.isFinite(sample.z)) {
+            throw new IllegalArgumentException("Failed requirement.");
+        }
+        double stepIndex = this.items.size();
+        this.clientClassArray[0].addSample(stepIndex, sample.x);
+        this.clientClassArray[1].addSample(stepIndex, sample.y);
+        this.clientClassArray[2].addSample(stepIndex, sample.z);
+        this.items.add(sample);
+        this.clientClass = null;
+    }
 
-      this.clientClass = null;
-   }
+    private double computeTrajectoryError(Vec3 velocity) {
+        double horizontalSpeed = Math.hypot(velocity.x, velocity.z);
+        double targetPitch = -Math.atan2(velocity.y, horizontalSpeed);
+        double low = -Math.PI / 2.0;
+        double high = Math.PI / 2.0;
+        double mid = targetPitch;
 
-
-   public TrajectoryPolynomialFitter(int count2) {
-      this.count = count2;
-      this.items = new ArrayList();
-      int idx = 0;
-
-      TrajectoryPolynomialFitter.PolynomialRegression[] polynomialRegressions;
-      for (polynomialRegressions = new TrajectoryPolynomialFitter.PolynomialRegression[3]; idx < 3; idx++) {
-         polynomialRegressions[idx] = new TrajectoryPolynomialFitter.PolynomialRegression(this.count);
-      }
-
-      this.clientClassArray = polynomialRegressions;
-   }
-
-   static {
-      COUNT = 8;
-   }
-
-public final void applyPosition(Vec3 vec) {
-      if (!(Math.abs(vec.x) <= Double.MAX_VALUE) || !(Math.abs(vec.y) <= Double.MAX_VALUE) || !(Math.abs(vec.z) <= Double.MAX_VALUE)) {
-         String str = "Failed requirement.";
-         throw new IllegalArgumentException(str.toString());
-      } else {
-         this.clientClassArray[0].addSample((double)this.items.size(), vec.x);
-         this.clientClassArray[1].addSample((double)this.items.size(), vec.y);
-         this.clientClassArray[2].addSample((double)this.items.size(), vec.z);
-         this.items.add(vec);
-         this.clientClass = null;
-      }
-   }
-
-   private final double computeTrajectoryError(Vec3 vec) {
-      double horizontalSpeed = Math.sqrt(Math.pow(vec.x, 2.0) + Math.pow(vec.z, 2.0));
-      double targetPitch = -Math.atan2(vec.y, horizontalSpeed);
-      double low = -Math.PI / 2.0;
-      double high = Math.PI / 2.0;
-      double mid = targetPitch;
-      for (int iter = 0; iter < 64; iter++) {
-         double sinVal = Math.sin(mid);
-         double cosVal = Math.cos(mid);
-         double estimatedPitch = Math.atan2(sinVal - 0.75, cosVal);
-         if (Math.abs(estimatedPitch - targetPitch) < 1.0E-5) {
-            break;
-         }
-         if (estimatedPitch > targetPitch) {
-            high = mid;
-         } else {
-            low = mid;
-         }
-         mid = (low + high) / 2.0;
-      }
-      double finalSin = Math.sin(mid);
-      double finalCos = Math.cos(mid);
-      return 8.0 * Math.sqrt(Math.pow(finalCos, 2.0) + Math.pow(finalSin - 0.75, 2.0));
-   }
-
-   private TrajectoryPolynomialFitter.PolynomialCurve resolveTarget() {
-      if (this.items.size() <= this.count) {
-         return null;
-      } else {
-         TrajectoryPolynomialFitter.PolynomialCurve clientClass2 = this.clientClass;
-         if (clientClass2 != null) {
-            return clientClass2;
-         } else {
-            TrajectoryPolynomialFitter.PolynomialRegression[] clientClassArray2 = this.clientClassArray;
-            TrajectoryPolynomialFitter.PolynomialRegression[] polynomialRegressions = clientClassArray2;
-            Collection list = new ArrayList(clientClassArray2.length);
-            int idx = 0;
-
-            for (int i = clientClassArray2.length; idx < i; idx++) {
-               TrajectoryPolynomialFitter.PolynomialRegression polynomialRegression = polynomialRegressions[idx];
-               list.add(polynomialRegression.fitCoefficients());
+        for (int iter = 0; iter < 64; iter++) {
+            double estimatedPitch = Math.atan2(Math.sin(mid) - 0.75, Math.cos(mid));
+            if (Math.abs(estimatedPitch - targetPitch) < 1.0E-5) {
+                break;
             }
+            if (estimatedPitch > targetPitch) {
+                high = mid;
+            } else {
+                low = mid;
+            }
+            mid = (low + high) / 2.0;
+        }
 
-            List list2 = (List)list;
-            clientClass2 = new TrajectoryPolynomialFitter.PolynomialCurve(list2);
-            this.clientClass = clientClass2;
-            return clientClass2;
-         }
-      }
-   }
+        double finalSin = Math.sin(mid);
+        double finalCos = Math.cos(mid);
+        return 8.0 * Math.hypot(finalCos, finalSin - 0.75);
+    }
 
-   public final int getCount() {
-      return this.items.size();
-   }
+    private PolynomialCurve resolveTarget() {
+        if (this.items.size() <= this.count) {
+            return null;
+        }
+        if (this.clientClass != null) {
+            return this.clientClass;
+        }
+        List<double[]> coefficientsByAxis = new ArrayList<>(this.clientClassArray.length);
+        for (PolynomialRegression regression : this.clientClassArray) {
+            coefficientsByAxis.add(regression.fitCoefficients());
+        }
+        PolynomialCurve fitted = new PolynomialCurve(coefficientsByAxis);
+        this.clientClass = fitted;
+        return fitted;
+    }
 
-   public final Vec3 getPosition() {
-      return (Vec3)CollectionsKt.lastOrNull(this.items);
-   }
+    public final int getCount() {
+        return this.items.size();
+    }
 
-   public final static class PolynomialRegression {
-      public final int degree;
-      public final ArrayList vandermondeRows;
-      public final ArrayList targetRows;
+    public final Vec3 getPosition() {
+        return (Vec3) CollectionsKt.lastOrNull(this.items);
+    }
 
-      public final double[] fitCoefficients() {
-         Collection vandermondeRows2 = this.vandermondeRows;
-         LinearSystemSolver linearSystemSolver = new LinearSystemSolver((double[][])vandermondeRows2.toArray(new double[0][]));
-         Collection targetRows2 = this.targetRows;
-         LinearSystemSolver linearSystemSolver2 = new LinearSystemSolver((double[][])targetRows2.toArray(new double[0][]));
-         return linearSystemSolver.getMatrixIsSingular().resolveMatrixIsSingular(linearSystemSolver).getMatrixIsSingularPrimary().resolveMatrixIsSingular(linearSystemSolver.getMatrixIsSingular()).resolveMatrixIsSingular(linearSystemSolver2).getMatrixIsSingular().resolveDistance(0);
-      }
+    public static final class PolynomialRegression {
+        public final int degree;
+        public final ArrayList vandermondeRows;
+        public final ArrayList targetRows;
 
-      public final void clear() {
-         this.vandermondeRows.clear();
-         this.targetRows.clear();
-      }
+        public PolynomialRegression(int degree) {
+            this.degree = degree;
+            this.vandermondeRows = new ArrayList();
+            this.targetRows = new ArrayList();
+        }
 
-      public PolynomialRegression(int degree2) {
-         this.degree = degree2;
-         this.vandermondeRows = new ArrayList();
-         this.targetRows = new ArrayList();
-      }
+        public final double[] fitCoefficients() {
+            LinearSystemSolver design = new LinearSystemSolver(
+                    (double[][]) this.vandermondeRows.toArray(new double[0][])
+            );
+            LinearSystemSolver targets = new LinearSystemSolver(
+                    (double[][]) this.targetRows.toArray(new double[0][])
+            );
+            LinearSystemSolver transpose = design.getMatrixIsSingular();
+            LinearSystemSolver normalInverse = transpose.resolveMatrixIsSingular(design).getMatrixIsSingularPrimary();
+            return normalInverse
+                    .resolveMatrixIsSingular(transpose)
+                    .resolveMatrixIsSingular(targets)
+                    .getMatrixIsSingular()
+                    .resolveDistance(0);
+        }
 
-      public final void addSample(double doubleVal, double doubleVal2) {
-         double[] doubleVals = new double[]{doubleVal2};
-         this.targetRows.add(doubleVals);
-         int idx = 0;
-         int index = this.degree + 1;
-         double[] doubleVals2 = new double[index];
+        public final void clear() {
+            this.vandermondeRows.clear();
+            this.targetRows.clear();
+        }
 
-         ArrayList list;
-         for (list = this.vandermondeRows; idx < index; idx++) {
-            doubleVals2[idx] = Math.pow(doubleVal, (double)idx);
-         }
+        public final void addSample(double x, double y) {
+            this.targetRows.add(new double[]{y});
+            int termCount = this.degree + 1;
+            double[] powers = new double[termCount];
+            for (int exp = 0; exp < termCount; exp++) {
+                powers[exp] = Math.pow(x, exp);
+            }
+            this.vandermondeRows.add(powers);
+        }
+    }
 
-         list.add(doubleVals2);
-      }
-   }
+    public static final class PolynomialCurve {
+        public final List items;
 
-   public final static class PolynomialCurve {
-      public final List items;
+        public PolynomialCurve(List items) {
+            this.items = items;
+        }
 
-      public PolynomialCurve(List items2) {
-         this.items = items2;
-      }
+        public final Vec3 createPosition(double t) {
+            return new Vec3(
+                    this.evaluateAxis(t, 0, true),
+                    this.evaluateAxis(t, 1, true),
+                    this.evaluateAxis(t, 2, true)
+            );
+        }
 
-      public final Vec3 createPosition(double doubleVal) {
-         return new Vec3(this.getDistance(doubleVal, 0, true), this.getDistance(doubleVal, 1, true), this.getDistance(doubleVal, 2, true));
-      }
+        public final Vec3 createPositionPrimary(double t) {
+            return new Vec3(
+                    this.evaluateAxis(t, 0, false),
+                    this.evaluateAxis(t, 1, false),
+                    this.evaluateAxis(t, 2, false)
+            );
+        }
 
-      public final Vec3 createPositionPrimary(double doubleVal) {
-         return new Vec3(this.getDistance(doubleVal, 0, false), this.getDistance(doubleVal, 1, false), this.getDistance(doubleVal, 2, false));
-      }
-
-      private double getDistance(double doubleVal, int idx, boolean flag) {
-         double value = 0.0;
-         double[] doubleVals = ArraysKt.reversedArray((double[])this.items.get(idx));
-         int index = 0;
-         List list = flag ? ArraysKt.dropLast(doubleVals, 1) : ArraysKt.asList(doubleVals);
-         Iterator it = list.iterator();
-         int index2 = 0;
-
-         while (it.hasNext()) {
-            index = index2++;
-            double value2 = ((Number)it.next()).doubleValue();
-            value = value * doubleVal + (flag ? value2 * (double)(list.size() - index) : value2);
-         }
-
-         return value;
-      }
-   }
+        private double evaluateAxis(double t, int axis, boolean derivative) {
+            double result = 0.0;
+            double[] reversed = ArraysKt.reversedArray((double[]) this.items.get(axis));
+            List terms = derivative ? ArraysKt.dropLast(reversed, 1) : ArraysKt.asList(reversed);
+            Iterator iterator = terms.iterator();
+            int index = 0;
+            int size = terms.size();
+            while (iterator.hasNext()) {
+                int currentIndex = index++;
+                double coeff = ((Number) iterator.next()).doubleValue();
+                double weighted = derivative ? coeff * (double) (size - currentIndex) : coeff;
+                result = result * t + weighted;
+            }
+            return result;
+        }
+    }
 
     public static final class LinearSystemSolver {
-       public final double[][] distanceArray;
-       public final int count;
-       public final int primaryCount;
+        public final double[][] distanceArray;
+        public final int count;
+        public final int primaryCount;
 
-       public LinearSystemSolver(double[][] distanceArray2) {
-          super();
-          this.distanceArray = distanceArray2;
-          this.count = ((Object[])this.distanceArray).length;
-          this.primaryCount = this.count == 0 ? 0 : this.distanceArray[0].length;
-       }
+        public LinearSystemSolver(double[][] matrix) {
+            this.distanceArray = matrix;
+            this.count = this.distanceArray.length;
+            this.primaryCount = this.count == 0 ? 0 : this.distanceArray[0].length;
+        }
 
-       public final LinearSystemSolver resolveMatrixIsSingular(LinearSystemSolver linearSystemSolver) {
-          if (this.primaryCount != linearSystemSolver.count) {
-             String str = "Failed requirement.";
-             throw new IllegalArgumentException(str.toString());
-          } else {
-             int idx = 0;
-             int count2 = this.count;
+        public final LinearSystemSolver resolveMatrixIsSingular(LinearSystemSolver right) {
+            if (this.primaryCount != right.count) {
+                throw new IllegalArgumentException("Failed requirement.");
+            }
+            double[][] product = allocateMatrix(this.count, right.primaryCount);
+            for (int row = 0; row < this.count; row++) {
+                multiplyRow(product[row], this.distanceArray[row], right.distanceArray, right.primaryCount);
+            }
+            return new LinearSystemSolver(product);
+        }
 
-             double[][] doubleValsArr;
-             for (doubleValsArr = new double[count2][]; idx < count2; idx++) {
-                doubleValsArr[idx] = new double[linearSystemSolver.primaryCount];
-             }
+        private static void multiplyRow(double[] outRow, double[] leftRow, double[][] rightMatrix, int rightCols) {
+            for (int col = 0; col < rightCols; col++) {
+                outRow[col] = dotColumn(leftRow, rightMatrix, col);
+            }
+        }
 
-             double[][] doubleValsArr2 = doubleValsArr;
-             idx = 0;
+        private static double dotColumn(double[] leftRow, double[][] rightMatrix, int col) {
+            double sum = 0.0;
+            for (int k = 0; k < leftRow.length; k++) {
+                sum += leftRow[k] * rightMatrix[k][col];
+            }
+            return sum;
+        }
 
-             for (int i = this.count; idx < i; idx++) {
-                int index = 0;
+        public final LinearSystemSolver getMatrixIsSingular() {
+            double[][] transposed = allocateMatrix(this.primaryCount, this.count);
+            for (int row = 0; row < this.count; row++) {
+                copyRowToTranspose(this.distanceArray[row], transposed, row);
+            }
+            return new LinearSystemSolver(transposed);
+        }
 
-                for (int j = linearSystemSolver.primaryCount; index < j; index++) {
-                   int index2 = 0;
+        private static void copyRowToTranspose(double[] sourceRow, double[][] transposed, int sourceRowIndex) {
+            for (int col = 0; col < sourceRow.length; col++) {
+                transposed[col][sourceRowIndex] = sourceRow[col];
+            }
+        }
 
-                   for (int k = this.primaryCount; index2 < k; index2++) {
-                      double[] doubleVals = doubleValsArr2[idx];
-                      doubleVals[index] += this.distanceArray[idx][index2] * linearSystemSolver.distanceArray[index2][index];
-                   }
+        public final LinearSystemSolver getMatrixIsSingularPrimary() {
+            if (this.count != this.primaryCount) {
+                throw new IllegalArgumentException("Failed requirement.");
+            }
+            int n = this.count;
+            double[][] inverse = createIdentityMatrix(n);
+            double[][] working = copyMatrix(this.distanceArray);
+
+            for (int col = 0; col < n; col++) {
+                int pivotRow = findPivotRow(working, col, n);
+                if (pivotRow != col) {
+                    swapRows(working, col, pivotRow);
+                    swapRows(inverse, col, pivotRow);
                 }
-             }
-
-             return new LinearSystemSolver(doubleValsArr2);
-          }
-       }
-
-       public final LinearSystemSolver getMatrixIsSingular() {
-          int idx = 0;
-          int primaryCount2 = this.primaryCount;
-
-          double[][] doubleValsArr;
-          for (doubleValsArr = new double[primaryCount2][]; idx < primaryCount2; idx++) {
-             doubleValsArr[idx] = new double[this.count];
-          }
-
-          double[][] doubleValsArr2 = doubleValsArr;
-          idx = 0;
-
-          for (int i = this.count; idx < i; idx++) {
-             int index = 0;
-
-             for (int j = this.primaryCount; index < j; index++) {
-                doubleValsArr2[index][idx] = this.distanceArray[idx][index];
-             }
-          }
-
-          return new LinearSystemSolver(doubleValsArr2);
-       }
-
-       public final LinearSystemSolver getMatrixIsSingularPrimary() {
-          if (this.count != this.primaryCount) {
-             String str = "Failed requirement.";
-             throw new IllegalArgumentException(str.toString());
-          } else {
-             int idx = 0;
-             int count2 = this.count;
-
-             double[][] doubleValsArr;
-             for (doubleValsArr = new double[count2][]; idx < count2; idx++) {
-                doubleValsArr[idx] = new double[this.count];
-             }
-
-             double[][] doubleValsArr2 = doubleValsArr;
-             count2 = 0;
-             int count3 = this.count;
-
-             double[][] doubleValsArr3;
-             for (doubleValsArr3 = new double[count3][]; count2 < count3; count2++) {
-                doubleValsArr3[count2] = Arrays.copyOf(this.distanceArray[count2], this.distanceArray[count2].length);
-             }
-
-             double[][] doubleValsArr4 = doubleValsArr3;
-             count2 = 0;
-
-             for (int i = this.count; count2 < i; count2++) {
-                doubleValsArr2[count2][count2] = 1.0;
-             }
-
-             count2 = 0;
-
-             for (int j = this.count; count2 < j; count2++) {
-                int index = count2;
-                int index2 = count2 + 1;
-
-                for (int k = this.count; index2 < k; index2++) {
-                   if (Math.abs(doubleValsArr4[index2][count2]) > Math.abs(doubleValsArr4[index][count2])) {
-                      index = index2;
-                   }
+                double pivot = working[col][col];
+                if (Math.abs(pivot) < 1.0E-10) {
+                    throw new ArithmeticException("Matrix is singular");
                 }
+                scalePivotRow(working[col], inverse[col], pivot);
+                eliminateColumn(working, inverse, col, n);
+            }
+            return new LinearSystemSolver(inverse);
+        }
 
-                if (index != count2) {
-                   double[] doubleVals = doubleValsArr4[count2];
-                   doubleValsArr4[count2] = doubleValsArr4[index];
-                   doubleValsArr4[index] = doubleVals;
-                   double[] doubleVals2 = doubleValsArr2[count2];
-                   doubleValsArr2[count2] = doubleValsArr2[index];
-                   doubleValsArr2[index] = doubleVals2;
+        private static double[][] allocateMatrix(int rows, int cols) {
+            double[][] matrix = new double[rows][];
+            for (int i = 0; i < rows; i++) {
+                matrix[i] = new double[cols];
+            }
+            return matrix;
+        }
+
+        private static double[][] createIdentityMatrix(int size) {
+            double[][] identity = allocateMatrix(size, size);
+            for (int i = 0; i < size; i++) {
+                identity[i][i] = 1.0;
+            }
+            return identity;
+        }
+
+        private static double[][] copyMatrix(double[][] source) {
+            double[][] copy = new double[source.length][];
+            for (int i = 0; i < source.length; i++) {
+                copy[i] = Arrays.copyOf(source[i], source[i].length);
+            }
+            return copy;
+        }
+
+        private static int findPivotRow(double[][] working, int col, int size) {
+            int pivot = col;
+            for (int row = col + 1; row < size; row++) {
+                if (Math.abs(working[row][col]) > Math.abs(working[pivot][col])) {
+                    pivot = row;
                 }
+            }
+            return pivot;
+        }
 
-                double value = doubleValsArr4[count2][count2];
-                if (Math.abs(value) < 1.0E-10) {
-                   throw new ArithmeticException("Matrix is singular");
+        private static void swapRows(double[][] matrix, int first, int second) {
+            double[] temp = matrix[first];
+            matrix[first] = matrix[second];
+            matrix[second] = temp;
+        }
+
+        private static void scalePivotRow(double[] workingRow, double[] inverseRow, double pivot) {
+            for (int col = 0; col < workingRow.length; col++) {
+                workingRow[col] /= pivot;
+                inverseRow[col] /= pivot;
+            }
+        }
+
+        private static void eliminateColumn(double[][] working, double[][] inverse, int pivotCol, int size) {
+            for (int row = 0; row < size; row++) {
+                if (row != pivotCol) {
+                    subtractScaledRow(working[row], inverse[row], working[pivotCol], inverse[pivotCol], working[row][pivotCol]);
                 }
+            }
+        }
 
-                int index3 = 0;
+        private static void subtractScaledRow(
+                double[] workTarget,
+                double[] invTarget,
+                double[] workPivot,
+                double[] invPivot,
+                double factor
+        ) {
+            for (int col = 0; col < workTarget.length; col++) {
+                workTarget[col] -= factor * workPivot[col];
+                invTarget[col] -= factor * invPivot[col];
+            }
+        }
 
-                for (int m = this.count; index3 < m; index3++) {
-                   double[] doubleVals3 = doubleValsArr4[count2];
-                   doubleVals3[index3] /= value;
-                   doubleVals3 = doubleValsArr2[count2];
-                   doubleVals3[index3] /= value;
-                }
-
-                index3 = 0;
-
-                for (int n = this.count; index3 < n; index3++) {
-                   if (index3 != count2) {
-                      double value2 = doubleValsArr4[index3][count2];
-                      int index4 = 0;
-
-                      for (int i2 = this.count; index4 < i2; index4++) {
-                         double[] doubleVals4 = doubleValsArr4[index3];
-                         doubleVals4[index4] -= value2 * doubleValsArr4[count2][index4];
-                         doubleVals4 = doubleValsArr2[index3];
-                         doubleVals4[index4] -= value2 * doubleValsArr2[count2][index4];
-                      }
-                   }
-                }
-             }
-
-             return new LinearSystemSolver(doubleValsArr2);
-          }
-       }
-
-       public final double[] resolveDistance(int idx) {
-          return this.distanceArray[idx];
-       }
+        public final double[] resolveDistance(int row) {
+            return this.distanceArray[row];
+        }
     }
 }

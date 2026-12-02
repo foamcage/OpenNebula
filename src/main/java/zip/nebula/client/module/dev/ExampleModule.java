@@ -7,37 +7,43 @@ import zip.nebula.client.model.Role;
 import zip.nebula.client.module.ModuleBase;
 
 public final class ExampleModule extends ModuleBase {
-   public static final ExampleModule INSTANCE = new ExampleModule();
-   public static final String BOX_LABEL = "box";
-   public static final Role REQUIRED_ROLE = Role.NoPermDev;
-   public static final SettingCategory generalCategory = ConfigManager.getOrCreateCategoryWithDefaults(INSTANCE.getConfigManager(), "General", null, 2, null);
+    public static final ExampleModule INSTANCE = new ExampleModule();
+    public static final String BOX_LABEL = "box";
+    public static final Role REQUIRED_ROLE = Role.NoPermDev;
+    public static final SettingCategory generalCategory = ConfigManager.getOrCreateCategoryWithDefaults(
+        INSTANCE.getConfigManager(),
+        "General",
+        null,
+        2,
+        null
+    );
 
-   @Override
-   public Role getRequiredRole() {
-      return REQUIRED_ROLE;
-   }
+    public ExampleModule() {
+        super("Dev", "Example Module", "Template module and macro for developers.");
+    }
 
-   @Override
-   public void registerFeatures() {
-      if (this.isAccessible()) {
-         this.getConfigManager().loadConfig();
-         ClientEventBus.processPayloadPrimary(this);
-      }
-   }
+    @Override
+    public Role getRequiredRole() {
+        return REQUIRED_ROLE;
+    }
 
-   @Override
-   public String getIconName() {
-      return BOX_LABEL;
-   }
+    @Override
+    public void registerFeatures() {
+        if (this.isAccessible()) {
+            this.getConfigManager().loadConfig();
+            ClientEventBus.processPayloadPrimary(this);
+        }
+    }
 
-   @Override
-   public void unregisterFeatures() {
-      if (this.isAccessible()) {
-         this.getConfigManager().saveConfig();
-      }
-   }
+    @Override
+    public String getIconName() {
+        return BOX_LABEL;
+    }
 
-   public ExampleModule() {
-      super("Dev", "Example Module", "Template module and macro for developers.");
-   }
+    @Override
+    public void unregisterFeatures() {
+        if (this.isAccessible()) {
+            this.getConfigManager().saveConfig();
+        }
+    }
 }

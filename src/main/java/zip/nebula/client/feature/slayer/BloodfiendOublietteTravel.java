@@ -1,18 +1,15 @@
 package zip.nebula.client.feature.slayer;
 
-import zip.nebula.client.util.pathfinding.settings.WalkSettings;
 import java.util.Objects;
 import kotlin.Unit;
 import kotlin.jvm.functions.Function0;
 import kotlin.jvm.functions.Function1;
-import kotlin.jvm.internal.DefaultConstructorMarker;
-import kotlin.jvm.internal.FunctionReferenceImpl;
-import kotlin.time.Duration;
 import kotlin.time.DurationKt;
 import kotlin.time.DurationUnit;
 import me.kbrewster.eventbus.Subscribe;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.phys.AABB;
@@ -20,236 +17,303 @@ import net.minecraft.world.phys.Vec3;
 import zip.nebula.client.api.MacroTravelTask;
 import zip.nebula.client.event.ClientEventBus;
 import zip.nebula.client.event.ClientLifecycleEvents.ClientTickEvent;
+import zip.nebula.client.feature.combat.FireVeilController;
 import zip.nebula.client.feature.combat.core.CombatStrategy;
 import zip.nebula.client.feature.combat.weapons.CombatTarget;
 import zip.nebula.client.feature.combat.weapons.CombatTargetExtensions;
-import zip.nebula.client.feature.combat.FireVeilController;
 import zip.nebula.client.feature.combat.weapons.MeleeCombatStrategy;
 import zip.nebula.client.feature.rift.navigation.RiftReturnAction;
 import zip.nebula.client.feature.rift.navigation.RiftWarpDestination;
+import zip.nebula.client.feature.slayer.core.SlayerMainFeature;
 import zip.nebula.client.skyblock.scoreboard.SkyBlockProfileTracker;
+import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 import zip.nebula.client.util.inventory.HotbarSlotStack;
 import zip.nebula.client.util.math.CooldownTimer;
 import zip.nebula.client.util.pathfinding.engine.PathfindingEngine;
 import zip.nebula.client.util.pathfinding.engine.PathfindingMapCache;
 import zip.nebula.client.util.pathfinding.engine.SpatialTargetFactory;
 import zip.nebula.client.util.pathfinding.engine.VecPathTarget;
+import zip.nebula.client.util.pathfinding.settings.WalkSettings;
 import zip.nebula.client.util.player.MinecraftAccessor;
-import net.minecraft.core.BlockPos;
-import zip.nebula.client.ui.compose.facade.KotlinStdlib;
-import zip.nebula.client.feature.slayer.core.SlayerMainFeature;
+
 public final class BloodfiendOublietteTravel implements MacroTravelTask {
-   public final Function0 callback;
-   public final RiftReturnAction riftReturnEnded;
-   public final MeleeCombatStrategy jump;
-   public final FireVeilController.CombatSettings entry;
-   public final PathfindingEngine.Settings secondaryEntry;
-   public final CooldownTimer cooldownTimer;
-   public Function0 secondaryCallback;
-   public Function1 handler;
-   public static final AABB bounds = new AABB(201.0, 80.0, 108.0, 234.0, 85.0, 133.0);
-   public static final BlockPos blockPos = new BlockPos(233, 82, 120);
-   public static final VecPathTarget altEntry = SpatialTargetFactory.fromVec3(new Vec3(230.5, 92.0, 116.5));
-   public static final long TIMEOUT_DURATION = DurationKt.toDuration(5, DurationUnit.SECONDS);
+    public static final AABB bounds = new AABB(201.0, 80.0, 108.0, 234.0, 85.0, 133.0);
+    public static final BlockPos blockPos = new BlockPos(233, 82, 120);
+    public static final VecPathTarget altEntry = SpatialTargetFactory.fromVec3(new Vec3(230.5, 92.0, 116.5));
+    public static final long TIMEOUT_DURATION = DurationKt.toDuration(5, DurationUnit.SECONDS);
 
-   public static final Unit resolveBloodfiendOubliette(BloodfiendOublietteTravel bloodfiendOublietteTravel, String str) {
-      bloodfiendOublietteTravel.updateOublietteTravel();
-      return Unit.INSTANCE;
-   }
+    public final Function0 callback;
+    public final RiftReturnAction riftReturnEnded;
+    public final MeleeCombatStrategy jump;
+    public final FireVeilController.CombatSettings entry;
+    public final PathfindingEngine.Settings secondaryEntry;
+    public final CooldownTimer cooldownTimer;
+    public Function0 secondaryCallback;
+    public Function1 handler;
 
-   @Override
-   public void start(Function0 action, Function1 callback2) {
-      this.updateOublietteTravel();
-      this.riftReturnEnded.cancel();
-      ClientEventBus.processPayload(this);
-      this.secondaryCallback = action;
-      this.handler = callback2;
-      ClientEventBus.processPayloadPrimary(this);
-      this.updateSecondaryCallback();
-   }
+    public BloodfiendOublietteTravel(Function0 areaReadyCallback) {
+        this.callback = areaReadyCallback;
+        this.riftReturnEnded = new RiftReturnAction(
+            RiftWarpDestination.THE_PRINCE,
+            "Stillgore Ch\u00e2teau mainland",
+            this.callback
+        );
+        this.jump = new MeleeCombatStrategy(
+            new MeleeCombatStrategy.MeleeWeaponSettings(
+                2.0,
+                BloodfiendOublietteTravel::isDisabledSecondary,
+                BloodfiendOublietteTravel::isDisabled
+            )
+        );
+        this.entry = createCombatSettings(this.jump);
+        WalkSettings exitWalk = new WalkSettings(null, false, null, false, false, false, null, null, false, 0.0, null, 2031, null);
+        this.secondaryEntry = new PathfindingEngine.Settings(
+            str -> BloodfiendOublietteTravel.resolveBloodfiendOubliette(this, (String) str),
+            1.0,
+            exitWalk,
+            false
+        );
+        CooldownTimer timer = new CooldownTimer(TIMEOUT_DURATION);
+        timer.rewindByDuration(KotlinStdlib.durationZero());
+        this.cooldownTimer = timer;
+    }
 
-   @Subscribe
-   public final void onStart(ClientTickEvent.Start start) {
-      this.updateSecondaryCallback();
-   }
+    private FireVeilController.CombatSettings createCombatSettings(CombatStrategy strategy) {
+        WalkSettings combatWalk = new WalkSettings(
+            null,
+            false,
+            PathfindingEngine.SneakPolicy.NEVER,
+            false,
+            false,
+            false,
+            null,
+            null,
+            false,
+            0.0,
+            null,
+            2027,
+            null
+        );
+        PathfindingEngine.Settings combatPathSettings = new PathfindingEngine.Settings(
+            null,
+            str -> BloodfiendOublietteTravel.resolveBloodfiendOublietteSecondary(this, (String) str),
+            null,
+            0.0,
+            null,
+            null,
+            0.0,
+            false,
+            0L,
+            combatWalk,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            false,
+            65021,
+            null
+        );
+        return new FireVeilController.CombatSettings(
+            strategy,
+            combatPathSettings,
+            () -> BloodfiendOublietteTravel.updateBloodfiendOublietteSecondary(this)
+        );
+    }
 
-   private void updateSecondaryCallback() {
-      if (this.secondaryCallback != null && this.handler != null) {
-         LocalPlayer player = MinecraftAccessor.getPlayer();
-         if (player != null) {
-            LocalPlayer player2 = player;
-            ClientLevel level = MinecraftAccessor.getLevel();
-            if (level != null) {
-               ClientLevel level2 = level;
-               if (SkyBlockProfileTracker.INSTANCE.isAltActive()) {
-                  if (!CooldownTimer.hasElapsedWithDefaults(this.cooldownTimer, false, 1, null)) {
-                     if (SkyBlockProfileTracker.INSTANCE.getEntry() != SkyBlockProfileTracker.Stage.THE_RIFT) {
-                        this.cooldownTimer.rewindByDuration(KotlinStdlib.durationZero());
-                        this.updateRiftReturn();
-                        return;
-                     }
+    public static Unit resolveBloodfiendOubliette(BloodfiendOublietteTravel travel, String reason) {
+        travel.updateOublietteTravel();
+        return Unit.INSTANCE;
+    }
 
-                     if (!Objects.equals(SkyBlockProfileTracker.INSTANCE.getDEFERRED_TEXT(), "Oubliette")) {
-                        this.updateOublietteTravel();
-                        return;
-                     }
+    public static Unit resolveBloodfiendOublietteSecondary(BloodfiendOublietteTravel travel, String reason) {
+        travel.updateOublietteTravel();
+        return Unit.INSTANCE;
+    }
 
-                     this.cooldownTimer.rewindByDuration(KotlinStdlib.durationZero());
-                  }
+    public static void updateBloodfiendOubliette(BloodfiendOublietteTravel travel) {
+        travel.completeSuccess();
+    }
 
-                  if (SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.THE_RIFT && Objects.equals(SkyBlockProfileTracker.INSTANCE.getDEFERRED_TEXT(), "Oubliette")) {
-                     if (MinecraftAccessor.getInstance().gui.screen() != null || MinecraftAccessor.getInstance().gui.overlay() != null) {
-                        this.updateOublietteTravel();
-                     } else if (PathfindingMapCache.INSTANCE.isActive()) {
-                        CombatTarget fb = FireVeilController.INSTANCE.getFB();
-                        LivingEntity livingEntity = fb != null ? fb.getTargetEntity() : null;
-                        Zombie zombie = livingEntity instanceof Zombie ? (Zombie)livingEntity : null;
-                        Zombie zombie2;
-                        if (livingEntity instanceof Zombie) {
-                           Zombie zombie3 = zombie;
-                           zombie2 = FireVeilController.INSTANCE.isRunning() && this.canHandleZombie(zombie3) ? zombie3 : null;
-                        } else {
-                           zombie2 = null;
-                        }
+    public static void updateBloodfiendOubliette(BloodfiendOublietteTravel travel, String error) {
+        travel.failWithError(error);
+    }
 
-                        Zombie zombie4 = zombie2;
-                        if (zombie4 == null) {
-                           double POSITIVE_INFINITY = Double.POSITIVE_INFINITY;
+    public static void updateBloodfiendOublietteSecondary(BloodfiendOublietteTravel travel) {
+        travel.updateOublietteTravel();
+    }
 
-                           for (Zombie zombie5 : level2.getEntitiesOfClass(Zombie.class, bounds)) {
-                              if (this.canHandleZombie(zombie5)) {
-                                 double distSq = player2.distanceToSqr(zombie5);
-                                 if (!(distSq >= POSITIVE_INFINITY)) {
-                                    zombie4 = zombie5;
-                                    POSITIVE_INFINITY = distSq;
-                                 }
-                              }
-                           }
-                        }
+    public static boolean isDisabled() {
+        return false;
+    }
 
-                        if (zombie4 != null) {
-                           int idx = SlayerMainFeature.INSTANCE.getKillingMobsWeaponSlot().intValue() - 1;
-                           if (!(0 <= idx) || (idx >= 9)) {
-                              this.updateHandler("The Slayer mob weapon slot is not configured");
-                           } else {
-                              if (!HotbarSlotStack.INSTANCE.isCount(idx, "slayer-bloodfiend-travel")) {
-                                 HotbarSlotStack.invokeWithDefaults(HotbarSlotStack.INSTANCE, idx, "slayer-bloodfiend-travel", null, 4, null);
-                              }
+    public static boolean isDisabledSecondary() {
+        return false;
+    }
 
-                              FireVeilController.INSTANCE.updateFB(CombatTargetExtensions.asCombatTarget(zombie4), this.entry);
-                           }
-                        } else {
-                           FireVeilController.INSTANCE.stopIfRunning();
-                           HotbarSlotStack.INSTANCE.applyText("slayer-bloodfiend-travel");
-                           if (level2.isLoaded(blockPos) && level2.getBlockState(blockPos).isAir()) {
-                              PathfindingEngine.handlePathfindingEngineAlt(PathfindingEngine.INSTANCE, altEntry, null, this.secondaryEntry, null, 10, null);
-                           } else {
-                              PathfindingEngine.INSTANCE.updatePathfindingEngineNow();
-                           }
-                        }
-                     }
-                  } else {
-                     if ((Boolean)this.callback.invoke()) {
-                        this.updateSecondaryCallbackSecondary();
-                     } else {
-                        this.updateRiftReturn();
-                     }
-                  }
-               }
+    public final void updateCooldownTimer() {
+        this.cooldownTimer.reset();
+    }
+
+    @Override
+    public void start(Function0 onComplete, Function1 onError) {
+        this.updateOublietteTravel();
+        this.riftReturnEnded.cancel();
+        ClientEventBus.processPayload(this);
+        this.secondaryCallback = onComplete;
+        this.handler = onError;
+        ClientEventBus.processPayloadPrimary(this);
+        this.tickTravel();
+    }
+
+    @Override
+    public void cancel() {
+        this.secondaryCallback = null;
+        this.handler = null;
+        this.cooldownTimer.rewindByDuration(KotlinStdlib.durationZero());
+        ClientEventBus.processPayload(this);
+        this.riftReturnEnded.cancel();
+        this.updateOublietteTravel();
+    }
+
+    @Subscribe
+    public final void onStart(ClientTickEvent.Start start) {
+        this.tickTravel();
+    }
+
+    private void tickTravel() {
+        if (this.secondaryCallback == null || this.handler == null) {
+            return;
+        }
+        LocalPlayer player = MinecraftAccessor.getPlayer();
+        ClientLevel level = MinecraftAccessor.getLevel();
+        if (player == null || level == null || !SkyBlockProfileTracker.INSTANCE.isAltActive()) {
+            return;
+        }
+
+        boolean inRift = SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.THE_RIFT;
+        boolean inOubliette = Objects.equals(SkyBlockProfileTracker.INSTANCE.getDEFERRED_TEXT(), "Oubliette");
+        if (!CooldownTimer.hasElapsedWithDefaults(this.cooldownTimer, false, 1, null)) {
+            if (!inRift) {
+                this.cooldownTimer.rewindByDuration(KotlinStdlib.durationZero());
+                this.startRiftReturn();
+                return;
             }
-         }
-      }
-   }
+            if (!inOubliette) {
+                this.updateOublietteTravel();
+                return;
+            }
+            this.cooldownTimer.rewindByDuration(KotlinStdlib.durationZero());
+        }
 
-   public static final Unit resolveBloodfiendOublietteSecondary(BloodfiendOublietteTravel bloodfiendOublietteTravel, String str) {
-      bloodfiendOublietteTravel.updateOublietteTravel();
-      return Unit.INSTANCE;
-   }
+        if (inRift && inOubliette) {
+            handleOublietteEscape(player, level);
+            return;
+        }
+        if ((Boolean) this.callback.invoke()) {
+            this.completeSuccess();
+        } else {
+            this.startRiftReturn();
+        }
+    }
 
-   private void updateOublietteTravel() {
-      FireVeilController.INSTANCE.stopIfRunning();
-      PathfindingEngine.INSTANCE.updatePathfindingEngineNow();
-      HotbarSlotStack.INSTANCE.applyText("slayer-bloodfiend-travel");
-   }
+    private void handleOublietteEscape(LocalPlayer player, ClientLevel level) {
+        if (MinecraftAccessor.getInstance().gui.screen() != null || MinecraftAccessor.getInstance().gui.overlay() != null) {
+            this.updateOublietteTravel();
+            return;
+        }
+        if (!PathfindingMapCache.INSTANCE.isActive()) {
+            return;
+        }
 
-   public static final void updateBloodfiendOubliette(BloodfiendOublietteTravel bloodfiendOublietteTravel) {
-      bloodfiendOublietteTravel.updateSecondaryCallbackSecondary();
-   }
+        Zombie targetZombie = findOublietteZombie(player, level);
+        if (targetZombie != null) {
+            engageOublietteZombie(targetZombie);
+            return;
+        }
 
-   @Override
-   public void cancel() {
-      this.secondaryCallback = null;
-      this.handler = null;
-      this.cooldownTimer.rewindByDuration(KotlinStdlib.durationZero());
-      ClientEventBus.processPayload(this);
-      this.riftReturnEnded.cancel();
-      this.updateOublietteTravel();
-   }
+        FireVeilController.INSTANCE.stopIfRunning();
+        HotbarSlotStack.INSTANCE.applyText("slayer-bloodfiend-travel");
+        if (level.isLoaded(blockPos) && level.getBlockState(blockPos).isAir()) {
+            PathfindingEngine.handlePathfindingEngineAlt(PathfindingEngine.INSTANCE, altEntry, null, this.secondaryEntry, null, 10, null);
+        } else {
+            PathfindingEngine.INSTANCE.updatePathfindingEngineNow();
+        }
+    }
 
-   public BloodfiendOublietteTravel(Function0 callback2) {
-      this.callback = callback2;
-      this.riftReturnEnded = new RiftReturnAction(RiftWarpDestination.THE_PRINCE, "Stillgore Ch\u00e2teau mainland", this.callback);
-      this.jump = new MeleeCombatStrategy(
-         new MeleeCombatStrategy.MeleeWeaponSettings(2.0, ((kotlin.jvm.functions.Function0) BloodfiendOublietteTravel::isDisabledSecondary), ((kotlin.jvm.functions.Function0) BloodfiendOublietteTravel::isDisabled))
-      );
-      CombatStrategy jump2 = this.jump;
-      WalkSettings walkSettings = new WalkSettings(null, false, PathfindingEngine.SneakPolicy.NEVER, false, false, false, null, null, false, 0.0, null, 2027, null);
-      this.entry = new FireVeilController.CombatSettings(jump2, new PathfindingEngine.Settings(
-            null, ((kotlin.jvm.functions.Function1) str -> BloodfiendOublietteTravel.resolveBloodfiendOublietteSecondary(this, (java.lang.String) str)), null, 0.0, null, null, 0.0, false, 0L, walkSettings, null, null, null, null, null, null, false, 65021, null
-         ), ((Runnable) () -> BloodfiendOublietteTravel.updateBloodfiendOublietteSecondary(this)));
-      walkSettings = new WalkSettings(null, false, null, false, false, false, null, null, false, 0.0, null, 2031, null);
-      this.secondaryEntry = new PathfindingEngine.Settings(((kotlin.jvm.functions.Function1) str -> BloodfiendOublietteTravel.resolveBloodfiendOubliette(this, (java.lang.String) str)), 1.0, walkSettings, false);
-      CooldownTimer cooldownTimer2 = new CooldownTimer(TIMEOUT_DURATION);
-      cooldownTimer2.rewindByDuration(KotlinStdlib.durationZero());
-      this.cooldownTimer = cooldownTimer2;
-   }
+    private Zombie findOublietteZombie(LocalPlayer player, ClientLevel level) {
+        CombatTarget currentTarget = FireVeilController.INSTANCE.getFB();
+        LivingEntity entity = currentTarget != null ? currentTarget.getTargetEntity() : null;
+        if (entity instanceof Zombie currentZombie && FireVeilController.INSTANCE.isRunning() && canHandleZombie(currentZombie)) {
+            return currentZombie;
+        }
 
-public static final boolean isDisabled() {
-      return false;
-   }
+        Zombie closest = null;
+        double closestDistSq = Double.POSITIVE_INFINITY;
+        for (Zombie candidate : level.getEntitiesOfClass(Zombie.class, bounds)) {
+            if (!canHandleZombie(candidate)) {
+                continue;
+            }
+            double distSq = player.distanceToSqr(candidate);
+            if (distSq < closestDistSq) {
+                closest = candidate;
+                closestDistSq = distSq;
+            }
+        }
+        return closest;
+    }
 
-   public final void updateCooldownTimer() {
-      this.cooldownTimer.reset();
-   }
+    private void engageOublietteZombie(Zombie target) {
+        int weaponSlot = SlayerMainFeature.INSTANCE.getKillingMobsWeaponSlot().intValue() - 1;
+        if (weaponSlot < 0 || weaponSlot >= 9) {
+            this.failWithError("The Slayer mob weapon slot is not configured");
+            return;
+        }
+        if (!HotbarSlotStack.INSTANCE.isCount(weaponSlot, "slayer-bloodfiend-travel")) {
+            HotbarSlotStack.invokeWithDefaults(HotbarSlotStack.INSTANCE, weaponSlot, "slayer-bloodfiend-travel", null, 4, null);
+        }
+        FireVeilController.INSTANCE.updateFB(CombatTargetExtensions.asCombatTarget(target), this.entry);
+    }
 
-   private void updateSecondaryCallbackSecondary() {
-      if (this.secondaryCallback != null) {
-         Function0 secondaryCallback2 = this.secondaryCallback;
-         this.cancel();
-         secondaryCallback2.invoke();
-      }
-   }
+    private void updateOublietteTravel() {
+        FireVeilController.INSTANCE.stopIfRunning();
+        PathfindingEngine.INSTANCE.updatePathfindingEngineNow();
+        HotbarSlotStack.INSTANCE.applyText("slayer-bloodfiend-travel");
+    }
 
-   public static final void updateBloodfiendOublietteSecondary(BloodfiendOublietteTravel bloodfiendOublietteTravel) {
-      bloodfiendOublietteTravel.updateOublietteTravel();
-   }
+    private boolean canHandleZombie(Zombie zombie) {
+        return zombie.isAlive() && !zombie.isRemoved() && !zombie.isInvisible();
+    }
 
-   private boolean canHandleZombie(Zombie zombie) {
-      return zombie.isAlive() && !zombie.isRemoved() && !zombie.isInvisible();
-   }
+    private void startRiftReturn() {
+        ClientEventBus.processPayload(this);
+        this.updateOublietteTravel();
+        this.riftReturnEnded.start(
+            () -> {
+                BloodfiendOublietteTravel.updateBloodfiendOubliette(this);
+                return Unit.INSTANCE;
+            },
+            error -> {
+                BloodfiendOublietteTravel.updateBloodfiendOubliette(this, (String) error);
+                return Unit.INSTANCE;
+            }
+        );
+    }
 
-   private void updateRiftReturn() {
-      ClientEventBus.processPayload(this);
-      this.updateOublietteTravel();
-      this.riftReturnEnded.start(((kotlin.jvm.functions.Function0) () -> { BloodfiendOublietteTravel.updateBloodfiendOubliette((BloodfiendOublietteTravel)(this)); return kotlin.Unit.INSTANCE; }), ((kotlin.jvm.functions.Function1) (_a0) -> { BloodfiendOublietteTravel.updateBloodfiendOubliette((BloodfiendOublietteTravel)(this), ((java.lang.String) _a0)); return kotlin.Unit.INSTANCE; }));
-   }
+    private void completeSuccess() {
+        Function0 completion = this.secondaryCallback;
+        if (completion != null) {
+            this.cancel();
+            completion.invoke();
+        }
+    }
 
-   private void updateHandler(String str) {
-      if (this.handler != null) {
-         Function1 handler2 = this.handler;
-         this.cancel();
-         handler2.invoke(str);
-      }
-   }
-
-   public static final void updateBloodfiendOubliette(BloodfiendOublietteTravel bloodfiendOublietteTravel, String str) {
-      bloodfiendOublietteTravel.updateHandler(str);
-   }
-
-   public static final boolean isDisabledSecondary() {
-      return false;
-   }
-
-
-
+    private void failWithError(String error) {
+        Function1 errorHandler = this.handler;
+        if (errorHandler != null) {
+            this.cancel();
+            errorHandler.invoke(error);
+        }
+    }
 }

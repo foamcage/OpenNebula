@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
+import zip.nebula.client.NebulaClient;
 import zip.nebula.client.util.player.MinecraftAccessor;
 
 public final class HyperlaneChunkStore {
@@ -81,16 +82,16 @@ public final class HyperlaneChunkStore {
                 expanded[idx] = next;
                 this.states = expanded;
                 this.uniform = false;
-            } else {
-                short[] arr = this.states;
-                if (arr == null) {
-                    arr = new short[4096];
-                    Arrays.fill(arr, this.uniformState);
-                    this.states = arr;
-                    this.uniform = false;
-                }
-                arr[idx] = next;
+                return;
             }
+            short[] arr = this.states;
+            if (arr == null) {
+                arr = new short[4096];
+                Arrays.fill(arr, this.uniformState);
+                this.states = arr;
+                this.uniform = false;
+            }
+            arr[idx] = next;
         }
 
         public boolean isUniform() {
@@ -137,10 +138,7 @@ public final class HyperlaneChunkStore {
         public SectionData getSection(int sectionY) {
             SectionData[] arr = this.sections;
             int idx = sectionY - this.minSectionY;
-            if (idx < 0 || idx >= arr.length) {
-                return null;
-            }
-            return arr[idx];
+            return (idx >= 0 && idx < arr.length) ? arr[idx] : null;
         }
 
         public synchronized void replaceSections(int newMinSectionY, SectionData[] newSections) {
@@ -151,42 +149,47 @@ public final class HyperlaneChunkStore {
         public synchronized void setBlockState(int lx, int y, int lz, int stateId, int airStateId) {
             int secY = y >> 4;
             SectionData[] arr = this.sections;
-            int minSec = this.minSectionY;
             if (arr.length == 0) {
                 this.minSectionY = secY;
                 SectionData sec = SectionData.ofUniform(airStateId);
                 sec.setStateId(lx, y & 0xF, lz, stateId);
-                this.sections = new SectionData[] { sec };
+                this.sections = new SectionData[]{sec};
                 return;
             }
-            if (secY < minSec) {
-                int newLen = (minSec + arr.length) - secY;
-                SectionData[] expanded = new SectionData[newLen];
-                int shift = minSec - secY;
-                for (int i = 0; i < shift; i++) {
-                    expanded[i] = SectionData.ofUniform(airStateId);
-                }
-                System.arraycopy(arr, 0, expanded, shift, arr.length);
-                this.minSectionY = secY;
-                this.sections = expanded;
-                arr = expanded;
-                minSec = secY;
-            } else if (secY >= minSec + arr.length) {
-                int newLen = (secY - minSec) + 1;
-                SectionData[] expanded = Arrays.copyOf(arr, newLen);
-                for (int i = arr.length; i < newLen; i++) {
-                    expanded[i] = SectionData.ofUniform(airStateId);
-                }
-                this.sections = expanded;
-                arr = expanded;
-            }
-            int idx = secY - minSec;
+            arr = this.ensureSectionRange(secY, airStateId);
+            int idx = secY - this.minSectionY;
             SectionData sec = arr[idx];
             if (sec == null) {
                 sec = SectionData.ofUniform(airStateId);
                 arr[idx] = sec;
             }
             sec.setStateId(lx, y & 0xF, lz, stateId);
+        }
+
+        private SectionData[] ensureSectionRange(int secY, int airStateId) {
+            SectionData[] arr = this.sections;
+            int minSec = this.minSectionY;
+            if (secY < minSec) {
+                int shift = minSec - secY;
+                SectionData[] expanded = new SectionData[arr.length + shift];
+                for (int i = 0; i < shift; i++) {
+                    expanded[i] = SectionData.ofUniform(airStateId);
+                }
+                System.arraycopy(arr, 0, expanded, shift, arr.length);
+                this.minSectionY = secY;
+                this.sections = expanded;
+                return expanded;
+            }
+            if (secY >= minSec + arr.length) {
+                int newLen = (secY - minSec) + 1;
+                SectionData[] expanded = Arrays.copyOf(arr, newLen);
+                for (int i = arr.length; i < newLen; i++) {
+                    expanded[i] = SectionData.ofUniform(airStateId);
+                }
+                this.sections = expanded;
+                return expanded;
+            }
+            return arr;
         }
 
         public void setBlockedPositions(Set<Long> positions) {
@@ -241,12 +244,8 @@ public final class HyperlaneChunkStore {
     }
 
     public ChunkColumn getOrPopulateChunk(int chunkX, int chunkZ, int airStateId) {
-        long key = ChunkPos.pack(chunkX, chunkZ);
-        ChunkColumn col = this.chunks.get(key);
-        if (col != null) {
-            return col;
-        }
-        return tryPopulateFromLiveLevel(chunkX, chunkZ, airStateId);
+        ChunkColumn col = this.chunks.get(ChunkPos.pack(chunkX, chunkZ));
+        return col != null ? col : tryPopulateFromLiveLevel(chunkX, chunkZ, airStateId);
     }
 
     private ChunkColumn tryPopulateFromLiveLevel(int chunkX, int chunkZ, int airStateId) {
@@ -263,37 +262,39 @@ public final class HyperlaneChunkStore {
             if (liveSections == null || liveSections.length == 0) {
                 return null;
             }
-            int minSecY = liveChunk.getMinSectionY();
             SectionData[] built = new SectionData[liveSections.length];
             for (int s = 0; s < liveSections.length; s++) {
-                LevelChunkSection ls = liveSections[s];
-                if (ls == null || ls.hasOnlyAir()) {
-                    built[s] = SectionData.ofUniform(airStateId);
-                } else {
-                    short[] raw = new short[4096];
-                    int idx = 0;
-                    for (int y = 0; y < 16; y++) {
-                        for (int z = 0; z < 16; z++) {
-                            for (int x = 0; x < 16; x++) {
-                                BlockState bs = ls.getBlockState(x, y, z);
-                                raw[idx++] = (short) (Block.getId(bs) & 0xFFFF);
-                            }
-                        }
-                    }
-                    built[s] = SectionData.ofArray(raw);
-                }
+                built[s] = captureLiveSection(liveSections[s], airStateId);
             }
             long key = ChunkPos.pack(chunkX, chunkZ);
-            ChunkColumn created = new ChunkColumn(chunkX, chunkZ, minSecY, built);
+            ChunkColumn created = new ChunkColumn(chunkX, chunkZ, liveChunk.getMinSectionY(), built);
             ChunkColumn prev = this.chunks.putIfAbsent(key, created);
             if (prev != null) {
                 return prev;
             }
             this.mutationVersion.incrementAndGet();
             return created;
-        } catch (Throwable ignored) {
+        } catch (RuntimeException ex) {
+            NebulaClient.INSTANCE.getLOGGER().debug("Live chunk capture skipped for ({}, {})", chunkX, chunkZ, ex);
             return null;
         }
+    }
+
+    private static SectionData captureLiveSection(LevelChunkSection section, int airStateId) {
+        if (section == null || section.hasOnlyAir()) {
+            return SectionData.ofUniform(airStateId);
+        }
+        short[] raw = new short[4096];
+        int idx = 0;
+        for (int y = 0; y < 16; y++) {
+            for (int z = 0; z < 16; z++) {
+                for (int x = 0; x < 16; x++) {
+                    BlockState bs = section.getBlockState(x, y, z);
+                    raw[idx++] = (short) (Block.getId(bs) & 0xFFFF);
+                }
+            }
+        }
+        return SectionData.ofArray(raw);
     }
 
     public int getBlockStateId(int x, int y, int z, int airStateId, int paletteSize) {
@@ -301,14 +302,8 @@ public final class HyperlaneChunkStore {
         if (col == null) {
             return -1;
         }
-        int secY = y >> 4;
-        SectionData sec = col.getSection(secY);
+        SectionData sec = col.getSection(y >> 4);
         if (sec == null) {
-            int minY = col.getMinSectionY() << 4;
-            int maxY = (col.getMinSectionY() + col.getSections().length) << 4;
-            if (y >= minY - 64 && y < maxY + 128) {
-                return airStateId;
-            }
             return airStateId;
         }
         int id = sec.getStateId(x & 0xF, y & 0xF, z & 0xF);
@@ -334,74 +329,109 @@ public final class HyperlaneChunkStore {
             return HyperlaneBinaryCodec.ERROR_RESPONSE;
         }
         for (int c = 0; c < chunkCount; c++) {
-            int chunkX = reader.readI32();
-            int chunkZ = reader.readI32();
-            int minSectionY = reader.readI32();
-            int sectionCount = reader.readU16();
-            if (sectionCount > 128) {
+            if (!this.readAndStoreUploadedChunk(reader, airStateId, paletteSize)) {
                 return HyperlaneBinaryCodec.ERROR_RESPONSE;
-            }
-            SectionData[] sections = new SectionData[sectionCount];
-            for (int s = 0; s < sectionCount; s++) {
-                int kind = reader.readU8();
-                if (kind == 0) {
-                    int stateId = reader.readU16();
-                    if (paletteSize > 0 && stateId >= paletteSize) {
-                        stateId = airStateId;
-                    }
-                    sections[s] = SectionData.ofUniform(stateId);
-                } else if (kind == 1) {
-                    int paletteLen = reader.readU16();
-                    if (paletteLen <= 0 || paletteLen > 4096) {
-                        return HyperlaneBinaryCodec.ERROR_RESPONSE;
-                    }
-                    int[] localPalette = new int[paletteLen];
-                    for (int p = 0; p < paletteLen; p++) {
-                        int st = reader.readU16();
-                        if (paletteSize > 0 && st >= paletteSize) {
-                            st = airStateId;
-                        }
-                        localPalette[p] = st;
-                    }
-                    int bitsPerEntry = reader.readU8();
-                    int longCount = reader.readI32();
-                    if (bitsPerEntry <= 0 || bitsPerEntry > 16 || longCount < 0 || longCount > 4096) {
-                        return HyperlaneBinaryCodec.ERROR_RESPONSE;
-                    }
-                    long[] packed = new long[longCount];
-                    for (int l = 0; l < longCount; l++) {
-                        packed[l] = reader.readI64();
-                    }
-                    short[] unpacked = unpackPalettedSection(localPalette, bitsPerEntry, packed, airStateId);
-                    sections[s] = SectionData.ofArray(unpacked);
-                } else if (kind == 2) {
-                    int bitsPerEntry = reader.readU8();
-                    int longCount = reader.readI32();
-                    if (bitsPerEntry <= 0 || bitsPerEntry > 16 || longCount < 0 || longCount > 4096) {
-                        return HyperlaneBinaryCodec.ERROR_RESPONSE;
-                    }
-                    long[] packed = new long[longCount];
-                    for (int l = 0; l < longCount; l++) {
-                        packed[l] = reader.readI64();
-                    }
-                    short[] unpacked = unpackDirectSection(bitsPerEntry, packed, airStateId, paletteSize);
-                    sections[s] = SectionData.ofArray(unpacked);
-                } else {
-                    return HyperlaneBinaryCodec.ERROR_RESPONSE;
-                }
-            }
-            long key = ChunkPos.pack(chunkX, chunkZ);
-            ChunkColumn existing = this.chunks.get(key);
-            if (existing != null) {
-                existing.replaceSections(minSectionY, sections);
-            } else {
-                this.chunks.put(key, new ChunkColumn(chunkX, chunkZ, minSectionY, sections));
             }
         }
         if (chunkCount > 0) {
             this.mutationVersion.incrementAndGet();
         }
         return HyperlaneBinaryCodec.EMPTY_RESPONSE;
+    }
+
+    private boolean readAndStoreUploadedChunk(HyperlaneBinaryCodec.Reader reader, int airStateId, int paletteSize) {
+        int chunkX = reader.readI32();
+        int chunkZ = reader.readI32();
+        int minSectionY = reader.readI32();
+        int sectionCount = reader.readU16();
+        if (sectionCount > 128) {
+            return false;
+        }
+        SectionData[] sections = new SectionData[sectionCount];
+        for (int s = 0; s < sectionCount; s++) {
+            SectionData decoded = readUploadedSection(reader, airStateId, paletteSize);
+            if (decoded == null) {
+                return false;
+            }
+            sections[s] = decoded;
+        }
+        long key = ChunkPos.pack(chunkX, chunkZ);
+        ChunkColumn existing = this.chunks.get(key);
+        if (existing != null) {
+            existing.replaceSections(minSectionY, sections);
+        } else {
+            this.chunks.put(key, new ChunkColumn(chunkX, chunkZ, minSectionY, sections));
+        }
+        return true;
+    }
+
+    private static SectionData readUploadedSection(
+        HyperlaneBinaryCodec.Reader reader,
+        int airStateId,
+        int paletteSize
+    ) {
+        int kind = reader.readU8();
+        if (kind == 0) {
+            int stateId = reader.readU16();
+            if (paletteSize > 0 && stateId >= paletteSize) {
+                stateId = airStateId;
+            }
+            return SectionData.ofUniform(stateId);
+        }
+        if (kind == 1) {
+            return readPalettedSection(reader, airStateId, paletteSize);
+        }
+        if (kind == 2) {
+            return readDirectSection(reader, airStateId, paletteSize);
+        }
+        return null;
+    }
+
+    private static SectionData readPalettedSection(
+        HyperlaneBinaryCodec.Reader reader,
+        int airStateId,
+        int paletteSize
+    ) {
+        int paletteLen = reader.readU16();
+        if (paletteLen <= 0 || paletteLen > 4096) {
+            return null;
+        }
+        int[] localPalette = new int[paletteLen];
+        for (int p = 0; p < paletteLen; p++) {
+            int st = reader.readU16();
+            localPalette[p] = (paletteSize > 0 && st >= paletteSize) ? airStateId : st;
+        }
+        int bitsPerEntry = reader.readU8();
+        long[] packed = readPackedLongs(reader, bitsPerEntry);
+        if (packed == null) {
+            return null;
+        }
+        return SectionData.ofArray(unpackPalettedSection(localPalette, bitsPerEntry, packed, airStateId));
+    }
+
+    private static SectionData readDirectSection(
+        HyperlaneBinaryCodec.Reader reader,
+        int airStateId,
+        int paletteSize
+    ) {
+        int bitsPerEntry = reader.readU8();
+        long[] packed = readPackedLongs(reader, bitsPerEntry);
+        if (packed == null) {
+            return null;
+        }
+        return SectionData.ofArray(unpackDirectSection(bitsPerEntry, packed, airStateId, paletteSize));
+    }
+
+    private static long[] readPackedLongs(HyperlaneBinaryCodec.Reader reader, int bitsPerEntry) {
+        int longCount = reader.readI32();
+        if (bitsPerEntry <= 0 || bitsPerEntry > 16 || longCount < 0 || longCount > 4096) {
+            return null;
+        }
+        long[] packed = new long[longCount];
+        for (int l = 0; l < longCount; l++) {
+            packed[l] = reader.readI64();
+        }
+        return packed;
     }
 
     private static short[] unpackPalettedSection(int[] palette, int bitsPerEntry, long[] packed, int airStateId) {
@@ -469,21 +499,24 @@ public final class HyperlaneChunkStore {
             if (paletteSize > 0 && stateId >= paletteSize) {
                 stateId = airStateId;
             }
-            int cx = x >> 4;
-            int cz = z >> 4;
-            ChunkColumn col = getOrPopulateChunk(cx, cz, airStateId);
-            if (col == null) {
-                long key = ChunkPos.pack(cx, cz);
-                ChunkColumn created = new ChunkColumn(cx, cz, y >> 4, new SectionData[] { SectionData.ofUniform(airStateId) });
-                ChunkColumn prev = this.chunks.putIfAbsent(key, created);
-                col = prev != null ? prev : created;
-            }
+            ChunkColumn col = this.ensureWritableColumn(x >> 4, z >> 4, y >> 4, airStateId);
             col.setBlockState(x & 0xF, y, z & 0xF, stateId, airStateId);
         }
         if (count > 0) {
             this.mutationVersion.incrementAndGet();
         }
         return HyperlaneBinaryCodec.EMPTY_RESPONSE;
+    }
+
+    private ChunkColumn ensureWritableColumn(int cx, int cz, int defaultMinSecY, int airStateId) {
+        ChunkColumn col = getOrPopulateChunk(cx, cz, airStateId);
+        if (col != null) {
+            return col;
+        }
+        long key = ChunkPos.pack(cx, cz);
+        ChunkColumn created = new ChunkColumn(cx, cz, defaultMinSecY, new SectionData[]{SectionData.ofUniform(airStateId)});
+        ChunkColumn prev = this.chunks.putIfAbsent(key, created);
+        return prev != null ? prev : created;
     }
 
     public byte[] handleUpdateChunkBlockedPositions(byte[] payload, int airStateId) {
@@ -496,13 +529,7 @@ public final class HyperlaneChunkStore {
             int cx = reader.readI32();
             int cz = reader.readI32();
             int posCount = reader.readU16();
-            Set<Long> positions = posCount > 0 ? new HashSet<>(posCount * 2) : Collections.emptySet();
-            for (int p = 0; p < posCount; p++) {
-                int bx = reader.readI32();
-                int by = reader.readI32();
-                int bz = reader.readI32();
-                positions.add(BlockPos.asLong(bx, by, bz));
-            }
+            Set<Long> positions = readBlockedPositionSet(reader, posCount);
             ChunkColumn col = getOrPopulateChunk(cx, cz, airStateId);
             if (col == null && !positions.isEmpty()) {
                 long key = ChunkPos.pack(cx, cz);
@@ -520,18 +547,26 @@ public final class HyperlaneChunkStore {
         return HyperlaneBinaryCodec.EMPTY_RESPONSE;
     }
 
+    private static Set<Long> readBlockedPositionSet(HyperlaneBinaryCodec.Reader reader, int posCount) {
+        if (posCount <= 0) {
+            return Collections.emptySet();
+        }
+        Set<Long> positions = new HashSet<>(posCount * 2);
+        for (int p = 0; p < posCount; p++) {
+            positions.add(BlockPos.asLong(reader.readI32(), reader.readI32(), reader.readI32()));
+        }
+        return positions;
+    }
+
     public byte[] handleReadChunkSectionStates(byte[] payload, int airStateId) {
         HyperlaneBinaryCodec.Reader reader = new HyperlaneBinaryCodec.Reader(payload);
         int chunkX = reader.readI32();
         int sectionY = reader.readI32();
         int chunkZ = reader.readI32();
         ChunkColumn col = getOrPopulateChunk(chunkX, chunkZ, airStateId);
-        if (col == null) {
-            return new byte[] { 0 };
-        }
-        SectionData sec = col.getSection(sectionY);
+        SectionData sec = col != null ? col.getSection(sectionY) : null;
         if (sec == null) {
-            return new byte[] { 0 };
+            return new byte[]{0};
         }
         if (sec.isUniform()) {
             return new HyperlaneBinaryCodec.Writer(4)
@@ -558,15 +593,8 @@ public final class HyperlaneChunkStore {
         if (minX > maxX || minZ > maxZ) {
             return new HyperlaneBinaryCodec.Writer(4).writeI32(0).toByteArray();
         }
-        long spanX = (long) maxX - (long) minX + 1L;
-        long spanZ = (long) maxZ - (long) minZ + 1L;
-        if (spanX * spanZ <= 1024L) {
-            for (int cx = minX; cx <= maxX; cx++) {
-                for (int cz = minZ; cz <= maxZ; cz++) {
-                    getOrPopulateChunk(cx, cz, airStateId);
-                }
-            }
-        }
+        this.populateSmallChunkRect(minX, minZ, maxX, maxZ, airStateId);
+
         List<ChunkColumn> matching = new ArrayList<>();
         for (ChunkColumn col : this.chunks.values()) {
             if (col.chunkX >= minX && col.chunkX <= maxX && col.chunkZ >= minZ && col.chunkZ <= maxZ) {
@@ -580,5 +608,18 @@ public final class HyperlaneChunkStore {
             writer.writeI32(col.chunkX).writeI32(col.chunkZ);
         }
         return writer.toByteArray();
+    }
+
+    private void populateSmallChunkRect(int minX, int minZ, int maxX, int maxZ, int airStateId) {
+        long spanX = (long) maxX - (long) minX + 1L;
+        long spanZ = (long) maxZ - (long) minZ + 1L;
+        if (spanX * spanZ > 1024L) {
+            return;
+        }
+        for (int cx = minX; cx <= maxX; cx++) {
+            for (int cz = minZ; cz <= maxZ; cz++) {
+                getOrPopulateChunk(cx, cz, airStateId);
+            }
+        }
     }
 }

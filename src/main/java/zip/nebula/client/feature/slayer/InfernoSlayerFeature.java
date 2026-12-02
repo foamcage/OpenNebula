@@ -1,31 +1,20 @@
 package zip.nebula.client.feature.slayer;
 
-import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 import java.util.function.Predicate;
 import kotlin.Unit;
-import kotlin.collections.ArraysKt;
 import kotlin.collections.CollectionsKt;
-import kotlin.jvm.functions.Function1;
-import kotlin.jvm.internal.FunctionReferenceImpl;
 import kotlin.jvm.internal.PropertyReference1Impl;
-import kotlin.ranges.ClosedFloatingPointRange;
-import kotlin.ranges.IntRange;
-import kotlin.ranges.RangesKt;
 import kotlin.reflect.KProperty;
 import kotlin.text.StringsKt;
 import kotlin.time.DurationKt;
 import kotlin.time.DurationUnit;
 import me.kbrewster.eventbus.Subscribe;
-import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
-import net.minecraft.core.Direction.Axis;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Blaze;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.VoxelShape;
 import zip.nebula.client.config.setting.NamedSettingOption;
 import zip.nebula.client.config.setting.OrderableMultiSelectSetting;
 import zip.nebula.client.config.setting.SettingCategory;
@@ -34,28 +23,18 @@ import zip.nebula.client.config.setting.ToggleSetting;
 import zip.nebula.client.core.MacroLifecycleManager;
 import zip.nebula.client.core.NebulaRuntime;
 import zip.nebula.client.core.TickScheduler;
-import zip.nebula.client.event.WorldEvents.BlockUpdateEvent;
 import zip.nebula.client.event.ChatEvents.ChatEvent;
-import zip.nebula.client.event.DungeonAndMacroEvents.MacroLifecycleEvent;
 import zip.nebula.client.event.ChatEvents.OverlayTitleEvent;
+import zip.nebula.client.event.DungeonAndMacroEvents.MacroLifecycleEvent;
 import zip.nebula.client.event.RenderEvents.Render3DEvent;
+import zip.nebula.client.event.WorldEvents.BlockUpdateEvent;
 import zip.nebula.client.event.WorldEvents.WorldChangeEvent;
 import zip.nebula.client.feature.FeatureBase;
-import zip.nebula.client.feature.combat.healing.AutoHealPolicy;
 import zip.nebula.client.feature.combat.core.CombatPreset;
+import zip.nebula.client.feature.combat.healing.AutoHealPolicy;
 import zip.nebula.client.feature.combat.healing.HealingPolicy;
-import zip.nebula.client.feature.routes.waypoint.WaitForPositionWaypoint;
 import zip.nebula.client.feature.routes.engine.WarpRoute;
-import zip.nebula.client.model.MacroInterruptType;
-import zip.nebula.client.module.combat.SlayerModule;
-import zip.nebula.client.skyblock.menu.SkyBlockMenuHelper;
-import zip.nebula.client.skyblock.scoreboard.SkyBlockProfileTracker;
-import zip.nebula.client.util.inventory.HotbarSlotStack;
-import zip.nebula.client.util.inventory.InventoryTaskManager;
-import zip.nebula.client.util.player.MinecraftAccessor;
-import zip.nebula.client.util.text.NebulaChatLogger;
-
-import net.minecraft.core.Direction;
+import zip.nebula.client.feature.routes.waypoint.WaitForPositionWaypoint;
 import zip.nebula.client.feature.slayer.core.HellionShieldManager;
 import zip.nebula.client.feature.slayer.core.MoodyGrappleshotController;
 import zip.nebula.client.feature.slayer.core.SlayerAreaRegistry;
@@ -66,742 +45,577 @@ import zip.nebula.client.feature.slayer.core.SlayerMainFeature;
 import zip.nebula.client.feature.slayer.inferno.BlazeDemonTracker;
 import zip.nebula.client.feature.slayer.inferno.InfernoDodgeController;
 import zip.nebula.client.feature.slayer.inferno.InfernoRagnarockHandler;
+import zip.nebula.client.feature.slayer.inferno.InfernoTombAreaHelper;
 import zip.nebula.client.feature.slayer.inferno.InfernoVanquisherWatcher;
 import zip.nebula.client.feature.slayer.inferno.InfernoWaitController;
+import zip.nebula.client.model.MacroInterruptType;
+import zip.nebula.client.module.combat.SlayerModule;
+import zip.nebula.client.skyblock.scoreboard.SkyBlockProfileTracker;
+import zip.nebula.client.util.inventory.HotbarSlotStack;
+import zip.nebula.client.util.inventory.InventoryTaskManager;
+import zip.nebula.client.util.text.NebulaChatLogger;
+
 public final class InfernoSlayerFeature extends AbstractSlayerMacro implements FeatureBase {
-   public static final InfernoSlayerFeature INSTANCE = new InfernoSlayerFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
-         new PropertyReference1Impl(InfernoSlayerFeature.class, "tombWarpUnlocked", "getTombWarpUnlocked()Z", 0),
-         new PropertyReference1Impl(InfernoSlayerFeature.class, "spawnAreas", "getSpawnAreas()[I", 0),
-         new PropertyReference1Impl(InfernoSlayerFeature.class, "useRagnarock", "getUseRagnarock()Z", 0),
-         new PropertyReference1Impl(InfernoSlayerFeature.class, "demonSkip", "getDemonSkip()Z", 0),
-         new PropertyReference1Impl(InfernoSlayerFeature.class, "skipFirstSplitOnly", "getSkipFirstSplitOnly()Z", 0),
-         new PropertyReference1Impl(InfernoSlayerFeature.class, "grappleWhileSpawning", "getGrappleWhileSpawning()Z", 0),
-         new PropertyReference1Impl(InfernoSlayerFeature.class, "grappleMiniBosses", "getGrappleMiniBosses()Z", 0),
-         new PropertyReference1Impl(InfernoSlayerFeature.class, "dodgeBeam", "getDodgeBeam()Z", 0),
-         new PropertyReference1Impl(InfernoSlayerFeature.class, "breakPillars", "getBreakPillars()Z", 0),
-         new PropertyReference1Impl(InfernoSlayerFeature.class, "autoGummyBear", "getAutoGummyBear()Z", 0),
-         new PropertyReference1Impl(InfernoSlayerFeature.class, "gummyMaxPrice", "getGummyMaxPrice()Ljava/lang/Number;", 0)
-      };
-   public static final SettingCategory settingGroup = SlayerModule.INSTANCE.getConfigManager().getOrCreateCategory("Inferno Slayer Macro", ((kotlin.jvm.functions.Function0) InfernoSlayerFeature::shouldSlayerReadyCached));
-   public static final boolean enabled = true;
-   public static final SlayerFootworkController footworkTookThe = new SlayerFootworkController(INSTANCE.getMacroName());
-   public static final MoodyGrappleshotController moodygrappleshot = new MoodyGrappleshotController("slayer-inferno-grappleshot", 6.0, ((kotlin.jvm.functions.Function0) InfernoSlayerFeature::resolveAmount), ((kotlin.jvm.functions.Function0) InfernoSlayerFeature::shouldSlayerKillingmobsweapon), ((kotlin.jvm.functions.Function1) (_a0) -> ((BlazeDemonTracker)(BlazeDemonTracker.INSTANCE)).isBossEntity(((LivingEntity) _a0))));
-   public static final List ITEMS = CollectionsKt.plus(INSTANCE.getBaseEventSubscribers(), CollectionsKt.listOf(footworkTookThe));
-   public static final ToggleSetting tombWarpUnlockedSetting = SettingCategory.invokeWithDefaults(
-      INSTANCE.getSettingCategory(), false, "Smoldering Tomb Warp Unlocked", null, ((kotlin.jvm.functions.Function0) InfernoSlayerFeature::shouldSlayerReadyAuxiliary), null, 20, null
-   );
-   public static final List items;
-   public static final OrderableMultiSelectSetting spawnAreasDelegate;
-   public static final ToggleSetting useRagnarockDelegate;
-   public static final ToggleSetting demonSkipDelegate;
-   public static final ToggleSetting skipFirstSplitOnlyDelegate;
-   public static final ToggleSetting grappleWhileSpawningDelegate;
-   public static final ToggleSetting grappleMiniBossesDelegate;
-   public static final ToggleSetting dodgeBeamDelegate;
-   public static final ToggleSetting breakPillarsDelegate;
-   public static final ToggleSetting autoGummyBearDelegate;
-   public static final SliderSetting gummyMaxPriceDelegate;
-   public static final SlayerHazardDistanceMap slayerHazardDistance;
-   public static final MutableBlockPos mutablePos;
-   public static boolean active;
-   public static final List secondaryItems;
-   public static final CombatPreset entry = null;
-   public static final boolean secondaryEnabled = false;
 
-   private Vec3 resolvePosition(LivingEntity livingEntity) {
-      ClientLevel level = MinecraftAccessor.getLevel();
-      int idx = (int)Math.floor(livingEntity.getY());
-      int index = idx;
-      int index2 = idx - 4;
-      for (; index >= index2; index--) {
-            mutablePos.set(livingEntity.getBlockX(), index, livingEntity.getBlockZ());
-            VoxelShape collisionShape = level.getBlockState(mutablePos).getCollisionShape(level, mutablePos);
-            if (!collisionShape.isEmpty()) {
-               return new Vec3(livingEntity.getX(), (double)index + collisionShape.max(Axis.Y), livingEntity.getZ());
-            }
+    public static final InfernoSlayerFeature INSTANCE = new InfernoSlayerFeature();
+    public static final KProperty<?>[] DELEGATED_PROPERTIES = new KProperty[]{
+        new PropertyReference1Impl(InfernoSlayerFeature.class, "tombWarpUnlocked", "getTombWarpUnlocked()Z", 0),
+        new PropertyReference1Impl(InfernoSlayerFeature.class, "spawnAreas", "getSpawnAreas()[I", 0),
+        new PropertyReference1Impl(InfernoSlayerFeature.class, "useRagnarock", "getUseRagnarock()Z", 0),
+        new PropertyReference1Impl(InfernoSlayerFeature.class, "demonSkip", "getDemonSkip()Z", 0),
+        new PropertyReference1Impl(InfernoSlayerFeature.class, "skipFirstSplitOnly", "getSkipFirstSplitOnly()Z", 0),
+        new PropertyReference1Impl(InfernoSlayerFeature.class, "grappleWhileSpawning", "getGrappleWhileSpawning()Z", 0),
+        new PropertyReference1Impl(InfernoSlayerFeature.class, "grappleMiniBosses", "getGrappleMiniBosses()Z", 0),
+        new PropertyReference1Impl(InfernoSlayerFeature.class, "dodgeBeam", "getDodgeBeam()Z", 0),
+        new PropertyReference1Impl(InfernoSlayerFeature.class, "breakPillars", "getBreakPillars()Z", 0),
+        new PropertyReference1Impl(InfernoSlayerFeature.class, "autoGummyBear", "getAutoGummyBear()Z", 0),
+        new PropertyReference1Impl(InfernoSlayerFeature.class, "gummyMaxPrice", "getGummyMaxPrice()Ljava/lang/Number;", 0)
+    };
+    public static final SettingCategory settingGroup = SlayerModule.INSTANCE.getConfigManager()
+        .getOrCreateCategory("Inferno Slayer Macro", InfernoSlayerFeature::shouldSlayerReadyCached);
+    public static final boolean enabled = true;
+    public static final SlayerFootworkController footworkTookThe = new SlayerFootworkController(INSTANCE.getMacroName());
+    public static final MoodyGrappleshotController moodygrappleshot = new MoodyGrappleshotController(
+        "slayer-inferno-grappleshot",
+        6.0,
+        InfernoSlayerFeature::resolveAmount,
+        InfernoSlayerFeature::shouldSlayerKillingmobsweapon,
+        entity -> BlazeDemonTracker.INSTANCE.isBossEntity((LivingEntity) entity)
+    );
+    public static final List<?> ITEMS = CollectionsKt.plus(
+        INSTANCE.getBaseEventSubscribers(), CollectionsKt.listOf(footworkTookThe)
+    );
+    public static final ToggleSetting tombWarpUnlockedSetting = SettingCategory.invokeWithDefaults(
+        INSTANCE.getSettingCategory(),
+        false,
+        "Smoldering Tomb Warp Unlocked",
+        null,
+        InfernoSlayerFeature::shouldSlayerReadyAuxiliary,
+        null,
+        20,
+        null
+    );
+    public static final List<InfernoTombAreaHelper.SpawnAreaPreset> items = InfernoTombAreaHelper.SPAWN_AREAS;
+    public static final OrderableMultiSelectSetting spawnAreasDelegate = SettingCategory.invokeWithDefaultsAlt(
+        INSTANCE.getSettingCategory(),
+        new int[]{0},
+        "Spawn Areas",
+        "Fights only in these parts of the tomb. Select none to fight anywhere.",
+        InfernoTombAreaHelper.getSpawnAreaNames(),
+        null,
+        InfernoSlayerFeature::shouldSlayerReadyPrevious,
+        null,
+        80,
+        null
+    );
+    public static final ToggleSetting useRagnarockDelegate = SettingCategory.invokeWithDefaults(
+        INSTANCE.getSettingCategory(),
+        false,
+        "Use Ragnarock",
+        "Casts it when the demons spawn.",
+        InfernoSlayerFeature::shouldSlayerReadyFallback,
+        null,
+        16,
+        null
+    );
+    public static final ToggleSetting demonSkipDelegate = SettingCategory.invokeWithDefaults(
+        INSTANCE.getSettingCategory(),
+        false,
+        "Demon Skip",
+        "Kills the demons with a frozen Blaze's splash. Needs the Moody Grappleshot and the Ice Spray Wand.",
+        InfernoSlayerFeature::shouldSlayerReadyExtended,
+        null,
+        16,
+        null
+    );
+    public static final ToggleSetting skipFirstSplitOnlyDelegate = SettingCategory.invokeWithDefaults(
+        INSTANCE.getSettingCategory(),
+        false,
+        "First Split Only",
+        null,
+        InfernoSlayerFeature::shouldSlayerReadyLatest,
+        null,
+        20,
+        null
+    );
+    public static final ToggleSetting grappleWhileSpawningDelegate = SettingCategory.invokeWithDefaults(
+        INSTANCE.getSettingCategory(),
+        true,
+        "Grapple While Spawning",
+        "Pulls far-off Blazes in with the Moody Grappleshot.",
+        InfernoSlayerFeature::shouldSlayerReadyPending,
+        null,
+        16,
+        null
+    );
+    public static final ToggleSetting grappleMiniBossesDelegate = SettingCategory.invokeWithDefaults(
+        INSTANCE.getSettingCategory(),
+        false,
+        "Grapple Mini-Bosses",
+        null,
+        InfernoSlayerFeature::shouldSlayerReadyPrimary,
+        null,
+        20,
+        null
+    );
+    public static final ToggleSetting dodgeBeamDelegate = SettingCategory.invokeWithDefaults(
+        INSTANCE.getSettingCategory(),
+        true,
+        "Dodge Quazii's Beam",
+        null,
+        InfernoSlayerFeature::shouldSlayerReadyAlt,
+        null,
+        20,
+        null
+    );
+    public static final ToggleSetting breakPillarsDelegate = SettingCategory.invokeWithDefaults(
+        INSTANCE.getSettingCategory(),
+        true,
+        "Break Fire Pillars",
+        null,
+        InfernoSlayerFeature::shouldSlayerReadyExtra,
+        null,
+        20,
+        null
+    );
+    public static final ToggleSetting autoGummyBearDelegate = SettingCategory.invokeWithDefaults(
+        INSTANCE.getSettingCategory(),
+        true,
+        "Auto Gummy Bear",
+        "Buys and eats Re-heated Gummy Polar Bears to keep the buff up. Needs a Booster Cookie.",
+        InfernoSlayerFeature::shouldSlayerReadyDeferred,
+        null,
+        16,
+        null
+    );
+    public static final SliderSetting gummyMaxPriceDelegate = SettingCategory.invokeWithDefaults(
+        INSTANCE.getSettingCategory(),
+        1000000,
+        "Gummy Bear Max Price",
+        null,
+        100000,
+        10000000,
+        -5,
+        null,
+        InfernoSlayerFeature::shouldSlayerReadySecondary,
+        null,
+        324,
+        null
+    );
+    public static final SlayerHazardDistanceMap slayerHazardDistance = new SlayerHazardDistanceMap(6);
+    public static final MutableBlockPos mutablePos = new MutableBlockPos();
+    public static boolean active;
+    public static final List<BlockPos> secondaryItems = InfernoTombAreaHelper.ALL_TOMB_WAYPOINTS;
+    public static final CombatPreset entry = null;
+    public static final boolean secondaryEnabled = false;
 
-                  }
+    public InfernoSlayerFeature() {
+        super(LivingEntity.class);
+    }
 
-      return null;
-   }
+    @Override
+    public SettingCategory getSettingCategory() {
+        return settingGroup;
+    }
 
-   private boolean shouldSlayerReady() {
-      return SlayerQuestTracker.INSTANCE.getRevenantHorror() != null && SlayerQuestTracker.INSTANCE.getRevenantHorror() != SlayerBossType.InfernoDemonlord;
-   }
+    @Override
+    public List<?> getEventSubscribers() {
+        return ITEMS;
+    }
 
-   public static final boolean shouldSlayerKillingmobsweapon() {
-      return HotbarSlotStack.INSTANCE.isTextPrimary("slayer-killingmobsweapon");
-   }
+    public final SlayerFootworkController getFootworkTookThe() {
+        return footworkTookThe;
+    }
 
-   public final MoodyGrappleshotController getMoodygrappleshot() {
-      return moodygrappleshot;
-   }
+    public final MoodyGrappleshotController getMoodygrappleshot() {
+        return moodygrappleshot;
+    }
 
-   @Override
-   public boolean allowsEarlyAbilityUse() {
-      return false;
-   }
+    public final InfernoPillarTracker.EntitySnapshot getEntry() {
+        InfernoPillarTracker.EntitySnapshot pillar = InfernoPillarTracker.INSTANCE.getEntriesMap();
+        return (pillar != null && this.getBreakPillars()) ? pillar : null;
+    }
 
-   public final InfernoPillarTracker.EntitySnapshot getEntry() {
-      InfernoPillarTracker.EntitySnapshot entriesMap = InfernoPillarTracker.INSTANCE.getEntriesMap();
-      if (entriesMap != null) {
-         InfernoPillarTracker.EntitySnapshot entitySnapshot = entriesMap;
-         entriesMap = INSTANCE.getBreakPillars() ? entitySnapshot : null;
-      } else {
-         entriesMap = null;
-      }
+    public final boolean getUseRagnarock() {
+        return (Boolean) useRagnarockDelegate.getValueDelegate(this, DELEGATED_PROPERTIES[2]);
+    }
 
-      return entriesMap;
-   }
+    public final boolean getDemonSkip() {
+        return (Boolean) demonSkipDelegate.getValueDelegate(this, DELEGATED_PROPERTIES[3]);
+    }
 
-   @Override
-   public boolean canEngageSlayerCombat() {
-      return !(InfernoBossController.INSTANCE.getLivingEntity() != null) && (super.canEngageSlayerCombat());
-   }
+    public final boolean getSkipFirstSplitOnly() {
+        return (Boolean) skipFirstSplitOnlyDelegate.getValueDelegate(this, DELEGATED_PROPERTIES[4]);
+    }
 
-   public final boolean getDemonSkip() {
-      return (Boolean)demonSkipDelegate.getValueDelegate(this, DELEGATED_PROPERTIES[3]);
-   }
+    public final boolean getGrappleWhileSpawning() {
+        return (Boolean) grappleWhileSpawningDelegate.getValueDelegate(this, DELEGATED_PROPERTIES[5]);
+    }
 
-   public static final Unit resolveInfernoSlayer() {
-      INSTANCE.unpause(MacroInterruptType.GUMMY_BEAR);
-      return Unit.INSTANCE;
-   }
+    public final boolean getDodgeBeam() {
+        return (Boolean) dodgeBeamDelegate.getValueDelegate(this, DELEGATED_PROPERTIES[7]);
+    }
 
-   @Subscribe
-   public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
-      slayerHazardDistance.clearState();
-   }
+    private boolean getTombWarpUnlocked() {
+        return (Boolean) tombWarpUnlockedSetting.getValueDelegate(this, DELEGATED_PROPERTIES[0]);
+    }
 
-   @Override
-   public List getEventSubscribers() {
-      return ITEMS;
-   }
+    private int[] getSpawnAreas() {
+        return (int[]) spawnAreasDelegate.getValueDelegate(this, DELEGATED_PROPERTIES[1]);
+    }
 
-   @Override
-   public void onFullPause() {
-      super.onFullPause();
-      InfernoDodgeController.INSTANCE.resetState();
-   }
+    private boolean getGrappleMiniBosses() {
+        return (Boolean) grappleMiniBossesDelegate.getValueDelegate(this, DELEGATED_PROPERTIES[6]);
+    }
 
-   @Override
-   public boolean isBossInAttackRange() {
-      return secondaryEnabled;
-   }
+    private boolean getBreakPillars() {
+        return (Boolean) breakPillarsDelegate.getValueDelegate(this, DELEGATED_PROPERTIES[8]);
+    }
 
-   public static final void updateInfernoSlayer() {
-      TickScheduler.COMPANION.getPreTickScheduler().scheduleDelayed(10, ((kotlin.jvm.functions.Function0) InfernoSlayerFeature::resolveInfernoSlayer));
-   }
+    private boolean getAutoGummyBear() {
+        return (Boolean) autoGummyBearDelegate.getValueDelegate(this, DELEGATED_PROPERTIES[9]);
+    }
 
-   @Override
-   public boolean prefersMeleeCombat() {
-      return enabled;
-   }
+    private Number getGummyMaxPrice() {
+        return (Number) gummyMaxPriceDelegate.getValueDelegate(this, DELEGATED_PROPERTIES[10]);
+    }
 
-   public static final boolean shouldSlayerReadySecondary() {
-      return INSTANCE.shouldSlayerReady() || !INSTANCE.getAutoGummyBear();
-   }
+    @Override
+    public boolean allowsEarlyAbilityUse() {
+        return false;
+    }
 
-   @Override
-   public CombatPreset getConfiguredReturnRoute() {
-      return entry;
-   }
+    @Override
+    public boolean isBossInAttackRange() {
+        return secondaryEnabled;
+    }
 
-   @Override
-   public double scoreSlayerCandidate(LivingEntity livingEntity, List list) {
-      boolean flag = this.isTargetBossEntity(livingEntity) || InfernoVanquisherWatcher.INSTANCE.shouldVanquisher(livingEntity);
-      Blaze blaze = moodygrappleshot.getBlaze();
-      if (blaze != null) {
-         return blaze != livingEntity && !flag ? 1000.0 : 0.0;
-      } else {
-         Vec3 vec2 = this.resolvePosition(livingEntity);
-         double value = (this.canHandleLivingEntity(livingEntity) ? 200.0 : 0.0) + (vec2 == null && !flag ? 1000.0 : 0.0);
-         if (SlayerQuestTracker.INSTANCE.getCountSecondary() < 80) {
-            return value;
-         } else {
-            Vec3 vec3 = vec2;
-            if (vec2 == null) {
-               vec3 = livingEntity.position();
-            }
+    @Override
+    public boolean prefersMeleeCombat() {
+        return enabled;
+    }
 
-            return value + slayerHazardDistance.resolveAmount(vec3);
-         }
-      }
-   }
+    @Override
+    public CombatPreset getConfiguredReturnRoute() {
+        return entry;
+    }
 
-   @Override
-   public void onDisable() {
-      super.onDisable();
-      InfernoDodgeController.INSTANCE.resetState();
-   }
+    @Override
+    public CombatPreset getDefaultSlayerRoute() {
+        return SlayerAreaRegistry.INSTANCE.resolveCombatPresetForLabel("Blaze (Smoldering Tomb)");
+    }
 
-   public static final boolean shouldSlayerReadyAlt() {
-      return INSTANCE.shouldSlayerReady();
-   }
-
-   @Subscribe
-   public final void onReceive(ChatEvent.Receive receive) {
-      InfernoRagnarockHandler.INSTANCE.extractSecondaryTimestamp(StringsKt.trim(receive.getMessage().getString()).toString());
-      InfernoHazardTracker.INSTANCE.applyDamageQuazii(NebulaRuntime.parseTextSecondary(receive.getMessage().getString()));
-   }
-
-   public final boolean getSkipFirstSplitOnly() {
-      return (Boolean)skipFirstSplitOnlyDelegate.getValueDelegate(this, DELEGATED_PROPERTIES[4]);
-   }
-
-   @Subscribe
-   public final void onChanged(BlockUpdateEvent.Changed changed) {
-      InfernoHazardTracker.INSTANCE.processBlockPos(changed.getPos(), changed.getOldState(), changed.getNewState());
-      slayerHazardDistance.updateBlockPos(changed.getPos(), changed.getOldState(), changed.getNewState());
-   }
-
-   @Override
-   public boolean shouldTriggerSlayerFailsafe() {
-      active = SlayerMainFeature.INSTANCE.getChangeSetup() == 0 && SlayerQuestTracker.INSTANCE.getCount() > 0;
-      if (active && !this.shouldUseInfernoGrappleshot()) {
-         return false;
-      } else {
-         moodygrappleshot.resetState();
-         slayerHazardDistance.clearState();
-         return true;
-      }
-   }
-
-   public final boolean getUseRagnarock() {
-      return (Boolean)useRagnarockDelegate.getValueDelegate(this, DELEGATED_PROPERTIES[2]);
-   }
-
-   @Override
-   public List getHazardAvoidanceZones() {
-      List list;
-      if (!this.shouldSlayerReadyNext()) {
-         list = CollectionsKt.emptyList();
-      } else if (this.getSpawnAreas().length == 0) {
-         list = secondaryItems;
-      } else {
-         Iterable iterable = items;
-         Collection list2 = new ArrayList();
-         int idx = 0;
-
-         for (Object item : iterable) {
-            int index = idx++;
-            if (index < 0) {
-               CollectionsKt.throwIndexOverflow();
-            }
-
-            if (ArraysKt.contains(INSTANCE.getSpawnAreas(), index)) {
-               list2.add(item);
-            }
-         }
-
-         iterable = (List)list2;
-         list2 = new ArrayList();
-
-         for (Object item2 : iterable) {
-            InfernoSlayerFeature.SecondaryStateSnapshot secondaryStateSnapshot = (InfernoSlayerFeature.SecondaryStateSnapshot)item2;
-            Iterable items2 = secondaryStateSnapshot.getItems();
-            CollectionsKt.addAll(list2, items2);
-         }
-
-         list = (List)list2;
-      }
-
-      return list;
-   }
-
-   public static final boolean shouldSlayerReadyFallback() {
-      return INSTANCE.shouldSlayerReady();
-   }
-
-   @Subscribe
-   public final void onActionBarTitle(OverlayTitleEvent.ActionBarTitle actionBarTitle) {
-      InfernoRagnarockHandler.INSTANCE.setSecondaryTimestamp(StringsKt.trim(NebulaRuntime.parseTextSecondary(actionBarTitle.getText().getString())).toString());
-   }
-
-   public final boolean getDodgeBeam() {
-      return (Boolean)dodgeBeamDelegate.getValueDelegate(this, DELEGATED_PROPERTIES[7]);
-   }
-
-   @Subscribe
-   public final void onPauseChanged(MacroLifecycleEvent.PauseChanged pauseChanged) {
-      if (pauseChanged.getMacro() == this && pauseChanged.getPreviousReason() == MacroInterruptType.GRAPPLESHOT) {
-         InventoryTaskManager.INSTANCE.stopIfRunning();
-      }
-   }
-
-   @Override
-   public NamedSettingOption getTargetLocation() {
-      return this.getTombWarpUnlocked()
-         ? new WarpRoute(
+    @Override
+    public NamedSettingOption getTargetLocation() {
+        if (!this.getTombWarpUnlocked()) {
+            return super.getTargetLocation();
+        }
+        return new WarpRoute(
             "Blaze_SmolderingTomb",
             "smold",
             SkyBlockProfileTracker.Stage.CRIMSON_ISLE,
             CollectionsKt.listOf(
-               new WaitForPositionWaypoint(new BlockPos(-291, 122, -997), 2.0, DurationKt.toDuration(10, DurationUnit.SECONDS))
+                new WaitForPositionWaypoint(new BlockPos(-291, 122, -997), 2.0, DurationKt.toDuration(10, DurationUnit.SECONDS))
             )
-         )
-         : super.getTargetLocation();
-   }
+        );
+    }
 
-   public static final Unit resolveInfernoSlayerSecondary() {
-      TickScheduler.COMPANION.getPreTickScheduler().scheduleDelayed(10, ((kotlin.jvm.functions.Function0) InfernoSlayerFeature::resolveInfernoSlayerAlt));
-      return Unit.INSTANCE;
-   }
+    @Override
+    public HealingPolicy getActiveRoute() {
+        HealingPolicy base = super.getActiveRoute();
+        if (base == null) {
+            return null;
+        }
+        HealingPolicy bossAdjusted = InfernoBossController.INSTANCE.getLivingEntity() != null
+            ? HealingPolicy.copyWithDefaults(base, base.getEmergencyBelow(), 0.0, 0, null, 14, null)
+            : base;
+        if (BlazeSlayerInfernoSkipper.INSTANCE.isReady()) {
+            return HealingPolicy.copyWithDefaults(bossAdjusted, 0.0, 0.0, 0, AutoHealPolicy.OFF, 7, null);
+        }
+        return bossAdjusted;
+    }
 
-   public static final boolean shouldSlayerReadyExtra() {
-      return INSTANCE.shouldSlayerReady();
-   }
+    @Override
+    public List<BlockPos> getHazardAvoidanceZones() {
+        return InfernoTombAreaHelper.resolveHazardAvoidanceZones(this.isAtSmolderingTomb(), this.getSpawnAreas());
+    }
 
-   private boolean canHandleLivingEntity(LivingEntity livingEntity) {
-      String str = BlazeDemonTracker.INSTANCE.resolveTextAlt(livingEntity);
-      return (str != null) && (str.contains("Millennia-Aged Blaze"));
-   }
+    @Override
+    public boolean canEngageSlayerCombat() {
+        return InfernoBossController.INSTANCE.getLivingEntity() == null && super.canEngageSlayerCombat();
+    }
 
-   public static final double resolveAmount() {
-      return SlayerMainFeature.INSTANCE.getRotationDurationMultiplier().doubleValue();
-   }
+    @Override
+    public boolean isBossDirectlyAttackable() {
+        InfernoBossController.NoneKind phase = InfernoBossController.INSTANCE.getEntryAlt();
+        if (phase != InfernoBossController.NoneKind.NONE && phase != InfernoBossController.NoneKind.BOSS) {
+            return false;
+        }
+        HellionShieldManager.Tag tag = InfernoBossController.INSTANCE.getSecondaryEntry();
+        return (tag == null || !tag.isImmune()) && this.getEntry() == null && !InfernoMover.INSTANCE.hasUrgentHazard();
+    }
 
-   private boolean getAutoGummyBear() {
-      return (Boolean)autoGummyBearDelegate.getValueDelegate(this, DELEGATED_PROPERTIES[9]);
-   }
+    @Override
+    public boolean shouldTriggerSlayerFailsafe() {
+        active = SlayerMainFeature.INSTANCE.getChangeSetup() == 0 && SlayerQuestTracker.INSTANCE.getCount() > 0;
+        if (active && this.verifyCombatSetup()) {
+            return false;
+        }
+        moodygrappleshot.resetState();
+        slayerHazardDistance.clearState();
+        return true;
+    }
 
-   private Number getGummyMaxPrice() {
-      return (Number)gummyMaxPriceDelegate.getValueDelegate(this, DELEGATED_PROPERTIES[10]);
-   }
-
-   @Override
-   public SettingCategory getSettingCategory() {
-      return settingGroup;
-   }
-
-   public static final boolean shouldSlayerReadyAuxiliary() {
-      return INSTANCE.shouldSlayerReady();
-   }
-
-   @Subscribe
-   public final void onRender3DEvent(Render3DEvent render3DEvent) {
-      InfernoHazardTracker.INSTANCE.applyWorldRenderer(render3DEvent);
-      InfernoWaitController.INSTANCE.setItems(render3DEvent);
-   }
-
-   private boolean canHandleLivingEntitySecondary(LivingEntity livingEntity) {
-      int[] spawnAreas = this.getSpawnAreas();
-      if (spawnAreas.length != 0 && this.shouldSlayerReadyNext()) {
-         Vec3 vec2 = this.resolvePosition(livingEntity);
-         double value = vec2 != null ? vec2.y : livingEntity.getY();
-         double value2 = vec2 == null ? 6.0 : 0.0;
-         int[] idxs = spawnAreas;
-         int idx = 0;
-         int length = spawnAreas.length;
-
-         boolean flag = true;
-         for (; idx < length; idx++) {
-            int index = idxs[idx];
-            InfernoSlayerFeature.StateSnapshot[] innerArray = ((InfernoSlayerFeature.SecondaryStateSnapshot)items.get(index)).getInnerArray();
-            boolean matchedArea = false;
-            for (int index2 = 0; index2 < innerArray.length; index2++) {
-               InfernoSlayerFeature.StateSnapshot stateSnapshot = innerArray[index2];
-               IntRange intRange = stateSnapshot.getIntRange();
-               int first = intRange.getFirst();
-               int last = intRange.getLast();
-               int blockX = livingEntity.getBlockX();
-               if ((first <= blockX) && (blockX <= last)) {
-                  intRange = stateSnapshot.getSecondaryIntRange();
-                  first = intRange.getFirst();
-                  last = intRange.getLast();
-                  blockX = livingEntity.getBlockZ();
-                  if (((first <= blockX) && (blockX <= last))
-                     && value >= ((Number)stateSnapshot.getClosedFloatingPoint().getStart()).doubleValue()
-                     && value <= ((Number)stateSnapshot.getClosedFloatingPoint().getEndInclusive()).doubleValue() + value2) {
-                     matchedArea = true;
-                     break;
-                  }
-               }
+    @Override
+    public void tickSlayerBossCombat() {
+        if (!active) {
+            active = true;
+            if (!this.verifyCombatSetup()) {
+                MacroLifecycleManager.INSTANCE.scheduleMacroTransition(this, MacroLifecycleManager.Mode.AUTOMATION);
+                return;
             }
+        }
+        InfernoDodgeController.INSTANCE.updateInfernoDodge();
+    }
 
-            if (matchedArea) {
-               flag = false;
-               break;
-            }
-         }
+    @Override
+    public void performSlayerAttack() {
+        LivingEntity current = this.getCurrentBossEntity();
+        Blaze grappleTarget = null;
+        if (current instanceof Blaze blaze
+            && (this.getGrappleWhileSpawning() || (this.getGrappleMiniBosses() && this.isTargetBossEntity(blaze)))) {
+            grappleTarget = blaze;
+        }
+        if (!moodygrappleshot.hasBlaze(grappleTarget)) {
+            super.performSlayerAttack();
+        }
+    }
 
-         return flag;
-      } else {
-         return false;
-      }
-   }
-
-   private boolean getGrappleMiniBosses() {
-      return (Boolean)grappleMiniBossesDelegate.getValueDelegate(this, DELEGATED_PROPERTIES[6]);
-   }
-
-   @Override
-   public void resetSlayerBossState() {
-      InfernoDodgeController.INSTANCE.resetState();
-   }
-
-   public final SlayerFootworkController getFootworkTookThe() {
-      return footworkTookThe;
-   }
-
-   @Override
-   public boolean isBossDirectlyAttackable() {
-      if (InfernoBossController.INSTANCE.getEntryAlt() == InfernoBossController.NoneKind.NONE
-         || InfernoBossController.INSTANCE.getEntryAlt() == InfernoBossController.NoneKind.BOSS) {
-         HellionShieldManager.Tag secondaryEntry = InfernoBossController.INSTANCE.getSecondaryEntry();
-         if ((!(secondaryEntry != null) || (!secondaryEntry.isImmune())) && this.getEntry() == null && !InfernoMover.INSTANCE.hasUrgentHazard()) {
+    @Override
+    public boolean isBossHazardActive() {
+        boolean grappleConfigured = this.getGrappleWhileSpawning() || this.getGrappleMiniBosses() || this.getDemonSkip();
+        if (grappleConfigured && moodygrappleshot.isActionCallback(InfernoSlayerFeature::resolveInfernoSlayerSecondary)) {
+            this.pause(MacroInterruptType.GRAPPLESHOT);
             return true;
-         }
-      }
-
-      return false;
-   }
-
-   private boolean getTombWarpUnlocked() {
-      return (Boolean)tombWarpUnlockedSetting.getValueDelegate(this, DELEGATED_PROPERTIES[0]);
-   }
-
-   public static final boolean shouldSlayerReadyExtended() {
-      return INSTANCE.shouldSlayerReady();
-   }
-
-   @Override
-   public void tickSlayerBossCombat() {
-      if (!active) {
-         active = true;
-         if (!this.shouldUseInfernoGrappleshot()) {
-            MacroLifecycleManager.INSTANCE.scheduleMacroTransition(this, MacroLifecycleManager.Mode.AUTOMATION);
-            return;
-         }
-      }
-
-      InfernoDodgeController.INSTANCE.updateInfernoDodge();
-   }
-
-   public static final boolean shouldSlayerReadyDeferred() {
-      return INSTANCE.shouldSlayerReady();
-   }
-
-   public InfernoSlayerFeature() {
-      super(LivingEntity.class);
-   }
-
-   static {
-InfernoSlayerFeature.SecondaryStateSnapshot[] secondaryStateSnapshots = new InfernoSlayerFeature.SecondaryStateSnapshot[4];
-      List list = CollectionsKt.listOf(new BlockPos(-289, 97, -1001));
-      InfernoSlayerFeature.StateSnapshot[] stateSnapshots = new InfernoSlayerFeature.StateSnapshot[]{
-         new InfernoSlayerFeature.StateSnapshot(new IntRange(-306, -255), new IntRange(-1020, -982), RangesKt.rangeTo(96.0, 98.1))
-      };
-      secondaryStateSnapshots[0] = new InfernoSlayerFeature.SecondaryStateSnapshot("Upper Hall", list, stateSnapshots);
-      list = CollectionsKt.listOf(new BlockPos(-255, 77, -965));
-      stateSnapshots = new InfernoSlayerFeature.StateSnapshot[]{
-         new InfernoSlayerFeature.StateSnapshot(new IntRange(-284, -225), new IntRange(-986, -927), RangesKt.rangeTo(72.0, 83.6))
-      };
-      secondaryStateSnapshots[1] = new InfernoSlayerFeature.SecondaryStateSnapshot("Lower East Room", list, stateSnapshots);
-      BlockPos[] posArr = new BlockPos[]{new BlockPos(-305, 73, -965), new BlockPos(-298, 76, -980)};
-      list = CollectionsKt.listOf(posArr);
-      stateSnapshots = new InfernoSlayerFeature.StateSnapshot[]{
-         new InfernoSlayerFeature.StateSnapshot(new IntRange(-320, -285), new IntRange(-986, -940), RangesKt.rangeTo(72.0, 83.6)),
-         new InfernoSlayerFeature.StateSnapshot(new IntRange(-320, -275), new IntRange(-1028, -987), RangesKt.rangeTo(72.0, 83.6))
-      };
-      secondaryStateSnapshots[2] = new InfernoSlayerFeature.SecondaryStateSnapshot("Lower West Rooms", list, stateSnapshots);
-      list = CollectionsKt.listOf(new BlockPos(-375, 84, -1012));
-      stateSnapshots = new InfernoSlayerFeature.StateSnapshot[]{
-         new InfernoSlayerFeature.StateSnapshot(new IntRange(-390, -330), new IntRange(-1048, -992), RangesKt.rangeTo(83.0, 90.1))
-      };
-      secondaryStateSnapshots[3] = new InfernoSlayerFeature.SecondaryStateSnapshot("North-West Cave", list, stateSnapshots);
-      items = CollectionsKt.listOf(secondaryStateSnapshots);
-      SettingCategory settingCategory = INSTANCE.getSettingCategory();
-      int[] idxs = new int[]{0};
-      Iterable iterable = items;
-      String str = "Fights only in these parts of the tomb. Select none to fight anywhere.";
-      String str2 = "Spawn Areas";
-      SettingCategory settingCategory2 = settingCategory;
-      Collection list2 = new ArrayList(CollectionsKt.collectionSizeOrDefault(iterable, 10));
-
-      for (Object item : iterable) {
-         InfernoSlayerFeature.SecondaryStateSnapshot secondaryStateSnapshot = (InfernoSlayerFeature.SecondaryStateSnapshot)item;
-         list2.add(secondaryStateSnapshot.getText());
-      }
-
-      List list3 = (List)list2;
-      Collection collection = list3;
-      spawnAreasDelegate = SettingCategory.invokeWithDefaultsAlt(
-         settingCategory2, idxs, str2, str, (String[])collection.toArray(new String[0]), null, ((kotlin.jvm.functions.Function0) InfernoSlayerFeature::shouldSlayerReadyPrevious), null, 80, null
-      );
-      useRagnarockDelegate = SettingCategory.invokeWithDefaults(
-         INSTANCE.getSettingCategory(), false, "Use Ragnarock", "Casts it when the demons spawn.", ((kotlin.jvm.functions.Function0) InfernoSlayerFeature::shouldSlayerReadyFallback), null, 16, null
-      );
-      demonSkipDelegate = SettingCategory.invokeWithDefaults(
-         INSTANCE.getSettingCategory(),
-         false,
-         "Demon Skip",
-         "Kills the demons with a frozen Blaze's splash. Needs the Moody Grappleshot and the Ice Spray Wand.",
-         ((kotlin.jvm.functions.Function0) InfernoSlayerFeature::shouldSlayerReadyExtended),
-         null,
-         16,
-         null
-      );
-      skipFirstSplitOnlyDelegate = SettingCategory.invokeWithDefaults(INSTANCE.getSettingCategory(), false, "First Split Only", null, ((kotlin.jvm.functions.Function0) InfernoSlayerFeature::shouldSlayerReadyLatest), null, 20, null);
-      grappleWhileSpawningDelegate = SettingCategory.invokeWithDefaults(
-         INSTANCE.getSettingCategory(),
-         true,
-         "Grapple While Spawning",
-         "Pulls far-off Blazes in with the Moody Grappleshot.",
-         ((kotlin.jvm.functions.Function0) InfernoSlayerFeature::shouldSlayerReadyPending),
-         null,
-         16,
-         null
-      );
-      grappleMiniBossesDelegate = SettingCategory.invokeWithDefaults(
-         INSTANCE.getSettingCategory(), false, "Grapple Mini-Bosses", null, ((kotlin.jvm.functions.Function0) InfernoSlayerFeature::shouldSlayerReadyPrimary), null, 20, null
-      );
-      dodgeBeamDelegate = SettingCategory.invokeWithDefaults(INSTANCE.getSettingCategory(), true, "Dodge Quazii's Beam", null, ((kotlin.jvm.functions.Function0) InfernoSlayerFeature::shouldSlayerReadyAlt), null, 20, null);
-      breakPillarsDelegate = SettingCategory.invokeWithDefaults(INSTANCE.getSettingCategory(), true, "Break Fire Pillars", null, ((kotlin.jvm.functions.Function0) InfernoSlayerFeature::shouldSlayerReadyExtra), null, 20, null);
-      autoGummyBearDelegate = SettingCategory.invokeWithDefaults(
-         INSTANCE.getSettingCategory(),
-         true,
-         "Auto Gummy Bear",
-         "Buys and eats Re-heated Gummy Polar Bears to keep the buff up. Needs a Booster Cookie.",
-         ((kotlin.jvm.functions.Function0) InfernoSlayerFeature::shouldSlayerReadyDeferred),
-         null,
-         16,
-         null
-      );
-      gummyMaxPriceDelegate = SettingCategory.invokeWithDefaults(
-         INSTANCE.getSettingCategory(), 1000000, "Gummy Bear Max Price", null, 100000, 10000000, -5, null, ((kotlin.jvm.functions.Function0) InfernoSlayerFeature::shouldSlayerReadySecondary), null, 324, null
-      );
-      slayerHazardDistance = new SlayerHazardDistanceMap(6);
-      mutablePos = new MutableBlockPos();
-      BlockPos[] posArr2 = new BlockPos[]{
-         new BlockPos(-301, 118, -1015),
-         new BlockPos(-291, 113, -1036),
-         new BlockPos(-277, 102, -1022),
-         new BlockPos(-270, 97, -1002),
-         new BlockPos(-255, 77, -965),
-         new BlockPos(-305, 73, -965),
-         new BlockPos(-291, 97, -993)
-      };
-      secondaryItems = CollectionsKt.listOf(posArr2);
-   }
-
-private boolean getBreakPillars() {
-      return (Boolean)breakPillarsDelegate.getValueDelegate(this, DELEGATED_PROPERTIES[8]);
-   }
-
-   @Override
-   public HealingPolicy getActiveRoute() {
-      HealingPolicy activeRoute2 = super.getActiveRoute();
-      if (activeRoute2 != null) {
-         HealingPolicy healingPolicy = activeRoute2;
-         HealingPolicy healingPolicy2 = InfernoBossController.INSTANCE.getLivingEntity() != null
-            ? HealingPolicy.copyWithDefaults(healingPolicy, healingPolicy.getEmergencyBelow(), 0.0, 0, null, 14, null)
-            : healingPolicy;
-         activeRoute2 = BlazeSlayerInfernoSkipper.INSTANCE.isReady() ? HealingPolicy.copyWithDefaults(healingPolicy2, 0.0, 0.0, 0, AutoHealPolicy.OFF, 7, null) : healingPolicy2;
-      } else {
-         activeRoute2 = null;
-      }
-
-      return activeRoute2;
-   }
-
-   public static final boolean shouldSlayerReadyPending() {
-      return INSTANCE.shouldSlayerReady();
-   }
-
-   @Override
-   public CombatPreset getDefaultSlayerRoute() {
-      return SlayerAreaRegistry.INSTANCE.resolveCombatPresetForLabel("Blaze (Smoldering Tomb)");
-   }
-
-   public static final boolean shouldSlayerReadyCached() {
-      return INSTANCE.hasRequiredRole();
-   }
-
-   @Override
-   public boolean isValidSlayerMob(LivingEntity livingEntity) {
-      if (livingEntity instanceof Blaze) {
-         boolean flag;
-         label35: {
-            CombatPreset combatPreset = this.resolveActiveSlayerRoute();
-            if (combatPreset != null) {
-               Predicate additionalFilter = combatPreset.getAdditionalFilter();
-               if (additionalFilter != null) {
-                  flag = additionalFilter.test(livingEntity);
-                  break label35;
-               }
-            }
-
-            flag = false;
-         }
-
-         if ((flag || this.canHandleLivingEntity(livingEntity)) && !this.canHandleLivingEntitySecondary(livingEntity)) {
-            return true;
-         }
-      }
-
-      return false;
-   }
-
-   public static final boolean shouldSlayerReadyLatest() {
-      return INSTANCE.shouldSlayerReady() || !INSTANCE.getDemonSkip();
-   }
-
-   public static final boolean shouldSlayerReadyPrevious() {
-      return INSTANCE.shouldSlayerReady();
-   }
-
-   @Override
-   public void performSlayerAttack() {
-      LivingEntity currentBossEntity = this.getCurrentBossEntity();
-      Blaze blaze = currentBossEntity instanceof Blaze ? (Blaze)currentBossEntity : null;
-      if (currentBossEntity instanceof Blaze) {
-         Blaze blaze2 = blaze;
-         blaze = INSTANCE.getGrappleWhileSpawning() || INSTANCE.getGrappleMiniBosses() && INSTANCE.isTargetBossEntity(blaze2) ? blaze2 : null;
-      } else {
-         blaze = null;
-      }
-
-      Blaze blaze3 = blaze;
-      if (!moodygrappleshot.hasBlaze(blaze3)) {
-         super.performSlayerAttack();
-      }
-   }
-
-   @Override
-   public boolean isBossHazardActive() {
-      if ((this.getGrappleWhileSpawning() || this.getGrappleMiniBosses() || this.getDemonSkip()) && moodygrappleshot.isActionCallback(((kotlin.jvm.functions.Function0) InfernoSlayerFeature::resolveInfernoSlayerSecondary))) {
-         this.pause(MacroInterruptType.GRAPPLESHOT);
-         return true;
-      } else if (this.getAutoGummyBear() && InfernoGummyBearTask.INSTANCE.isItemStack()) {
-         this.pause(MacroInterruptType.GUMMY_BEAR);
-         InfernoGummyBearTask.INSTANCE
-            .executeGummyBearStep(
-               Unit.INSTANCE,
-               new InfernoGummyBearTask.StateSnapshot(this.getGummyMaxPrice().doubleValue(), ((Runnable) InfernoSlayerFeature::updateInfernoSlayer), ((kotlin.jvm.functions.Function1) str -> InfernoSlayerFeature.resolveText((java.lang.String) str)))
+        }
+        if (this.getAutoGummyBear() && InfernoGummyBearTask.INSTANCE.isItemStack()) {
+            this.pause(MacroInterruptType.GUMMY_BEAR);
+            InfernoGummyBearTask.INSTANCE.executeGummyBearStep(
+                Unit.INSTANCE,
+                new InfernoGummyBearTask.StateSnapshot(
+                    this.getGummyMaxPrice().doubleValue(),
+                    InfernoSlayerFeature::updateInfernoSlayer,
+                    InfernoSlayerFeature::resolveText
+                )
             );
-         return true;
-      } else {
-         return false;
-      }
-   }
+            return true;
+        }
+        return false;
+    }
 
-   @Override
-   public boolean canTargetSlayerEntity(LivingEntity livingEntity) {
-      return livingEntity instanceof Blaze && !this.canHandleLivingEntitySecondary(livingEntity);
-   }
+    @Override
+    public double scoreSlayerCandidate(LivingEntity candidate, List list) {
+        boolean highPriorityBoss = this.isTargetBossEntity(candidate) || InfernoVanquisherWatcher.INSTANCE.shouldVanquisher(candidate);
+        Blaze hookedBlaze = moodygrappleshot.getBlaze();
+        if (hookedBlaze != null) {
+            return (hookedBlaze != candidate && !highPriorityBoss) ? 1000.0 : 0.0;
+        }
+        Vec3 floorPos = InfernoTombAreaHelper.findFloorBelowEntity(candidate, mutablePos);
+        double millenniaPenalty = this.isMillenniaAgedBlaze(candidate) ? 200.0 : 0.0;
+        double floatingPenalty = (floorPos == null && !highPriorityBoss) ? 1000.0 : 0.0;
+        double baseScore = millenniaPenalty + floatingPenalty;
+        if (SlayerQuestTracker.INSTANCE.getCountSecondary() < 80) {
+            return baseScore;
+        }
+        Vec3 checkPos = floorPos != null ? floorPos : candidate.position();
+        return baseScore + slayerHazardDistance.resolveAmount(checkPos);
+    }
 
-   public static final Unit resolveInfernoSlayerAlt() {
-      INSTANCE.unpause(MacroInterruptType.GRAPPLESHOT);
-      return Unit.INSTANCE;
-   }
+    @Override
+    public boolean isValidSlayerMob(LivingEntity entity) {
+        if (!(entity instanceof Blaze)) {
+            return false;
+        }
+        CombatPreset route = this.resolveActiveSlayerRoute();
+        Predicate<LivingEntity> routeFilter = route != null ? route.getAdditionalFilter() : null;
+        boolean matchesRoute = routeFilter != null && routeFilter.test(entity);
+        if (!matchesRoute && !this.isMillenniaAgedBlaze(entity)) {
+            return false;
+        }
+        return !this.isOutsideSelectedSpawnAreas(entity);
+    }
 
-   public static final Unit resolveText(String str) {
-      NebulaChatLogger.processTextSecondary(INSTANCE.getMacroName(), str);
-      MacroLifecycleManager.INSTANCE.scheduleMacroTransition(INSTANCE, MacroLifecycleManager.Mode.AUTOMATION);
-      return Unit.INSTANCE;
-   }
+    @Override
+    public boolean canTargetSlayerEntity(LivingEntity entity) {
+        return entity instanceof Blaze && !this.isOutsideSelectedSpawnAreas(entity);
+    }
 
-   @Override
-   public boolean shouldUseSupportItem(LivingEntity livingEntity) {
-      return super.shouldUseSupportItem(livingEntity) && !this.canHandleLivingEntity(livingEntity);
-   }
+    @Override
+    public boolean shouldUseSupportItem(LivingEntity entity) {
+        return super.shouldUseSupportItem(entity) && !this.isMillenniaAgedBlaze(entity);
+    }
 
-   public final boolean getGrappleWhileSpawning() {
-      return (Boolean)grappleWhileSpawningDelegate.getValueDelegate(this, DELEGATED_PROPERTIES[5]);
-   }
+    @Override
+    public void onFullPause() {
+        super.onFullPause();
+        InfernoDodgeController.INSTANCE.resetState();
+    }
 
-   private int[] getSpawnAreas() {
-      return (int[])spawnAreasDelegate.getValueDelegate(this, DELEGATED_PROPERTIES[1]);
-   }
+    @Override
+    public void onDisable() {
+        super.onDisable();
+        InfernoDodgeController.INSTANCE.resetState();
+    }
 
-   private boolean shouldSlayerReadyNext() {
-      CombatPreset defaultSlayerRoute = this.getDefaultSlayerRoute();
-      boolean flag;
-      if (defaultSlayerRoute != null) {
-         CombatPreset combatPreset = defaultSlayerRoute;
-         flag = SkyBlockProfileTracker.INSTANCE.getEntry() == combatPreset.getLocation() && (Boolean)combatPreset.getIsAtLocation().invoke();
-      } else {
-         flag = false;
-      }
+    @Override
+    public void resetSlayerBossState() {
+        InfernoDodgeController.INSTANCE.resetState();
+    }
 
-      return flag;
-   }
+    @Subscribe
+    public final void onWorldChangeEvent(WorldChangeEvent worldChangeEvent) {
+        slayerHazardDistance.clearState();
+    }
 
-   public static final boolean shouldSlayerReadyPrimary() {
-      return INSTANCE.shouldSlayerReady();
-   }
+    @Subscribe
+    public final void onReceive(ChatEvent.Receive receive) {
+        String raw = receive.getMessage().getString();
+        InfernoRagnarockHandler.INSTANCE.extractSecondaryTimestamp(StringsKt.trim(raw).toString());
+        InfernoHazardTracker.INSTANCE.applyDamageQuazii(NebulaRuntime.parseTextSecondary(raw));
+    }
 
-   private final boolean shouldUseInfernoGrappleshot() {
-      if (this.getUseRagnarock() && InfernoRagnarockHandler.INSTANCE.getRagnarockAxe() == null) {
-         NebulaChatLogger.processTextPrimary(this.getMacroName(), "Use Ragnarock is on, but there's no Ragnarock Axe in your hotbar. Fighting without it.");
-      }
-      if (this.getDemonSkip() && SkyBlockMenuHelper.INSTANCE.resolveCount(new String[]{"ICE_SPRAY_WAND"}) == null) {
-         NebulaChatLogger.processTextPrimary(this.getMacroName(), "Demon Skip is on, but there's no Ice Spray Wand in your hotbar. Fighting without it.");
-      }
-      if (this.getDemonSkip() && moodygrappleshot.getMOODYGRAPPLESHOT() == null) {
-         NebulaChatLogger.processTextPrimary(this.getMacroName(), "Demon Skip is on, but there's no Moody Grappleshot in your inventory. Fighting without it.");
-      }
-      if (SlayerQuestTracker.INSTANCE.getCount() >= 2
-         && (HellionShieldManager.INSTANCE.resolveIndex(HellionShieldManager.Mode.FIRE) == null
-            || HellionShieldManager.INSTANCE.resolveIndex(HellionShieldManager.Mode.DARK) == null)) {
-         NebulaChatLogger.processTextSecondary(
-            this.getMacroName(),
-            "Tier 2 and up needs a fire dagger (Firedust, Kindlebane or Pyrochaos) and a dark dagger (Twilight, Mawdredge or Deathripper) in your hotbar."
-         );
-         return false;
-      } else {
-         return true;
-      }
-   }
+    @Subscribe
+    public final void onChanged(BlockUpdateEvent.Changed changed) {
+        InfernoHazardTracker.INSTANCE.processBlockPos(changed.getPos(), changed.getOldState(), changed.getNewState());
+        slayerHazardDistance.updateBlockPos(changed.getPos(), changed.getOldState(), changed.getNewState());
+    }
 
+    @Subscribe
+    public final void onActionBarTitle(OverlayTitleEvent.ActionBarTitle actionBarTitle) {
+        String clean = StringsKt.trim(NebulaRuntime.parseTextSecondary(actionBarTitle.getText().getString())).toString();
+        InfernoRagnarockHandler.INSTANCE.setSecondaryTimestamp(clean);
+    }
 
-   public static final class StateSnapshot {
-      public final IntRange intRange;
-      public final IntRange secondaryIntRange;
-      public final ClosedFloatingPointRange closedFloatingPoint;
+    @Subscribe
+    public final void onPauseChanged(MacroLifecycleEvent.PauseChanged pauseChanged) {
+        if (pauseChanged.getMacro() == this && pauseChanged.getPreviousReason() == MacroInterruptType.GRAPPLESHOT) {
+            InventoryTaskManager.INSTANCE.stopIfRunning();
+        }
+    }
 
-      public final IntRange getSecondaryIntRange() {
-         return this.secondaryIntRange;
-      }
+    @Subscribe
+    public final void onRender3DEvent(Render3DEvent render3DEvent) {
+        InfernoHazardTracker.INSTANCE.applyWorldRenderer(render3DEvent);
+        InfernoWaitController.INSTANCE.setItems(render3DEvent);
+    }
 
-      public final IntRange getIntRange() {
-         return this.intRange;
-      }
+    private boolean isMillenniaAgedBlaze(LivingEntity entity) {
+        String label = BlazeDemonTracker.INSTANCE.resolveTextAlt(entity);
+        return label != null && label.contains("Millennia-Aged Blaze");
+    }
 
-      public StateSnapshot(IntRange intRange2, IntRange secondaryIntRange2, ClosedFloatingPointRange closedFloatingPoint2) {
-         this.intRange = intRange2;
-         this.secondaryIntRange = secondaryIntRange2;
-         this.closedFloatingPoint = closedFloatingPoint2;
-      }
+    private boolean isOutsideSelectedSpawnAreas(LivingEntity entity) {
+        return InfernoTombAreaHelper.isEntityOutsideSelectedAreas(
+            entity, this.isAtSmolderingTomb(), this.getSpawnAreas(), mutablePos
+        );
+    }
 
-      public final ClosedFloatingPointRange getClosedFloatingPoint() {
-         return this.closedFloatingPoint;
-      }
-   }
+    private boolean isAtSmolderingTomb() {
+        CombatPreset preset = this.getDefaultSlayerRoute();
+        return preset != null
+            && SkyBlockProfileTracker.INSTANCE.getEntry() == preset.getLocation()
+            && Boolean.TRUE.equals(preset.getIsAtLocation().invoke());
+    }
 
-   public static final class SecondaryStateSnapshot {
-      public final String text;
-      public final List items;
-      public final InfernoSlayerFeature.StateSnapshot[] innerArray;
+    private boolean verifyCombatSetup() {
+        return InfernoTombAreaHelper.verifyCombatEquipment(
+            this.getMacroName(), this.getUseRagnarock(), this.getDemonSkip(), moodygrappleshot
+        );
+    }
 
-      public final InfernoSlayerFeature.StateSnapshot[] getInnerArray() {
-         return this.innerArray;
-      }
+    private boolean isOtherBossSelected() {
+        SlayerBossType selected = SlayerQuestTracker.INSTANCE.getRevenantHorror();
+        return selected != null && selected != SlayerBossType.InfernoDemonlord;
+    }
 
-      public final List getItems() {
-         return this.items;
-      }
+    public static final boolean shouldSlayerKillingmobsweapon() {
+        return HotbarSlotStack.INSTANCE.isTextPrimary("slayer-killingmobsweapon");
+    }
 
-      public final String getText() {
-         return this.text;
-      }
+    public static final double resolveAmount() {
+        return SlayerMainFeature.INSTANCE.getRotationDurationMultiplier().doubleValue();
+    }
 
-      public SecondaryStateSnapshot(String text2, List items2, InfernoSlayerFeature.StateSnapshot... innerArray2) {
-         this.text = text2;
-         this.items = items2;
-         this.innerArray = innerArray2;
-      }
-   }
+    public static final Unit resolveInfernoSlayer() {
+        INSTANCE.unpause(MacroInterruptType.GUMMY_BEAR);
+        return Unit.INSTANCE;
+    }
+
+    public static final void updateInfernoSlayer() {
+        TickScheduler.COMPANION.getPreTickScheduler().scheduleDelayed(10, InfernoSlayerFeature::resolveInfernoSlayer);
+    }
+
+    public static final Unit resolveInfernoSlayerAlt() {
+        INSTANCE.unpause(MacroInterruptType.GRAPPLESHOT);
+        return Unit.INSTANCE;
+    }
+
+    public static final Unit resolveInfernoSlayerSecondary() {
+        TickScheduler.COMPANION.getPreTickScheduler().scheduleDelayed(10, InfernoSlayerFeature::resolveInfernoSlayerAlt);
+        return Unit.INSTANCE;
+    }
+
+    public static final Unit resolveText(String errorMsg) {
+        NebulaChatLogger.processTextSecondary(INSTANCE.getMacroName(), errorMsg);
+        MacroLifecycleManager.INSTANCE.scheduleMacroTransition(INSTANCE, MacroLifecycleManager.Mode.AUTOMATION);
+        return Unit.INSTANCE;
+    }
+
+    public static final boolean shouldSlayerReadyCached() {
+        return INSTANCE.hasRequiredRole();
+    }
+
+    public static final boolean shouldSlayerReadyAuxiliary() {
+        return INSTANCE.isOtherBossSelected();
+    }
+
+    public static final boolean shouldSlayerReadyPrevious() {
+        return INSTANCE.isOtherBossSelected();
+    }
+
+    public static final boolean shouldSlayerReadyFallback() {
+        return INSTANCE.isOtherBossSelected();
+    }
+
+    public static final boolean shouldSlayerReadyExtended() {
+        return INSTANCE.isOtherBossSelected();
+    }
+
+    public static final boolean shouldSlayerReadyLatest() {
+        return INSTANCE.isOtherBossSelected() || !INSTANCE.getDemonSkip();
+    }
+
+    public static final boolean shouldSlayerReadyPending() {
+        return INSTANCE.isOtherBossSelected();
+    }
+
+    public static final boolean shouldSlayerReadyPrimary() {
+        return INSTANCE.isOtherBossSelected();
+    }
+
+    public static final boolean shouldSlayerReadyAlt() {
+        return INSTANCE.isOtherBossSelected();
+    }
+
+    public static final boolean shouldSlayerReadyExtra() {
+        return INSTANCE.isOtherBossSelected();
+    }
+
+    public static final boolean shouldSlayerReadyDeferred() {
+        return INSTANCE.isOtherBossSelected();
+    }
+
+    public static final boolean shouldSlayerReadySecondary() {
+        return INSTANCE.isOtherBossSelected() || !INSTANCE.getAutoGummyBear();
+    }
 }

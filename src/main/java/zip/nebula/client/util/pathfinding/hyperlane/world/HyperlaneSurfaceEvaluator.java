@@ -22,16 +22,13 @@ public final class HyperlaneSurfaceEvaluator {
     private static final double STANDING_HEIGHT = 1.8;
     private static final double SNEAK_HEIGHT = 1.5;
     private static final double EPS = 1.0E-4;
-    private static final double[] NUDGE_OFFSETS = new double[] { 0.0, -0.1875, 0.1875 };
+    private static final double[] NUDGE_OFFSETS = new double[]{0.0, -0.1875, 0.1875};
 
     private HyperlaneSurfaceEvaluator() {
     }
 
     public static SurfaceInfo querySurfaceAtBlock(HyperlaneWorldState world, int x, int y, int z) {
-        if (!world.isChunkLoaded(x >> 4, z >> 4)) {
-            return null;
-        }
-        if (world.isEntityBlocked(x, y + 1, z)) {
+        if (!world.isChunkLoaded(x >> 4, z >> 4) || world.isEntityBlocked(x, y + 1, z)) {
             return null;
         }
 
@@ -42,16 +39,10 @@ public final class HyperlaneSurfaceEvaluator {
                 return solidSurf;
             }
         }
-
         if (base.isClimbable()) {
             return evaluateClimbableSurface(world, x, y, z, base);
         }
-
-        if (base.isLiquid()) {
-            return evaluateLiquidSurface(world, x, y, z, base);
-        }
-
-        return null;
+        return base.isLiquid() ? evaluateLiquidSurface(world, x, y, z, base) : null;
     }
 
     private static boolean isSupportCandidate(HyperlaneBlockEntry entry) {
@@ -75,27 +66,15 @@ public final class HyperlaneSurfaceEvaluator {
         HyperlaneBlockEntry base
     ) {
         int flags = 0;
-        double localTop;
+        double localTop = base.isFenceOrWall() && base.stepHeightSixteenths >= 24 ? 1.5 : base.getTopHeight();
         if (base.isFenceOrWall() && base.stepHeightSixteenths >= 24) {
-            localTop = 1.5;
             flags |= SURF_FENCE;
-        } else {
-            localTop = base.getTopHeight();
         }
         if (localTop <= 0.0) {
             return null;
         }
 
-        double top = y + localTop;
-        HyperlaneBlockEntry above1 = world.getBlockEntryAt(x, y + 1, z);
-        if (Math.abs(localTop - 1.0) < 1.0E-4) {
-            if (above1.isCarpet() || above1.isLilyPad()) {
-                top = (y + 1) + (1.0 / 16.0);
-            } else if (above1.isSnowLayer() && above1.walkabilityClass == 0 && above1.stepHeightSixteenths > 0) {
-                top = (y + 1) + (above1.stepHeightSixteenths / 16.0);
-            }
-        }
-
+        double top = adjustTopForOverlay(world, x, y, z, localTop);
         int feetBlockY = Mth.floor(top + 0.01);
         if (world.isEntityBlocked(x, feetBlockY, z) || world.isEntityBlocked(x, feetBlockY + 1, z)) {
             return null;
@@ -113,8 +92,22 @@ public final class HyperlaneSurfaceEvaluator {
         HyperlaneBlockEntry atFeet = world.getBlockEntryAt(x, feetBlockY, z);
         HyperlaneBlockEntry atHead = world.getBlockEntryAt(x, feetBlockY + 1, z);
         flags |= collectEnvironmentFlags(base, atFeet, atHead);
-
         return new SurfaceInfo(new BlockPos(x, y, z), (double) ((float) top), flags, resolvedFeet);
+    }
+
+    private static double adjustTopForOverlay(HyperlaneWorldState world, int x, int y, int z, double localTop) {
+        double top = y + localTop;
+        if (Math.abs(localTop - 1.0) >= 1.0E-4) {
+            return top;
+        }
+        HyperlaneBlockEntry above1 = world.getBlockEntryAt(x, y + 1, z);
+        if (above1.isCarpet() || above1.isLilyPad()) {
+            return (y + 1) + (1.0 / 16.0);
+        }
+        if (above1.isSnowLayer() && above1.walkabilityClass == 0 && above1.stepHeightSixteenths > 0) {
+            return (y + 1) + (above1.stepHeightSixteenths / 16.0);
+        }
+        return top;
     }
 
     private static SurfaceInfo evaluateClimbableSurface(
@@ -150,21 +143,13 @@ public final class HyperlaneSurfaceEvaluator {
         HyperlaneBlockEntry base
     ) {
         HyperlaneBlockEntry below = world.getBlockEntryAt(x, y - 1, z);
-        if (isSupportCandidate(below) && !below.isLiquid()) {
-            // 1-deep liquid over solid floor belongs to the floor block below, unless queried directly and above is liquid.
-            HyperlaneBlockEntry above = world.getBlockEntryAt(x, y + 1, z);
-            if (!above.isLiquid()) {
-                SurfaceInfo floorSurf = evaluateSolidSupport(world, x, y - 1, z, below);
-                if (floorSurf != null) {
-                    return null;
-                }
+        HyperlaneBlockEntry above = world.getBlockEntryAt(x, y + 1, z);
+        if (isSupportCandidate(below) && !below.isLiquid() && !above.isLiquid()) {
+            if (evaluateSolidSupport(world, x, y - 1, z, below) != null) {
+                return null;
             }
         }
-        if (world.isEntityBlocked(x, y, z) || world.isEntityBlocked(x, y + 1, z)) {
-            return null;
-        }
-        HyperlaneBlockEntry above = world.getBlockEntryAt(x, y + 1, z);
-        if (above.isLiquid()) {
+        if (above.isLiquid() || world.isEntityBlocked(x, y, z) || world.isEntityBlocked(x, y + 1, z)) {
             return null;
         }
         double top = y;
@@ -173,8 +158,7 @@ public final class HyperlaneSurfaceEvaluator {
             return null;
         }
         int flags = collectEnvironmentFlags(base, base, above);
-        Vec3 exactFeet = new Vec3(feet.x, top, feet.z);
-        return new SurfaceInfo(new BlockPos(x, y, z), (double) ((float) top), flags, exactFeet);
+        return new SurfaceInfo(new BlockPos(x, y, z), (double) ((float) top), flags, new Vec3(feet.x, top, feet.z));
     }
 
     private static int collectEnvironmentFlags(
@@ -254,19 +238,19 @@ public final class HyperlaneSurfaceEvaluator {
 
         SurfaceInfo best = bestPrimary;
         double bestScore = best != null ? scoreSurfaceCandidate(best, x, y, z, true) : Double.POSITIVE_INFINITY;
-
         for (int bx = minBx; bx <= maxBx; bx++) {
             for (int bz = minBz; bz <= maxBz; bz++) {
                 if (bx == centerBx && bz == centerBz) {
                     continue;
                 }
                 SurfaceInfo cand = findBestInColumn(world, bx, bz, baseBy, y);
-                if (cand != null) {
-                    double score = scoreSurfaceCandidate(cand, x, y, z, false);
-                    if (score < bestScore) {
-                        bestScore = score;
-                        best = cand;
-                    }
+                if (cand == null) {
+                    continue;
+                }
+                double score = scoreSurfaceCandidate(cand, x, y, z, false);
+                if (score < bestScore) {
+                    bestScore = score;
+                    best = cand;
                 }
             }
         }
@@ -283,8 +267,7 @@ public final class HyperlaneSurfaceEvaluator {
         SurfaceInfo best = null;
         double bestDiff = Double.POSITIVE_INFINITY;
         for (int dy = 1; dy >= -4; dy--) {
-            int by = baseBy + dy;
-            SurfaceInfo surf = querySurfaceAtBlock(world, bx, by, bz);
+            SurfaceInfo surf = querySurfaceAtBlock(world, bx, baseBy + dy, bz);
             if (surf == null) {
                 continue;
             }
@@ -309,9 +292,7 @@ public final class HyperlaneSurfaceEvaluator {
         boolean primaryColumn
     ) {
         double dy = Math.abs(cand.getTop() - qy);
-        double dx = cand.getFeet().x - qx;
-        double dz = cand.getFeet().z - qz;
-        double horiz = Math.sqrt(dx * dx + dz * dz);
+        double horiz = Math.hypot(cand.getFeet().x - qx, cand.getFeet().z - qz);
         return dy + (primaryColumn ? 0.0 : 0.25 + horiz * 0.25);
     }
 
@@ -324,12 +305,9 @@ public final class HyperlaneSurfaceEvaluator {
         if (pos == null) {
             return edges;
         }
-        SurfaceInfo from = querySurfaceAtBlock(world, pos.getX(), pos.getY(), pos.getZ());
+        SurfaceInfo from = resolveOriginSurface(world, pos);
         if (from == null) {
-            from = querySurfaceAtBlock(world, pos.getX(), pos.getY() - 1, pos.getZ());
-            if (from == null) {
-                return edges;
-            }
+            return edges;
         }
 
         float maxJump = costs != null ? Math.max(1.25F, costs.getJumpHeight()) : 1.25F;
@@ -344,45 +322,58 @@ public final class HyperlaneSurfaceEvaluator {
                 if (dx == 0 && dz == 0) {
                     continue;
                 }
-                int nx = sx + dx;
-                int nz = sz + dz;
-                if (!world.isChunkLoaded(nx >> 4, nz >> 4)) {
-                    continue;
-                }
-                SurfaceInfo bestNeighbor = null;
-                for (int ty = sy + 2; ty >= sy - 6; ty--) {
-                    SurfaceInfo cand = querySurfaceAtBlock(world, nx, ty, nz);
-                    if (cand == null) {
-                        continue;
-                    }
-                    double rise = cand.getTop() - fromTop;
-                    if (rise > maxJump + 0.0625) {
-                        continue;
-                    }
-                    if (canStepBetweenSurfaces(world, from, cand, dx, dz, maxStep)) {
-                        bestNeighbor = cand;
-                        break;
-                    }
-                }
-                if (bestNeighbor != null) {
-                    float rise = (float) (bestNeighbor.getTop() - fromTop);
-                    int kind;
-                    boolean special = ((bestNeighbor.getFlags() | from.getFlags())
-                        & (SURF_WATER | SURF_LAVA | SURF_CLIMBABLE)) != 0;
-                    if (special) {
-                        kind = 3;
-                    } else if (rise > maxStep + 1.0E-4F) {
-                        kind = 1;
-                    } else if (rise < -0.625F) {
-                        kind = 2;
-                    } else {
-                        kind = 0;
-                    }
-                    edges.add(new NativePathfinderBridge.EdgeInfo(bestNeighbor.getBlock(), rise, kind));
+                SurfaceInfo neighbor = findBestNeighborSurface(world, from, sx + dx, sy, sz + dz, dx, dz, maxJump, maxStep);
+                if (neighbor != null) {
+                    float rise = (float) (neighbor.getTop() - fromTop);
+                    int kind = classifyWalkEdgeKind(from, neighbor, rise, maxStep);
+                    edges.add(new NativePathfinderBridge.EdgeInfo(neighbor.getBlock(), rise, kind));
                 }
             }
         }
         return edges;
+    }
+
+    private static SurfaceInfo resolveOriginSurface(HyperlaneWorldState world, BlockPos pos) {
+        SurfaceInfo from = querySurfaceAtBlock(world, pos.getX(), pos.getY(), pos.getZ());
+        return from != null ? from : querySurfaceAtBlock(world, pos.getX(), pos.getY() - 1, pos.getZ());
+    }
+
+    private static SurfaceInfo findBestNeighborSurface(
+        HyperlaneWorldState world,
+        SurfaceInfo from,
+        int nx,
+        int sy,
+        int nz,
+        int dx,
+        int dz,
+        float maxJump,
+        float maxStep
+    ) {
+        if (!world.isChunkLoaded(nx >> 4, nz >> 4)) {
+            return null;
+        }
+        double fromTop = from.getTop();
+        for (int ty = sy + 2; ty >= sy - 6; ty--) {
+            SurfaceInfo cand = querySurfaceAtBlock(world, nx, ty, nz);
+            if (cand == null || cand.getTop() - fromTop > maxJump + 0.0625) {
+                continue;
+            }
+            if (canStepBetweenSurfaces(world, from, cand, dx, dz, maxStep)) {
+                return cand;
+            }
+        }
+        return null;
+    }
+
+    private static int classifyWalkEdgeKind(SurfaceInfo from, SurfaceInfo to, float rise, float maxStep) {
+        int specialMask = SURF_WATER | SURF_LAVA | SURF_CLIMBABLE;
+        if (((to.getFlags() | from.getFlags()) & specialMask) != 0) {
+            return 3;
+        }
+        if (rise > maxStep + 1.0E-4F) {
+            return 1;
+        }
+        return rise < -0.625F ? 2 : 0;
     }
 
     public static boolean canStepBetweenSurfaces(
@@ -402,36 +393,57 @@ public final class HyperlaneSurfaceEvaluator {
 
         double fromCheckBase = from.getTop() + EPS;
         if (ceilingTop > fromCheckBase
-            && !world.isPassableBody(from.getFeet().x, fromCheckBase, from.getFeet().z, PLAYER_HALF_WIDTH * 2.0, ceilingTop - fromCheckBase)) {
+            && !world.isPassableBody(
+                from.getFeet().x,
+                fromCheckBase,
+                from.getFeet().z,
+                PLAYER_HALF_WIDTH * 2.0,
+                ceilingTop - fromCheckBase
+            )) {
             return false;
         }
         double toCheckBase = to.getTop() + EPS;
         if (ceilingTop > toCheckBase
-            && !world.isPassableBody(to.getFeet().x, toCheckBase, to.getFeet().z, PLAYER_HALF_WIDTH * 2.0, ceilingTop - toCheckBase)) {
+            && !world.isPassableBody(
+                to.getFeet().x,
+                toCheckBase,
+                to.getFeet().z,
+                PLAYER_HALF_WIDTH * 2.0,
+                ceilingTop - toCheckBase
+            )) {
             return false;
         }
         if (dx != 0 && dz != 0) {
-            double cornerBase = lowTop + Math.max(0.6, stepHeight) + EPS;
-            double cornerSpan = ceilingTop - cornerBase;
-            if (cornerSpan > EPS) {
-                double c1x = from.getBlock().getX() + dx + 0.5;
-                double c1z = from.getBlock().getZ() + 0.5;
-                double c2x = from.getBlock().getX() + 0.5;
-                double c2z = from.getBlock().getZ() + dz + 0.5;
-                if (!world.isPassableBody(c1x, cornerBase, c1z, PLAYER_HALF_WIDTH * 2.0, cornerSpan)) {
-                    return false;
-                }
-                if (!world.isPassableBody(c2x, cornerBase, c2z, PLAYER_HALF_WIDTH * 2.0, cornerSpan)) {
-                    return false;
-                }
-            }
+            return hasDiagonalCornerClearance(world, from, dx, dz, lowTop, stepHeight, ceilingTop);
         }
         return true;
     }
 
+    private static boolean hasDiagonalCornerClearance(
+        HyperlaneWorldState world,
+        SurfaceInfo from,
+        int dx,
+        int dz,
+        double lowTop,
+        float stepHeight,
+        double ceilingTop
+    ) {
+        double cornerBase = lowTop + Math.max(0.6, stepHeight) + EPS;
+        double cornerSpan = ceilingTop - cornerBase;
+        if (cornerSpan <= EPS) {
+            return true;
+        }
+        double c1x = from.getBlock().getX() + dx + 0.5;
+        double c1z = from.getBlock().getZ() + 0.5;
+        double c2x = from.getBlock().getX() + 0.5;
+        double c2z = from.getBlock().getZ() + dz + 0.5;
+        return world.isPassableBody(c1x, cornerBase, c1z, PLAYER_HALF_WIDTH * 2.0, cornerSpan)
+            && world.isPassableBody(c2x, cornerBase, c2z, PLAYER_HALF_WIDTH * 2.0, cornerSpan);
+    }
+
     public static byte[] serializeSurfaceResponse(SurfaceInfo info) {
         if (info == null) {
-            return new byte[] { 0 };
+            return new byte[]{0};
         }
         return new HyperlaneBinaryCodec.Writer(43)
             .writeU8(1)

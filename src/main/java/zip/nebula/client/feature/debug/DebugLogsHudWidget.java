@@ -1,11 +1,10 @@
 package zip.nebula.client.feature.debug;
 
-import zip.nebula.client.util.kotlin.ComposeUiReflectBridge;
 import androidx.compose.foundation.OverscrollEffect;
 import androidx.compose.foundation.gestures.FlingBehavior;
-import androidx.compose.foundation.layout.Arrangement;
 import androidx.compose.foundation.layout.Arrangement.HorizontalOrVertical;
 import androidx.compose.foundation.layout.Arrangement.Vertical;
+import androidx.compose.foundation.layout.Arrangement;
 import androidx.compose.foundation.layout.BoxKt;
 import androidx.compose.foundation.layout.BoxScope;
 import androidx.compose.foundation.layout.BoxScopeInstance;
@@ -34,8 +33,8 @@ import androidx.compose.runtime.MonotonicFrameClockKt;
 import androidx.compose.runtime.RecomposeScopeImplKt;
 import androidx.compose.runtime.ScopeUpdateScope;
 import androidx.compose.runtime.internal.ComposableLambdaKt;
-import androidx.compose.ui.Alignment;
 import androidx.compose.ui.Alignment.Horizontal;
+import androidx.compose.ui.Alignment;
 import androidx.compose.ui.Modifier;
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope;
 import androidx.compose.ui.input.pointer.PointerEvent;
@@ -46,8 +45,8 @@ import androidx.compose.ui.input.pointer.PointerInputEventHandler;
 import androidx.compose.ui.input.pointer.PointerInputScope;
 import androidx.compose.ui.input.pointer.SuspendingPointerInputFilterKt;
 import androidx.compose.ui.layout.MeasurePolicy;
-import androidx.compose.ui.text.AnnotatedString;
 import androidx.compose.ui.text.AnnotatedString.Builder;
+import androidx.compose.ui.text.AnnotatedString;
 import androidx.compose.ui.text.SpanStyle;
 import androidx.compose.ui.text.TextStyle;
 import androidx.compose.ui.text.font.FontFamily;
@@ -71,19 +70,21 @@ import kotlin.jvm.functions.Function4;
 import kotlin.jvm.internal.PropertyReference1Impl;
 import kotlin.ranges.RangesKt;
 import kotlinx.coroutines.CoroutineScope;
-import zip.nebula.client.ui.font.NebulaTypography;
-import zip.nebula.client.ui.hud.layout.HudResizeLayout;
-import zip.nebula.client.ui.hud.layout.HudResizeState;
-import zip.nebula.client.ui.hud.core.MacroHudComponents;
-import zip.nebula.client.ui.theme.ThemeColors;
-import zip.nebula.client.ui.widget.core.ThemedScrollbars;
-import zip.nebula.client.util.kotlin.CoroutineUtils;
-import zip.nebula.client.util.kotlin.KotlinReflectBridge;
-import zip.nebula.client.ui.compose.runtime.ComposeLayoutHelpers;
-import zip.nebula.client.util.kotlin.ComposeStateUtils;
 import zip.nebula.client.ui.compose.facade.ComposeInteraction;
 import zip.nebula.client.ui.compose.facade.ComposeLayout;
 import zip.nebula.client.ui.compose.facade.ComposeUnits;
+import zip.nebula.client.ui.compose.runtime.ComposeLayoutHelpers;
+import zip.nebula.client.ui.font.NebulaTypography;
+import zip.nebula.client.ui.hud.core.MacroHudComponents;
+import zip.nebula.client.ui.hud.layout.HudResizeLayout;
+import zip.nebula.client.ui.hud.layout.HudResizeState;
+import zip.nebula.client.ui.theme.ThemeColors;
+import zip.nebula.client.ui.widget.core.ThemedScrollbars;
+import zip.nebula.client.util.kotlin.ComposeStateUtils;
+import zip.nebula.client.util.kotlin.ComposeUiReflectBridge;
+import zip.nebula.client.util.kotlin.CoroutineUtils;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
+
 public final class DebugLogsHudWidget {
 
     public static final float FACTOR;
@@ -243,10 +244,7 @@ public final class DebugLogsHudWidget {
     @ComposableTarget(applier = "androidx.compose.ui.UiComposable")
     private static final void renderSection(DebugLogEntry debugLogEntry, Composer composer2, int idx) {
         composer2 = composer2.startRestartGroup(-1212500795);
-        int index = idx;
-        if ((idx & 6) == 0) {
-            index = idx | (((idx & 8) == 0 ? composer2.changed(debugLogEntry) : composer2.changedInstance(debugLogEntry)) ? 4 : 2);
-        }
+        int index = resolveEntryDirtyFlags(debugLogEntry, composer2, idx);
         if (composer2.shouldExecute((index & 3) != 2, index & 1)) {
             Modifier modifier = ComposeLayout.fillMaxWidth(Modifier.Companion, 0.0F, 1);
             Builder builder = KotlinReflectBridge.newSynthetic(Builder.class, "(IILkotlin/jvm/internal/DefaultConstructorMarker;)V", 0, 1, null);
@@ -285,6 +283,14 @@ public final class DebugLogsHudWidget {
         if (scopeUpdateScope != null) {
             scopeUpdateScope.updateScope(((kotlin.jvm.functions.Function2) (composer, number) -> DebugLogsHudWidget.renderContent(debugLogEntry, idx, (androidx.compose.runtime.Composer) composer, ((java.lang.Number) number).intValue())));
         }
+    }
+
+    private static int resolveEntryDirtyFlags(DebugLogEntry entry, Composer composer, int idx) {
+        if ((idx & 6) != 0) {
+            return idx;
+        }
+        boolean changed = (idx & 8) == 0 ? composer.changed(entry) : composer.changedInstance(entry);
+        return idx | (changed ? 4 : 2);
     }
 
     @Composable
@@ -558,20 +564,20 @@ public final class DebugLogsHudWidget {
                 this.coroutineScope = coroutineScope2;
             }
 
-            // $VF: Irreducible bytecode was duplicated to produce valid code
+            private static final long SCROLL_Y_BITS_MASK = 0xFFFFFFFFL;
+            private static final int SCROLL_ITEMS_STEP = 5;
+
             @Override
             public final Object invokeSuspend(Object obj) {
                 AwaitPointerEventScope receiver2 = (AwaitPointerEventScope) this.receiver;
                 Object coroutineSuspended = IntrinsicsKt.getCOROUTINE_SUSPENDED();
                 Object item2;
-                switch(this.label) {
+                switch (this.label) {
                     case 0:
                         ResultKt.throwOnFailure(obj);
-                        PointerEventPass Initial = PointerEventPass.Initial;
-                        Continuation continuation = this;
                         this.receiver = receiver2;
                         this.label = 1;
-                        item2 = receiver2.awaitPointerEvent(Initial, continuation);
+                        item2 = receiver2.awaitPointerEvent(PointerEventPass.Initial, this);
                         if (item2 == coroutineSuspended) {
                             return coroutineSuspended;
                         }
@@ -584,36 +590,41 @@ public final class DebugLogsHudWidget {
                         throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
                 }
                 do {
-                    PointerEvent pointerEvent = (PointerEvent) item2;
-                    if (ComposeInteraction.pointerEventTypeEquals(ComposeInteraction.pointerEventType(pointerEvent), ComposeUiReflectBridge.PointerEventType$Companion_getScroll_7fucELk(PointerEventType.Companion)) && this.count != 0) {
-                        item2 = CollectionsKt.firstOrNull(pointerEvent.getChanges());
-                        float amount;
-                        if (item2 != null) {
-                            long val = ComposeUiReflectBridge.PointerInputChange_getScrollDelta_F1C5BW0((PointerInputChange) item2);
-                            int idx = (int) (val & 4294967295L);
-                            amount = Float.intBitsToFloat(idx);
-                        } else {
-                            amount = 0.0F;
-                        }
-                        float amount2 = amount;
-                        if (amount2 != 0.0F) {
-                            int index = amount2 > 0.0F ? 1 : -1;
-                            int index2 = RangesKt.coerceIn(this.lazyListState.getFirstVisibleItemIndex() + index * 5, 0, this.count - 1);
-                            Iterable changes = pointerEvent.getChanges();
-                            for (Object item : changes) {
-                                PointerInputChange pointerInputChange = (PointerInputChange) item;
-                                pointerInputChange.consume();
-                            }
-                            CoroutineUtils.launch(this.coroutineScope, new DebugLogsHudWidget.PointerInputHandler.PointerGestureTask.AsyncTask(this.lazyListState, index2, null));
-                        }
-                    }
-                    PointerEventPass Initial2 = PointerEventPass.Initial;
-                    Continuation continuation2 = this;
+                    this.handleScrollPointerEvent((PointerEvent) item2);
                     this.receiver = receiver2;
                     this.label = 1;
-                    item2 = receiver2.awaitPointerEvent(Initial2, continuation2);
+                    item2 = receiver2.awaitPointerEvent(PointerEventPass.Initial, this);
                 } while (item2 != coroutineSuspended);
                 return coroutineSuspended;
+            }
+
+            private void handleScrollPointerEvent(PointerEvent pointerEvent) {
+                int scrollType = ComposeUiReflectBridge.PointerEventType$Companion_getScroll_7fucELk(PointerEventType.Companion);
+                if (!ComposeInteraction.pointerEventTypeEquals(ComposeInteraction.pointerEventType(pointerEvent), scrollType)
+                        || this.count == 0) {
+                    return;
+                }
+                PointerInputChange firstChange = (PointerInputChange) CollectionsKt.firstOrNull(pointerEvent.getChanges());
+                if (firstChange == null) {
+                    return;
+                }
+                long packedDelta = ComposeUiReflectBridge.PointerInputChange_getScrollDelta_F1C5BW0(firstChange);
+                float scrollY = Float.intBitsToFloat((int) (packedDelta & SCROLL_Y_BITS_MASK));
+                if (scrollY == 0.0F) {
+                    return;
+                }
+                int direction = scrollY > 0.0F ? 1 : -1;
+                int targetIndex = RangesKt.coerceIn(
+                        this.lazyListState.getFirstVisibleItemIndex() + direction * SCROLL_ITEMS_STEP,
+                        0,
+                        this.count - 1);
+                for (Object item : pointerEvent.getChanges()) {
+                    ((PointerInputChange) item).consume();
+                }
+                CoroutineUtils.launch(
+                        this.coroutineScope,
+                        new DebugLogsHudWidget.PointerInputHandler.PointerGestureTask.AsyncTask(
+                                this.lazyListState, targetIndex, null));
             }
 
             @Override

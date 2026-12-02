@@ -9,453 +9,411 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.textures.FilterMode;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Optional;
-import kotlin.jdk7.AutoCloseableKt;
-import kotlin.jvm.internal.DefaultConstructorMarker;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.Identifier;
-import com.mojang.blaze3d.platform.InputConstants.Key;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTextureView;
-import java.awt.Color;
 import java.io.File;
 import java.nio.ByteBuffer;
-import java.util.List;
+import java.util.Optional;
+import java.util.function.Supplier;
 import kotlin.ResultKt;
 import kotlin.Unit;
 import kotlin.coroutines.Continuation;
-import kotlin.coroutines.intrinsics.IntrinsicsKt;
 import kotlin.coroutines.jvm.internal.SuspendLambda;
 import kotlin.io.FilesKt;
 import kotlin.jvm.functions.Function0;
 import kotlin.jvm.functions.Function1;
 import kotlin.jvm.internal.MutablePropertyReference1Impl;
 import kotlin.jvm.internal.PropertyReference1Impl;
-import kotlin.reflect.KClass;
 import kotlin.reflect.KProperty;
-import kotlin.time.DurationUnit;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.resources.Identifier;
 import org.lwjgl.system.MemoryUtil;
 import zip.nebula.client.NebulaClient;
 import zip.nebula.client.config.ConfigManager;
-import zip.nebula.client.config.setting.ActionSetting;
-import zip.nebula.client.config.setting.BannerSetting;
-import zip.nebula.client.config.setting.ColorSetting;
-import zip.nebula.client.config.setting.DropdownSetting;
-import zip.nebula.client.config.setting.ItemFilterSetting;
-import zip.nebula.client.config.setting.KeybindSetting;
-import zip.nebula.client.config.setting.MultiSelectSetting;
-import zip.nebula.client.config.setting.NamedSettingOption;
-import zip.nebula.client.config.setting.OrderableMultiSelectSetting;
-import zip.nebula.client.config.setting.RangeSliderSetting;
-import zip.nebula.client.config.setting.RouteOptionSetting;
 import zip.nebula.client.config.setting.SettingCategory;
-import zip.nebula.client.config.setting.SliderSetting;
-import zip.nebula.client.config.setting.StringListSetting;
-import zip.nebula.client.config.setting.TextSetting;
 import zip.nebula.client.config.setting.ToggleSetting;
 import zip.nebula.client.core.ShutdownHookManager;
 import zip.nebula.client.feature.FeatureBase;
-import zip.nebula.client.feature.mining.commissions.ForgeSetup;
-import zip.nebula.client.model.Role;
 import zip.nebula.client.module.misc.FailsafesModule;
 import zip.nebula.client.nativebridge.CinewireRecorderBridge;
 import zip.nebula.client.util.kotlin.KotlinResultUtils;
 import zip.nebula.client.util.player.MinecraftAccessor;
+
+
 public final class RecordingFeature implements FeatureBase {
-   public static final RecordingFeature INSTANCE = new RecordingFeature();
-   public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
-         new MutablePropertyReference1Impl(RecordingFeature.class, "enabled", "getEnabled()Z", 0),
-         new PropertyReference1Impl(RecordingFeature.class, "clipOnBan", "getClipOnBan()Z", 0),
-         new PropertyReference1Impl(RecordingFeature.class, "clipOnFailsafe", "getClipOnFailsafe()Z", 0)
-      };
-   public static final SettingCategory recordingCategory = ConfigManager.getOrCreateCategoryWithDefaults(FailsafesModule.INSTANCE.getConfigManager(), "Recording", null, 2, null);
-   public static final ToggleSetting enabledSetting = SettingCategory.invokeWithDefaults(
-      INSTANCE.getSettingCategory(), true, "Enabled", null, null, ((kotlin.jvm.functions.Function1) boolVal -> RecordingFeature.resolveEnabled(((java.lang.Boolean) boolVal).booleanValue())), 12, null
-   );
-   public static final ToggleSetting clipOnBanSetting = SettingCategory.invokeWithDefaults(
-      INSTANCE.getSettingCategory(), true, "Clip on Ban", "Automatically save a clip when banned.", ((kotlin.jvm.functions.Function0) RecordingFeature::shouldRecordingReady), null, 16, null
-   );
-   public static final ToggleSetting clipOnFailsafeSetting = SettingCategory.invokeWithDefaults(
-      INSTANCE.getSettingCategory(),
-      true,
-      "Clip on Failsafe",
-      "Automatically save a clip when a failsafe is triggered.",
-      ((kotlin.jvm.functions.Function0) RecordingFeature::shouldRecordingReadySecondary),
-      null,
-      16,
-      null
-   );
-   public static volatile boolean active;
-   public static long timestamp;
-   public static FailsafeVideoRecorder failsafeVideoRecorder;
-   public static long TIMESTAMP = -1L;
-   public static volatile long secondaryTimestamp;
 
-   // $VF: Extended synchronized range to monitorexit
-   public static final Unit resolveActive(long longVal, ByteBuffer byteBuffer) {
-      synchronized (INSTANCE) {
-         if (active && secondaryTimestamp == longVal) {
-            CinewireRecorderBridge.INSTANCE.applyTimestamp(MemoryUtil.memAddress(byteBuffer));
-         }
+    public static final RecordingFeature INSTANCE = new RecordingFeature();
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+        new MutablePropertyReference1Impl(RecordingFeature.class, "enabled", "getEnabled()Z", 0),
+        new PropertyReference1Impl(RecordingFeature.class, "clipOnBan", "getClipOnBan()Z", 0),
+        new PropertyReference1Impl(RecordingFeature.class, "clipOnFailsafe", "getClipOnFailsafe()Z", 0)
+    };
+    public static final SettingCategory recordingCategory = ConfigManager.getOrCreateCategoryWithDefaults(
+            FailsafesModule.INSTANCE.getConfigManager(), "Recording", null, 2, null);
+    public static final ToggleSetting enabledSetting = SettingCategory.invokeWithDefaults(
+            INSTANCE.getSettingCategory(),
+            true,
+            "Enabled",
+            null,
+            null,
+            (Function1) boolVal -> RecordingFeature.resolveEnabled(((Boolean) boolVal).booleanValue()),
+            12,
+            null);
+    public static final ToggleSetting clipOnBanSetting = SettingCategory.invokeWithDefaults(
+            INSTANCE.getSettingCategory(),
+            true,
+            "Clip on Ban",
+            "Automatically save a clip when banned.",
+            (Function0) RecordingFeature::shouldRecordingReady,
+            null,
+            16,
+            null);
+    public static final ToggleSetting clipOnFailsafeSetting = SettingCategory.invokeWithDefaults(
+            INSTANCE.getSettingCategory(),
+            true,
+            "Clip on Failsafe",
+            "Automatically save a clip when a failsafe is triggered.",
+            (Function0) RecordingFeature::shouldRecordingReady,
+            null,
+            16,
+            null);
 
-      }
+    private static final int CLIP_WIDTH = 1280;
+    private static final int CLIP_HEIGHT = 720;
+    private static final long TARGET_FRAME_INTERVAL_NS = 33_333_333L;
+    private static final int READBACK_RING_SIZE = 3;
+    private static final int RGBA_BYTES_PER_PIXEL = 4;
+    private static final int GPU_READBACK_BUFFER_USAGE = 13;
 
-      return Unit.INSTANCE;
-   }
+    public static volatile boolean active;
+    public static long timestamp;
+    public static FailsafeVideoRecorder failsafeVideoRecorder;
+    public static long TIMESTAMP = -1L;
+    public static volatile long secondaryTimestamp;
 
-   public final byte[] encodeReplayBuffer() {
-      File file = this.exportReplayFile();
-      return file != null ? FilesKt.readBytes(file) : null;
-   }
+    static {
+        ShutdownHookManager.INSTANCE.registerCloseHook(new AsyncTask(null));
+    }
 
-   public static final Unit resolveEnabled(boolean flag) {
-      if (flag) {
-         INSTANCE.captureReplayFrame();
-      } else {
-         INSTANCE.flushReplayRingBuffer();
-      }
+    private RecordingFeature() {
+    }
 
-      return Unit.INSTANCE;
-   }
+    public static Unit resolveActive(long expectedGeneration, ByteBuffer byteBuffer) {
+        synchronized (INSTANCE) {
+            if (active && secondaryTimestamp == expectedGeneration) {
+                CinewireRecorderBridge.INSTANCE.applyTimestamp(MemoryUtil.memAddress(byteBuffer));
+            }
+        }
+        return Unit.INSTANCE;
+    }
 
-   public final boolean getClipOnFailsafe() {
-      return (Boolean)clipOnFailsafeSetting.getValueDelegate(this, DELEGATED_PROPERTIES[2]);
-   }
+    public byte[] encodeReplayBuffer() {
+        File file = this.exportReplayFile();
+        return file != null ? FilesKt.readBytes(file) : null;
+    }
 
-   public final synchronized void captureReplayFrame() {
-      if (active) {
-         return;
-      }
+    public static Unit resolveEnabled(boolean enabled) {
+        if (enabled) {
+            INSTANCE.captureReplayFrame();
+        } else {
+            INSTANCE.flushReplayRingBuffer();
+        }
+        return Unit.INSTANCE;
+    }
 
-      if (CinewireRecorderBridge.INSTANCE.isEnabled()) {
-         timestamp = 0L;
-         if (CinewireRecorderBridge.INSTANCE.checkNativeCount(1280, 720)) {
+    public boolean getClipOnFailsafe() {
+        return (Boolean) clipOnFailsafeSetting.getValueDelegate(this, DELEGATED_PROPERTIES[2]);
+    }
+
+    public synchronized void captureReplayFrame() {
+        if (active || !CinewireRecorderBridge.INSTANCE.isEnabled()) {
+            return;
+        }
+        timestamp = 0L;
+        if (CinewireRecorderBridge.INSTANCE.checkNativeCount(CLIP_WIDTH, CLIP_HEIGHT)) {
             secondaryTimestamp++;
             active = true;
             NebulaClient.INSTANCE.getLOGGER().info("Started Nebula Clipping");
-         }
-      }
-   }
+        }
+    }
 
-   public final boolean getClipOnBan() {
-      return (Boolean)clipOnBanSetting.getValueDelegate(this, DELEGATED_PROPERTIES[1]);
-   }
+    public boolean getClipOnBan() {
+        return (Boolean) clipOnBanSetting.getValueDelegate(this, DELEGATED_PROPERTIES[1]);
+    }
 
+    public void renderFailsafeVideo() {
+        RenderSystem.assertOnRenderThread();
+        if (failsafeVideoRecorder != null) {
+            failsafeVideoRecorder.close();
+        }
+        failsafeVideoRecorder = null;
+        TIMESTAMP = -1L;
+    }
 
+    public synchronized void flushReplayRingBuffer() {
+        if (!active) {
+            return;
+        }
+        active = false;
+        secondaryTimestamp++;
+        CinewireRecorderBridge.INSTANCE.runNativeAction();
+        NebulaClient.INSTANCE.getLOGGER().info("Stopped Nebula Clipping");
+    }
 
-   public final void renderFailsafeVideo() {
-      RenderSystem.assertOnRenderThread();
-      if (failsafeVideoRecorder != null) {
-         failsafeVideoRecorder.close();
-      }
+    public synchronized File exportReplayFile() {
+        if (!active) {
+            return null;
+        }
+        File recordingsDir = FilesKt.resolve(NebulaClient.INSTANCE.getConfigDir(), "recordings");
+        if (!recordingsDir.exists()) {
+            recordingsDir.mkdirs();
+        }
+        String exportedPath = CinewireRecorderBridge.INSTANCE.computeNativeLabel(recordingsDir.getAbsolutePath());
+        if (exportedPath == null) {
+            return null;
+        }
+        File exportedFile = new File(exportedPath);
+        return exportedFile.exists() ? exportedFile : null;
+    }
 
-      failsafeVideoRecorder = null;
-      TIMESTAMP = -1L;
-   }
+    public boolean getEnabled() {
+        return (Boolean) enabledSetting.getValueDelegate(this, DELEGATED_PROPERTIES[0]);
+    }
 
+    public void renderSecondaryTimestamp() {
+        RenderSystem.assertOnRenderThread();
+        long generation = secondaryTimestamp;
+        if (!active || TIMESTAMP != generation) {
+            this.renderFailsafeVideo();
+        }
+        Minecraft mc = MinecraftAccessor.getInstance();
+        if (!active || !mc.isGameLoadFinished() || mc.getWindow().isMinimized()) {
+            return;
+        }
+        GpuTextureView colorTextureView = mc.gameRenderer.mainRenderTarget().getColorTextureView();
+        if (colorTextureView == null || !advanceFrameClock()) {
+            return;
+        }
+        FailsafeVideoRecorder recorder = ensureRecorderForGeneration(generation);
+        recorder.shouldCheckFailed(
+                colorTextureView,
+                (Function1) byteBuffer -> {
+                    try {
+                        return resolveActive(generation, (ByteBuffer) byteBuffer);
+                    } catch (Throwable ex) {
+                        throw KotlinResultUtils.sneakyThrow(ex);
+                    }
+                });
+    }
 
+    private static boolean advanceFrameClock() {
+        long nowNanos = System.nanoTime();
+        if (timestamp == 0L) {
+            timestamp = nowNanos;
+        }
+        if (nowNanos - timestamp < TARGET_FRAME_INTERVAL_NS) {
+            return false;
+        }
+        timestamp += TARGET_FRAME_INTERVAL_NS;
+        if (nowNanos - timestamp > TARGET_FRAME_INTERVAL_NS) {
+            timestamp = nowNanos - TARGET_FRAME_INTERVAL_NS;
+        }
+        return true;
+    }
 
-   public final synchronized void flushReplayRingBuffer() {
-      if (active) {
-         active = false;
-         secondaryTimestamp++;
-         CinewireRecorderBridge.INSTANCE.runNativeAction();
-         NebulaClient.INSTANCE.getLOGGER().info("Stopped Nebula Clipping");
-      }
-   }
+    private static FailsafeVideoRecorder ensureRecorderForGeneration(long generation) {
+        if (failsafeVideoRecorder == null) {
+            failsafeVideoRecorder = new FailsafeVideoRecorder(CLIP_WIDTH, CLIP_HEIGHT);
+            TIMESTAMP = generation;
+        }
+        return failsafeVideoRecorder;
+    }
 
-   public final synchronized File exportReplayFile() {
-      if (!active) {
-         return null;
-      }
+    public static boolean shouldRecordingReady() {
+        return !INSTANCE.getEnabled();
+    }
 
-      File recordingsDir = FilesKt.resolve(NebulaClient.INSTANCE.getConfigDir(), "recordings");
-      if (!recordingsDir.exists()) {
-         recordingsDir.mkdirs();
-      }
+    @Override
+    public SettingCategory getSettingCategory() {
+        return recordingCategory;
+    }
 
-      String exportedPath = CinewireRecorderBridge.INSTANCE.computeNativeLabel(recordingsDir.getAbsolutePath());
-      if (exportedPath == null) {
-         return null;
-      }
+    public boolean isActive() {
+        return active;
+    }
 
-      File exportedFile = new File(exportedPath);
-      return exportedFile.exists() ? exportedFile : null;
-   }
+    public static final class AsyncTask extends SuspendLambda implements Function1<Object, Object> {
 
-   public final boolean getEnabled() {
-      return (Boolean)enabledSetting.getValueDelegate(this, DELEGATED_PROPERTIES[0]);
-   }
+        public int label;
 
-   public final void renderSecondaryTimestamp() {
-      RenderSystem.assertOnRenderThread();
-      long val = secondaryTimestamp;
-      if (!active || TIMESTAMP != val) {
-         this.renderFailsafeVideo();
-      }
+        public AsyncTask(Continuation continuation) {
+            super(1, continuation);
+        }
 
-      if (active && MinecraftAccessor.getInstance().isGameLoadFinished() && !MinecraftAccessor.getInstance().getWindow().isMinimized()) {
-         GpuTextureView colorTextureView = MinecraftAccessor.getInstance().gameRenderer.mainRenderTarget().getColorTextureView();
-         if (colorTextureView != null) {
-            GpuTextureView gpuTextureView = colorTextureView;
-            long nowNanos = System.nanoTime();
-            if (timestamp == 0L) {
-               timestamp = nowNanos;
+        @Override
+        public Object invokeSuspend(Object obj) {
+            if (this.label != 0) {
+                throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
             }
+            ResultKt.throwOnFailure(obj);
+            RecordingFeature.INSTANCE.flushReplayRingBuffer();
+            return Unit.INSTANCE;
+        }
 
-            if (nowNanos - timestamp >= 33333333L) {
-               timestamp += 33333333L;
-               if (nowNanos - timestamp > 33333333L) {
-                  timestamp = nowNanos - 33333333L;
-               }
+        public Object invokeCoroutine(Continuation continuation) {
+            return ((AsyncTask) this.create(continuation)).invokeSuspend(Unit.INSTANCE);
+        }
 
-               FailsafeVideoRecorder failsafeVideoRecorder2 = failsafeVideoRecorder;
-               if (failsafeVideoRecorder == null) {
-                  FailsafeVideoRecorder failsafeVideoRecorder3 = new FailsafeVideoRecorder(1280, 720);
-                  failsafeVideoRecorder = failsafeVideoRecorder3;
-                  TIMESTAMP = val;
-                  failsafeVideoRecorder2 = failsafeVideoRecorder3;
-               }
+        @Override
+        public Object invoke(Object obj) {
+            return this.invokeCoroutine((Continuation) obj);
+        }
 
-               FailsafeVideoRecorder failsafeVideoRecorder4 = failsafeVideoRecorder2;
-               failsafeVideoRecorder4.shouldCheckFailed(gpuTextureView, ((kotlin.jvm.functions.Function1) byteBuffer -> { try { return RecordingFeature.resolveActive(val, (java.nio.ByteBuffer) byteBuffer); } catch (Throwable _ex) { throw KotlinResultUtils.sneakyThrow(_ex); } }));
-            }
-         }
-      }
-   }
-
-
-   public static final boolean shouldRecordingReady() {
-      return !INSTANCE.getEnabled();
-   }
-
-   @Override
-   public SettingCategory getSettingCategory() {
-      return recordingCategory;
-   }
-
-
-
-
-
-
-
-
-
-   public static final boolean shouldRecordingReadySecondary() {
-      return !INSTANCE.getEnabled();
-   }
-
-
-
-   static {
-ShutdownHookManager.INSTANCE.registerCloseHook(new RecordingFeature.AsyncTask(null));
-   }
-
-public final boolean isActive() {
-      return active;
-   }
-
-
-   public static final class AsyncTask extends SuspendLambda implements Function1<Object, Object> {
-      public int label;
-
-      @Override
-      public final Object invokeSuspend(Object obj) {
-         switch (this.label) {
-            case 0:
-               ResultKt.throwOnFailure(obj);
-               RecordingFeature.INSTANCE.flushReplayRingBuffer();
-               return Unit.INSTANCE;
-            default:
-               throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
-         }
-      }
-
-      public final Object invokeCoroutine(Continuation continuation) {
-         return ((RecordingFeature.AsyncTask)this.create(continuation)).invokeSuspend(Unit.INSTANCE);
-      }
-
-      @Override
-      public Object invoke(Object obj) {
-         return this.invokeCoroutine((Continuation)obj);
-      }
-
-      public AsyncTask(Continuation continuation) {
-         super(1, continuation);
-      }
-
-      @Override
-      public final Continuation create(Continuation continuation) {
-         return new RecordingFeature.AsyncTask(continuation);
-      }
-   }
+        @Override
+        public Continuation create(Continuation continuation) {
+            return new AsyncTask(continuation);
+        }
+    }
 
     public static final class FailsafeVideoRecorder implements AutoCloseable {
-       public final TextureTarget textureTarget;
-       public final FailsafeVideoRecorder.Entry[] innerArray;
-       public boolean enabled;
-       public static final RenderPipeline renderPipeline = RenderPipelines.register(
-          RenderPipeline.builder()
-             .withLocation(Identifier.fromNamespaceAndPath("nebula", "pipeline/recording_resize"))
-             .withVertexShader(Identifier.fromNamespaceAndPath("nebula", "recording/resize"))
-             .withFragmentShader(Identifier.fromNamespaceAndPath("nebula", "recording/resize"))
-             .withBindGroupLayout(BindGroupLayout.builder().withSampler("SourceSampler").build())
-             .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
-             .withCull(false)
-             .build()
-       );
 
-       public static final String resolveResizeRecorded() {
-          return "Resize recorded frame";
-       }
+        public static final RenderPipeline renderPipeline = RenderPipelines.register(
+                RenderPipeline.builder()
+                        .withLocation(Identifier.fromNamespaceAndPath("nebula", "pipeline/recording_resize"))
+                        .withVertexShader(Identifier.fromNamespaceAndPath("nebula", "recording/resize"))
+                        .withFragmentShader(Identifier.fromNamespaceAndPath("nebula", "recording/resize"))
+                        .withBindGroupLayout(BindGroupLayout.builder().withSampler("SourceSampler").build())
+                        .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
+                        .withCull(false)
+                        .build());
 
-       public static final String resolveNebulaRecording(int idx) {
-          return "Nebula recording readback " + idx;
-       }
+        public final TextureTarget textureTarget;
+        public final Entry[] innerArray;
+        public boolean enabled;
 
-       public FailsafeVideoRecorder(int idx, int offset) {
-          super();
-          this.textureTarget = new TextureTarget("Nebula recording", idx, offset, false, GpuFormat.RGBA8_UNORM);
-          int index = 0;
+        public FailsafeVideoRecorder(int width, int height) {
+            this.textureTarget = new TextureTarget("Nebula recording", width, height, false, GpuFormat.RGBA8_UNORM);
+            Entry[] entries = new Entry[READBACK_RING_SIZE];
+            long byteSize = (long) width * (long) height * RGBA_BYTES_PER_PIXEL;
+            for (int i = 0; i < READBACK_RING_SIZE; i++) {
+                final int slot = i;
+                entries[i] = new Entry(RenderSystem.getDevice().createBuffer(
+                        (Supplier<String>) () -> resolveNebulaRecording(slot),
+                        GPU_READBACK_BUFFER_USAGE,
+                        byteSize));
+            }
+            this.innerArray = entries;
+        }
 
-          FailsafeVideoRecorder.Entry[] entrys;
-          for (entrys = new FailsafeVideoRecorder.Entry[3]; index < 3; index++) {
-             final int captured1 = index;
-             entrys[index] = new FailsafeVideoRecorder.Entry(
-                RenderSystem.getDevice().createBuffer(((java.util.function.Supplier) () -> FailsafeVideoRecorder.resolveNebulaRecording(captured1)), 13, (long)idx * (long)offset * (long)4)
-             );
-          }
+        public static String resolveResizeRecorded() {
+            return "Resize recorded frame";
+        }
 
-          this.innerArray = entrys;
-       }
+        public static String resolveNebulaRecording(int idx) {
+            return "Nebula recording readback " + idx;
+        }
 
-       @Override
-       public void close() {
-          if (!this.enabled) {
-             this.enabled = true;
-             this.textureTarget.destroyBuffers();
-             FailsafeVideoRecorder.Entry[] innerArray2 = this.innerArray;
-             FailsafeVideoRecorder.Entry[] entrys = innerArray2;
-             Collection list = new ArrayList();
-             int idx = 0;
-
-             for (int i = innerArray2.length; idx < i; idx++) {
-                FailsafeVideoRecorder.Entry entry = entrys[idx];
+        @Override
+        public void close() {
+            if (this.enabled) {
+                return;
+            }
+            this.enabled = true;
+            this.textureTarget.destroyBuffers();
+            for (Entry entry : this.innerArray) {
                 if (!entry.isEnabled()) {
-                   list.add(entry);
+                    entry.getGpuBuffer().close();
                 }
-             }
+            }
+        }
 
-             Iterable iterable = (List)list;
-
-             for (Object item : iterable) {
-                FailsafeVideoRecorder.Entry entry2 = (FailsafeVideoRecorder.Entry)item;
-                entry2.getGpuBuffer().close();
-             }
-          }
-       }
-
-       public static final void updateEnabled(FailsafeVideoRecorder failsafeVideoRecorder, FailsafeVideoRecorder.Entry entry, Function1 callback) {
-          try {
-             if (!failsafeVideoRecorder.enabled) {
-                AutoCloseable autoCloseable = entry.getGpuBuffer().map(true, false);
-                Throwable ex = null;
-
-                try {
-                   MappedView mappedView = (MappedView)autoCloseable;
-                   callback.invoke(mappedView.data());
-                } catch (Throwable throwable) {
-                   ex = throwable;
-                   throw throwable;
-                } finally {
-                   AutoCloseableKt.closeFinally(autoCloseable, ex);
+        public static void updateEnabled(FailsafeVideoRecorder recorder, Entry entry, Function1 callback) {
+            try {
+                if (!recorder.enabled) {
+                    try (MappedView mappedView = entry.getGpuBuffer().map(true, false)) {
+                        callback.invoke(mappedView.data());
+                    }
                 }
-             }
-          } finally {
-             entry.setEnabled(false);
-             if (failsafeVideoRecorder.enabled) {
-                entry.getGpuBuffer().close();
-             }
-          }
-       }
-
-       public final boolean shouldCheckFailed(GpuTextureView gpuTextureView, Function1 callback) {
-          if (this.enabled) {
-             throw new IllegalStateException("Check failed.");
-          } else {
-             FailsafeVideoRecorder.Entry[] innerArray2 = this.innerArray;
-             int idx = 0;
-             int length = innerArray2.length;
-
-             FailsafeVideoRecorder.Entry entry;
-             entry = null;
-             for (; idx < length; idx++) {
-
-                FailsafeVideoRecorder.Entry entry2 = innerArray2[idx];
-                if (!entry2.isEnabled()) {
-                   entry = entry2;
-                   break;
+            } finally {
+                entry.setEnabled(false);
+                if (recorder.enabled) {
+                    entry.getGpuBuffer().close();
                 }
+            }
+        }
 
-                }
-
-             if (entry == null) {
+        public boolean shouldCheckFailed(GpuTextureView sourceTexture, Function1 callback) {
+            if (this.enabled) {
+                throw new IllegalStateException("Check failed.");
+            }
+            Entry freeEntry = this.findAvailableEntry();
+            if (freeEntry == null) {
                 return false;
-             } else {
-                FailsafeVideoRecorder.Entry entry3 = entry;
-                CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
-                AutoCloseable autoCloseable = commandEncoder.createRenderPass(((java.util.function.Supplier) FailsafeVideoRecorder::resolveResizeRecorded), this.textureTarget.getColorTextureView(), Optional.empty());
-                Throwable ex = null;
+            }
 
-                try {
-                   RenderPass renderPass = (RenderPass)autoCloseable;
-                   renderPass.setPipeline(renderPipeline);
-                   renderPass.bindTexture("SourceSampler", gpuTextureView, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
-                   renderPass.draw(3, 1, 0, 0);
-                } catch (Throwable throwable) {
-                   ex = throwable;
-                   throw throwable;
-                } finally {
-                   AutoCloseableKt.closeFinally(autoCloseable, ex);
+            CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
+            renderResizedFrame(encoder, sourceTexture, this.textureTarget.getColorTextureView());
+            freeEntry.setEnabled(true);
+            try {
+                encoder.copyTextureToBuffer(
+                        this.textureTarget.getColorTexture(),
+                        freeEntry.getGpuBuffer(),
+                        0L,
+                        () -> updateEnabled(this, freeEntry, callback),
+                        0);
+                return true;
+            } catch (Throwable throwable) {
+                freeEntry.setEnabled(false);
+                throw throwable;
+            }
+        }
+
+        private Entry findAvailableEntry() {
+            for (Entry entry : this.innerArray) {
+                if (!entry.isEnabled()) {
+                    return entry;
                 }
+            }
+            return null;
+        }
 
-                entry3.setEnabled(true);
+        private static void renderResizedFrame(
+                CommandEncoder encoder,
+                GpuTextureView sourceTexture,
+                GpuTextureView targetTexture) {
+            try (RenderPass pass = encoder.createRenderPass(
+                    FailsafeVideoRecorder::resolveResizeRecorded, targetTexture, Optional.empty())) {
+                pass.setPipeline(renderPipeline);
+                pass.bindTexture(
+                        "SourceSampler",
+                        sourceTexture,
+                        RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+                pass.draw(3, 1, 0, 0);
+            }
+        }
 
-                try {
-                   commandEncoder.copyTextureToBuffer(this.textureTarget.getColorTexture(), entry3.getGpuBuffer(), 0L, ((Runnable) () -> FailsafeVideoRecorder.updateEnabled(this, entry3, callback)), 0);
-                   return true;
-                } catch (Throwable throwable2) {
-                   entry3.setEnabled(false);
-                   throw throwable2;
-                }
-             }
-          }
-       }
+        public static final class Entry {
 
-       public static final class Entry {
-          public final GpuBuffer gpuBuffer;
-          public boolean enabled;
+            public final GpuBuffer gpuBuffer;
+            public boolean enabled;
 
-          public final boolean isEnabled() {
-             return this.enabled;
-          }
+            public Entry(GpuBuffer gpuBuffer) {
+                this.gpuBuffer = gpuBuffer;
+            }
 
-          public final GpuBuffer getGpuBuffer() {
-             return this.gpuBuffer;
-          }
+            public boolean isEnabled() {
+                return this.enabled;
+            }
 
-          public Entry(GpuBuffer gpuBuffer2) {
-             this.gpuBuffer = gpuBuffer2;
-          }
+            public GpuBuffer getGpuBuffer() {
+                return this.gpuBuffer;
+            }
 
-          public final void setEnabled(boolean enabled2) {
-             this.enabled = enabled2;
-          }
-       }
-
+            public void setEnabled(boolean enabled) {
+                this.enabled = enabled;
+            }
+        }
     }
 }

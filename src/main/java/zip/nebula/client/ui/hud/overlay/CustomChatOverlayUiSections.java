@@ -1,10 +1,5 @@
 package zip.nebula.client.ui.hud.overlay;
-import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
-import zip.nebula.client.util.kotlin.ComposeTextUnitReflectBridge;
-import zip.nebula.client.util.kotlin.ComposeGraphicsReflectBridge;
-import zip.nebula.client.util.kotlin.ComposeUiReflectBridge;
-import androidx.compose.animation.core.EasingKt;
 import androidx.compose.animation.core.FiniteAnimationSpec;
 import androidx.compose.animation.core.MutableTransitionState;
 import androidx.compose.animation.core.Transition;
@@ -12,473 +7,338 @@ import androidx.compose.animation.core.Transition.Segment;
 import androidx.compose.animation.core.TransitionKt;
 import androidx.compose.animation.core.TwoWayConverter;
 import androidx.compose.animation.core.VectorConvertersKt;
-import androidx.compose.foundation.Indication;
-import androidx.compose.foundation.OverscrollEffect;
-import androidx.compose.foundation.gestures.FlingBehavior;
-import androidx.compose.foundation.interaction.HoverInteractionKt;
-import androidx.compose.foundation.interaction.InteractionSourceKt;
-import androidx.compose.foundation.interaction.MutableInteractionSource;
 import androidx.compose.foundation.layout.Arrangement;
-import androidx.compose.foundation.layout.Arrangement.Vertical;
-import androidx.compose.foundation.layout.BoxKt;
-import androidx.compose.foundation.layout.BoxScope;
-import androidx.compose.foundation.layout.BoxScopeInstance;
 import androidx.compose.foundation.layout.ColumnKt;
-import androidx.compose.foundation.layout.ColumnScope;
-import androidx.compose.foundation.layout.ColumnScopeInstance;
 import androidx.compose.foundation.layout.IntrinsicKt;
 import androidx.compose.foundation.layout.IntrinsicSize;
-import androidx.compose.foundation.layout.PaddingValues;
-import androidx.compose.foundation.layout.RowKt;
-import androidx.compose.foundation.layout.RowScope;
-import androidx.compose.foundation.layout.RowScopeInstance;
-import androidx.compose.foundation.layout.SpacerKt;
-import androidx.compose.foundation.lazy.LazyDslKt;
-import androidx.compose.foundation.lazy.LazyItemScope;
-import androidx.compose.foundation.lazy.LazyListScope;
-import androidx.compose.foundation.lazy.LazyListState;
-import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow;
-import androidx.compose.foundation.shape.RoundedCornerShape;
-import androidx.compose.foundation.text.TextAutoSize;
-import androidx.compose.runtime.Applier;
-import androidx.compose.runtime.Composable;
-import androidx.compose.runtime.ComposableTarget;
 import androidx.compose.runtime.Composer;
-import androidx.compose.runtime.ComposerKt;
-import androidx.compose.runtime.CompositionLocal;
-import androidx.compose.runtime.CompositionLocalMap;
-import androidx.compose.runtime.DisposableEffectResult;
 import androidx.compose.runtime.DisposableEffectScope;
 import androidx.compose.runtime.EffectsKt;
-import androidx.compose.runtime.RecomposeScopeImplKt;
 import androidx.compose.runtime.ScopeUpdateScope;
 import androidx.compose.runtime.SnapshotStateKt;
-import androidx.compose.runtime.internal.ComposableLambdaKt;
+import androidx.compose.runtime.State;
 import androidx.compose.runtime.snapshots.Snapshot;
 import androidx.compose.runtime.snapshots.Snapshot.Companion;
 import androidx.compose.ui.Alignment;
-import androidx.compose.ui.Alignment.Horizontal;
 import androidx.compose.ui.Modifier;
 import androidx.compose.ui.draw.ClipKt;
-import androidx.compose.ui.draw.DrawModifierKt;
-import androidx.compose.ui.geometry.Rect;
-import androidx.compose.ui.graphics.Color;
-import androidx.compose.ui.graphics.ColorKt;
 import androidx.compose.ui.graphics.GraphicsLayerModifierKt;
 import androidx.compose.ui.graphics.GraphicsLayerScope;
-import androidx.compose.ui.graphics.TransformOriginKt;
-import androidx.compose.ui.graphics.drawscope.DrawScope;
-import androidx.compose.ui.graphics.painter.Painter;
-import androidx.compose.ui.input.pointer.PointerIcon;
-import androidx.compose.ui.layout.AlignmentLineKt;
 import androidx.compose.ui.layout.LayoutCoordinates;
-import androidx.compose.ui.layout.LayoutCoordinatesKt;
-import androidx.compose.ui.layout.LayoutModifierKt;
-import androidx.compose.ui.layout.Measurable;
 import androidx.compose.ui.layout.MeasurePolicy;
-import androidx.compose.ui.layout.MeasureResult;
-import androidx.compose.ui.layout.MeasureScope;
-import androidx.compose.ui.layout.OnGloballyPositionedModifierKt;
 import androidx.compose.ui.layout.OnPlacedModifierKt;
-import androidx.compose.ui.layout.OnRemeasuredModifierKt;
-import androidx.compose.ui.layout.Placeable;
-import androidx.compose.ui.layout.Placeable.PlacementScope;
 import androidx.compose.ui.platform.CompositionLocalsKt;
-import androidx.compose.ui.semantics.Role;
 import androidx.compose.ui.text.AnnotatedString;
 import androidx.compose.ui.text.TextLayoutResult;
 import androidx.compose.ui.text.TextStyle;
-import androidx.compose.ui.text.font.FontFamily;
-import androidx.compose.ui.text.font.FontStyle;
 import androidx.compose.ui.text.font.FontWeight;
-import androidx.compose.ui.text.style.TextAlign;
-import androidx.compose.ui.text.style.TextDecoration;
-import androidx.compose.ui.unit.Constraints;
 import androidx.compose.ui.unit.Density;
-import androidx.compose.ui.unit.IntSize;
-import androidx.compose.ui.unit.TextUnitKt;
-import androidx.compose.ui.util.MathHelpersKt;
 import java.util.Collection;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
-import kotlin.NoWhenBranchMatchedException;
-import kotlin.Unit;
 import kotlin.jvm.functions.Function0;
 import kotlin.jvm.functions.Function1;
 import kotlin.jvm.functions.Function2;
 import kotlin.jvm.functions.Function3;
-import kotlin.jvm.functions.Function4;
 import kotlin.jvm.internal.FloatCompanionObject;
-import kotlin.jvm.internal.FunctionReferenceImpl;
-import kotlin.math.MathKt;
-import kotlin.ranges.RangesKt;
-import kotlin.reflect.KFunction;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.util.ARGB;
-import net.minecraft.util.FormattedCharSequence;
-import org.joml.Matrix3x2fStack;
-import zip.nebula.client.feature.visuals.hud.ChatBoundsMetrics;
 import zip.nebula.client.feature.visuals.hud.ChatChannelTab;
 import zip.nebula.client.feature.visuals.hud.ChatLook;
-import zip.nebula.client.feature.visuals.hud.ChatMessageEntry;
 import zip.nebula.client.feature.visuals.hud.ChatTextLayoutCache;
 import zip.nebula.client.feature.visuals.hud.CustomChatFeature;
-import zip.nebula.client.ui.compose.bridge.ComposeGuiBridge;
-import zip.nebula.client.ui.font.FontRenderStyle;
-import zip.nebula.client.ui.font.MinecraftTextRenderer;
-import zip.nebula.client.ui.font.NebulaTypography;
-import zip.nebula.client.ui.image.ComposeImageResources;
-import zip.nebula.client.ui.text.DynamicTextContext;
-import zip.nebula.client.ui.text.DynamicTextEffect;
-import zip.nebula.client.ui.theme.ThemeColors;
-import zip.nebula.client.ui.widget.core.BlurContainers;
-import zip.nebula.client.util.player.MinecraftAccessor;
-import zip.nebula.client.util.text.TextRun;
-import zip.nebula.client.ui.compose.runtime.ComposeLayoutHelpers;
-import zip.nebula.client.util.kotlin.ComposeStateUtils;
-import zip.nebula.client.ui.compose.facade.ComposeGraphics;
-import zip.nebula.client.ui.compose.facade.ComposeInteraction;
 import zip.nebula.client.ui.compose.facade.ComposeLayout;
 import zip.nebula.client.ui.compose.facade.ComposeUnits;
+import zip.nebula.client.ui.compose.runtime.ComposeLayoutHelpers;
+import zip.nebula.client.ui.font.MinecraftTextRenderer;
+import zip.nebula.client.ui.text.DynamicTextContext;
+import zip.nebula.client.ui.theme.ThemeColors;
+import zip.nebula.client.util.kotlin.ComposeStateUtils;
+import zip.nebula.client.util.kotlin.ComposeUiReflectBridge;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
+import zip.nebula.client.util.text.TextRun;
 
 /** Extracted helper routines for {@link CustomChatOverlayUi}. */
 final class CustomChatOverlayUiSections {
-    private CustomChatOverlayUiSections() {}
+
+    private CustomChatOverlayUiSections() {
+    }
+
+    private static int dirtyFlag(Composer composer, int flags, int stabilityMask, Object value, int trueBit, int falseBit) {
+        boolean changed = (flags & stabilityMask) == 0 ? composer.changed(value) : composer.changedInstance(value);
+        return changed ? trueBit : falseBit;
+    }
+
+    private static boolean hasAnyDynamicEffect(Iterable runs) {
+        if (runs instanceof Collection && ((Collection) runs).isEmpty()) {
+            return false;
+        }
+        for (Object item : runs) {
+            TextRun run = (TextRun) item;
+            if (run.getEffect() != null) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     static void renderSectionAlt(ChatLook chatLook, Composer composer2, int idx) {
         composer2 = composer2.startRestartGroup(-1451714254);
         int index = idx;
         if ((idx & 6) == 0) {
-            index = idx | (((idx & 8) == 0 ? composer2.changed(chatLook) : composer2.changedInstance(chatLook)) ? 4 : 2);
+            index = idx | dirtyFlag(composer2, idx, 8, chatLook, 4, 2);
         }
         if (composer2.shouldExecute((index & 3) != 2, index & 1)) {
-            boolean flag = false;
-            Object obj = composer2.rememberedValue();
-            boolean matched = false;
-            Object item;
-            if (obj == Composer.Companion.getEmpty()) {
-                MutableTransitionState mutableTransitionState = new MutableTransitionState(false);
-                composer2.updateRememberedValue(mutableTransitionState);
-                item = mutableTransitionState;
-            } else {
-                item = obj;
+            Object remembered = composer2.rememberedValue();
+            if (remembered == Composer.Companion.getEmpty()) {
+                remembered = new MutableTransitionState(false);
+                composer2.updateRememberedValue(remembered);
             }
-            MutableTransitionState mutableTransitionState2 = (MutableTransitionState) item;
-            flag = composer2.changedInstance(mutableTransitionState2);
-            obj = composer2.rememberedValue();
-            matched = false;
-            if (!flag && obj != Composer.Companion.getEmpty()) {
-                item = obj;
+            MutableTransitionState transitionState = (MutableTransitionState) remembered;
+            boolean stateChanged = composer2.changedInstance(transitionState);
+            Object cachedSideEffect = composer2.rememberedValue();
+            Function0 updateTargetAction;
+            if (!stateChanged && cachedSideEffect != Composer.Companion.getEmpty()) {
+                updateTargetAction = (Function0) cachedSideEffect;
             } else {
-                Function0 action = () -> CustomChatOverlayUi.resolveMutableTransitionState(mutableTransitionState2, CustomChatFeature.INSTANCE);
-                composer2.updateRememberedValue(action);
-                item = action;
+                updateTargetAction = () ->
+                    CustomChatOverlayUi.resolveMutableTransitionState(transitionState, CustomChatFeature.INSTANCE);
+                composer2.updateRememberedValue(updateTargetAction);
             }
-            EffectsKt.SideEffect((Function0) item, composer2, 0);
-            if (!CustomChatFeature.INSTANCE.isUiStateActive() && !(Boolean) mutableTransitionState2.getCurrentState() && mutableTransitionState2.isIdle()) {
-                item = composer2.endRestartGroup();
-                if (item != null) {
-                    ((androidx.compose.runtime.ScopeUpdateScope) item).updateScope(((kotlin.jvm.functions.Function2) (composer, number) -> CustomChatOverlayUi.renderContentAlt(chatLook, idx, (androidx.compose.runtime.Composer) composer, ((java.lang.Number) number).intValue())));
+            EffectsKt.SideEffect(updateTargetAction, composer2, 0);
+            if (!CustomChatFeature.INSTANCE.isUiStateActive()
+                && !(Boolean) transitionState.getCurrentState()
+                && transitionState.isIdle()) {
+                ScopeUpdateScope earlyScope = composer2.endRestartGroup();
+                if (earlyScope != null) {
+                    earlyScope.updateScope((Function2) (composer, number) -> CustomChatOverlayUi.renderContentAlt(
+                        chatLook, idx, (Composer) composer, ((Number) number).intValue()
+                    ));
                 }
                 return;
             }
-            Transition transition = TransitionKt.rememberTransition(mutableTransitionState2, "ChatFilterMenu", composer2, 48 | MutableTransitionState.$stable, 0);
-            obj = ((kotlin.jvm.functions.Function3) (segment, composer, number) -> CustomChatOverlayUi.rememberUiValue((androidx.compose.animation.core.Transition.Segment) segment, (androidx.compose.runtime.Composer) composer, KotlinReflectBridge.unboxInt(number)));
-            String str = "ChatFilterMenuProgress";
+            Transition transition = TransitionKt.rememberTransition(
+                transitionState, "ChatFilterMenu", composer2, 48 | MutableTransitionState.$stable, 0
+            );
+            Function3 specFactory = (segment, composer, number) -> CustomChatOverlayUi.rememberUiValue(
+                (Segment) segment, (Composer) composer, KotlinReflectBridge.unboxInt(number)
+            );
             short mask = 384;
-            byte sizeDp = 0;
-            Transition transition2 = transition;
             TwoWayConverter vectorConverter = VectorConvertersKt.getVectorConverter(FloatCompanionObject.INSTANCE);
-            int index2 = 14 & mask | 896 & mask << 3 | 7168 & mask << 3 | 57344 & mask << 3;
+            int animFlags = 14 & mask | 896 & mask << 3 | 7168 & mask << 3 | 57344 & mask << 3;
+            Object currentStateVal;
             if (transition.isSeeking()) {
                 composer2.startReplaceGroup(1666827533);
                 composer2.endReplaceGroup();
-                item = transition.getCurrentState();
+                currentStateVal = transition.getCurrentState();
             } else {
                 composer2.startReplaceGroup(1666573488);
-                boolean matched2 = (index2 & 14 ^ 6) > 4 && composer2.changed(transition) || (index2 & 6) == 4;
-                Object cachedValue = composer2.rememberedValue();
-                if (!matched2 && cachedValue != Composer.Companion.getEmpty()) {
-                    item = cachedValue;
+                boolean transDirty = ((animFlags & 14 ^ 6) > 4 && composer2.changed(transition)) || (animFlags & 6) == 4;
+                Object cachedCurrent = composer2.rememberedValue();
+                if (!transDirty && cachedCurrent != Composer.Companion.getEmpty()) {
+                    currentStateVal = cachedCurrent;
                 } else {
-                    Companion Companion = Snapshot.Companion;
-                    Snapshot currentThreadSnapshot = Companion.getCurrentThreadSnapshot();
-                    Function1 callback = currentThreadSnapshot != null ? currentThreadSnapshot.getReadObserver() : null;
-                    Snapshot snapshot = Companion.makeCurrentNonObservable(currentThreadSnapshot);
-                    Object item2;
+                    Companion snapshotCompanion = Snapshot.Companion;
+                    Snapshot threadSnapshot = snapshotCompanion.getCurrentThreadSnapshot();
+                    Function1 readObs = threadSnapshot != null ? threadSnapshot.getReadObserver() : null;
+                    Snapshot nonObs = snapshotCompanion.makeCurrentNonObservable(threadSnapshot);
                     try {
-                        item2 = transition2.getCurrentState();
+                        currentStateVal = transition.getCurrentState();
                     } finally {
-                        Companion.restoreNonObservable(currentThreadSnapshot, snapshot, callback);
+                        snapshotCompanion.restoreNonObservable(threadSnapshot, nonObs, readObs);
                     }
-                    composer2.updateRememberedValue(item2);
-                    item = item2;
+                    composer2.updateRememberedValue(currentStateVal);
                 }
-                Object item3 = item;
                 composer2.endReplaceGroup();
-                item = item3;
             }
-            Object item4 = item;
-            boolean matched3 = (Boolean) item4;
             composer2.startReplaceGroup(-1148052245);
-            float amount = matched3 ? 1.0F : 0.0F;
+            Float initialFloat = ((Boolean) currentStateVal) ? 1.0F : 0.0F;
             composer2.endReplaceGroup();
-            Float amount2 = amount;
-            boolean matched4 = (index2 & 14 ^ 6) > 4 && composer2.changed(transition) || (index2 & 6) == 4;
-            boolean matched5 = false;
-            Object cachedValue2 = composer2.rememberedValue();
-            if (!matched4 && cachedValue2 != Composer.Companion.getEmpty()) {
-                item = cachedValue2;
+            boolean transDirty2 = ((animFlags & 14 ^ 6) > 4 && composer2.changed(transition)) || (animFlags & 6) == 4;
+            Object cachedTargetState = composer2.rememberedValue();
+            State targetDerived;
+            if (!transDirty2 && cachedTargetState != Composer.Companion.getEmpty()) {
+                targetDerived = (State) cachedTargetState;
             } else {
-                androidx.compose.runtime.State state = SnapshotStateKt.derivedStateOf(new CustomChatOverlayUi.AlternateHolder(transition));
-                composer2.updateRememberedValue(state);
-                item = state;
+                targetDerived = SnapshotStateKt.derivedStateOf(new CustomChatOverlayUi.AlternateHolder(transition));
+                composer2.updateRememberedValue(targetDerived);
             }
-            androidx.compose.runtime.State state2 = (androidx.compose.runtime.State) item;
-            item = state2.getValue();
-            matched3 = (Boolean) item;
             composer2.startReplaceGroup(-1148052245);
-            amount = matched3 ? 1.0F : 0.0F;
+            Float targetFloat = ((Boolean) targetDerived.getValue()) ? 1.0F : 0.0F;
             composer2.endReplaceGroup();
-            Float amount3 = amount;
-            Function3 content = (Function3) obj;
-            matched5 = (index2 & 14 ^ 6) > 4 && composer2.changed(transition) || (index2 & 6) == 4;
-            Object cachedValue3 = composer2.rememberedValue();
-            Object item5;
-            if (!matched5 && cachedValue3 != Composer.Companion.getEmpty()) {
-                item5 = cachedValue3;
+            Object cachedSegmentState = composer2.rememberedValue();
+            State segmentDerived;
+            if (!transDirty2 && cachedSegmentState != Composer.Companion.getEmpty()) {
+                segmentDerived = (State) cachedSegmentState;
             } else {
-                item5 = SnapshotStateKt.derivedStateOf(new CustomChatOverlayUi.Holder(transition));
-                content = (Function3) obj;
-                androidx.compose.runtime.State state3 = (androidx.compose.runtime.State) item5;
-                composer2.updateRememberedValue(state3);
-                item5 = state3;
+                segmentDerived = SnapshotStateKt.derivedStateOf(new CustomChatOverlayUi.Holder(transition));
+                composer2.updateRememberedValue(segmentDerived);
             }
-            androidx.compose.runtime.State state4 = (androidx.compose.runtime.State) item5;
-            FiniteAnimationSpec finiteAnimationSpec = (FiniteAnimationSpec) content.invoke(state4.getValue(), composer2, 112 & index2 >> 3);
-            state4 = TransitionKt.createTransitionAnimation(transition, amount2, amount3, finiteAnimationSpec, vectorConverter, str, composer2, 14 & index2 | 57344 & index2 << 9 | 458752 & index2 << 6);
-            matched = false;
-            Object cachedValue4 = composer2.rememberedValue();
-            sizeDp = 0;
-            if (cachedValue4 == Composer.Companion.getEmpty()) {
-                CustomChatOverlayUi.PopupPlacementState popupPlacementState = new CustomChatOverlayUi.PopupPlacementState();
-                composer2.updateRememberedValue(popupPlacementState);
-                item = popupPlacementState;
+            FiniteAnimationSpec animSpec = (FiniteAnimationSpec) specFactory.invoke(
+                segmentDerived.getValue(), composer2, 112 & animFlags >> 3
+            );
+            State progressAnim = TransitionKt.createTransitionAnimation(
+                transition, initialFloat, targetFloat, animSpec, vectorConverter, "ChatFilterMenuProgress",
+                composer2, 14 & animFlags | 57344 & animFlags << 9 | 458752 & animFlags << 6
+            );
+            Object cachedPlacement = composer2.rememberedValue();
+            if (cachedPlacement == Composer.Companion.getEmpty()) {
+                cachedPlacement = new CustomChatOverlayUi.PopupPlacementState();
+                composer2.updateRememberedValue(cachedPlacement);
+            }
+            CustomChatOverlayUi.PopupPlacementState placementState =
+                (CustomChatOverlayUi.PopupPlacementState) cachedPlacement;
+            Modifier layoutMod = CustomChatOverlayUi.resolveModifier(Modifier.Companion, placementState);
+            boolean layerDirty = composer2.changed(progressAnim) | composer2.changedInstance(placementState);
+            Object cachedLayer = composer2.rememberedValue();
+            Function1 layerBlock;
+            if (!layerDirty && cachedLayer != Composer.Companion.getEmpty()) {
+                layerBlock = (Function1) cachedLayer;
             } else {
-                item = cachedValue4;
+                final State capProgress = progressAnim;
+                layerBlock = scope ->
+                    CustomChatOverlayUi.resolveTarget(placementState, capProgress, (GraphicsLayerScope) scope);
+                composer2.updateRememberedValue(layerBlock);
             }
-            CustomChatOverlayUi.PopupPlacementState popupPlacementState2 = (CustomChatOverlayUi.PopupPlacementState) item;
-            Modifier modifier = CustomChatOverlayUi.resolveModifier(Modifier.Companion, popupPlacementState2);
-            matched = composer2.changed(state4) | composer2.changedInstance(popupPlacementState2);
-            Object cachedValue5 = composer2.rememberedValue();
-            sizeDp = 0;
-            if (!matched && cachedValue5 != Composer.Companion.getEmpty()) {
-                item5 = cachedValue5;
-            } else {
-                Modifier modifier2 = modifier;
-                final androidx.compose.runtime.State captured1 = state4;
-                item5 = ((kotlin.jvm.functions.Function1) graphicsLayerScope -> CustomChatOverlayUi.resolveTarget(popupPlacementState2, captured1, (androidx.compose.ui.graphics.GraphicsLayerScope) graphicsLayerScope));
-                modifier = modifier2;
-                Function1 callback2 = (Function1) item5;
-                composer2.updateRememberedValue(callback2);
-                item5 = callback2;
+            Modifier layeredMod = GraphicsLayerModifierKt.graphicsLayer(layoutMod, layerBlock);
+            Object cachedPlaced = composer2.rememberedValue();
+            if (cachedPlaced == Composer.Companion.getEmpty()) {
+                cachedPlaced = (Function1) coords ->
+                    CustomChatOverlayUi.resolveCustomChatFeatureSecondary(CustomChatFeature.INSTANCE, (LayoutCoordinates) coords);
+                composer2.updateRememberedValue(cachedPlaced);
             }
-            Modifier modifier3 = GraphicsLayerModifierKt.graphicsLayer(modifier, (Function1) item5);
-            matched = false;
-            Object cachedValue6 = composer2.rememberedValue();
-            sizeDp = 0;
-            if (cachedValue6 == Composer.Companion.getEmpty()) {
-                Modifier modifier4 = modifier3;
-                item5 = ((kotlin.jvm.functions.Function1) layoutCoordinates -> CustomChatOverlayUi.resolveCustomChatFeatureSecondary(CustomChatFeature.INSTANCE, (androidx.compose.ui.layout.LayoutCoordinates) layoutCoordinates));
-                modifier3 = modifier4;
-                Function1 callback3 = (Function1) item5;
-                composer2.updateRememberedValue(callback3);
-                item5 = callback3;
-            } else {
-                item5 = cachedValue6;
-            }
-            Modifier modifier5 = ClipKt.clip(CustomChatOverlayUi.rememberUiValue(IntrinsicKt.width(OnPlacedModifierKt.onPlaced(modifier3, (Function1) item5), IntrinsicSize.Max), chatLook, composer2, ChatLook.COUNT << 3 | 112 & index << 3), CustomChatOverlayUi.CORNER_SHAPE);
-            byte sizeDp2 = 2;
-            matched = false;
-            obj = ComposeLayout.paddingAll(modifier5, ComposeUnits.dp((float) sizeDp2));
-            sizeDp = 0;
-            Vertical top = Arrangement.INSTANCE.getTop();
-            Horizontal start = Alignment.Companion.getStart();
-            MeasurePolicy measurePolicy = ColumnKt.columnMeasurePolicy(top, start, composer2, 14 & sizeDp >> 3 | 112 & sizeDp >> 3);
-            index2 = 112 & sizeDp << 3;
-            ComposeLayoutHelpers.beginLayoutNode(composer2, measurePolicy, (Modifier) obj);
-            Composer composer4 = composer2;
+            Modifier menuMod = ComposeLayout.paddingAll(
+                ClipKt.clip(
+                    CustomChatOverlayUi.rememberUiValue(
+                        IntrinsicKt.width(
+                            OnPlacedModifierKt.onPlaced(layeredMod, (Function1) cachedPlaced), IntrinsicSize.Max
+                        ),
+                        chatLook, composer2, ChatLook.COUNT << 3 | 112 & index << 3
+                    ),
+                    CustomChatOverlayUi.CORNER_SHAPE
+                ),
+                ComposeUnits.dp(2.0F)
+            );
+            MeasurePolicy colPolicy = ColumnKt.columnMeasurePolicy(
+                Arrangement.INSTANCE.getTop(), Alignment.Companion.getStart(), composer2, 0
+            );
+            ComposeLayoutHelpers.beginLayoutNode(composer2, colPolicy, menuMod);
             composer2.startReplaceGroup(280949684);
-            for (ChatChannelTab chatChannelTab : ((Iterable<ChatChannelTab>)(ChatChannelTab.getEntries()))) {
-                CustomChatOverlayUi.renderSectionAlt(chatChannelTab, chatChannelTab == CustomChatFeature.INSTANCE.getUiStateSecondary(), composer4, 0);
+            for (ChatChannelTab tab : (Iterable<ChatChannelTab>) ChatChannelTab.getEntries()) {
+                CustomChatOverlayUi.renderSectionAlt(
+                    tab, tab == CustomChatFeature.INSTANCE.getUiStateSecondary(), composer2, 0
+                );
             }
-            composer4.endReplaceGroup();
+            composer2.endReplaceGroup();
             composer2.endNode();
         } else {
             composer2.skipToGroupEnd();
         }
         ScopeUpdateScope scopeUpdateScope = composer2.endRestartGroup();
         if (scopeUpdateScope != null) {
-            scopeUpdateScope.updateScope(((kotlin.jvm.functions.Function2) (composer, number) -> CustomChatOverlayUi.renderContentPrimary(chatLook, idx, (androidx.compose.runtime.Composer) composer, ((java.lang.Number) number).intValue())));
+            scopeUpdateScope.updateScope((Function2) (composer, number) -> CustomChatOverlayUi.renderContentPrimary(
+                chatLook, idx, (Composer) composer, ((Number) number).intValue()
+            ));
         }
     }
 
-    static void renderSectionSecondary(ChatTextLayoutCache chatTextLayoutCache, TextStyle textStyle, Composer composer2, int idx) {
+    static void renderSectionSecondary(ChatTextLayoutCache cache, TextStyle textStyle, Composer composer2, int idx) {
         composer2 = composer2.startRestartGroup(1625324125);
         int index = idx;
         if ((idx & 6) == 0) {
-            index = idx | (((idx & 8) == 0 ? composer2.changed(chatTextLayoutCache) : composer2.changedInstance(chatTextLayoutCache)) ? 4 : 2);
+            index = idx | dirtyFlag(composer2, idx, 8, cache, 4, 2);
         }
         if ((idx & 48) == 0) {
             index |= composer2.changed(textStyle) ? 32 : 16;
         }
         if (composer2.shouldExecute((index & 19) != 18, index & 1)) {
-            CompositionLocal localDensity = CompositionLocalsKt.getLocalDensity();
-            boolean flag = false;
-            Object obj = composer2.consume(localDensity);
-            Density density = (Density) obj;
-            long color = ThemeColors.INSTANCE.onBackground(composer2, 6);
-            boolean matched = ((index & 14) == 4 || (index & 8) != 0 && composer2.changed(chatTextLayoutCache)) | composer2.changed(density);
-            boolean matched2 = false;
-            Object cachedValue = composer2.rememberedValue();
-            Object item2;
-            if (!matched && cachedValue != Composer.Companion.getEmpty()) {
-                item2 = cachedValue;
+            Density density = (Density) composer2.consume(CompositionLocalsKt.getLocalDensity());
+            long defaultColor = ThemeColors.INSTANCE.onBackground(composer2, 6);
+            boolean cacheValDirty = (index & 14) == 4 || ((index & 8) != 0 && composer2.changed(cache));
+            boolean rendererDirty = cacheValDirty | composer2.changed(density);
+            Object cachedRenderer = composer2.rememberedValue();
+            MinecraftTextRenderer textRenderer;
+            if (!rendererDirty && cachedRenderer != Composer.Companion.getEmpty()) {
+                textRenderer = (MinecraftTextRenderer) cachedRenderer;
             } else {
-                List itemsPrimary = chatTextLayoutCache.getItemsPrimary();
-                byte sizeDp = 1;
-                MinecraftTextRenderer minecraftTextRenderer = new MinecraftTextRenderer(itemsPrimary, ComposeUnits.dp((float) sizeDp), density, false, ((kotlin.jvm.functions.Function1) textRun -> CustomChatOverlayUi.resolveCount((TextRun) textRun)), null);
-                composer2.updateRememberedValue(minecraftTextRenderer);
-                item2 = minecraftTextRenderer;
+                textRenderer = new MinecraftTextRenderer(
+                    cache.getItemsPrimary(),
+                    ComposeUnits.dp(1.0F),
+                    density,
+                    false,
+                    (Function1) textRun -> CustomChatOverlayUi.resolveCount((TextRun) textRun),
+                    null
+                );
+                composer2.updateRememberedValue(textRenderer);
             }
-            MinecraftTextRenderer minecraftTextRenderer2 = (MinecraftTextRenderer) item2;
-            matched2 = (index & 14) == 4 || (index & 8) != 0 && composer2.changed(chatTextLayoutCache);
-            Object cachedValue2 = composer2.rememberedValue();
-            boolean matched3 = false;
-            if (!matched2 && cachedValue2 != Composer.Companion.getEmpty()) {
-                item2 = cachedValue2;
+            Object cachedHasEffect = composer2.rememberedValue();
+            boolean hasEffect;
+            if (!cacheValDirty && cachedHasEffect != Composer.Companion.getEmpty()) {
+                hasEffect = (Boolean) cachedHasEffect;
             } else {
-                Iterable itemsPrimary2 = chatTextLayoutCache.getItemsPrimary();
-                boolean matched4;
-                if (itemsPrimary2 instanceof Collection && ((Collection) itemsPrimary2).isEmpty()) {
-                    matched4 = false;
-                } else {
-                    label236: {
-                        for (Object item : itemsPrimary2) {
-                            TextRun textRun2 = (TextRun) item;
-                            if (textRun2.getEffect() != null) {
-                                matched4 = true;
-                                break label236;
-                            }
-                        }
-                        matched4 = false;
-                    }
-                }
-                Boolean boolVal = matched4;
-                composer2.updateRememberedValue(boolVal);
-                item2 = boolVal;
+                hasEffect = hasAnyDynamicEffect(cache.getItemsPrimary());
+                composer2.updateRememberedValue(hasEffect);
             }
-            flag = (Boolean) item2;
-            long val = flag ? CustomChatFeature.INSTANCE.getMutableLongState() : 0L;
-            matched3 = composer2.changed(minecraftTextRenderer2) | composer2.changed(color) | composer2.changed(val);
-            boolean matched5 = false;
-            Object cachedValue3 = composer2.rememberedValue();
-            if (!matched3 && cachedValue3 != Composer.Companion.getEmpty()) {
-                item2 = cachedValue3;
+            long effectTick = hasEffect ? CustomChatFeature.INSTANCE.getMutableLongState() : 0L;
+            boolean stringDirty = composer2.changed(textRenderer)
+                | composer2.changed(defaultColor)
+                | composer2.changed(effectTick);
+            Object cachedAnnotated = composer2.rememberedValue();
+            AnnotatedString annotatedString;
+            if (!stringDirty && cachedAnnotated != Composer.Companion.getEmpty()) {
+                annotatedString = (AnnotatedString) cachedAnnotated;
             } else {
-                DynamicTextContext dynamicTextContext = flag ? new DynamicTextContext(val) : null;
-                Function2 kFunction = minecraftTextRenderer2.getLookupMap().isEmpty() ? null : ((kotlin.jvm.functions.Function2) (_a0, _a1) -> ((MinecraftTextRenderer) (minecraftTextRenderer2)).resolveLabelForTextRun(((zip.nebula.client.util.text.TextRun) _a0), KotlinReflectBridge.unboxInt(_a1)));
-                AnnotatedString annotatedString = zip.nebula.client.ui.compose.runtime.MinecraftTextRenderer.toAnnotatedString(chatTextLayoutCache.getItemsPrimary(), FontWeight.Companion.getSemiBold(), kFunction, new CustomChatOverlayUi.StateData(dynamicTextContext, color));
+                DynamicTextContext dynamicCtx = hasEffect ? new DynamicTextContext(effectTick) : null;
+                Function2 inlineResolver = textRenderer.getLookupMap().isEmpty()
+                    ? null
+                    : (Function2) (run, idxArg) ->
+                        textRenderer.resolveLabelForTextRun((TextRun) run, KotlinReflectBridge.unboxInt(idxArg));
+                annotatedString = zip.nebula.client.ui.compose.runtime.MinecraftTextRenderer.toAnnotatedString(
+                    cache.getItemsPrimary(),
+                    FontWeight.Companion.getSemiBold(),
+                    inlineResolver,
+                    new CustomChatOverlayUi.StateData(dynamicCtx, defaultColor)
+                );
                 composer2.updateRememberedValue(annotatedString);
-                item2 = annotatedString;
             }
-            cachedValue = item2;
-            item2 = chatTextLayoutCache;
-            matched3 = (index & 14) == 4 || (index & 8) != 0 && composer2.changedInstance(chatTextLayoutCache);
-            matched5 = false;
-            cachedValue3 = composer2.rememberedValue();
-            Object item3;
-            if (!matched3 && cachedValue3 != Composer.Companion.getEmpty()) {
-                item3 = cachedValue3;
+            boolean cacheInstDirty = (index & 14) == 4 || ((index & 8) != 0 && composer2.changedInstance(cache));
+            Object cachedDispose = composer2.rememberedValue();
+            Function1 disposeCallback;
+            if (!cacheInstDirty && cachedDispose != Composer.Companion.getEmpty()) {
+                disposeCallback = (Function1) cachedDispose;
             } else {
-                item3 = ((kotlin.jvm.functions.Function1) disposableEffectScope -> CustomChatOverlayUi.createDisposableEffectResult(chatTextLayoutCache, (androidx.compose.runtime.DisposableEffectScope) disposableEffectScope));
-                item2 = chatTextLayoutCache;
-                Function1 callback = (Function1) item3;
-                composer2.updateRememberedValue(callback);
-                item3 = callback;
+                disposeCallback = scope ->
+                    CustomChatOverlayUi.createDisposableEffectResult(cache, (DisposableEffectScope) scope);
+                composer2.updateRememberedValue(disposeCallback);
             }
-            EffectsKt.DisposableEffect(item2, (Function1) item3, composer2, ChatTextLayoutCache.COMPOSE_STABILITY | 14 & index);
-            item2 = CustomChatOverlayUi.resolveModifierSecondary(Modifier.Companion, chatTextLayoutCache);
-            matched5 = (index & 14) == 4 || (index & 8) != 0 && composer2.changedInstance(chatTextLayoutCache);
-            item3 = ComposeStateUtils.remember(composer2, matched5, () -> ((kotlin.jvm.functions.Function1) layoutCoordinates -> CustomChatOverlayUi.resolveTargetAlt(chatTextLayoutCache, (androidx.compose.ui.layout.LayoutCoordinates) layoutCoordinates)));
-            Modifier modifier2 = OnPlacedModifierKt.onPlaced((Modifier) item2, (Function1) item3);
-            Map lookupMap = minecraftTextRenderer2.getLookupMap();
-            item2 = cachedValue;
-            item3 = modifier2;
-            long val2 = 0L;
-            Object item4 = null;
-            long val3 = 0L;
-            Object item5 = null;
-            Object item6 = null;
-            Object item7 = null;
-            long val4 = 0L;
-            Object item8 = null;
-            Object item9 = null;
-            long val5 = 0L;
-            byte sizeDp2 = 0;
-            boolean matched6 = false;
-            byte sizeDp3 = 0;
-            byte sizeDp4 = 0;
-            Map map = lookupMap;
-            boolean matched7 = (index & 14) == 4 || (index & 8) != 0 && composer2.changedInstance(chatTextLayoutCache);
-            Object cachedValue4 = composer2.rememberedValue();
-            Object item10;
-            if (!matched7 && cachedValue4 != Composer.Companion.getEmpty()) {
-                item10 = cachedValue4;
+            EffectsKt.DisposableEffect(
+                cache, disposeCallback, composer2, ChatTextLayoutCache.COMPOSE_STABILITY | 14 & index
+            );
+            Function1 onPlaced = (Function1) ComposeStateUtils.remember(
+                composer2, cacheInstDirty,
+                () -> (Function1) coords -> CustomChatOverlayUi.resolveTargetAlt(cache, (LayoutCoordinates) coords)
+            );
+            Modifier textMod = OnPlacedModifierKt.onPlaced(
+                CustomChatOverlayUi.resolveModifierSecondary(Modifier.Companion, cache), onPlaced
+            );
+            Object cachedLayoutCb = composer2.rememberedValue();
+            Function1 onTextLayout;
+            if (!cacheInstDirty && cachedLayoutCb != Composer.Companion.getEmpty()) {
+                onTextLayout = (Function1) cachedLayoutCb;
             } else {
-                byte sizeDp5 = 0;
-                byte sizeDp6 = 0;
-                boolean matched8 = false;
-                byte sizeDp7 = 0;
-                long val6 = 0L;
-                Object item11 = null;
-                Object item12 = null;
-                long val7 = 0L;
-                Object item13 = null;
-                Object item14 = null;
-                Object item15 = null;
-                long val8 = 0L;
-                Object item16 = null;
-                long val9 = 0L;
-                Function1 callback3 = textLayoutResult -> CustomChatOverlayUi.resolveTargetExtra(chatTextLayoutCache, (androidx.compose.ui.text.TextLayoutResult) textLayoutResult);
-                item2 = cachedValue;
-                item3 = modifier2;
-                val2 = val9;
-                item4 = item16;
-                val3 = val8;
-                item5 = item15;
-                item6 = item14;
-                item7 = item13;
-                val4 = val7;
-                item8 = item12;
-                item9 = item11;
-                val5 = val6;
-                sizeDp2 = sizeDp7;
-                matched6 = matched8;
-                sizeDp3 = sizeDp6;
-                sizeDp4 = sizeDp5;
-                map = lookupMap;
-                composer2.updateRememberedValue(callback3);
-                item10 = callback3;
+                onTextLayout = layoutResult ->
+                    CustomChatOverlayUi.resolveTargetExtra(cache, (TextLayoutResult) layoutResult);
+                composer2.updateRememberedValue(onTextLayout);
             }
-            ComposeUiReflectBridge.TextKt_Text_Z58ophY((AnnotatedString) item2, (Modifier) item3, val2, (TextAutoSize) item4, val3, (FontStyle) item5, (FontWeight) item6, (FontFamily) item7, val4, (TextDecoration) item8, (TextAlign) item9, val5, sizeDp2, matched6, sizeDp3, sizeDp4, map, (Function1) item10, textStyle, composer2, 0, 234881024 & index << 21, 65532);
+            ComposeUiReflectBridge.TextKt_Text_Z58ophY(
+                annotatedString, textMod, 0L, null, 0L, null, null, null, 0L, null, null, 0L,
+                0, false, 0, 0, textRenderer.getLookupMap(), onTextLayout, textStyle,
+                composer2, 0, 234881024 & index << 21, 65532
+            );
         } else {
             composer2.skipToGroupEnd();
         }
         ScopeUpdateScope scopeUpdateScope = composer2.endRestartGroup();
         if (scopeUpdateScope != null) {
-            scopeUpdateScope.updateScope(((kotlin.jvm.functions.Function2) (composer, number) -> CustomChatOverlayUi.renderContentSecondary(chatTextLayoutCache, textStyle, idx, (androidx.compose.runtime.Composer) composer, ((java.lang.Number) number).intValue())));
+            scopeUpdateScope.updateScope((Function2) (composer, number) -> CustomChatOverlayUi.renderContentSecondary(
+                cache, textStyle, idx, (Composer) composer, ((Number) number).intValue()
+            ));
         }
     }
 }

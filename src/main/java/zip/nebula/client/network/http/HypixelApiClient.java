@@ -16,182 +16,158 @@ import kotlin.coroutines.jvm.internal.SuspendLambda;
 import kotlin.jvm.functions.Function2;
 import kotlin.text.StringsKt;
 import kotlinx.coroutines.CoroutineScope;
-import zip.nebula.client.assets.AssetRepository;
 import zip.nebula.client.core.NebulaRuntime;
 import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 public final class HypixelApiClient {
-   public static final HypixelApiClient INSTANCE = new HypixelApiClient();
+    public static final HypixelApiClient INSTANCE = new HypixelApiClient();
 
-   public final Object executeAsync(String str, Continuation continuation) {
-      HypixelApiClient.AsyncContinuation asyncContinuation;
-      label34: {
-         if (continuation instanceof HypixelApiClient.AsyncContinuation) {
-            asyncContinuation = (HypixelApiClient.AsyncContinuation)continuation;
-            if ((asyncContinuation.count & -2147483648) != 0) {
-               asyncContinuation.count -= Integer.MIN_VALUE;
-               break label34;
-            }
-         }
+    public final Object executeAsync(String str, Continuation continuation) {
+        AsyncContinuation cont = unwrapContinuation(continuation);
+        Object result = cont.result;
+        Object coroutineSuspended = IntrinsicsKt.getCOROUTINE_SUSPENDED();
+        String relativePath;
+        Object responseObj;
 
-         asyncContinuation = new HypixelApiClient.AsyncContinuation(this, continuation);
-      }
-
-      Object result = asyncContinuation.result;
-      Object coroutineSuspended = IntrinsicsKt.getCOROUTINE_SUSPENDED();
-      String text2;
-      Object obj;
-      switch (asyncContinuation.count) {
-         case 0:
-            ResultKt.throwOnFailure(result);
-            text2 = StringsKt.removePrefix(StringsKt.removePrefix(str, "https://api.hypixel.net/"), "/");
-            HttpClient http_client = NebulaRuntime.getHTTP_CLIENT();
-            String text3 = "https://api.nebulaclient.net/hypixel/" + text2;
-            boolean flag = false;
-            boolean matched = false;
-            HttpRequestBuilder httpRequestBuilder = new HttpRequestBuilder();
-            boolean matched2 = false;
-            HttpRequestKt.url(httpRequestBuilder, text3);
-            boolean matched3 = false;
-            boolean matched4 = false;
-            httpRequestBuilder.setMethod(HttpMethod.Get);
-            boolean matched5 = false;
-            obj = new HttpStatement(httpRequestBuilder, http_client);
-            asyncContinuation.state = SpillingKt.nullOutSpilledVariable(str);
-            asyncContinuation.secondaryState = SpillingKt.nullOutSpilledVariable(text2);
-            asyncContinuation.altState = SpillingKt.nullOutSpilledVariable(http_client);
-            asyncContinuation.fallbackState = SpillingKt.nullOutSpilledVariable(text3);
-            asyncContinuation.extraState = SpillingKt.nullOutSpilledVariable(http_client);
-            asyncContinuation.auxState = SpillingKt.nullOutSpilledVariable(http_client);
-            asyncContinuation.extendedState = SpillingKt.nullOutSpilledVariable(httpRequestBuilder);
-            asyncContinuation.deferredState = SpillingKt.nullOutSpilledVariable(http_client);
-            asyncContinuation.pendingState = SpillingKt.nullOutSpilledVariable(httpRequestBuilder);
-            asyncContinuation.count = 1;
-            obj = ((HttpStatement)obj).execute(asyncContinuation);
-            if (obj == coroutineSuspended) {
-               return coroutineSuspended;
-            }
-            break;
-         case 1:
-            boolean matched6 = false;
-            boolean matched7 = false;
-            boolean matched8 = false;
-            boolean matched9 = false;
-            HttpRequestBuilder pendingState = (HttpRequestBuilder)asyncContinuation.pendingState;
-            HttpClient deferredState = (HttpClient)asyncContinuation.deferredState;
-            HttpRequestBuilder extendedState = (HttpRequestBuilder)asyncContinuation.extendedState;
-            HttpClient auxState = (HttpClient)asyncContinuation.auxState;
-            HttpClient extraState = (HttpClient)asyncContinuation.extraState;
-            String fallbackState = (String)asyncContinuation.fallbackState;
-            HttpClient altState = (HttpClient)asyncContinuation.altState;
-            text2 = (String)asyncContinuation.secondaryState;
-            str = (String)asyncContinuation.state;
-            ResultKt.throwOnFailure(result);
-            obj = result;
-            break;
-         case 2:
-            text2 = (String)asyncContinuation.secondaryState;
-            str = (String)asyncContinuation.state;
-            ResultKt.throwOnFailure(result);
-            return result;
-         default:
-            throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
-      }
-
-      HttpResponse httpResponse = (HttpResponse)obj;
-      asyncContinuation.state = SpillingKt.nullOutSpilledVariable(str);
-      asyncContinuation.secondaryState = SpillingKt.nullOutSpilledVariable(text2);
-      asyncContinuation.altState = null;
-      asyncContinuation.fallbackState = null;
-      asyncContinuation.extraState = null;
-      asyncContinuation.auxState = null;
-      asyncContinuation.extendedState = null;
-      asyncContinuation.deferredState = null;
-      asyncContinuation.pendingState = null;
-      asyncContinuation.count = 2;
-      obj = KotlinReflectBridge.HttpResponseKt_bodyAsText$default(httpResponse, null, asyncContinuation, 1, null);
-      return obj == coroutineSuspended ? coroutineSuspended : obj;
-   }
-
-   public final String resolveText(String str) {
-      return (String)KotlinReflectBridge.BuildersKt_runBlockingK$default(null, new HypixelApiClient.AsyncTask(str, null), 1, null);
-   }
-
-   public static final class AsyncContinuation extends ContinuationImpl {
-      public Object state;
-      public Object secondaryState;
-      public Object altState;
-      public Object fallbackState;
-      public Object extraState;
-      public Object auxState;
-      public Object extendedState;
-      public Object deferredState;
-      public Object pendingState;
-      public Object result;
-      public final HypixelApiClient this$0;
-      public int count;
-
-      @Override
-      public final Object invokeSuspend(Object result2) {
-         this.result = result2;
-         this.count |= Integer.MIN_VALUE;
-         return this.this$0.executeAsync(null, this);
-      }
-
-      public AsyncContinuation(HypixelApiClient this0, Continuation continuation) {
-         super(continuation);
-         this.this$0 = this0;
-      }
-   }
-
-   public static final class AsyncTask extends SuspendLambda implements Function2<Object, Object, Object> {
-      public int label;
-      public final String text;
-
-      @Override
-      public final Object invokeSuspend(Object obj) {
-         Object coroutineSuspended = IntrinsicsKt.getCOROUTINE_SUSPENDED();
-         Object item;
-         switch (this.label) {
+        switch (cont.count) {
             case 0:
-               ResultKt.throwOnFailure(obj);
-               item = HypixelApiClient.INSTANCE;
-               String text2 = this.text;
-               Continuation continuation = this;
-               this.label = 1;
-               item = ((HypixelApiClient)(item)).executeAsync(text2, continuation);
-               if (item == coroutineSuspended) {
-                  return coroutineSuspended;
-               }
-               break;
+                ResultKt.throwOnFailure(result);
+                relativePath = StringsKt.removePrefix(StringsKt.removePrefix(str, "https://api.hypixel.net/"), "/");
+                HttpClient httpClient = NebulaRuntime.getHTTP_CLIENT();
+                String targetUrl = "https://api.nebulaclient.net/hypixel/" + relativePath;
+                HttpRequestBuilder requestBuilder = buildGetRequest(targetUrl);
+                HttpStatement statement = new HttpStatement(requestBuilder, httpClient);
+                cont.state = SpillingKt.nullOutSpilledVariable(str);
+                cont.secondaryState = SpillingKt.nullOutSpilledVariable(relativePath);
+                cont.altState = SpillingKt.nullOutSpilledVariable(httpClient);
+                cont.fallbackState = SpillingKt.nullOutSpilledVariable(targetUrl);
+                cont.extraState = SpillingKt.nullOutSpilledVariable(httpClient);
+                cont.auxState = SpillingKt.nullOutSpilledVariable(httpClient);
+                cont.extendedState = SpillingKt.nullOutSpilledVariable(requestBuilder);
+                cont.deferredState = SpillingKt.nullOutSpilledVariable(httpClient);
+                cont.pendingState = SpillingKt.nullOutSpilledVariable(requestBuilder);
+                cont.count = 1;
+                responseObj = statement.execute(cont);
+                if (responseObj == coroutineSuspended) {
+                    return coroutineSuspended;
+                }
+                break;
             case 1:
-               ResultKt.throwOnFailure(obj);
-               item = obj;
-               break;
+                relativePath = (String) cont.secondaryState;
+                str = (String) cont.state;
+                ResultKt.throwOnFailure(result);
+                responseObj = result;
+                break;
+            case 2:
+                ResultKt.throwOnFailure(result);
+                return result;
             default:
-               throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
-         }
+                throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
+        }
 
-         return item;
-      }
+        HttpResponse httpResponse = (HttpResponse) responseObj;
+        clearSpilledSlots(cont, str, relativePath);
+        cont.count = 2;
+        Object body = KotlinReflectBridge.HttpResponseKt_bodyAsText$default(httpResponse, null, cont, 1, null);
+        return body == coroutineSuspended ? coroutineSuspended : body;
+    }
 
-      public final Object invokeCoroutine(CoroutineScope scope, Continuation continuation) {
-         return ((HypixelApiClient.AsyncTask)this.create(scope, continuation)).invokeSuspend(Unit.INSTANCE);
-      }
+    private static HttpRequestBuilder buildGetRequest(String url) {
+        HttpRequestBuilder requestBuilder = new HttpRequestBuilder();
+        HttpRequestKt.url(requestBuilder, url);
+        requestBuilder.setMethod(HttpMethod.Get);
+        return requestBuilder;
+    }
 
-      @Override
-      public Object invoke(Object obj, Object obj2) {
-         return this.invokeCoroutine((CoroutineScope)obj, (Continuation)obj2);
-      }
+    private static void clearSpilledSlots(AsyncContinuation cont, String rawUrl, String relativePath) {
+        cont.state = SpillingKt.nullOutSpilledVariable(rawUrl);
+        cont.secondaryState = SpillingKt.nullOutSpilledVariable(relativePath);
+        cont.altState = null;
+        cont.fallbackState = null;
+        cont.extraState = null;
+        cont.auxState = null;
+        cont.extendedState = null;
+        cont.deferredState = null;
+        cont.pendingState = null;
+    }
 
-      public AsyncTask(String text2, Continuation continuation) {
-         super(2, continuation);
-         this.text = text2;
-      }
+    private AsyncContinuation unwrapContinuation(Continuation continuation) {
+        if (continuation instanceof AsyncContinuation existing && (existing.count & Integer.MIN_VALUE) != 0) {
+            existing.count -= Integer.MIN_VALUE;
+            return existing;
+        }
+        return new AsyncContinuation(this, continuation);
+    }
 
-      @Override
-      public final Continuation create(Object obj, Continuation continuation) {
-         return new HypixelApiClient.AsyncTask(this.text, continuation);
-      }
-   }
+    public final String resolveText(String str) {
+        return (String) KotlinReflectBridge.BuildersKt_runBlockingK$default(null, new AsyncTask(str, null), 1, null);
+    }
+
+    public static final class AsyncContinuation extends ContinuationImpl {
+        public Object state;
+        public Object secondaryState;
+        public Object altState;
+        public Object fallbackState;
+        public Object extraState;
+        public Object auxState;
+        public Object extendedState;
+        public Object deferredState;
+        public Object pendingState;
+        public Object result;
+        public final HypixelApiClient this$0;
+        public int count;
+
+        public AsyncContinuation(HypixelApiClient this0, Continuation continuation) {
+            super(continuation);
+            this.this$0 = this0;
+        }
+
+        @Override
+        public final Object invokeSuspend(Object result2) {
+            this.result = result2;
+            this.count |= Integer.MIN_VALUE;
+            return this.this$0.executeAsync(null, this);
+        }
+    }
+
+    public static final class AsyncTask extends SuspendLambda implements Function2<Object, Object, Object> {
+        public int label;
+        public final String text;
+
+        public AsyncTask(String text2, Continuation continuation) {
+            super(2, continuation);
+            this.text = text2;
+        }
+
+        @Override
+        public final Object invokeSuspend(Object obj) {
+            Object coroutineSuspended = IntrinsicsKt.getCOROUTINE_SUSPENDED();
+            switch (this.label) {
+                case 0:
+                    ResultKt.throwOnFailure(obj);
+                    this.label = 1;
+                    Object item = HypixelApiClient.INSTANCE.executeAsync(this.text, this);
+                    return item == coroutineSuspended ? coroutineSuspended : item;
+                case 1:
+                    ResultKt.throwOnFailure(obj);
+                    return obj;
+                default:
+                    throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
+            }
+        }
+
+        public final Object invokeCoroutine(CoroutineScope scope, Continuation continuation) {
+            return ((AsyncTask) this.create(scope, continuation)).invokeSuspend(Unit.INSTANCE);
+        }
+
+        @Override
+        public Object invoke(Object obj, Object obj2) {
+            return this.invokeCoroutine((CoroutineScope) obj, (Continuation) obj2);
+        }
+
+        @Override
+        public final Continuation create(Object obj, Continuation continuation) {
+            return new AsyncTask(this.text, continuation);
+        }
+    }
 }

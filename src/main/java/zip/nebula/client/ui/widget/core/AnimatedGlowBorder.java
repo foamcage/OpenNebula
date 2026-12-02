@@ -1,7 +1,5 @@
 package zip.nebula.client.ui.widget.core;
 
-import zip.nebula.client.util.kotlin.ComposeTextUnitReflectBridge;
-import zip.nebula.client.util.kotlin.ComposeGraphicsReflectBridge;
 import androidx.compose.animation.core.Easing;
 import androidx.compose.animation.core.EasingFunctionsKt;
 import androidx.compose.animation.core.FiniteAnimationSpec;
@@ -14,28 +12,24 @@ import androidx.compose.animation.core.TwoWayConverter;
 import androidx.compose.animation.core.VectorConvertersKt;
 import androidx.compose.runtime.Composable;
 import androidx.compose.runtime.Composer;
-import androidx.compose.runtime.ComposerKt;
-import androidx.compose.runtime.CompositionLocal;
 import androidx.compose.runtime.MutableState;
 import androidx.compose.runtime.SnapshotStateKt;
+import androidx.compose.runtime.State;
 import androidx.compose.runtime.snapshots.Snapshot;
 import androidx.compose.runtime.snapshots.Snapshot.Companion;
 import androidx.compose.ui.Modifier;
 import androidx.compose.ui.draw.DrawModifierKt;
 import androidx.compose.ui.geometry.RoundRectKt;
 import androidx.compose.ui.geometry.Size;
+import androidx.compose.ui.graphics.Brush;
 import androidx.compose.ui.graphics.ClipOp;
 import androidx.compose.ui.graphics.PaintingStyle;
 import androidx.compose.ui.graphics.Path;
 import androidx.compose.ui.graphics.PathMeasure;
 import androidx.compose.ui.graphics.PathMeasure_nonAndroidKt;
 import androidx.compose.ui.graphics.Path_nonAndroidKt;
-import androidx.compose.ui.graphics.StrokeCap;
-import androidx.compose.ui.graphics.StrokeJoin;
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope;
 import androidx.compose.ui.graphics.drawscope.DrawContext;
-import androidx.compose.ui.graphics.drawscope.DrawScope;
-import androidx.compose.ui.graphics.drawscope.DrawTransform;
 import androidx.compose.ui.graphics.drawscope.Stroke;
 import androidx.compose.ui.platform.CompositionLocalsKt;
 import androidx.compose.ui.unit.Density;
@@ -45,438 +39,411 @@ import kotlin.jvm.functions.Function1;
 import kotlin.jvm.functions.Function3;
 import kotlin.jvm.internal.FloatCompanionObject;
 import kotlin.ranges.RangesKt;
-import zip.nebula.client.ui.render.world.NebulaBlurFilter;
-import zip.nebula.client.ui.render.canvas.NebulaPaint;
-import zip.nebula.client.util.kotlin.ComposeStateUtils;
-import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 import zip.nebula.client.ui.compose.facade.ComposeGraphics;
 import zip.nebula.client.ui.compose.facade.ComposeInteraction;
 import zip.nebula.client.ui.compose.facade.ComposeUnits;
+import zip.nebula.client.ui.render.canvas.NebulaPaint;
+import zip.nebula.client.ui.render.world.NebulaBlurFilter;
+import zip.nebula.client.util.kotlin.ComposeGraphicsReflectBridge;
+import zip.nebula.client.util.kotlin.ComposeStateUtils;
+import zip.nebula.client.util.kotlin.ComposeTextUnitReflectBridge;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
+
 public final class AnimatedGlowBorder {
-   @Composable
-   public static final Modifier renderGlowBorder(
-      Modifier modifier,
-      TransitionState transitionState,
-      Function0 action,
-      Function0 action2,
-      float floatVal,
-      float floatVal2,
-      float floatVal3,
-      float floatVal4,
-      float floatVal5,
-      int idx,
-      Easing easing,
-      Composer composer2,
-      int offset,
-      int changed,
-      int defaultFlags
-   ) {
-      if ((defaultFlags & 4) != 0) {
-         action2 = action;
-      }
 
-      if ((defaultFlags & 8) != 0) {
-         byte sizeDp = 1;
-         floatVal = ComposeUnits.dp((float)sizeDp);
-      }
+    @Composable
+    public static final Modifier renderGlowBorder(
+        Modifier modifier,
+        TransitionState transitionState,
+        Function0 glowBrushProvider,
+        Function0 strokeBrushProvider,
+        float borderWidthDp,
+        float glowBlurDp,
+        float glowStrokeDp,
+        float glowAlpha,
+        float cornerRadiusDp,
+        int durationMillis,
+        Easing easing,
+        Composer composer2,
+        int offset,
+        int changed,
+        int defaultFlags
+    ) {
+        if ((defaultFlags & 4) != 0) {
+            strokeBrushProvider = glowBrushProvider;
+        }
+        if ((defaultFlags & 8) != 0) {
+            borderWidthDp = ComposeUnits.dp(1.0F);
+        }
+        if ((defaultFlags & 16) != 0) {
+            glowBlurDp = ComposeUnits.dp(14.0F);
+        }
+        if ((defaultFlags & 32) != 0) {
+            glowStrokeDp = ComposeUnits.dp(6.0F);
+        }
+        if ((defaultFlags & 64) != 0) {
+            glowAlpha = 0.7F;
+        }
+        if ((defaultFlags & 256) != 0) {
+            durationMillis = 1200;
+        }
+        if ((defaultFlags & 512) != 0) {
+            easing = EasingFunctionsKt.getEaseInOutExpo();
+        }
 
-      if ((defaultFlags & 16) != 0) {
-         byte sizeDp2 = 14;
-         floatVal2 = ComposeUnits.dp((float)sizeDp2);
-      }
-
-      if ((defaultFlags & 32) != 0) {
-         byte sizeDp3 = 6;
-         floatVal3 = ComposeUnits.dp((float)sizeDp3);
-      }
-
-      if ((defaultFlags & 64) != 0) {
-         floatVal4 = 0.7F;
-      }
-
-      if ((defaultFlags & 256) != 0) {
-         idx = 1200;
-      }
-
-      if ((defaultFlags & 512) != 0) {
-         easing = EasingFunctionsKt.getEaseInOutExpo();
-      }
-
-      Transition transition = TransitionKt.rememberTransition(transitionState, "animatedGlowBorder", composer2, 48 | TransitionState.$stable | 14 & offset >> 3, 0);
-      final int captured1 = idx;
-      final androidx.compose.animation.core.Easing captured2 = easing;
-      Function3 content = (segment, composer, number) -> AnimatedGlowBorder.renderGlowBorder(captured1, captured2, (androidx.compose.animation.core.Transition.Segment) segment, (androidx.compose.runtime.Composer) composer, KotlinReflectBridge.unboxInt(number));
-      String str = "glowProgress";
-      short mask = 384;
-      Transition transition2 = transition;
-      TwoWayConverter vectorConverter = VectorConvertersKt.getVectorConverter(FloatCompanionObject.INSTANCE);
-      int index = 14 & mask | 896 & mask << 3 | 7168 & mask << 3 | 57344 & mask << 3;
-      Object obj;
-      if (!transition.isSeeking()) {
-         composer2.startReplaceGroup(1666573488);
-         boolean matched = (index & 14 ^ 6) > 4 && composer2.changed(transition) || (index & 6) == 4;
-         Object cachedValue = composer2.rememberedValue();
-         if (!matched && cachedValue != Composer.Companion.getEmpty()) {
-            obj = cachedValue;
-         } else {
-            Companion Companion = Snapshot.Companion;
-            Snapshot currentThreadSnapshot = Companion.getCurrentThreadSnapshot();
-            Function1 callback = currentThreadSnapshot != null ? currentThreadSnapshot.getReadObserver() : null;
-            Snapshot snapshot = Companion.makeCurrentNonObservable(currentThreadSnapshot);
-
-            Object item;
-            try {
-               item = transition2.getCurrentState();
-            } finally {
-               Companion.restoreNonObservable(currentThreadSnapshot, snapshot, callback);
+        Transition transition = TransitionKt.rememberTransition(
+            transitionState, "animatedGlowBorder", composer2, 48 | TransitionState.$stable | 14 & offset >> 3, 0
+        );
+        final int capDuration = durationMillis;
+        final Easing capEasing = easing;
+        Function3 specFactory = (segment, composer, number) -> renderGlowBorder(
+            capDuration, capEasing, (Segment) segment, (Composer) composer, KotlinReflectBridge.unboxInt(number)
+        );
+        short mask = 384;
+        TwoWayConverter vectorConverter = VectorConvertersKt.getVectorConverter(FloatCompanionObject.INSTANCE);
+        int animFlags = 14 & mask | 896 & mask << 3 | 7168 & mask << 3 | 57344 & mask << 3;
+        Object currentStateVal;
+        if (!transition.isSeeking()) {
+            composer2.startReplaceGroup(1666573488);
+            boolean transDirty = ((animFlags & 14 ^ 6) > 4 && composer2.changed(transition)) || (animFlags & 6) == 4;
+            Object cachedCurrent = composer2.rememberedValue();
+            if (!transDirty && cachedCurrent != Composer.Companion.getEmpty()) {
+                currentStateVal = cachedCurrent;
+            } else {
+                Companion snapshotCompanion = Snapshot.Companion;
+                Snapshot threadSnapshot = snapshotCompanion.getCurrentThreadSnapshot();
+                Function1 readObs = threadSnapshot != null ? threadSnapshot.getReadObserver() : null;
+                Snapshot nonObs = snapshotCompanion.makeCurrentNonObservable(threadSnapshot);
+                try {
+                    currentStateVal = transition.getCurrentState();
+                } finally {
+                    snapshotCompanion.restoreNonObservable(threadSnapshot, nonObs, readObs);
+                }
+                composer2.updateRememberedValue(currentStateVal);
             }
+            composer2.endReplaceGroup();
+        } else {
+            composer2.startReplaceGroup(1666827533);
+            composer2.endReplaceGroup();
+            currentStateVal = transition.getCurrentState();
+        }
 
-            composer2.updateRememberedValue(item);
-            obj = item;
-         }
+        composer2.startReplaceGroup(1494260765);
+        Float initialProgress = ((Boolean) currentStateVal) ? 1.0F : 0.0F;
+        composer2.endReplaceGroup();
 
-         Object item2 = obj;
-         composer2.endReplaceGroup();
-         obj = item2;
-      } else {
-         composer2.startReplaceGroup(1666827533);
-         composer2.endReplaceGroup();
-         obj = transition.getCurrentState();
-      }
+        boolean transDirty2 = ((animFlags & 14 ^ 6) > 4 && composer2.changed(transition)) || (animFlags & 6) == 4;
+        Object cachedTarget = composer2.rememberedValue();
+        State targetDerived;
+        if (!transDirty2 && cachedTarget != Composer.Companion.getEmpty()) {
+            targetDerived = (State) cachedTarget;
+        } else {
+            targetDerived = SnapshotStateKt.derivedStateOf(new TransformCallback(transition));
+            composer2.updateRememberedValue(targetDerived);
+        }
 
-      Object item3 = obj;
-      boolean matched2 = (Boolean)item3;
-      composer2.startReplaceGroup(1494260765);
-      float amount = matched2 ? 1.0F : 0.0F;
-      composer2.endReplaceGroup();
-      Float amount2 = amount;
-      boolean matched3 = (index & 14 ^ 6) > 4 && composer2.changed(transition) || (index & 6) == 4;
-      boolean matched4 = false;
-      Object cachedValue2 = composer2.rememberedValue();
-      if (!matched3 && cachedValue2 != Composer.Companion.getEmpty()) {
-         obj = cachedValue2;
-      } else {
-         androidx.compose.runtime.State state = SnapshotStateKt.derivedStateOf(new AnimatedGlowBorder.TransformCallback(transition));
-         composer2.updateRememberedValue(state);
-         obj = state;
-      }
+        composer2.startReplaceGroup(1494260765);
+        Float targetProgress = ((Boolean) targetDerived.getValue()) ? 1.0F : 0.0F;
+        composer2.endReplaceGroup();
 
-      androidx.compose.runtime.State state2 = (androidx.compose.runtime.State)obj;
-      obj = state2.getValue();
-      matched2 = (Boolean)obj;
-      composer2.startReplaceGroup(1494260765);
-      amount = matched2 ? 1.0F : 0.0F;
-      composer2.endReplaceGroup();
-      Float amount3 = amount;
-      obj = content;
-      matched4 = (index & 14 ^ 6) > 4 && composer2.changed(transition) || (index & 6) == 4;
-      Object cachedValue3 = composer2.rememberedValue();
-      Object item4;
-      if (!matched4 && cachedValue3 != Composer.Companion.getEmpty()) {
-         item4 = cachedValue3;
-      } else {
-         item4 = SnapshotStateKt.derivedStateOf(new AnimatedGlowBorder.SegmentMapper(transition));
-         obj = content;
-         androidx.compose.runtime.State state3 = (androidx.compose.runtime.State)item4;
-         composer2.updateRememberedValue(state3);
-         item4 = state3;
-      }
+        Object cachedSegment = composer2.rememberedValue();
+        State segmentDerived;
+        if (!transDirty2 && cachedSegment != Composer.Companion.getEmpty()) {
+            segmentDerived = (State) cachedSegment;
+        } else {
+            segmentDerived = SnapshotStateKt.derivedStateOf(new SegmentMapper(transition));
+            composer2.updateRememberedValue(segmentDerived);
+        }
 
-      androidx.compose.runtime.State state4 = (androidx.compose.runtime.State)item4;
-      FiniteAnimationSpec finiteAnimationSpec = (FiniteAnimationSpec)((kotlin.jvm.functions.Function3)obj).invoke(state4.getValue(), composer2, 112 & index >> 3);
-      state4 = TransitionKt.createTransitionAnimation(transition, amount2, amount3, finiteAnimationSpec, vectorConverter, str, composer2, 14 & index | 57344 & index << 9 | 458752 & index << 6);
-      CompositionLocal localDensity = CompositionLocalsKt.getLocalDensity();
-      Object item5 = composer2.consume(localDensity);
-      Density density = (Density)item5;
-      float pxValue = ComposeUnits.densityToPx(density, floatVal);
-      float pxValue2 = ComposeUnits.densityToPx(density, floatVal2);
-      float pxValue3 = ComposeUnits.densityToPx(density, floatVal3);
-      float pxValue4 = ComposeUnits.densityToPx(density, floatVal5);
-      Object cachedValue4 = composer2.rememberedValue();
-      if (cachedValue4 == Composer.Companion.getEmpty()) {
-         NebulaPaint nebulaPaint = new NebulaPaint();
-         composer2.updateRememberedValue(nebulaPaint);
-         obj = nebulaPaint;
-      } else {
-         obj = cachedValue4;
-      }
+        FiniteAnimationSpec animSpec = (FiniteAnimationSpec) specFactory.invoke(
+            segmentDerived.getValue(), composer2, 112 & animFlags >> 3
+        );
+        State progressState = TransitionKt.createTransitionAnimation(
+            transition, initialProgress, targetProgress, animSpec, vectorConverter, "glowProgress",
+            composer2, 14 & animFlags | 57344 & animFlags << 9 | 458752 & animFlags << 6
+        );
 
-      NebulaPaint nebulaPaint2 = (NebulaPaint)obj;
-      Object cachedValue5 = composer2.rememberedValue();
-      if (cachedValue5 == Composer.Companion.getEmpty()) {
-         PathMeasure pathMeasure = PathMeasure_nonAndroidKt.PathMeasure();
-         composer2.updateRememberedValue(pathMeasure);
-         obj = pathMeasure;
-      } else {
-         obj = cachedValue5;
-      }
+        Density density = (Density) composer2.consume(CompositionLocalsKt.getLocalDensity());
+        float borderPx = ComposeUnits.densityToPx(density, borderWidthDp);
+        float glowBlurPx = ComposeUnits.densityToPx(density, glowBlurDp);
+        float glowStrokePx = ComposeUnits.densityToPx(density, glowStrokeDp);
+        float cornerPx = ComposeUnits.densityToPx(density, cornerRadiusDp);
 
-      PathMeasure pathMeasure2 = (PathMeasure)obj;
-      Object cachedValue6 = composer2.rememberedValue();
-      if (cachedValue6 == Composer.Companion.getEmpty()) {
-         Path path = Path_nonAndroidKt.Path();
-         composer2.updateRememberedValue(path);
-         obj = path;
-      } else {
-         obj = cachedValue6;
-      }
+        NebulaPaint paint = rememberOrInit(composer2, NebulaPaint::new);
+        PathMeasure pathMeasure = rememberOrInit(composer2, PathMeasure_nonAndroidKt::PathMeasure);
+        Path segPathA = rememberOrInit(composer2, Path_nonAndroidKt::Path);
+        Path segPathB = rememberOrInit(composer2, Path_nonAndroidKt::Path);
+        Path combinedPath = rememberOrInit(composer2, Path_nonAndroidKt::Path);
+        MutableState fullPathState = rememberOrInit(composer2, () -> ComposeStateUtils.mutableStateOf(null));
+        MutableState lastSizeState = rememberOrInit(
+            composer2, () -> ComposeStateUtils.mutableStateOf(ComposeUnits.sizeBox(ComposeUnits.sizeZero()))
+        );
 
-      Path path2 = (Path)obj;
-      Object cachedValue7 = composer2.rememberedValue();
-      if (cachedValue7 == Composer.Companion.getEmpty()) {
-         Path path3 = Path_nonAndroidKt.Path();
-         composer2.updateRememberedValue(path3);
-         obj = path3;
-      } else {
-         obj = cachedValue7;
-      }
+        boolean glowProviderDirty = ((offset & 896 ^ 384) > 256 && composer2.changed(glowBrushProvider))
+            || (offset & 384) == 256;
+        boolean alphaDirty = ((offset & 29360128 ^ 12582912) > 8388608 && composer2.changed(glowAlpha))
+            || (offset & 12582912) == 8388608;
+        boolean strokeProviderDirty = ((offset & 7168 ^ 3072) > 2048 && composer2.changed(strokeBrushProvider))
+            || (offset & 3072) == 2048;
+        boolean drawDirty = composer2.changed(progressState)
+            | composer2.changed(borderPx)
+            | composer2.changed(cornerPx)
+            | composer2.changedInstance(pathMeasure)
+            | composer2.changedInstance(segPathA)
+            | composer2.changedInstance(segPathB)
+            | composer2.changedInstance(combinedPath)
+            | glowProviderDirty
+            | composer2.changedInstance(paint)
+            | alphaDirty
+            | composer2.changed(glowStrokePx)
+            | composer2.changed(glowBlurPx)
+            | strokeProviderDirty;
 
-      Path path4 = (Path)obj;
-      Object cachedValue8 = composer2.rememberedValue();
-      if (cachedValue8 == Composer.Companion.getEmpty()) {
-         matched3 = false;
-         Path path5 = Path_nonAndroidKt.Path();
-         composer2.updateRememberedValue(path5);
-         obj = path5;
-      } else {
-         obj = cachedValue8;
-      }
+        Object cachedDraw = composer2.rememberedValue();
+        Function1 drawCallback;
+        if (!drawDirty && cachedDraw != Composer.Companion.getEmpty()) {
+            drawCallback = (Function1) cachedDraw;
+        } else {
+            final float capGlowAlpha = glowAlpha;
+            final Function0 capStrokeBrush = strokeBrushProvider;
+            final State capProgress = progressState;
+            drawCallback = contentDrawScope -> drawPathMeasure(
+                pathMeasure, segPathA, segPathB, combinedPath, glowBrushProvider, paint,
+                capGlowAlpha, borderPx, capStrokeBrush, capProgress, lastSizeState,
+                cornerPx, fullPathState, glowStrokePx, glowBlurPx,
+                (ContentDrawScope) contentDrawScope
+            );
+            composer2.updateRememberedValue(drawCallback);
+        }
+        return DrawModifierKt.drawWithContent(modifier, drawCallback);
+    }
 
-      cachedValue4 = obj;
-      Object cachedState6 = composer2.rememberedValue();
-      matched3 = false;
-      if (cachedState6 == Composer.Companion.getEmpty()) {
-         matched4 = false;
-         MutableState state5 = ComposeStateUtils.mutableStateOf(null);
-         composer2.updateRememberedValue(state5);
-         obj = state5;
-      } else {
-         obj = cachedState6;
-      }
+    @SuppressWarnings("unchecked")
+    private static <T> T rememberOrInit(Composer composer, Function0<T> factory) {
+        Object cached = composer.rememberedValue();
+        if (cached == Composer.Companion.getEmpty()) {
+            T created = factory.invoke();
+            composer.updateRememberedValue(created);
+            return created;
+        }
+        return (T) cached;
+    }
 
-      MutableState state6 = (MutableState)obj;
-      Object cachedValue9 = composer2.rememberedValue();
-      matched4 = false;
-      if (cachedValue9 == Composer.Companion.getEmpty()) {
-         cachedValue2 = ComposeStateUtils.mutableStateOf(ComposeUnits.sizeBox(ComposeUnits.sizeZero()));
-         composer2.updateRememberedValue(cachedValue2);
-         obj = cachedValue2;
-      } else {
-         obj = cachedValue9;
-      }
+    private static float resolveProgress(State state) {
+        return KotlinReflectBridge.unboxFloat(state.getValue());
+    }
 
-      MutableState state7 = (MutableState)obj;
-      Modifier modifier2 = modifier;
-      boolean matched5 = composer2.changed(state4)
-         | composer2.changed(pxValue)
-         | composer2.changed(pxValue4)
-         | composer2.changedInstance(pathMeasure2)
-         | composer2.changedInstance(path2)
-         | composer2.changedInstance(path4)
-         | composer2.changedInstance(cachedValue4)
-         | ((offset & 896 ^ 384) > 256 && composer2.changed(action) || (offset & 384) == 256)
-         | composer2.changedInstance(nebulaPaint2)
-         | ((offset & 29360128 ^ 12582912) > 8388608 && composer2.changed(floatVal4) || (offset & 12582912) == 8388608)
-         | composer2.changed(pxValue3)
-         | composer2.changed(pxValue2)
-         | ((offset & 7168 ^ 3072) > 2048 && composer2.changed(action2) || (offset & 3072) == 2048);
-      matched3 = false;
-      Object cachedValue10 = composer2.rememberedValue();
-      if (!matched5 && cachedValue10 != Composer.Companion.getEmpty()) {
-         item4 = cachedValue10;
-      } else {
-         final androidx.compose.ui.graphics.Path captured3 = (Path)cachedValue4;
-         final float captured4 = floatVal4;
-         final kotlin.jvm.functions.Function0 captured5 = action2;
-         final androidx.compose.runtime.State captured6 = state4;
-         item4 = ((kotlin.jvm.functions.Function1) contentDrawScope -> AnimatedGlowBorder.drawPathMeasure(pathMeasure2, path2, path4, captured3, action, nebulaPaint2, captured4, pxValue, captured5, captured6, state7, pxValue4, state6, pxValue3, pxValue2, (androidx.compose.ui.graphics.drawscope.ContentDrawScope) contentDrawScope));
-         modifier2 = modifier;
-         Function1 callback2 = (Function1)item4;
-         composer2.updateRememberedValue(callback2);
-         item4 = callback2;
-      }
+    private static Path resolvePath(MutableState state) {
+        return (Path) state.getValue();
+    }
 
-      return DrawModifierKt.drawWithContent(modifier2, (Function1)item4);
-   }
+    private static void setCachedPath(MutableState state, Path path) {
+        state.setValue(path);
+    }
 
-   private static final float resolveUiState(androidx.compose.runtime.State state) {
-      return KotlinReflectBridge.unboxFloat(state.getValue());
-   }
+    private static long resolveCachedSize(MutableState state) {
+        return ComposeUnits.sizeUnbox((Size) state.getValue());
+    }
 
-   private static final Path resolvePath(MutableState state) {
-      androidx.compose.runtime.State state2 = state;
-      return (Path)state2.getValue();
-   }
+    private static void setCachedSize(MutableState state, long rawSize) {
+        state.setValue(ComposeUnits.sizeBox(rawSize));
+    }
 
-   private static final void handleMutableState(MutableState state, Path path) {
-      state.setValue(path);
-   }
+    @Composable
+    public static final FiniteAnimationSpec renderGlowBorder(
+        int durationMillis, Easing easing, Segment segment, Composer composer, int changed
+    ) {
+        composer.startReplaceGroup(-1138693512);
+        TweenSpec tweenSpec = ComposeInteraction.tween(durationMillis, 0, easing, 2);
+        composer.endReplaceGroup();
+        return tweenSpec;
+    }
 
-   private static final long resolveMutableState(MutableState state) {
-      androidx.compose.runtime.State state2 = state;
-      return ComposeUnits.sizeUnbox((Size)state2.getValue());
-   }
-
-   private static final void handleMutableStateAlt(MutableState state, long longVal) {
-      Size size = ComposeUnits.sizeBox(longVal);
-      state.setValue(size);
-   }
-
-   @Composable
-   public static final FiniteAnimationSpec renderGlowBorder(int idx, Easing easing, Segment segment, Composer composer, int changed) {
-      composer.startReplaceGroup(-1138693512);
-      TweenSpec tweenSpec = ComposeInteraction.tween(idx, 0, easing, 2);
-      composer.endReplaceGroup();
-      return tweenSpec;
-   }
-
-   public static final Unit drawPathMeasure(
-      PathMeasure pathMeasure,
-      Path path,
-      Path path2,
-      Path path3,
-      Function0 action,
-      NebulaPaint nebulaPaint,
-      float floatVal,
-      float floatVal2,
-      Function0 action2,
-      androidx.compose.runtime.State state,
-      MutableState state2,
-      float floatVal3,
-      MutableState state3,
-      float floatVal4,
-      float floatVal5,
-      ContentDrawScope contentDrawScope
-   ) {
-      float amount = resolveUiState(state);
-      if (amount == 0.0F) {
-         contentDrawScope.drawContent();
-         return Unit.INSTANCE;
-      } else {
-         if (!ComposeTextUnitReflectBridge.Size_equals_impl0(ComposeGraphics.contentDrawScopeSize(contentDrawScope), resolveMutableState(state2))) {
-            Path path4 = Path_nonAndroidKt.Path();
-            float amount2 = floatVal2 / 2.0F;
-            long val = ComposeGraphics.contentDrawScopeSize(contentDrawScope);
-            int idx = (int)(val >> 32);
-            int index = 0;
-            float amount3 = Float.intBitsToFloat(idx) - amount2 * (float)2;
-            long val2 = ComposeGraphics.contentDrawScopeSize(contentDrawScope);
-            index = (int)(val2 & 4294967295L);
-            float amount4 = Float.intBitsToFloat(index) - amount2 * (float)2;
-            float amount5 = RangesKt.coerceAtMost(floatVal3, Math.min(amount3, amount4) / 2.0F);
-            ComposeGraphicsReflectBridge.Path_addRoundRect$default(path4, RoundRectKt.RoundRect(amount2, amount2, amount2 + amount3, amount2 + amount4, amount5, amount5), null, 2, null);
-            handleMutableState(state3, path4);
-            pathMeasure.setPath(resolvePath(state3), false);
-            handleMutableStateAlt(state2, ComposeGraphics.contentDrawScopeSize(contentDrawScope));
-         }
-
-         Path path5 = resolvePath(state3);
-         if (path5 == null) {
+    public static final Unit drawPathMeasure(
+        PathMeasure pathMeasure,
+        Path segPathA,
+        Path segPathB,
+        Path combinedPath,
+        Function0 glowBrushProvider,
+        NebulaPaint nebulaPaint,
+        float glowAlpha,
+        float borderPx,
+        Function0 strokeBrushProvider,
+        State progressState,
+        MutableState lastSizeState,
+        float cornerPx,
+        MutableState fullPathState,
+        float glowStrokePx,
+        float glowBlurPx,
+        ContentDrawScope contentDrawScope
+    ) {
+        float progress = resolveProgress(progressState);
+        if (progress == 0.0F) {
             contentDrawScope.drawContent();
             return Unit.INSTANCE;
-         } else {
-            float length = pathMeasure.getLength();
-            if (length == 0.0F) {
-               contentDrawScope.drawContent();
-               return Unit.INSTANCE;
-            } else {
-               Path path6;
-               if (amount >= 0.999F) {
-                  path6 = path5;
-               } else {
-                  float amount6 = length / 2.0F * amount;
-                  path.reset();
-                  path2.reset();
-                  pathMeasure.getSegment(0.0F, amount6, path, true);
-                  pathMeasure.getSegment(length - amount6, length, path2, true);
-                  path3.reset();
-                  ComposeGraphicsReflectBridge.Path_addPath_Uv8p0NA$default(path3, path, 0L, 2, null);
-                  ComposeGraphicsReflectBridge.Path_addPath_Uv8p0NA$default(path3, path2, 0L, 2, null);
-                  path6 = path3;
-               }
+        }
+        rebuildBorderPathIfNeeded(pathMeasure, borderPx, cornerPx, lastSizeState, fullPathState, contentDrawScope);
+        Path fullPath = resolvePath(fullPathState);
+        float totalLen = fullPath != null ? pathMeasure.getLength() : 0.0F;
+        if (fullPath == null || totalLen == 0.0F) {
+            contentDrawScope.drawContent();
+            return Unit.INSTANCE;
+        }
+        Path activePath = buildActiveSegmentPath(
+            pathMeasure, fullPath, segPathA, segPathB, combinedPath, totalLen, progress
+        );
+        configureGlowPaint(
+            nebulaPaint, (Brush) glowBrushProvider.invoke(),
+            ComposeGraphics.contentDrawScopeSize(contentDrawScope),
+            glowAlpha, glowStrokePx, glowBlurPx, progress
+        );
+        if (!activePath.isEmpty()) {
+            contentDrawScope.getDrawContext().getCanvas().drawPath(activePath, nebulaPaint);
+        }
+        contentDrawScope.drawContent();
+        if (!activePath.isEmpty()) {
+            drawClippedGlowAndStroke(
+                contentDrawScope, fullPath, activePath, nebulaPaint,
+                strokeBrushProvider, borderPx, progress
+            );
+        }
+        return Unit.INSTANCE;
+    }
 
-               Path path7 = path6;
-               ComposeGraphicsReflectBridge.Brush_applyTo_Pq9zytI(
-                  (androidx.compose.ui.graphics.Brush)action.invoke(), ComposeGraphics.contentDrawScopeSize(contentDrawScope), nebulaPaint, floatVal * amount
-               );
-               int index2 = 0;
-               nebulaPaint.setStyle_k9PVt8s(ComposeGraphicsReflectBridge.PaintingStyle$Companion_getStroke_TiuSbCo(PaintingStyle.Companion));
-               nebulaPaint.setStrokeWidth(floatVal4);
-               nebulaPaint.setStrokeCap_BeK7IIE(ComposeGraphics.strokeCapRound());
-               nebulaPaint.setStrokeJoin_Ww9F2mQ(ComposeGraphics.strokeJoinRound());
-               nebulaPaint.setAntiAlias(true);
-               nebulaPaint.setStrokeStyle(new NebulaBlurFilter(floatVal5 / 3.0F * amount));
-               if (!path7.isEmpty()) {
-                  contentDrawScope.getDrawContext().getCanvas().drawPath(path7, nebulaPaint);
-               }
+    private static void rebuildBorderPathIfNeeded(
+        PathMeasure pathMeasure,
+        float borderPx,
+        float cornerPx,
+        MutableState lastSizeState,
+        MutableState fullPathState,
+        ContentDrawScope contentDrawScope
+    ) {
+        long currentSize = ComposeGraphics.contentDrawScopeSize(contentDrawScope);
+        if (ComposeTextUnitReflectBridge.Size_equals_impl0(currentSize, resolveCachedSize(lastSizeState))) {
+            return;
+        }
+        Path newPath = Path_nonAndroidKt.Path();
+        float inset = borderPx / 2.0F;
+        float width = Float.intBitsToFloat((int) (currentSize >> 32)) - inset * 2.0F;
+        float height = Float.intBitsToFloat((int) (currentSize & 0xFFFFFFFFL)) - inset * 2.0F;
+        float clampedCorner = RangesKt.coerceAtMost(cornerPx, Math.min(width, height) / 2.0F);
+        ComposeGraphicsReflectBridge.Path_addRoundRect$default(
+            newPath,
+            RoundRectKt.RoundRect(inset, inset, inset + width, inset + height, clampedCorner, clampedCorner),
+            null, 2, null
+        );
+        setCachedPath(fullPathState, newPath);
+        pathMeasure.setPath(newPath, false);
+        setCachedSize(lastSizeState, currentSize);
+    }
 
-               contentDrawScope.drawContent();
-               if (!path7.isEmpty()) {
-                  DrawScope drawScope = contentDrawScope;
-                  Path path8 = path5;
-                  index2 = ComposeGraphicsReflectBridge.ClipOp$Companion_getIntersect_rtfAjoo(ClipOp.Companion);
-                  DrawScope drawScope2 = drawScope;
-                  DrawContext drawContext = drawScope.getDrawContext();
-                  long val3 = ComposeGraphicsReflectBridge.DrawContext_getSize_NH_jbRc(drawContext);
-                  drawContext.getCanvas().save();
+    private static Path buildActiveSegmentPath(
+        PathMeasure pathMeasure,
+        Path fullPath,
+        Path segPathA,
+        Path segPathB,
+        Path combinedPath,
+        float totalLen,
+        float progress
+    ) {
+        if (progress >= 0.999F) {
+            return fullPath;
+        }
+        float halfSpan = totalLen / 2.0F * progress;
+        segPathA.reset();
+        segPathB.reset();
+        pathMeasure.getSegment(0.0F, halfSpan, segPathA, true);
+        pathMeasure.getSegment(totalLen - halfSpan, totalLen, segPathB, true);
+        combinedPath.reset();
+        ComposeGraphicsReflectBridge.Path_addPath_Uv8p0NA$default(combinedPath, segPathA, 0L, 2, null);
+        ComposeGraphicsReflectBridge.Path_addPath_Uv8p0NA$default(combinedPath, segPathB, 0L, 2, null);
+        return combinedPath;
+    }
 
-                  try {
-                     DrawTransform transform = drawContext.getTransform();
-                     ComposeGraphicsReflectBridge.DrawTransform_clipPath_mtrdD_E(transform, path8, index2);
-                     drawScope2.getDrawContext().getCanvas().drawPath(path7, nebulaPaint);
-                  } finally {
-                     drawContext.getCanvas().restore();
-                     ComposeGraphicsReflectBridge.DrawContext_setSize_uvyYCjk(drawContext, val3);
-                  }
+    private static void configureGlowPaint(
+        NebulaPaint nebulaPaint,
+        Brush glowBrush,
+        long scopeSize,
+        float glowAlpha,
+        float glowStrokePx,
+        float glowBlurPx,
+        float progress
+    ) {
+        ComposeGraphicsReflectBridge.Brush_applyTo_Pq9zytI(
+            glowBrush, scopeSize, nebulaPaint, glowAlpha * progress
+        );
+        nebulaPaint.setStyle_k9PVt8s(
+            ComposeGraphicsReflectBridge.PaintingStyle$Companion_getStroke_TiuSbCo(PaintingStyle.Companion)
+        );
+        nebulaPaint.setStrokeWidth(glowStrokePx);
+        nebulaPaint.setStrokeCap_BeK7IIE(ComposeGraphics.strokeCapRound());
+        nebulaPaint.setStrokeJoin_Ww9F2mQ(ComposeGraphics.strokeJoinRound());
+        nebulaPaint.setAntiAlias(true);
+        nebulaPaint.setStrokeStyle(new NebulaBlurFilter(glowBlurPx / 3.0F * progress));
+    }
 
-                  if (floatVal2 > 0.0F) {
-                     ComposeGraphicsReflectBridge.DrawScope_drawPath_GBMwjPU$default(
-                        contentDrawScope,
-                        path7,
-                        (androidx.compose.ui.graphics.Brush)action2.invoke(),
-                        amount,
-                        KotlinReflectBridge.newSynthetic(Stroke.class, "(FFIILandroidx/compose/ui/graphics/PathEffect;ILkotlin/jvm/internal/DefaultConstructorMarker;)V", floatVal2, 0.0F, ComposeGraphics.strokeCapRound(), ComposeGraphics.strokeJoinRound(), null, 18, null),
-                        null,
-                        0,
-                        48,
-                        null
-                     );
-                  }
-               }
+    private static void drawClippedGlowAndStroke(
+        ContentDrawScope contentDrawScope,
+        Path clipPath,
+        Path activePath,
+        NebulaPaint nebulaPaint,
+        Function0 strokeBrushProvider,
+        float borderPx,
+        float progress
+    ) {
+        int intersectOp = ComposeGraphicsReflectBridge.ClipOp$Companion_getIntersect_rtfAjoo(ClipOp.Companion);
+        DrawContext ctx = contentDrawScope.getDrawContext();
+        long savedSize = ComposeGraphicsReflectBridge.DrawContext_getSize_NH_jbRc(ctx);
+        ctx.getCanvas().save();
+        try {
+            ComposeGraphicsReflectBridge.DrawTransform_clipPath_mtrdD_E(ctx.getTransform(), clipPath, intersectOp);
+            ctx.getCanvas().drawPath(activePath, nebulaPaint);
+        } finally {
+            ctx.getCanvas().restore();
+            ComposeGraphicsReflectBridge.DrawContext_setSize_uvyYCjk(ctx, savedSize);
+        }
+        if (borderPx > 0.0F) {
+            Stroke borderStroke = KotlinReflectBridge.newSynthetic(
+                Stroke.class,
+                "(FFIILandroidx/compose/ui/graphics/PathEffect;ILkotlin/jvm/internal/DefaultConstructorMarker;)V",
+                borderPx, 0.0F, ComposeGraphics.strokeCapRound(), ComposeGraphics.strokeJoinRound(), null, 18, null
+            );
+            ComposeGraphicsReflectBridge.DrawScope_drawPath_GBMwjPU$default(
+                contentDrawScope, activePath, (Brush) strokeBrushProvider.invoke(),
+                progress, borderStroke, null, 0, 48, null
+            );
+        }
+    }
 
-               return Unit.INSTANCE;
-            }
-         }
-      }
-   }
+    public static final class SegmentMapper implements Function0 {
 
-   public static final class SegmentMapper implements Function0 {
-      public final Transition transition;
+        public final Transition transition;
 
-      public SegmentMapper(Transition transition2) {
-         this.transition = transition2;
-      }
+        public SegmentMapper(Transition transition2) {
+            this.transition = transition2;
+        }
 
-      public final Segment getSegment() {
-         return this.transition.getSegment();
-      }
+        public final Segment getSegment() {
+            return this.transition.getSegment();
+        }
 
-      @Override
-      public Object invoke() {
-         return this.getSegment();
-      }
-   }
+        @Override
+        public Object invoke() {
+            return this.getSegment();
+        }
+    }
 
-   public static final class TransformCallback implements Function0 {
-      public final Transition transition;
+    public static final class TransformCallback implements Function0 {
 
-      public TransformCallback(Transition transition2) {
-         this.transition = transition2;
-      }
+        public final Transition transition;
 
-      @Override
-      public final Object invoke() {
-         return this.transition.getTargetState();
-      }
-   }
+        public TransformCallback(Transition transition2) {
+            this.transition = transition2;
+        }
+
+        @Override
+        public final Object invoke() {
+            return this.transition.getTargetState();
+        }
+    }
 }

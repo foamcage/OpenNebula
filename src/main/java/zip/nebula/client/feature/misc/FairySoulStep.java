@@ -1,8 +1,6 @@
 package zip.nebula.client.feature.misc;
 
-import androidx.compose.runtime.internal.StabilityInferred;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 import kotlin.collections.CollectionsKt;
 import kotlin.collections.MapsKt;
@@ -10,11 +8,14 @@ import kotlin.enums.EnumEntries;
 import kotlin.enums.EnumEntriesKt;
 import kotlin.jvm.JvmField;
 import kotlin.jvm.internal.DefaultConstructorMarker;
+import kotlinx.serialization.json.JsonArray;
 import kotlinx.serialization.json.JsonElement;
 import kotlinx.serialization.json.JsonElementKt;
 import kotlinx.serialization.json.JsonObject;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec3;
+import zip.nebula.client.NebulaClient;
 import zip.nebula.client.feature.qol.FairySoulMacroFeature;
 import zip.nebula.client.feature.qol.fairysoul.FairySoulClickStep;
 import zip.nebula.client.feature.qol.fairysoul.FairySoulDigStep;
@@ -27,162 +28,155 @@ import zip.nebula.client.feature.qol.fairysoul.FairySoulWalkStep;
 import zip.nebula.client.feature.qol.fairysoul.FairySoulWarpStep;
 import zip.nebula.client.feature.qol.fairysoul.FairySoulWaypoint;
 
-import net.minecraft.core.BlockPos;
 public abstract class FairySoulStep {
-   public static final FairySoulStep.Companion COMPANION;
-   public final FairySoulSkipReason skipReason;
-   @JvmField
-   public static final int COMPOSE_STABILITY;
+    private static final double DEFAULT_TRAVEL_RADIUS = 1.0;
 
-   public FairySoulStep(FairySoulSkipReason skipReason2) {
-      this.skipReason = skipReason2;
-   }
+    public static final FairySoulStep.Companion COMPANION = new FairySoulStep.Companion(null);
+    @JvmField
+    public static final int COMPOSE_STABILITY = 8;
 
-   public FairySoulStep(FairySoulSkipReason fairySoulSkipReason, int idx, DefaultConstructorMarker defaultMarker) {
-      if ((idx & 1) != 0) {
-         fairySoulSkipReason = FairySoulSkipReason.UNREACHABLE;
-      }
+    public final FairySoulSkipReason skipReason;
 
-      this(fairySoulSkipReason);
-   }
+    public FairySoulStep(FairySoulSkipReason skipReason) {
+        this.skipReason = skipReason;
+    }
 
-   public final FairySoulSkipReason getStepType() {
-      return this.skipReason;
-   }
+    public FairySoulStep(FairySoulSkipReason skipReason, int mask, DefaultConstructorMarker defaultMarker) {
+        this((mask & 1) != 0 ? FairySoulSkipReason.UNREACHABLE : skipReason);
+    }
 
-   public abstract FairySoulStep.StepStatus tickStep();
+    public FairySoulStep() {
+        this(null, 1, null);
+    }
 
-   public void cancelStep() {
-   }
+    public final FairySoulSkipReason getStepType() {
+        return this.skipReason;
+    }
 
-   public void onChatComponent(Component component) {
-   }
+    public abstract FairySoulStep.StepStatus tickStep();
 
-   public FairySoulStep() {
-      this(null, 1, null);
-   }
+    public void cancelStep() {
+    }
 
-   static {
-      if (!isGuardActive()) {
-      }
+    public void onChatComponent(Component component) {
+    }
 
-      COMPANION = new FairySoulStep.Companion(null);
-      COMPOSE_STABILITY = 8;
-   }
+    public static boolean isGuardActive() {
+        return true;
+    }
 
+    public static final class Companion {
+        public Companion() {
+        }
 
+        public Companion(DefaultConstructorMarker defaultMarker) {
+            this();
+        }
 
-   public static boolean isGuardActive() {
-      return true;
-   }
+        public final FairySoulStep createFromConfig(FairySoulWaypoint waypoint, FairySoulNodeCatalog nodeCatalog) {
+            try {
+                JsonObject args = nodeCatalog.getArgs();
+                return switch (nodeCatalog.getName()) {
+                    case "aura_click" -> new FairySoulWarpStep(
+                        waypoint,
+                        this.readOptionalBoolean(args, "sneak"),
+                        this.readOptionalBoolean(args, "left")
+                    );
+                    case "jump_click" -> new FairySoulClickStep(waypoint);
+                    case "jump_forward" -> new FairySoulRotateStep(this.readRequiredFloat(args, "yaw"));
+                    case "mine_blocks" -> this.createMineBlocksStep(waypoint, args);
+                    case "pay_toll" -> new FairySoulTollStep(
+                        this.readRequiredString(args, "npc"),
+                        this.readBlockPos(args, "pos"),
+                        this.readRequiredInt(args, "coins")
+                    );
+                    case "superboom_wall" -> new FairySoulMacroFeature.SuperboomTntAction(this.readBlockPos(args, "block"));
+                    case "travel_to" -> this.createTravelToStep(args);
+                    case "walk_to" -> new FairySoulWarpStep.FairySoulApproachStep(
+                        this.readVec3(args, "target"),
+                        this.readOptionalBoolean(args, "sneak"),
+                        waypoint
+                    );
+                    case "warp" -> new FairySoulRouteStep(this.readRequiredString(args, "command"));
+                    default -> null;
+                };
+            } catch (RuntimeException ex) {
+                NebulaClient.INSTANCE.getLOGGER().debug("Failed to parse FairySoulStep config node '{}'", nodeCatalog.getName(), ex);
+                return null;
+            }
+        }
 
-   public static final class Companion {
-      public Companion() {
-      }
+        private FairySoulDigStep createMineBlocksStep(FairySoulWaypoint waypoint, JsonObject args) {
+            BlockPos from = this.readBlockPos(args, "from");
+            BlockPos to = this.readBlockPos(args, "to");
+            List<String> blocks = args.containsKey("blocks") ? this.readStringList(args, "blocks") : CollectionsKt.emptyList();
+            JsonElement powerElement = args.get("power");
+            int power = powerElement != null ? JsonElementKt.getInt(JsonElementKt.getJsonPrimitive(powerElement)) : 0;
+            return new FairySoulDigStep(from, to, blocks, waypoint, power);
+        }
 
-      public final FairySoulStep createFromConfig(FairySoulWaypoint fairySoulWaypoint, FairySoulNodeCatalog fairySoulNodeCatalog) {
-         try {
-            JsonObject args = fairySoulNodeCatalog.getArgs();
-            return switch (fairySoulNodeCatalog.getName()) {
-               case "aura_click" -> {
-                  JsonElement sneakEl = args.get("sneak");
-                  boolean sneak = sneakEl != null && JsonElementKt.getBoolean(JsonElementKt.getJsonPrimitive(sneakEl));
-                  JsonElement leftEl = args.get("left");
-                  boolean left = leftEl != null && JsonElementKt.getBoolean(JsonElementKt.getJsonPrimitive(leftEl));
-                  yield new FairySoulWarpStep(fairySoulWaypoint, sneak, left);
-               }
-               case "jump_click" -> new FairySoulClickStep(fairySoulWaypoint);
-               case "jump_forward" -> new FairySoulRotateStep(
-                  JsonElementKt.getFloat(JsonElementKt.getJsonPrimitive((JsonElement) MapsKt.getValue(args, "yaw")))
-               );
-               case "mine_blocks" -> {
-                  BlockPos from = this.readBlockPos(args, "from");
-                  BlockPos to = this.readBlockPos(args, "to");
-                  List blocks = args.containsKey("blocks") ? this.readStringList(args, "blocks") : CollectionsKt.emptyList();
-                  JsonElement powerEl = args.get("power");
-                  int power = powerEl != null ? JsonElementKt.getInt(JsonElementKt.getJsonPrimitive(powerEl)) : 0;
-                  yield new FairySoulDigStep(from, to, blocks, fairySoulWaypoint, power);
-               }
-               case "pay_toll" -> new FairySoulTollStep(
-                  JsonElementKt.getJsonPrimitive((JsonElement) MapsKt.getValue(args, "npc")).getContent(),
-                  this.readBlockPos(args, "pos"),
-                  JsonElementKt.getInt(JsonElementKt.getJsonPrimitive((JsonElement) MapsKt.getValue(args, "coins")))
-               );
-               case "superboom_wall" -> new FairySoulMacroFeature.SuperboomTntAction(this.readBlockPos(args, "block"));
-               case "travel_to" -> {
-                  BlockPos pos = this.readBlockPos(args, "pos");
-                  JsonElement radiusEl = args.get("radius");
-                  double radius = radiusEl != null ? JsonElementKt.getDouble(JsonElementKt.getJsonPrimitive(radiusEl)) : 1.0;
-                  yield new FairySoulWalkStep(pos, radius);
-               }
-               case "walk_to" -> {
-                  Vec3 target = this.readVec3(args, "target");
-                  JsonElement sneakEl = args.get("sneak");
-                  boolean sneak = sneakEl != null && JsonElementKt.getBoolean(JsonElementKt.getJsonPrimitive(sneakEl));
-                  yield new FairySoulWarpStep.FairySoulApproachStep(target, sneak, fairySoulWaypoint);
-               }
-               case "warp" -> new FairySoulRouteStep(
-                  JsonElementKt.getJsonPrimitive((JsonElement) MapsKt.getValue(args, "command")).getContent()
-               );
-               default -> null;
-            };
-         } catch (Throwable ignored) {
-            return null;
-         }
-      }
+        private FairySoulWalkStep createTravelToStep(JsonObject args) {
+            BlockPos pos = this.readBlockPos(args, "pos");
+            JsonElement radiusElement = args.get("radius");
+            double radius = radiusElement != null
+                ? JsonElementKt.getDouble(JsonElementKt.getJsonPrimitive(radiusElement))
+                : DEFAULT_TRAVEL_RADIUS;
+            return new FairySoulWalkStep(pos, radius);
+        }
 
-      private Vec3 readVec3(JsonObject jsonObj, String str) {
-         Iterable jsonArray = JsonElementKt.getJsonArray((JsonElement)MapsKt.getValue(jsonObj, str));
-         Collection list = new ArrayList(CollectionsKt.collectionSizeOrDefault(jsonArray, 10));
+        private boolean readOptionalBoolean(JsonObject args, String key) {
+            JsonElement element = args.get(key);
+            return element != null && JsonElementKt.getBoolean(JsonElementKt.getJsonPrimitive(element));
+        }
 
-         for (Object item : jsonArray) {
-            JsonElement jsonElem = (JsonElement)item;
-            list.add(JsonElementKt.getDouble(JsonElementKt.getJsonPrimitive(jsonElem)));
-         }
+        private String readRequiredString(JsonObject args, String key) {
+            JsonElement element = (JsonElement) MapsKt.getValue(args, key);
+            return JsonElementKt.getJsonPrimitive(element).getContent();
+        }
 
-         List list2 = (List)list;
-         return new Vec3(((Number)list2.get(0)).doubleValue(), ((Number)list2.get(1)).doubleValue(), ((Number)list2.get(2)).doubleValue());
-      }
+        private int readRequiredInt(JsonObject args, String key) {
+            JsonElement element = (JsonElement) MapsKt.getValue(args, key);
+            return JsonElementKt.getInt(JsonElementKt.getJsonPrimitive(element));
+        }
 
-      private BlockPos readBlockPos(JsonObject jsonObj, String str) {
-         Iterable jsonArray = JsonElementKt.getJsonArray((JsonElement)MapsKt.getValue(jsonObj, str));
-         Collection list = new ArrayList(CollectionsKt.collectionSizeOrDefault(jsonArray, 10));
+        private float readRequiredFloat(JsonObject args, String key) {
+            JsonElement element = (JsonElement) MapsKt.getValue(args, key);
+            return JsonElementKt.getFloat(JsonElementKt.getJsonPrimitive(element));
+        }
 
-         for (Object item : jsonArray) {
-            JsonElement jsonElem = (JsonElement)item;
-            list.add(JsonElementKt.getInt(JsonElementKt.getJsonPrimitive(jsonElem)));
-         }
+        private Vec3 readVec3(JsonObject jsonObj, String key) {
+            JsonArray jsonArray = JsonElementKt.getJsonArray((JsonElement) MapsKt.getValue(jsonObj, key));
+            double x = JsonElementKt.getDouble(JsonElementKt.getJsonPrimitive(jsonArray.get(0)));
+            double y = JsonElementKt.getDouble(JsonElementKt.getJsonPrimitive(jsonArray.get(1)));
+            double z = JsonElementKt.getDouble(JsonElementKt.getJsonPrimitive(jsonArray.get(2)));
+            return new Vec3(x, y, z);
+        }
 
-         List list2 = (List)list;
-         return new BlockPos(((Number)list2.get(0)).intValue(), ((Number)list2.get(1)).intValue(), ((Number)list2.get(2)).intValue());
-      }
+        private BlockPos readBlockPos(JsonObject jsonObj, String key) {
+            JsonArray jsonArray = JsonElementKt.getJsonArray((JsonElement) MapsKt.getValue(jsonObj, key));
+            int x = JsonElementKt.getInt(JsonElementKt.getJsonPrimitive(jsonArray.get(0)));
+            int y = JsonElementKt.getInt(JsonElementKt.getJsonPrimitive(jsonArray.get(1)));
+            int z = JsonElementKt.getInt(JsonElementKt.getJsonPrimitive(jsonArray.get(2)));
+            return new BlockPos(x, y, z);
+        }
 
-      private List readStringList(JsonObject jsonObj, String str) {
-         Iterable jsonArray = JsonElementKt.getJsonArray((JsonElement)MapsKt.getValue(jsonObj, str));
-         Collection list = new ArrayList(CollectionsKt.collectionSizeOrDefault(jsonArray, 10));
+        private List<String> readStringList(JsonObject jsonObj, String key) {
+            JsonArray jsonArray = JsonElementKt.getJsonArray((JsonElement) MapsKt.getValue(jsonObj, key));
+            List<String> values = new ArrayList<>(jsonArray.size());
+            for (JsonElement element : jsonArray) {
+                values.add(JsonElementKt.getJsonPrimitive(element).getContent());
+            }
+            return values;
+        }
+    }
 
-         for (Object item : jsonArray) {
-            JsonElement jsonElem = (JsonElement)item;
-            list.add(JsonElementKt.getJsonPrimitive(jsonElem).getContent());
-         }
+    public enum StepStatus {
+        RUNNING,
+        DONE,
+        RETRY,
+        SKIP,
+        CLICKED;
 
-         return (List)list;
-      }
-
-      public Companion(DefaultConstructorMarker defaultMarker) {
-         this();
-      }
-
-}
-
-   public static enum StepStatus {
-      RUNNING,
-      DONE,
-      RETRY,
-      SKIP,
-      CLICKED;
-
-      public static final EnumEntries ENTRIES = EnumEntriesKt.enumEntries(values());
-
-   }
+        public static final EnumEntries ENTRIES = EnumEntriesKt.enumEntries(values());
+    }
 }

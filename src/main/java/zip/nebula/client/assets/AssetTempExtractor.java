@@ -14,9 +14,7 @@ import java.nio.file.attribute.FileTime;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.time.Duration;
 import java.util.Arrays;
-import java.util.Collection;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -24,6 +22,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 import kotlin.Lazy;
 import kotlin.LazyKt;
@@ -43,50 +42,42 @@ import kotlin.jvm.functions.Function0;
 import kotlin.jvm.functions.Function1;
 import kotlin.ranges.RangesKt;
 import org.apache.commons.lang3.SystemUtils;
+import zip.nebula.client.NebulaClient;
+import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 import zip.nebula.client.util.kotlin.KotlinResultUtils;
 import zip.nebula.client.util.kotlin.KotlinStringUtils;
-import zip.nebula.client.ui.compose.facade.KotlinStdlib;
+
 public final class AssetTempExtractor {
-
     public static final AssetTempExtractor INSTANCE = new AssetTempExtractor();
-
     public static final Duration COOLDOWN_DURATION = Duration.ofMinutes(10L);
-
-    public static final Lazy lazyValue = LazyKt.lazy(((kotlin.jvm.functions.Function0) AssetTempExtractor::resolvePath));
+    public static final Lazy lazyValue = LazyKt.lazy((Function0) AssetTempExtractor::resolvePath);
 
     private Path getPath() {
-        Lazy lazy = lazyValue;
-        return (Path) lazy.getValue();
+        return (Path) lazyValue.getValue();
     }
 
     public final Object resolveText(String str, String str2, Continuation continuation) {
         AssetTempExtractor.SuspendContinuation suspendContinuation;
-        label97: {
-            if (continuation instanceof AssetTempExtractor.SuspendContinuation) {
-                suspendContinuation = (AssetTempExtractor.SuspendContinuation) continuation;
-                if ((suspendContinuation.count & -2147483648) != 0) {
-                    suspendContinuation.count -= Integer.MIN_VALUE;
-                    break label97;
-                }
-            }
+        if (continuation instanceof AssetTempExtractor.SuspendContinuation existing
+            && (existing.count & Integer.MIN_VALUE) != 0) {
+            existing.count -= Integer.MIN_VALUE;
+            suspendContinuation = existing;
+        } else {
             suspendContinuation = new AssetTempExtractor.SuspendContinuation(this, continuation);
         }
+
         Object result = suspendContinuation.result;
         Object coroutineSuspended = IntrinsicsKt.getCOROUTINE_SUSPENDED();
         Object obj;
-        switch(suspendContinuation.count) {
+        switch (suspendContinuation.count) {
             case 0:
                 ResultKt.throwOnFailure(result);
-                if (str2.length() <= 0 || KotlinStdlib.containsChar(str2, '/', false, 2) || KotlinStdlib.containsChar(str2, '\\', false, 2) || Objects.equals(str2, ".") || Objects.equals(str2, "..")) {
-                    String text = "Failed requirement.";
-                    throw new IllegalArgumentException(text.toString());
-                }
-                obj = AssetRepository.INSTANCE;
+                validateSingleFileName(str2);
                 suspendContinuation.payload = str;
                 suspendContinuation.primaryPayload = str2;
                 suspendContinuation.count = 1;
-                obj = ((AssetRepository)(obj)).executeAsyncAlt(str, suspendContinuation);
+                obj = AssetRepository.INSTANCE.executeAsyncAlt(str, suspendContinuation);
                 if (obj == coroutineSuspended) {
                     return coroutineSuspended;
                 }
@@ -100,16 +91,26 @@ public final class AssetTempExtractor {
             default:
                 throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
         }
+
         Pair pair = (Pair) obj;
-        String text2 = (String) pair.component1();
+        String cacheId = (String) pair.component1();
         byte[] byteVals = (byte[]) pair.component2();
-        Path path;
         try {
-            path = this.resolvePath(this.resolveText(str), text2, str2, byteVals);
+            return this.extractSingleFile(this.resolveAssetBaseName(str), cacheId, str2, byteVals);
         } finally {
             KotlinStdlib.fillBytes(byteVals, (byte) 0, 0, 0, 6);
         }
-        return path;
+    }
+
+    private static void validateSingleFileName(String fileName) {
+        boolean invalid = fileName.isEmpty()
+            || KotlinStdlib.containsChar(fileName, '/', false, 2)
+            || KotlinStdlib.containsChar(fileName, '\\', false, 2)
+            || Objects.equals(fileName, ".")
+            || Objects.equals(fileName, "..");
+        if (invalid) {
+            throw new IllegalArgumentException("Failed requirement.");
+        }
     }
 
     public static final boolean isInvalidAssetArchiveEntry(AssetArchiveReader assetArchiveReader, String str, Path path) {
@@ -120,285 +121,284 @@ public final class AssetTempExtractor {
         return (Boolean) callback.invoke(obj);
     }
 
-    private void processPath(Path path) {
-        Object obj;
+    private void deleteDirectoryTree(Path rootPath) {
+        List<Path> reversedPaths;
         try {
-            obj = this;
-            AutoCloseable autoCloseable = Files.walk(path);
-            Throwable ex = null;
-            List list;
+            Stream<Path> walkStream = Files.walk(rootPath);
+            Throwable walkErr = null;
             try {
-                Stream stream = (Stream) autoCloseable;
-                list = CollectionsKt.asReversedMutable(stream.toList());
-            } catch (Throwable throwable) {
-                ex = throwable;
-                throw throwable;
+                reversedPaths = CollectionsKt.asReversedMutable(walkStream.toList());
+            } catch (Throwable t) {
+                walkErr = t;
+                throw t;
             } finally {
-                AutoCloseableKt.closeFinally(autoCloseable, ex);
+                AutoCloseableKt.closeFinally(walkStream, walkErr);
             }
-            obj = KotlinResultUtils.of(list);
-        } catch (Throwable throwable2) {
-            obj = KotlinResultUtils.of(ResultKt.createFailure(throwable2));
+        } catch (IOException | RuntimeException ex) {
+            NebulaClient.INSTANCE.getLOGGER().debug("Failed to walk temp directory for cleanup: {}", rootPath, ex);
+            return;
         }
-        Object var5_default = CollectionsKt.emptyList();
-        for (Object var5_item : (List) (KotlinResultUtils.isFailure(obj) ? var5_default : obj)) {
+
+        for (Path entry : reversedPaths) {
             try {
-                Object assetTempExtractor = this;
-                assetTempExtractor = KotlinResultUtils.of(Files.deleteIfExists((Path) var5_item));
-            } catch (Throwable throwable3) {
-                Object item = KotlinResultUtils.of(ResultKt.createFailure(throwable3));
+                Files.deleteIfExists(entry);
+            } catch (IOException | RuntimeException ex) {
+                NebulaClient.INSTANCE.getLOGGER().debug("Failed to delete temp path: {}", entry, ex);
             }
         }
     }
 
-    private String resolveText(String str) {
-        return KotlinStringUtils.substringBeforeLast(KotlinReflectBridge.StringsKt_substringAfterLast$default_2(str, '/', null, 2, null), '.');
+    private String resolveAssetBaseName(String str) {
+        String fileName = KotlinReflectBridge.StringsKt_substringAfterLast$default_2(str, '/', null, 2, null);
+        return KotlinStringUtils.substringBeforeLast(fileName, '.');
     }
 
     public static final Path resolvePath() {
-      try {
-        boolean flag = false;
-        Path path = Path.of(System.getProperty("java.io.tmpdir"));
-        Path path2;
-        if (SystemUtils.IS_OS_WINDOWS) {
-            path2 = Files.createDirectories(path.resolve("nebula"));
-        } else {
-            String property = System.getProperty("user.name");
-            Path path3 = path.resolve("nebula-" + property);
-            try {
-                FileAttribute[] fileAttributes = new FileAttribute[] { PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------")) };
-                Files.createDirectory(path3, fileAttributes);
-            } catch (FileAlreadyExistsException ex) {
+        try {
+            Path tmpRoot = Path.of(System.getProperty("java.io.tmpdir"));
+            if (SystemUtils.IS_OS_WINDOWS) {
+                return Files.createDirectories(tmpRoot.resolve("nebula"));
             }
-            label29: {
-                LinkOption[] linkOptions = new LinkOption[] { LinkOption.NOFOLLOW_LINKS };
-                if (Files.isDirectory(path3, linkOptions)) {
-                    linkOptions = new LinkOption[] { LinkOption.NOFOLLOW_LINKS };
-                    if (Objects.equals(Files.getOwner(path3, linkOptions).getName(), property)) {
-                        flag = true;
-                        break label29;
-                    }
+            String userName = System.getProperty("user.name");
+            Path userDir = tmpRoot.resolve("nebula-" + userName);
+            if (!Files.exists(userDir, LinkOption.NOFOLLOW_LINKS)) {
+                try {
+                    FileAttribute<?> ownerPerms = PosixFilePermissions.asFileAttribute(
+                        PosixFilePermissions.fromString("rwx------")
+                    );
+                    Files.createDirectory(userDir, ownerPerms);
+                } catch (FileAlreadyExistsException ex) {
+                    NebulaClient.INSTANCE.getLOGGER().debug("Temp directory already created concurrently: {}", userDir, ex);
                 }
-                flag = false;
             }
-            if (!flag) {
-                String str = "Native asset directory is not owned by the current user";
-                throw new IllegalStateException(str.toString());
+            boolean ownedDirectory = Files.isDirectory(userDir, LinkOption.NOFOLLOW_LINKS)
+                && Objects.equals(Files.getOwner(userDir, LinkOption.NOFOLLOW_LINKS).getName(), userName);
+            if (!ownedDirectory) {
+                throw new IllegalStateException("Native asset directory is not owned by the current user");
             }
-            path2 = path3;
+            return userDir;
+        } catch (Throwable sneaky) {
+            throw KotlinResultUtils.sneakyThrow(sneaky);
         }
-        return path2;
-    
-      } catch (Throwable _sneaky) { throw KotlinResultUtils.sneakyThrow(_sneaky); }
-   }
-
-    private Path resolvePath(String str, String str2, String str3, byte[] byteVals) {
-        Path path = this.resolvePath(str, str2);
-        Path path2 = path.resolve(str3);
-        this.processExtract(path2, ((kotlin.jvm.functions.Function1) outputStream -> { try { return AssetTempExtractor.resolveByte(byteVals, (java.io.OutputStream) outputStream); } catch (Throwable _ex) { throw KotlinResultUtils.sneakyThrow(_ex); } }), ((kotlin.jvm.functions.Function0) () -> AssetTempExtractor.isPath(path2, byteVals)));
-        this.processPath(path, SetsKt.setOf(path2));
-        return path;
     }
 
-    private Path resolvePath(String str, String str2) {
-      try {
-        return Files.createDirectories(this.getPath().resolve(str).resolve(str2));
-    
-      } catch (Throwable _sneaky) { throw KotlinResultUtils.sneakyThrow(_sneaky); }
-   }
+    private Path extractSingleFile(String assetName, String cacheId, String targetFileName, byte[] byteVals) {
+        Path versionDir = this.ensureVersionDirectory(assetName, cacheId);
+        Path outputFile = versionDir.resolve(targetFileName);
+        this.writeAtomicallyIfMissingOrChanged(
+            outputFile,
+            (Function1) out -> {
+                try {
+                    return AssetTempExtractor.resolveByte(byteVals, (OutputStream) out);
+                } catch (Throwable ex) {
+                    throw KotlinResultUtils.sneakyThrow(ex);
+                }
+            },
+            (Function0) () -> AssetTempExtractor.isPath(outputFile, byteVals)
+        );
+        this.pruneDirectoryAndSiblings(versionDir, SetsKt.setOf(outputFile));
+        return versionDir;
+    }
 
-    private void processPath(Path path, Set set) {
-        this.processPathPrimary(path, set);
+    private Path ensureVersionDirectory(String assetName, String cacheId) {
         try {
-            Object assetTempExtractor = this;
-            assetTempExtractor = KotlinResultUtils.of(Files.setLastModifiedTime(path, FileTime.fromMillis(System.currentTimeMillis())));
-        } catch (Throwable throwable) {
-            Object obj = KotlinResultUtils.of(ResultKt.createFailure(throwable));
+            return Files.createDirectories(this.getPath().resolve(assetName).resolve(cacheId));
+        } catch (Throwable sneaky) {
+            throw KotlinResultUtils.sneakyThrow(sneaky);
         }
-        this.processPathPrimary(path);
+    }
+
+    private void pruneDirectoryAndSiblings(Path versionDir, Set<Path> retainedFiles) {
+        this.pruneUnretainedEntries(versionDir, retainedFiles);
+        try {
+            Files.setLastModifiedTime(versionDir, FileTime.fromMillis(System.currentTimeMillis()));
+        } catch (IOException | RuntimeException ex) {
+            NebulaClient.INSTANCE.getLOGGER().debug("Failed to touch version directory timestamp: {}", versionDir, ex);
+        }
+        this.pruneStaleSiblingVersions(versionDir);
     }
 
     public static final boolean isPath(Path path, byte[] byteVals) {
-      try {
-        LinkOption[] linkOptions = new LinkOption[] { LinkOption.NOFOLLOW_LINKS };
-        return Files.isRegularFile(path, linkOptions) && Arrays.equals(Files.readAllBytes(path), byteVals);
-    
-      } catch (Throwable _sneaky) { throw KotlinResultUtils.sneakyThrow(_sneaky); }
-   }
+        try {
+            return Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)
+                && Arrays.equals(Files.readAllBytes(path), byteVals);
+        } catch (Throwable sneaky) {
+            throw KotlinResultUtils.sneakyThrow(sneaky);
+        }
+    }
 
     public final Object resolveText(String str, Continuation continuation) {
-        AssetTempExtractor.PrimarySuspendContinuation primarySuspendContinuation;
-        label27: {
-            if (continuation instanceof AssetTempExtractor.PrimarySuspendContinuation) {
-                primarySuspendContinuation = (AssetTempExtractor.PrimarySuspendContinuation) continuation;
-                if ((primarySuspendContinuation.count & -2147483648) != 0) {
-                    primarySuspendContinuation.count -= Integer.MIN_VALUE;
-                    break label27;
-                }
-            }
-            primarySuspendContinuation = new AssetTempExtractor.PrimarySuspendContinuation(this, continuation);
+        AssetTempExtractor.PrimarySuspendContinuation cont;
+        if (continuation instanceof AssetTempExtractor.PrimarySuspendContinuation existing
+            && (existing.count & Integer.MIN_VALUE) != 0) {
+            existing.count -= Integer.MIN_VALUE;
+            cont = existing;
+        } else {
+            cont = new AssetTempExtractor.PrimarySuspendContinuation(this, continuation);
         }
-        Object result = primarySuspendContinuation.result;
+
+        Object result = cont.result;
         Object coroutineSuspended = IntrinsicsKt.getCOROUTINE_SUSPENDED();
         Object obj;
-        switch(primarySuspendContinuation.count) {
+        switch (cont.count) {
             case 0:
                 ResultKt.throwOnFailure(result);
-                obj = AssetRepository.INSTANCE;
-                primarySuspendContinuation.payload = str;
-                primarySuspendContinuation.count = 1;
-                obj = ((AssetRepository)(obj)).executeAsyncAlt(str, primarySuspendContinuation);
+                cont.payload = str;
+                cont.count = 1;
+                obj = AssetRepository.INSTANCE.executeAsyncAlt(str, cont);
                 if (obj == coroutineSuspended) {
                     return coroutineSuspended;
                 }
                 break;
             case 1:
-                str = (String) primarySuspendContinuation.payload;
+                str = (String) cont.payload;
                 ResultKt.throwOnFailure(result);
                 obj = result;
                 break;
             default:
                 throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
         }
+
         Pair pair = (Pair) obj;
-        String text = (String) pair.component1();
+        String cacheId = (String) pair.component1();
         byte[] byteVals = (byte[]) pair.component2();
-        return this.resolvePath(this.resolveText(str), text, byteVals);
+        return this.extractNativeArchive(this.resolveAssetBaseName(str), cacheId, byteVals);
     }
 
-    private void processExtract(Path path, Function1 callback, Function0 action) {
-      try {
-        if (!(Boolean) action.invoke()) {
-            Path path2 = Files.createTempFile(path.getParent(), ".extract-", ".tmp");
+    private void writeAtomicallyIfMissingOrChanged(Path targetPath, Function1 writer, Function0 validator) {
+        try {
+            if ((Boolean) validator.invoke()) {
+                return;
+            }
+            Path tempFile = Files.createTempFile(targetPath.getParent(), ".extract-", ".tmp");
             try {
-                Closeable closeable = Files.newOutputStream(path2);
-                Throwable ex = null;
-                try {
-                    Object obj = callback.invoke(closeable);
-                } catch (Throwable throwable) {
-                    ex = throwable;
-                    throw throwable;
-                } finally {
-                    CloseableKt.closeFinally(closeable, ex);
-                }
-                try {
-                    CopyOption[] copyOptions = new CopyOption[] { StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING };
-                    Path path3 = Files.move(path2, path, copyOptions);
-                } catch (IOException ioEx) {
-                    if (!(Boolean) action.invoke()) {
-                        throw ioEx;
-                    }
-                }
+                writeTempStream(tempFile, writer);
+                moveTempToTarget(tempFile, targetPath, validator);
             } finally {
-                Files.deleteIfExists(path2);
+                Files.deleteIfExists(tempFile);
+            }
+        } catch (Throwable sneaky) {
+            throw KotlinResultUtils.sneakyThrow(sneaky);
+        }
+    }
+
+    private static void writeTempStream(Path tempFile, Function1 writer) throws IOException {
+        Closeable out = Files.newOutputStream(tempFile);
+        Throwable writeErr = null;
+        try {
+            writer.invoke(out);
+        } catch (Throwable t) {
+            writeErr = t;
+            throw t;
+        } finally {
+            CloseableKt.closeFinally(out, writeErr);
+        }
+    }
+
+    private static void moveTempToTarget(Path tempFile, Path targetPath, Function0 validator) throws IOException {
+        try {
+            CopyOption[] options = new CopyOption[]{StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING};
+            Files.move(tempFile, targetPath, options);
+        } catch (IOException ioEx) {
+            if (!(Boolean) validator.invoke()) {
+                throw ioEx;
             }
         }
-    
-      } catch (Throwable _sneaky) { throw KotlinResultUtils.sneakyThrow(_sneaky); }
-   }
+    }
 
-    private void processPathAlt(Path path, Path path2) {
-      try {
-        if (!Files.isSymbolicLink(path) || !Objects.equals(Files.readSymbolicLink(path), path2)) {
-            Files.deleteIfExists(path);
+    private void ensureSymlinkTarget(Path linkPath, Path targetRelPath) {
+        try {
+            if (Files.isSymbolicLink(linkPath) && Objects.equals(Files.readSymbolicLink(linkPath), targetRelPath)) {
+                return;
+            }
+            Files.deleteIfExists(linkPath);
             try {
-                Files.createSymbolicLink(path, path2);
+                Files.createSymbolicLink(linkPath, targetRelPath);
             } catch (FileAlreadyExistsException ex) {
-                if (!Files.isSymbolicLink(path) || !Objects.equals(Files.readSymbolicLink(path), path2)) {
+                if (!Files.isSymbolicLink(linkPath) || !Objects.equals(Files.readSymbolicLink(linkPath), targetRelPath)) {
                     throw ex;
                 }
             }
+        } catch (Throwable sneaky) {
+            throw KotlinResultUtils.sneakyThrow(sneaky);
         }
-    
-      } catch (Throwable _sneaky) { throw KotlinResultUtils.sneakyThrow(_sneaky); }
-   }
+    }
 
     public static final Unit resolveByte(byte[] byteVals, OutputStream outputStream) {
-      try {
-        outputStream.write(byteVals);
-        return Unit.INSTANCE;
-    
-      } catch (Throwable _sneaky) { throw KotlinResultUtils.sneakyThrow(_sneaky); }
-   }
-
-    private void processPathPrimary(Path path, Set set) {
-      try {
-        AutoCloseable autoCloseable = Files.list(path);
-        Throwable ex = null;
-        List list;
         try {
-            Stream stream = (Stream) autoCloseable;
-            list = stream.toList();
-        } catch (Throwable throwable) {
-            ex = throwable;
-            throw throwable;
-        } finally {
-            AutoCloseableKt.closeFinally(autoCloseable, ex);
+            outputStream.write(byteVals);
+            return Unit.INSTANCE;
+        } catch (Throwable sneaky) {
+            throw KotlinResultUtils.sneakyThrow(sneaky);
         }
-        for (Path path2 : ((Iterable<java.nio.file.Path>)(list))) {
-            LinkOption[] linkOptions = new LinkOption[] { LinkOption.NOFOLLOW_LINKS };
-            if (Files.isDirectory(path2, linkOptions)) {
-                this.processPathPrimary(path2, set);
-            } else if (!set.contains(path2) && !this.isExtract(path2)) {
-                Files.deleteIfExists(path2);
-            }
-        }
-    
-      } catch (Throwable _sneaky) { throw KotlinResultUtils.sneakyThrow(_sneaky); }
-   }
+    }
 
-    private void processPathPrimary(Path path2) {
-        Object obj;
+    private void pruneUnretainedEntries(Path dir, Set<Path> retainedFiles) {
         try {
-            obj = this;
-            AutoCloseable autoCloseable = Files.list(path2.getParent());
-            Throwable ex = null;
-            List list;
+            List<Path> children;
+            Stream<Path> listStream = Files.list(dir);
+            Throwable listErr = null;
             try {
-                Stream stream = (Stream) autoCloseable;
-                final kotlin.jvm.functions.Function1 captured1 = path -> { try { return AssetTempExtractor.isPathAlt(path2, (java.nio.file.Path) path); } catch (Throwable _ex) { throw KotlinResultUtils.sneakyThrow(_ex); } };
-                list = stream.filter(((java.util.function.Predicate) arg -> AssetTempExtractor.isTransformCallback(captured1, arg))).toList();
-            } catch (Throwable throwable) {
-                ex = throwable;
-                throw throwable;
+                children = listStream.toList();
+            } catch (Throwable t) {
+                listErr = t;
+                throw t;
             } finally {
-                AutoCloseableKt.closeFinally(autoCloseable, ex);
+                AutoCloseableKt.closeFinally(listStream, listErr);
             }
-            obj = KotlinResultUtils.of(list);
-        } catch (Throwable throwable2) {
-            obj = KotlinResultUtils.of(ResultKt.createFailure(throwable2));
+
+            for (Path child : children) {
+                if (Files.isDirectory(child, LinkOption.NOFOLLOW_LINKS)) {
+                    this.pruneUnretainedEntries(child, retainedFiles);
+                } else if (!retainedFiles.contains(child) && !this.isActiveTempExtractFile(child)) {
+                    Files.deleteIfExists(child);
+                }
+            }
+        } catch (Throwable sneaky) {
+            throw KotlinResultUtils.sneakyThrow(sneaky);
         }
-        Object var5_default = CollectionsKt.emptyList();
-        for (Object var5_item : (List) (KotlinResultUtils.isFailure(obj) ? var5_default : obj)) {
-            Object item;
+    }
+
+    private void pruneStaleSiblingVersions(Path activeVersionDir) {
+        List<Path> siblings;
+        try {
+            Stream<Path> stream = Files.list(activeVersionDir.getParent());
+            Throwable listErr = null;
             try {
-                item = this;
-                item = KotlinResultUtils.of(((AssetTempExtractor) item).isPath((Path) var5_item));
-            } catch (Throwable throwable3) {
-                item = KotlinResultUtils.of(ResultKt.createFailure(throwable3));
+                Function1 filterFn = candidate -> AssetTempExtractor.isPathAlt(activeVersionDir, (Path) candidate);
+                siblings = stream.filter((Predicate<Path>) arg -> AssetTempExtractor.isTransformCallback(filterFn, arg)).toList();
+            } catch (Throwable t) {
+                listErr = t;
+                throw t;
+            } finally {
+                AutoCloseableKt.closeFinally(stream, listErr);
             }
-            item = true;
-            if (!(Boolean) (KotlinResultUtils.isFailure(item) ? item : item)) {
-                this.processPath((Path) obj);
+        } catch (IOException | RuntimeException ex) {
+            NebulaClient.INSTANCE.getLOGGER().debug("Failed to list sibling version directories for {}", activeVersionDir, ex);
+            return;
+        }
+
+        for (Path sibling : siblings) {
+            if (!this.isRecentlyModifiedOrDefaultTrue(sibling)) {
+                this.deleteDirectoryTree(sibling);
             }
         }
     }
 
-    private boolean isExtract(Path path) {
-        if (PathsKt.getName(path).startsWith(".extract-")) {
-            Object obj;
-            try {
-                obj = this;
-                obj = KotlinResultUtils.of(((AssetTempExtractor) obj).isPath(path));
-            } catch (Throwable throwable) {
-                obj = KotlinResultUtils.of(ResultKt.createFailure(throwable));
-            }
-            obj = true;
-            if ((Boolean) (KotlinResultUtils.isFailure(obj) ? obj : obj)) {
-                return true;
-            }
+    private boolean isActiveTempExtractFile(Path path) {
+        if (!PathsKt.getName(path).startsWith(".extract-")) {
+            return false;
         }
-        return false;
+        return this.isRecentlyModifiedOrDefaultTrue(path);
+    }
+
+    private boolean isRecentlyModifiedOrDefaultTrue(Path path) {
+        try {
+            return this.isRecentlyModified(path);
+        } catch (RuntimeException ex) {
+            NebulaClient.INSTANCE.getLOGGER().debug("Could not read last-modified timestamp for {}", path, ex);
+            return true;
+        }
     }
 
     public static final boolean isPathAlt(Path path, Path path2) {
@@ -407,134 +407,150 @@ public final class AssetTempExtractor {
 
     public static final Unit resolveMissingNative(AssetArchiveReader assetArchiveReader, String str, OutputStream outputStream) {
         if (!assetArchiveReader.isText(str, outputStream)) {
-            String text = "Missing native archive entry";
-            throw new IllegalStateException(text.toString());
-        } else {
-            return Unit.INSTANCE;
+            throw new IllegalStateException("Missing native archive entry");
         }
+        return Unit.INSTANCE;
     }
 
-    private Path resolvePath(String str, String str2, byte[] byteVals) {
-        Path path = null;
-        Closeable assetArchiveReader = new AssetArchiveReader(byteVals, true);
-        Throwable ex = null;
-        Path path2;
+    private Path extractNativeArchive(String assetName, String cacheId, byte[] archiveBytes) {
+        Closeable readerCloseable = new AssetArchiveReader(archiveBytes, true);
+        Throwable closeErr = null;
         try {
-            AssetArchiveReader assetArchiveReader2 = (AssetArchiveReader) assetArchiveReader;
-            Path path3 = INSTANCE.resolvePath(str, str2);
-            Iterable trackedSet = assetArchiveReader2.getTrackedSet();
-            LinkedHashMap map = new LinkedHashMap(RangesKt.coerceAtLeast(MapsKt.mapCapacity(CollectionsKt.collectionSizeOrDefault(trackedSet, 10)), 16));
-            Map map2 = map;
-            for (Object item : trackedSet) {
-                String text = (String) item;
-                Path path4 = path3.resolve(text).normalize();
-                map2.put(item, path4);
-            }
-            trackedSet = map2.values();
-            boolean matched;
-            if (trackedSet instanceof Collection && ((Collection) trackedSet).isEmpty()) {
-                matched = true;
-            } else {
-                Iterator it = trackedSet.iterator();
-                matched = true;
-                while (it.hasNext()) {
-                    Object obj = it.next();
-                    Path path5 = (Path) obj;
-                    if (!path5.startsWith(path3) || Objects.equals(path5, path3)) {
-                        matched = false;
-                        break;
-                    }
-                }
-            }
-            if (!matched) {
-                String text2 = "Invalid native archive entry";
-                throw new IllegalArgumentException(text2.toString());
-            }
-            HashSet set = CollectionsKt.toHashSet(map2.values());
-            Map map3 = new LinkedHashMap();
-            for (Entry entry : ((Iterable<java.util.Map.Entry>)(map2.entrySet()))) {
-                String key = (String) entry.getKey();
-                Path value = (Path) entry.getValue();
-                String text3 = assetArchiveReader2.formatText(key);
-                if (text3 != null) {
-                    String text4 = text3;
-                    if (text4.length() <= 0 || KotlinStdlib.containsChar(text4, '\\', false, 2) || KotlinStdlib.containsChar(text4, ':', false, 2)) {
-                        String text5 = "Invalid native symlink target";
-                        throw new IllegalArgumentException(text5.toString());
-                    }
-                    Path path6 = Path.of(text4);
-                    if (path6.isAbsolute() || !value.getParent().resolve(path6).normalize().startsWith(path3)) {
-                        String text6 = "Native symlink escapes extraction directory";
-                        throw new IllegalArgumentException(text6.toString());
-                    }
-                    map3.put(value, value.getParent().relativize(value.getParent().resolve(path6).normalize()));
-                }
-            }
-            for (Path path7 : ((Iterable<java.nio.file.Path>)(map2.values()))) {
-                for (Path parent = path7.getParent(); !Objects.equals(parent, path3); parent = parent.getParent()) {
-                    if (map3.containsKey(parent)) {
-                        String text7 = "Native archive entry has a symlink parent";
-                        throw new IllegalArgumentException(text7.toString());
-                    }
-                }
-            }
-            for (Path path8 : ((Iterable<java.nio.file.Path>)(map3.keySet()))) {
-                Set set2 = new LinkedHashSet();
-                for (path = path8; map3.containsKey(path); path = path.getParent().resolve((Path) MapsKt.getValue(map3, path)).normalize()) {
-                    if (!set2.add(path)) {
-                        String text8 = "Cyclic native symlink";
-                        throw new IllegalArgumentException(text8.toString());
-                    }
-                }
-                if (!set.contains(path)) {
-                    String text9 = "Missing native symlink target";
-                    throw new IllegalArgumentException(text9.toString());
-                }
-            }
-            for (Entry entry2 : ((Iterable<java.util.Map.Entry>)(map2.entrySet()))) {
-                String key2 = (String) entry2.getKey();
-                Path value2 = (Path) entry2.getValue();
-                Files.createDirectories(value2.getParent());
-                if (!map3.containsKey(value2)) {
-                    INSTANCE.processExtract(value2, ((kotlin.jvm.functions.Function1) outputStream -> { try { return AssetTempExtractor.resolveMissingNative(assetArchiveReader2, key2, (java.io.OutputStream) outputStream); } catch (Throwable _ex) { throw KotlinResultUtils.sneakyThrow(_ex); } }), ((kotlin.jvm.functions.Function0) () -> AssetTempExtractor.isInvalidAssetArchiveEntry(assetArchiveReader2, key2, value2)));
-                }
-            }
-            for (Entry entry3 : ((Iterable<java.util.Map.Entry>)(map3.entrySet()))) {
-                Path key3 = (Path) entry3.getKey();
-                Path value3 = (Path) entry3.getValue();
-                INSTANCE.processPathAlt(key3, value3);
-            }
-            INSTANCE.processPath(path3, set);
-            path2 = path3;
-        } catch (Throwable throwable) {
-            ex = throwable;
-            throw KotlinResultUtils.sneakyThrow(throwable);
+            AssetArchiveReader reader = (AssetArchiveReader) readerCloseable;
+            Path targetDir = INSTANCE.ensureVersionDirectory(assetName, cacheId);
+            Map<String, Path> entries = buildValidatedEntryMap(reader, targetDir);
+            HashSet<Path> allTargets = CollectionsKt.toHashSet(entries.values());
+            Map<Path, Path> symlinks = collectValidatedSymlinks(reader, targetDir, entries);
+            verifyNoSymlinkParentsOrCycles(targetDir, entries, symlinks, allTargets);
+            writeArchiveEntriesAndSymlinks(reader, entries, symlinks);
+            INSTANCE.pruneDirectoryAndSiblings(targetDir, allTargets);
+            return targetDir;
+        } catch (Throwable t) {
+            closeErr = t;
+            throw KotlinResultUtils.sneakyThrow(t);
         } finally {
-            CloseableKt.closeFinally(assetArchiveReader, ex);
+            CloseableKt.closeFinally(readerCloseable, closeErr);
         }
-        return path2;
     }
 
-    private boolean isPath(Path path) {
-      try {
-        LinkOption[] linkOptions = new LinkOption[] { LinkOption.NOFOLLOW_LINKS };
-        long val = Files.getLastModifiedTime(path, linkOptions).toMillis();
-        return System.currentTimeMillis() - val < COOLDOWN_DURATION.toMillis();
-    
-      } catch (Throwable _sneaky) { throw KotlinResultUtils.sneakyThrow(_sneaky); }
-   }
+    private static Map<String, Path> buildValidatedEntryMap(AssetArchiveReader reader, Path targetDir) {
+        Iterable trackedSet = reader.getTrackedSet();
+        int capacity = RangesKt.coerceAtLeast(MapsKt.mapCapacity(CollectionsKt.collectionSizeOrDefault(trackedSet, 10)), 16);
+        Map<String, Path> entryMap = new LinkedHashMap<>(capacity);
+        for (Object item : trackedSet) {
+            String entryName = (String) item;
+            Path resolved = targetDir.resolve(entryName).normalize();
+            if (!resolved.startsWith(targetDir) || Objects.equals(resolved, targetDir)) {
+                throw new IllegalArgumentException("Invalid native archive entry");
+            }
+            entryMap.put(entryName, resolved);
+        }
+        return entryMap;
+    }
+
+    private static Map<Path, Path> collectValidatedSymlinks(
+        AssetArchiveReader reader,
+        Path targetDir,
+        Map<String, Path> entries
+    ) {
+        Map<Path, Path> symlinks = new LinkedHashMap<>();
+        for (Entry<String, Path> entry : entries.entrySet()) {
+            String rawLink = reader.formatText(entry.getKey());
+            if (rawLink == null) {
+                continue;
+            }
+            if (rawLink.isEmpty()
+                || KotlinStdlib.containsChar(rawLink, '\\', false, 2)
+                || KotlinStdlib.containsChar(rawLink, ':', false, 2)) {
+                throw new IllegalArgumentException("Invalid native symlink target");
+            }
+            Path linkTarget = Path.of(rawLink);
+            Path linkFile = entry.getValue();
+            Path normalizedTarget = linkFile.getParent().resolve(linkTarget).normalize();
+            if (linkTarget.isAbsolute() || !normalizedTarget.startsWith(targetDir)) {
+                throw new IllegalArgumentException("Native symlink escapes extraction directory");
+            }
+            symlinks.put(linkFile, linkFile.getParent().relativize(normalizedTarget));
+        }
+        return symlinks;
+    }
+
+    private static void verifyNoSymlinkParentsOrCycles(
+        Path targetDir,
+        Map<String, Path> entries,
+        Map<Path, Path> symlinks,
+        Set<Path> allTargets
+    ) {
+        for (Path entryPath : entries.values()) {
+            for (Path parent = entryPath.getParent(); !Objects.equals(parent, targetDir); parent = parent.getParent()) {
+                if (symlinks.containsKey(parent)) {
+                    throw new IllegalArgumentException("Native archive entry has a symlink parent");
+                }
+            }
+        }
+        for (Path startLink : symlinks.keySet()) {
+            Set<Path> visited = new LinkedHashSet<>();
+            Path cursor = startLink;
+            while (symlinks.containsKey(cursor)) {
+                if (!visited.add(cursor)) {
+                    throw new IllegalArgumentException("Cyclic native symlink");
+                }
+                cursor = cursor.getParent().resolve((Path) MapsKt.getValue(symlinks, cursor)).normalize();
+            }
+            if (!allTargets.contains(cursor)) {
+                throw new IllegalArgumentException("Missing native symlink target");
+            }
+        }
+    }
+
+    private static void writeArchiveEntriesAndSymlinks(
+        AssetArchiveReader reader,
+        Map<String, Path> entries,
+        Map<Path, Path> symlinks
+    ) throws IOException {
+        for (Entry<String, Path> entry : entries.entrySet()) {
+            String key = entry.getKey();
+            Path targetPath = entry.getValue();
+            Files.createDirectories(targetPath.getParent());
+            if (!symlinks.containsKey(targetPath)) {
+                INSTANCE.writeAtomicallyIfMissingOrChanged(
+                    targetPath,
+                    (Function1) out -> {
+                        try {
+                            return AssetTempExtractor.resolveMissingNative(reader, key, (OutputStream) out);
+                        } catch (Throwable ex) {
+                            throw KotlinResultUtils.sneakyThrow(ex);
+                        }
+                    },
+                    (Function0) () -> AssetTempExtractor.isInvalidAssetArchiveEntry(reader, key, targetPath)
+                );
+            }
+        }
+        for (Entry<Path, Path> symlink : symlinks.entrySet()) {
+            INSTANCE.ensureSymlinkTarget(symlink.getKey(), symlink.getValue());
+        }
+    }
+
+    private boolean isRecentlyModified(Path path) {
+        try {
+            long modifiedMillis = Files.getLastModifiedTime(path, LinkOption.NOFOLLOW_LINKS).toMillis();
+            return System.currentTimeMillis() - modifiedMillis < COOLDOWN_DURATION.toMillis();
+        } catch (Throwable sneaky) {
+            throw KotlinResultUtils.sneakyThrow(sneaky);
+        }
+    }
 
     public static final class SuspendContinuation extends ContinuationImpl {
-
         public Object payload;
-
         public Object primaryPayload;
-
         public Object result;
-
         public final AssetTempExtractor this$0;
-
         public int count;
+
+        public SuspendContinuation(AssetTempExtractor this0, Continuation continuation) {
+            super(continuation);
+            this.this$0 = this0;
+        }
 
         @Override
         public final Object invokeSuspend(Object result2) {
@@ -542,33 +558,24 @@ public final class AssetTempExtractor {
             this.count |= Integer.MIN_VALUE;
             return this.this$0.resolveText(null, null, this);
         }
-
-        public SuspendContinuation(AssetTempExtractor this0, Continuation continuation) {
-            super(continuation);
-            this.this$0 = this0;
-        }
     }
 
     public static final class PrimarySuspendContinuation extends ContinuationImpl {
-
         public Object payload;
-
         public Object result;
-
         public final AssetTempExtractor this$0;
-
         public int count;
+
+        public PrimarySuspendContinuation(AssetTempExtractor this0, Continuation continuation) {
+            super(continuation);
+            this.this$0 = this0;
+        }
 
         @Override
         public final Object invokeSuspend(Object result2) {
             this.result = result2;
             this.count |= Integer.MIN_VALUE;
             return this.this$0.resolveText(null, this);
-        }
-
-        public PrimarySuspendContinuation(AssetTempExtractor this0, Continuation continuation) {
-            super(continuation);
-            this.this$0 = this0;
         }
     }
 }

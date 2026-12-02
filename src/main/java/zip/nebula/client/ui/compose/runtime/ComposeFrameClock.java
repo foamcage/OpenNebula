@@ -1,5 +1,4 @@
 package zip.nebula.client.ui.compose.runtime;
-import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.runtime.Composable;
 import androidx.compose.runtime.Composer;
@@ -9,6 +8,7 @@ import androidx.compose.runtime.MutableLongState;
 import androidx.compose.runtime.MutableState;
 import androidx.compose.runtime.SnapshotLongStateKt;
 import androidx.compose.runtime.SnapshotStateKt;
+import androidx.compose.runtime.State;
 import kotlin.ResultKt;
 import kotlin.Unit;
 import kotlin.coroutines.Continuation;
@@ -19,154 +19,183 @@ import kotlin.jvm.functions.Function1;
 import kotlin.jvm.functions.Function2;
 import kotlinx.coroutines.CoroutineScope;
 import zip.nebula.client.util.kotlin.ComposeStateUtils;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
+
 public final class ComposeFrameClock {
-   @Composable
-   public static final androidx.compose.runtime.State rememberFrameTimeNanos(Composer composer, int idx) {
-      Object remembered = ComposeStateUtils.remember(composer, () -> SnapshotLongStateKt.mutableLongStateOf(0L));
+    private ComposeFrameClock() {
+    }
 
-      MutableLongState mutableLongState2 = (MutableLongState)remembered;
-      remembered = Unit.INSTANCE;
-      Object remembered2 = ComposeStateUtils.remember(composer, () -> new ComposeFrameClock.FrameClockEffect(mutableLongState2, null));
+    @Composable
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static State<Long> rememberFrameTimeNanos(Composer composer, int changed) {
+        MutableLongState frameTimeState = (MutableLongState) ComposeStateUtils.remember(
+            composer,
+            () -> SnapshotLongStateKt.mutableLongStateOf(0L)
+        );
+        Function2 effect = (Function2) ComposeStateUtils.remember(
+            composer,
+            () -> new FrameClockEffect(frameTimeState, null)
+        );
+        EffectsKt.LaunchedEffect(Unit.INSTANCE, effect, composer, 6);
+        return frameTimeState;
+    }
 
-      EffectsKt.LaunchedEffect(remembered, (Function2)remembered2, composer, 6);
-      return mutableLongState2;
-   }
+    @Composable
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static Object rememberFrameSampledValue(
+        boolean active,
+        Function0 provider,
+        Composer composer,
+        int changed,
+        int defaultFlags
+    ) {
+        if ((defaultFlags & 1) != 0) {
+            active = true;
+        }
 
-   @Composable
-   public static final Object rememberFrameSampledValue(boolean flag, Function0 action, Composer composer, int idx, int defaultFlags) {
-      if ((defaultFlags & 1) != 0) {
-         flag = true;
-      }
+        State providerState = SnapshotStateKt.rememberUpdatedState(provider, composer, (changed >> 3) & 14);
+        MutableState sampledState = (MutableState) ComposeStateUtils.remember(
+            composer,
+            () -> ComposeStateUtils.mutableStateOf(provider.invoke())
+        );
 
-      androidx.compose.runtime.State state = SnapshotStateKt.rememberUpdatedState(action, composer, 14 & idx >> 3);
-      boolean matched = false;
-      Object remembered = ComposeStateUtils.remember(composer, () -> ComposeStateUtils.mutableStateOf(action.invoke()));
+        boolean activeChanged = ((changed & 14 ^ 6) > 4 && composer.changed(active)) || (changed & 6) == 4;
+        boolean invalidated = composer.changed(providerState) | activeChanged;
+        boolean capturedActive = active;
+        Function2 effect = (Function2) ComposeStateUtils.remember(
+            composer,
+            invalidated,
+            () -> new FrameSampleEffect(sampledState, providerState, capturedActive, null)
+        );
 
-      MutableState state3 = (MutableState)remembered;
-      remembered = flag;
-      matched = composer.changed(state) | ((idx & 14 ^ 6) > 4 && composer.changed(flag) || (idx & 6) == 4);
-      final boolean capturedFlag = flag;
-      Object remembered2 = ComposeStateUtils.remember(composer, matched, () -> new ComposeFrameClock.FrameSampleEffect(state3, state, capturedFlag, null));
+        EffectsKt.LaunchedEffect(active, effect, composer, changed & 14);
+        return sampledState.getValue();
+    }
 
-      EffectsKt.LaunchedEffect(remembered, (Function2)remembered2, composer, 14 & idx);
-      return state3.getValue();
-   }
+    @SuppressWarnings("rawtypes")
+    public static final class FrameSampleEffect extends SuspendLambda implements Function2<Object, Object, Object> {
+        public int label;
+        public final MutableState sampledState;
+        public final State providerState;
+        public final boolean active;
 
-   public static final class FrameSampleEffect extends SuspendLambda implements Function2<Object, Object, Object> {
-      public int label;
-      public final MutableState sampledState;
-      public final androidx.compose.runtime.State providerState;
-      public final boolean active;
+        @SuppressWarnings("unchecked")
+        public FrameSampleEffect(
+            MutableState sampledState,
+            State providerState,
+            boolean active,
+            Continuation<?> continuation
+        ) {
+            super(2, (Continuation<Object>) continuation);
+            this.sampledState = sampledState;
+            this.providerState = providerState;
+            this.active = active;
+        }
 
-      public FrameSampleEffect(MutableState sampledState2, androidx.compose.runtime.State providerState2, boolean active2, Continuation continuation) {
-         super(2, continuation);
-         this.sampledState = sampledState2;
-         this.providerState = providerState2;
-         this.active = active2;
-      }
+        @Override
+        @SuppressWarnings("unchecked")
+        public Object invokeSuspend(Object result) {
+            Object coroutineSuspended = IntrinsicsKt.getCOROUTINE_SUSPENDED();
+            switch (this.label) {
+                case 0:
+                    ResultKt.throwOnFailure(result);
+                    this.sampledState.setValue(((Function0) this.providerState.getValue()).invoke());
+                    if (!this.active) {
+                        return Unit.INSTANCE;
+                    }
+                    break;
+                case 1:
+                    ResultKt.throwOnFailure(result);
+                    break;
+                default:
+                    throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
+            }
 
-      // $VF: Irreducible bytecode was duplicated to produce valid code
-      @Override
-      public final Object invokeSuspend(Object obj) {
-         Object coroutineSuspended = IntrinsicsKt.getCOROUTINE_SUSPENDED();
-         switch (this.label) {
-            case 0:
-               ResultKt.throwOnFailure(obj);
-               this.sampledState.setValue(((Function0)this.providerState.getValue()).invoke());
-               if (!this.active) {
-                  return Unit.INSTANCE;
-               }
-               break;
-            case 1:
-               ResultKt.throwOnFailure(obj);
-               break;
-            default:
-               throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
-         }
+            Function1 callback;
+            do {
+                callback = frameNanos -> sampleOnFrame(
+                    this.sampledState,
+                    this.providerState,
+                    KotlinReflectBridge.unboxLong(frameNanos)
+                );
+                this.label = 1;
+            } while (MonotonicFrameClockKt.withFrameNanos(callback, this) != coroutineSuspended);
 
-         Function1 callback;
-         Continuation continuation;
-         do {
-            callback = ((kotlin.jvm.functions.Function1) number -> ComposeFrameClock.FrameSampleEffect.sampleOnFrame(this.sampledState, this.providerState, KotlinReflectBridge.unboxLong(number)));
-            continuation = this;
-            this.label = 1;
-         } while (MonotonicFrameClockKt.withFrameNanos(callback, continuation) != coroutineSuspended);
+            return coroutineSuspended;
+        }
 
-         return coroutineSuspended;
-      }
+        @Override
+        public Continuation create(Object value, Continuation continuation) {
+            return new FrameSampleEffect(this.sampledState, this.providerState, this.active, continuation);
+        }
 
-      @Override
-      public final Continuation create(Object obj, Continuation continuation) {
-         return new ComposeFrameClock.FrameSampleEffect(this.sampledState, this.providerState, this.active, continuation);
-      }
+        public Object invokeCoroutine(CoroutineScope scope, Continuation continuation) {
+            return ((FrameSampleEffect) this.create(scope, continuation)).invokeSuspend(Unit.INSTANCE);
+        }
 
-      public final Object invokeCoroutine(CoroutineScope scope, Continuation continuation) {
-         return ((ComposeFrameClock.FrameSampleEffect)this.create(scope, continuation)).invokeSuspend(Unit.INSTANCE);
-      }
+        @SuppressWarnings("unchecked")
+        public static Unit sampleOnFrame(MutableState sampledState, State providerState, long frameNanos) {
+            sampledState.setValue(((Function0) providerState.getValue()).invoke());
+            return Unit.INSTANCE;
+        }
 
-      public static final Unit sampleOnFrame(MutableState state, androidx.compose.runtime.State state2, long longVal) {
-         state.setValue(((Function0)state2.getValue()).invoke());
-         return Unit.INSTANCE;
-      }
+        @Override
+        public Object invoke(Object scope, Object continuation) {
+            return this.invokeCoroutine((CoroutineScope) scope, (Continuation<?>) continuation);
+        }
+    }
 
-      @Override
-      public Object invoke(Object obj, Object obj2) {
-         return this.invokeCoroutine((CoroutineScope)obj, (Continuation)obj2);
-      }
-   }
+    public static final class FrameClockEffect extends SuspendLambda implements Function2<Object, Object, Object> {
+        public int label;
+        public final MutableLongState frameTimeNanos;
 
-   public static final class FrameClockEffect extends SuspendLambda implements Function2<Object, Object, Object> {
-      public int label;
-      public final MutableLongState frameTimeNanos;
+        @SuppressWarnings("unchecked")
+        public FrameClockEffect(MutableLongState frameTimeNanos, Continuation<?> continuation) {
+            super(2, (Continuation<Object>) continuation);
+            this.frameTimeNanos = frameTimeNanos;
+        }
 
-      public FrameClockEffect(MutableLongState frameTimeNanos2, Continuation continuation) {
-         super(2, continuation);
-         this.frameTimeNanos = frameTimeNanos2;
-      }
+        @Override
+        @SuppressWarnings({"unchecked", "rawtypes"})
+        public Object invokeSuspend(Object result) {
+            Object coroutineSuspended = IntrinsicsKt.getCOROUTINE_SUSPENDED();
+            switch (this.label) {
+                case 0:
+                case 1:
+                    ResultKt.throwOnFailure(result);
+                    break;
+                default:
+                    throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
+            }
 
-      // $VF: Irreducible bytecode was duplicated to produce valid code
-      @Override
-      public final Object invokeSuspend(Object obj) {
-         Object coroutineSuspended = IntrinsicsKt.getCOROUTINE_SUSPENDED();
-         switch (this.label) {
-            case 0:
-               ResultKt.throwOnFailure(obj);
-               break;
-            case 1:
-               ResultKt.throwOnFailure(obj);
-               break;
-            default:
-               throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
-         }
+            Function1 callback;
+            do {
+                callback = frameNanos -> updateFrameNanos(this.frameTimeNanos, KotlinReflectBridge.unboxLong(frameNanos));
+                this.label = 1;
+            } while (MonotonicFrameClockKt.withFrameNanos(callback, this) != coroutineSuspended);
 
-         Function1 callback;
-         Continuation continuation;
-         do {
-            callback = ((kotlin.jvm.functions.Function1) number -> ComposeFrameClock.FrameClockEffect.updateFrameNanos(this.frameTimeNanos, KotlinReflectBridge.unboxLong(number)));
-            continuation = this;
-            this.label = 1;
-         } while (MonotonicFrameClockKt.withFrameNanos(callback, continuation) != coroutineSuspended);
+            return coroutineSuspended;
+        }
 
-         return coroutineSuspended;
-      }
+        @Override
+        @SuppressWarnings("rawtypes")
+        public Continuation create(Object value, Continuation continuation) {
+            return new FrameClockEffect(this.frameTimeNanos, continuation);
+        }
 
-      @Override
-      public final Continuation create(Object obj, Continuation continuation) {
-         return new ComposeFrameClock.FrameClockEffect(this.frameTimeNanos, continuation);
-      }
+        @SuppressWarnings("rawtypes")
+        public Object invokeCoroutine(CoroutineScope scope, Continuation continuation) {
+            return ((FrameClockEffect) this.create(scope, continuation)).invokeSuspend(Unit.INSTANCE);
+        }
 
-      public final Object invokeCoroutine(CoroutineScope scope, Continuation continuation) {
-         return ((ComposeFrameClock.FrameClockEffect)this.create(scope, continuation)).invokeSuspend(Unit.INSTANCE);
-      }
+        public static Unit updateFrameNanos(MutableLongState frameTimeNanos, long nanos) {
+            frameTimeNanos.setLongValue(nanos);
+            return Unit.INSTANCE;
+        }
 
-      public static final Unit updateFrameNanos(MutableLongState mutableLongState, long longVal) {
-         mutableLongState.setLongValue(longVal);
-         return Unit.INSTANCE;
-      }
-
-      @Override
-      public Object invoke(Object obj, Object obj2) {
-         return this.invokeCoroutine((CoroutineScope)obj, (Continuation)obj2);
-      }
-   }
+        @Override
+        public Object invoke(Object scope, Object continuation) {
+            return this.invokeCoroutine((CoroutineScope) scope, (Continuation<?>) continuation);
+        }
+    }
 }

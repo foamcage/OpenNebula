@@ -1,9 +1,6 @@
 package zip.nebula.client.feature.inventoryqol.search;
 
-import androidx.compose.runtime.internal.StabilityInferred;
-import com.mojang.blaze3d.platform.InputConstants.Key;
 import com.mojang.blaze3d.platform.InputConstants.Type;
-import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
@@ -22,11 +19,8 @@ import kotlin.coroutines.Continuation;
 import kotlin.coroutines.intrinsics.IntrinsicsKt;
 import kotlin.coroutines.jvm.internal.SuspendLambda;
 import kotlin.jvm.JvmField;
-import kotlin.jvm.functions.Function0;
-import kotlin.jvm.functions.Function1;
 import kotlin.jvm.functions.Function2;
 import kotlin.jvm.internal.PropertyReference1Impl;
-import kotlin.reflect.KClass;
 import kotlin.reflect.KProperty;
 import kotlin.text.Regex;
 import kotlin.time.DurationKt;
@@ -43,65 +37,54 @@ import net.minecraft.util.Util.OS;
 import net.minecraft.world.item.ItemStack;
 import zip.nebula.client.NebulaClient;
 import zip.nebula.client.config.ConfigManager;
-import zip.nebula.client.config.setting.ActionSetting;
-import zip.nebula.client.config.setting.BannerSetting;
-import zip.nebula.client.config.setting.ColorSetting;
-import zip.nebula.client.config.setting.DropdownSetting;
-import zip.nebula.client.config.setting.ItemFilterSetting;
-import zip.nebula.client.config.setting.KeybindSetting;
-import zip.nebula.client.config.setting.MultiSelectSetting;
-import zip.nebula.client.config.setting.NamedSettingOption;
-import zip.nebula.client.config.setting.OrderableMultiSelectSetting;
-import zip.nebula.client.config.setting.RangeSliderSetting;
-import zip.nebula.client.config.setting.RouteOptionSetting;
 import zip.nebula.client.config.setting.SettingCategory;
-import zip.nebula.client.config.setting.SliderSetting;
-import zip.nebula.client.config.setting.StringListSetting;
-import zip.nebula.client.config.setting.TextSetting;
 import zip.nebula.client.config.setting.ToggleSetting;
 import zip.nebula.client.core.NebulaRuntime;
-import zip.nebula.client.event.InventoryEvents.ItemTooltipEvent;
 import zip.nebula.client.event.InputEvents.RawKeyEvent;
+import zip.nebula.client.event.InventoryEvents.ItemTooltipEvent;
 import zip.nebula.client.feature.FeatureBase;
-import zip.nebula.client.feature.mining.commissions.ForgeSetup;
-import zip.nebula.client.model.Role;
 import zip.nebula.client.module.general.InventoryQolModule;
 import zip.nebula.client.network.http.BazaarPriceService;
 import zip.nebula.client.skyblock.item.SkyBlockItemUtils;
 import zip.nebula.client.skyblock.item.SkyblockItemIdResolver;
 import zip.nebula.client.skyblock.scoreboard.SkyBlockProfileTracker;
+import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 import zip.nebula.client.util.kotlin.CoroutineUtils;
 import zip.nebula.client.util.player.MinecraftAccessor;
 import zip.nebula.client.util.text.KeybindDisplayFormatter;
 import zip.nebula.client.util.text.NebulaChatLogger;
-import zip.nebula.client.ui.compose.facade.KotlinStdlib;
+
 public final class ItemPricesFeature implements FeatureBase {
 
     public static final ItemPricesFeature INSTANCE = new ItemPricesFeature();
-
-    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[] { new PropertyReference1Impl(ItemPricesFeature.class, "enabled", "getEnabled()Z", 0) };
-
-    public static final SettingCategory itemPricesCategory = ConfigManager.getOrCreateCategoryWithDefaults(InventoryQolModule.INSTANCE.getConfigManager(), "Item Prices", null, 2, null);
-
+    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
+            new PropertyReference1Impl(ItemPricesFeature.class, "enabled", "getEnabled()Z", 0)
+    };
+    public static final SettingCategory itemPricesCategory = ConfigManager.getOrCreateCategoryWithDefaults(
+            InventoryQolModule.INSTANCE.getConfigManager(), "Item Prices", null, 2, null
+    );
     public static final int COUNT = Util.getPlatform() == OS.OSX ? 8 : 2;
-
     public static final String LABEL = COUNT == 8 ? "Command+Shift" : "Ctrl+Shift";
-
-    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(INSTANCE, false, "Item Prices", "Shows bazaar, lowest BIN and NPC sell prices in item tooltips. Press Shift over an item for market details, or " + LABEL + " to view its lowest comparable BIN auction.", null, null, 24, null);
-
+    public static final ToggleSetting enabledSetting = FeatureBase.booleanSettingWithDefaults(
+            INSTANCE,
+            false,
+            "Item Prices",
+            "Shows bazaar, lowest BIN and NPC sell prices in item tooltips. Press Shift over an item for market details, or "
+                    + LABEL + " to view its lowest comparable BIN auction.",
+            null,
+            null,
+            24,
+            null
+    );
     public static final ItemPricesFeature.Holder holder = new ItemPricesFeature.Holder();
-
     public static final LinkedHashMap orderedMap = new LinkedHashMap();
-
     public static Job activeJob;
-
     public static long timestamp;
-
     public static int tickCounter;
-
     public static ItemPricesFeature.ScreenHolder screenHolder;
-
-    public static final Regex MATCH_PATTERN = new Regex("[0-9a-fA-F]{32}|[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}");
+    public static final Regex MATCH_PATTERN = new Regex(
+            "[0-9a-fA-F]{32}|[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
+    );
 
     public static final void processItemPricesFeature(ItemPricesFeature itemPricesFeature) {
         itemPricesFeature.resetState();
@@ -109,24 +92,27 @@ public final class ItemPricesFeature implements FeatureBase {
 
     private void resetState() {
         if (!orderedMap.isEmpty()) {
-            Map map = MapsKt.toMap(orderedMap);
+            Map pending = MapsKt.toMap(orderedMap);
             orderedMap.clear();
-            CoroutineUtils.launch(NebulaRuntime.getCLIENT_SCOPE(), new ItemPricesFeature.ItemValueTask(map, null));
+            CoroutineUtils.launch(NebulaRuntime.getCLIENT_SCOPE(), new ItemPricesFeature.ItemValueTask(pending, null));
         }
     }
 
-    private MutableComponent computeMutableComponent(String str, long longVal, Boolean boolVal) {
-        String text = this.resolveLabelForDistance((double) longVal);
-        MutableComponent mutableComponent = Objects.equals(boolVal, true) ? Component.literal(text).withStyle(ChatFormatting.GOLD) : Component.literal("~" + text).withStyle(ChatFormatting.GRAY);
-        return this.computeMutableComponent(str).append(mutableComponent);
+    private MutableComponent computeMutableComponent(String label, long priceValue, Boolean isExact) {
+        String formatted = this.resolveLabelForDistance((double) priceValue);
+        MutableComponent valuePart = Objects.equals(isExact, true)
+                ? Component.literal(formatted).withStyle(ChatFormatting.GOLD)
+                : Component.literal("~" + formatted).withStyle(ChatFormatting.GRAY);
+        return this.computeMutableComponent(label).append(valuePart);
     }
 
-    private Component resolveComponentForLabel(String str, double doubleVal, int idx) {
-        MutableComponent mutableComponent = this.computeMutableComponent(str).append(Component.literal(this.resolveLabelForDistance(doubleVal)).withStyle(ChatFormatting.GOLD));
-        if (idx > 1) {
-            mutableComponent.append(Component.literal(" (x" + idx + ")").withStyle(ChatFormatting.DARK_GRAY));
+    private Component resolveComponentForLabel(String label, double amount, int multiplier) {
+        MutableComponent component = this.computeMutableComponent(label)
+                .append(Component.literal(this.resolveLabelForDistance(amount)).withStyle(ChatFormatting.GOLD));
+        if (multiplier > 1) {
+            component.append(Component.literal(" (x" + multiplier + ")").withStyle(ChatFormatting.DARK_GRAY));
         }
-        return mutableComponent;
+        return component;
     }
 
     private boolean getEnabled() {
@@ -137,169 +123,165 @@ public final class ItemPricesFeature implements FeatureBase {
         return holder;
     }
 
-    private String resolveLabelForDistance(double doubleVal) {
-        return doubleVal >= 1000.0 ? NebulaRuntime.computeText(doubleVal) : NebulaRuntime.formatTextExtra(Math.rint(doubleVal * (double) 10) / (double) 10);
+    private String resolveLabelForDistance(double value) {
+        if (value >= 1000.0) {
+            return NebulaRuntime.computeText(value);
+        }
+        return NebulaRuntime.formatTextExtra(Math.rint(value * 10.0) / 10.0);
     }
 
-    private void applyLabel(String str, ItemPricesFeature.Contract contract) {
-        if (screenHolder != null) {
-            ItemPricesFeature.ScreenHolder screenHolder2 = screenHolder;
-            ItemPricesFeature.ScreenHolder screenHolder3 = Objects.equals(screenHolder2.getLabel(), str) ? screenHolder2 : null;
-            if (screenHolder3 != null) {
-                ItemPricesFeature.ScreenHolder screenHolder4 = screenHolder3;
-                screenHolder = null;
-                if (this.getEnabled() && SkyBlockProfileTracker.INSTANCE.isSecondaryActive() && MinecraftAccessor.getInstance().gui.screen() == screenHolder4.getScreen()) {
-                    if (!Objects.equals(SkyBlockItemUtils.resolveTextSecondary(HoveredSlotTracker.INSTANCE.getItemStack()), str)) {
-                        return;
-                    }
-                    if (Objects.equals(contract, ItemPricesFeature.Contract.Holder.INSTANCE)) {
-                        NebulaChatLogger.processTextSecondary("Item Prices", "Could not look up the comparable BIN auction.");
-                    } else if (Objects.equals(contract, ItemPricesFeature.Contract.HolderPrimary.INSTANCE)) {
-                        NebulaChatLogger.processTextPrimary("Item Prices", "Price lookups are rate limited. Try again shortly.");
-                    } else if (contract instanceof ItemPricesFeature.Contract.DataHolder) {
-                        BazaarPriceService.SecondaryStateSnapshot dataHolder = ((ItemPricesFeature.Contract.DataHolder) contract).getDataHolder();
-                        String text = dataHolder != null ? dataHolder.getSecondaryText() : null;
-                        if (text == null || !MATCH_PATTERN.matches(text)) {
-                            NebulaChatLogger.processTextPrimary("Item Prices", "No comparable BIN auction is available for this item.");
-                            return;
-                        }
-                        NebulaChatLogger.valueWithDefaults("/viewauction " + text, false, 2, null);
-                    } else if (!Objects.equals(contract, ItemPricesFeature.Contract.HolderSecondary.INSTANCE)) {
-                        throw new NoWhenBranchMatchedException();
-                    }
-                    return;
-                }
+    private void applyLabel(String itemKey, ItemPricesFeature.Contract contract) {
+        ItemPricesFeature.ScreenHolder pendingScreen = screenHolder;
+        if (pendingScreen == null || !Objects.equals(pendingScreen.getLabel(), itemKey)) {
+            return;
+        }
+        screenHolder = null;
+        if (!this.getEnabled()
+                || !SkyBlockProfileTracker.INSTANCE.isSecondaryActive()
+                || MinecraftAccessor.getInstance().gui.screen() != pendingScreen.getScreen()) {
+            return;
+        }
+        if (!Objects.equals(SkyBlockItemUtils.resolveTextSecondary(HoveredSlotTracker.INSTANCE.getItemStack()), itemKey)) {
+            return;
+        }
+        dispatchAuctionAction(contract);
+    }
+
+    private static void dispatchAuctionAction(ItemPricesFeature.Contract contract) {
+        if (Objects.equals(contract, ItemPricesFeature.Contract.Holder.INSTANCE)) {
+            NebulaChatLogger.processTextSecondary("Item Prices", "Could not look up the comparable BIN auction.");
+        } else if (Objects.equals(contract, ItemPricesFeature.Contract.HolderPrimary.INSTANCE)) {
+            NebulaChatLogger.processTextPrimary("Item Prices", "Price lookups are rate limited. Try again shortly.");
+        } else if (contract instanceof ItemPricesFeature.Contract.DataHolder dataContract) {
+            BazaarPriceService.SecondaryStateSnapshot snapshot = dataContract.getDataHolder();
+            String auctionId = snapshot != null ? snapshot.getSecondaryText() : null;
+            if (auctionId == null || !MATCH_PATTERN.matches(auctionId)) {
+                NebulaChatLogger.processTextPrimary("Item Prices", "No comparable BIN auction is available for this item.");
                 return;
             }
+            NebulaChatLogger.valueWithDefaults("/viewauction " + auctionId, false, 2, null);
+        } else if (!Objects.equals(contract, ItemPricesFeature.Contract.HolderSecondary.INSTANCE)) {
+            throw new NoWhenBranchMatchedException();
         }
     }
 
-
-
-
-
-    private List resolveItemsForItemStack(ItemStack stack) {
-        CharSequence str = SkyBlockItemUtils.resolveTextSecondary(stack);
-        if (str.length() == 0) {
+    private List<Component> resolveItemsForItemStack(ItemStack stack) {
+        String itemKey = SkyBlockItemUtils.resolveTextSecondary(stack);
+        if (itemKey.isEmpty()) {
             return CollectionsKt.emptyList();
-        } else {
-            String text = (String) str;
-            ItemPricesFeature.Contract contract = (ItemPricesFeature.Contract) holder.get(text);
-            List list;
-            if (contract == null) {
-                list = CollectionsKt.listOf(Component.literal("Press Shift for more info").withStyle(ChatFormatting.DARK_GRAY));
-            } else if (Objects.equals(contract, ItemPricesFeature.Contract.HolderSecondary.INSTANCE)) {
-                list = CollectionsKt.listOf(this.computeMutableComponent("Market Info").append(Component.literal("fetching...").withStyle(ChatFormatting.DARK_GRAY)));
-            } else if (Objects.equals(contract, ItemPricesFeature.Contract.HolderPrimary.INSTANCE)) {
-                list = CollectionsKt.listOf(this.computeMutableComponent("Market Info").append(Component.literal("rate limited").withStyle(ChatFormatting.RED)));
-            } else if (Objects.equals(contract, ItemPricesFeature.Contract.Holder.INSTANCE)) {
-                list = CollectionsKt.listOf(this.computeMutableComponent("Market Info").append(Component.literal("lookup failed").withStyle(ChatFormatting.RED)));
-            } else {
-                if (!(contract instanceof ItemPricesFeature.Contract.DataHolder)) {
-                    throw new NoWhenBranchMatchedException();
-                }
-                BazaarPriceService.SecondaryStateSnapshot dataHolder = ((ItemPricesFeature.Contract.DataHolder) contract).getDataHolder();
-                if (dataHolder == null) {
-                    return CollectionsKt.listOf(this.computeMutableComponent("Market Info").append(Component.literal("unknown").withStyle(ChatFormatting.DARK_GRAY)));
-                }
-                BazaarPriceService.SecondaryStateSnapshot secondaryStateSnapshot = dataHolder;
-                List listBuilder = CollectionsKt.createListBuilder();
-                Long timestamp2 = secondaryStateSnapshot.getTimestamp();
-                if (timestamp2 != null) {
-                    long val = timestamp2.longValue();
-                    MutableComponent mutableComponent = INSTANCE.computeMutableComponent("Value", val, secondaryStateSnapshot.isFlag());
-                    String text2 = INSTANCE.resolveLabelForTimestamp(((ItemPricesFeature.Contract.DataHolder) contract).getTimestamp());
-                    if (text2 != null) {
-                        String text3 = text2;
-                        mutableComponent.append(Component.literal(" (" + text3 + " ago)").withStyle(ChatFormatting.DARK_GRAY));
-                    }
-                    listBuilder.add(mutableComponent);
-                }
-                Long secondaryTimestamp = secondaryStateSnapshot.getSecondaryTimestamp();
-                if (secondaryTimestamp != null) {
-                    long val2 = secondaryTimestamp.longValue();
-                    listBuilder.add(INSTANCE.computeMutableComponent("Suggested Listing", val2, secondaryStateSnapshot.isFlag()));
-                }
-                Double amount = secondaryStateSnapshot.getAmount();
-                if (amount != null) {
-                    double value = amount.doubleValue();
-                    listBuilder.add(INSTANCE.computeMutableComponent("Average Daily Sales").append(Component.literal(NebulaRuntime.formatTextExtra(value)).withStyle(ChatFormatting.GOLD)));
-                }
-                if (secondaryStateSnapshot.getSecondaryText() != null) {
-                    listBuilder.add(Component.literal(LABEL + " to view comparable BIN").withStyle(ChatFormatting.DARK_GRAY));
-                }
-                if (listBuilder.isEmpty()) {
-                    listBuilder.add(INSTANCE.computeMutableComponent("Market Info").append(Component.literal("unknown").withStyle(ChatFormatting.DARK_GRAY)));
-                }
-                list = CollectionsKt.build(listBuilder);
-            }
-            return list;
         }
+        ItemPricesFeature.Contract contract = (ItemPricesFeature.Contract) holder.get(itemKey);
+        if (contract == null) {
+            return CollectionsKt.listOf(Component.literal("Press Shift for more info").withStyle(ChatFormatting.DARK_GRAY));
+        }
+        if (Objects.equals(contract, ItemPricesFeature.Contract.HolderSecondary.INSTANCE)) {
+            return CollectionsKt.listOf(this.computeMutableComponent("Market Info").append(Component.literal("fetching...").withStyle(ChatFormatting.DARK_GRAY)));
+        }
+        if (Objects.equals(contract, ItemPricesFeature.Contract.HolderPrimary.INSTANCE)) {
+            return CollectionsKt.listOf(this.computeMutableComponent("Market Info").append(Component.literal("rate limited").withStyle(ChatFormatting.RED)));
+        }
+        if (Objects.equals(contract, ItemPricesFeature.Contract.Holder.INSTANCE)) {
+            return CollectionsKt.listOf(this.computeMutableComponent("Market Info").append(Component.literal("lookup failed").withStyle(ChatFormatting.RED)));
+        }
+        if (!(contract instanceof ItemPricesFeature.Contract.DataHolder dataContract)) {
+            throw new NoWhenBranchMatchedException();
+        }
+        return this.formatSnapshotLines(dataContract);
     }
 
+    private List<Component> formatSnapshotLines(ItemPricesFeature.Contract.DataHolder dataContract) {
+        BazaarPriceService.SecondaryStateSnapshot snapshot = dataContract.getDataHolder();
+        if (snapshot == null) {
+            return CollectionsKt.listOf(this.computeMutableComponent("Market Info").append(Component.literal("unknown").withStyle(ChatFormatting.DARK_GRAY)));
+        }
+        List<Component> lines = CollectionsKt.createListBuilder();
+        Long estimatedVal = snapshot.getTimestamp();
+        if (estimatedVal != null) {
+            MutableComponent valueLine = INSTANCE.computeMutableComponent("Value", estimatedVal.longValue(), snapshot.isFlag());
+            String ageLabel = INSTANCE.resolveLabelForTimestamp(dataContract.getTimestamp());
+            if (ageLabel != null) {
+                valueLine.append(Component.literal(" (" + ageLabel + " ago)").withStyle(ChatFormatting.DARK_GRAY));
+            }
+            lines.add(valueLine);
+        }
+        Long suggestedVal = snapshot.getSecondaryTimestamp();
+        if (suggestedVal != null) {
+            lines.add(INSTANCE.computeMutableComponent("Suggested Listing", suggestedVal.longValue(), snapshot.isFlag()));
+        }
+        Double dailySales = snapshot.getAmount();
+        if (dailySales != null) {
+            lines.add(INSTANCE.computeMutableComponent("Average Daily Sales")
+                    .append(Component.literal(NebulaRuntime.formatTextExtra(dailySales.doubleValue())).withStyle(ChatFormatting.GOLD)));
+        }
+        if (snapshot.getSecondaryText() != null) {
+            lines.add(Component.literal(LABEL + " to view comparable BIN").withStyle(ChatFormatting.DARK_GRAY));
+        }
+        if (lines.isEmpty()) {
+            lines.add(INSTANCE.computeMutableComponent("Market Info").append(Component.literal("unknown").withStyle(ChatFormatting.DARK_GRAY)));
+        }
+        return CollectionsKt.build(lines);
+    }
 
     @Subscribe
-    public final void onItemTooltipEvent(ItemTooltipEvent itemTooltipEvent) {
-        Long val = null;
-        if (this.getEnabled() && SkyBlockProfileTracker.INSTANCE.isSecondaryActive()) {
-            ItemStack stack = itemTooltipEvent.getStack();
-            String str = SkyblockItemIdResolver.INSTANCE.resolveItemId(stack);
-            if (str != null) {
-                String text = str;
-                int idx = (KeybindDisplayFormatter.INSTANCE.getCount() & 1) != 0 ? stack.getCount() : 1;
-                List list = new ArrayList();
-                BazaarPriceService.Helper helper = BazaarPriceService.INSTANCE.resolveEntry(text);
-                if (helper != null) {
-                    Double buyPrice = helper.getBuyPrice();
-                    double value = buyPrice.doubleValue();
-                    Double value2 = value > 0.0 ? buyPrice : null;
-                    if ((value > 0.0 ? buyPrice : null) != null) {
-                        value = value2.doubleValue();
-                        list.add(INSTANCE.resolveComponentForLabel("Bazaar Insta-Buy", value * (double) idx, idx));
-                    }
-                    buyPrice = helper.getSellPrice();
-                    value = buyPrice.doubleValue();
-                    Double value3 = value > 0.0 ? buyPrice : null;
-                    if ((value > 0.0 ? buyPrice : null) != null) {
-                        value = value3.doubleValue();
-                        list.add(INSTANCE.resolveComponentForLabel("Bazaar Insta-Sell", value * (double) idx, idx));
-                    }
-                } else {
-                    Long val2 = BazaarPriceService.INSTANCE.resolveSecondaryEntry(text);
-                    if (val2 != null) {
-                        long val3 = val2.longValue();
-                        list.add(INSTANCE.resolveComponentForLabel("Raw LBIN", (double) val3 * (double) idx, idx));
-                    }
-                    label94: {
-                        Object obj = holder.get(SkyBlockItemUtils.resolveTextSecondary(stack));
-                        ItemPricesFeature.Contract.DataHolder dataHolder = obj instanceof ItemPricesFeature.Contract.DataHolder ? (ItemPricesFeature.Contract.DataHolder) obj : null;
-                        if (obj instanceof ItemPricesFeature.Contract.DataHolder) {
-                            BazaarPriceService.SecondaryStateSnapshot dataHolder2 = dataHolder.getDataHolder();
-                            if (dataHolder2 != null) {
-                                val = dataHolder2.getAltTimestamp();
-                                break label94;
-                            }
-                        }
-                        val = null;
-                    }
-                    Long val4 = val;
-                    if (val4 != null) {
-                        long val5 = val4.longValue();
-                        list.add(INSTANCE.resolveComponentForLabel("Precise LBIN", (double) val5 * (double) idx, idx));
-                    }
-                    CollectionsKt.addAll(list, this.resolveItemsForItemStack(stack));
-                }
-                Double value4 = BazaarPriceService.INSTANCE.resolveAmount(text);
-                if (value4 != null) {
-                    double value5 = value4.doubleValue();
-                    list.add(INSTANCE.resolveComponentForLabel("NPC Sell", value5 * (double) idx, idx));
-                }
-                if (!list.isEmpty()) {
-                    itemTooltipEvent.getLines().add(Component.empty());
-                    CollectionsKt.addAll(itemTooltipEvent.getLines(), list);
-                }
+    public final void onItemTooltipEvent(ItemTooltipEvent event) {
+        if (!this.getEnabled() || !SkyBlockProfileTracker.INSTANCE.isSecondaryActive()) {
+            return;
+        }
+        ItemStack stack = event.getStack();
+        String itemId = SkyblockItemIdResolver.INSTANCE.resolveItemId(stack);
+        if (itemId == null) {
+            return;
+        }
+        int multiplier = (KeybindDisplayFormatter.INSTANCE.getCount() & 1) != 0 ? stack.getCount() : 1;
+        List<Component> extraLines = new ArrayList<>();
+        BazaarPriceService.Helper bazaarEntry = BazaarPriceService.INSTANCE.resolveEntry(itemId);
+        if (bazaarEntry != null) {
+            appendBazaarLines(bazaarEntry, multiplier, extraLines);
+        } else {
+            this.appendAuctionLines(stack, itemId, multiplier, extraLines);
+        }
+        Double npcPrice = BazaarPriceService.INSTANCE.resolveAmount(itemId);
+        if (npcPrice != null) {
+            extraLines.add(INSTANCE.resolveComponentForLabel("NPC Sell", npcPrice.doubleValue() * (double) multiplier, multiplier));
+        }
+        if (!extraLines.isEmpty()) {
+            event.getLines().add(Component.empty());
+            CollectionsKt.addAll(event.getLines(), extraLines);
+        }
+    }
+
+    private static void appendBazaarLines(BazaarPriceService.Helper bazaarEntry, int multiplier, List<Component> extraLines) {
+        double buyPrice = bazaarEntry.getBuyPrice();
+        if (buyPrice > 0.0) {
+            extraLines.add(INSTANCE.resolveComponentForLabel("Bazaar Insta-Buy", buyPrice * (double) multiplier, multiplier));
+        }
+        double sellPrice = bazaarEntry.getSellPrice();
+        if (sellPrice > 0.0) {
+            extraLines.add(INSTANCE.resolveComponentForLabel("Bazaar Insta-Sell", sellPrice * (double) multiplier, multiplier));
+        }
+    }
+
+    private void appendAuctionLines(ItemStack stack, String itemId, int multiplier, List<Component> extraLines) {
+        Long rawLbin = BazaarPriceService.INSTANCE.resolveSecondaryEntry(itemId);
+        if (rawLbin != null) {
+            extraLines.add(INSTANCE.resolveComponentForLabel("Raw LBIN", (double) rawLbin.longValue() * (double) multiplier, multiplier));
+        }
+        Long preciseLbin = resolvePreciseLbin(stack);
+        if (preciseLbin != null) {
+            extraLines.add(INSTANCE.resolveComponentForLabel("Precise LBIN", (double) preciseLbin.longValue() * (double) multiplier, multiplier));
+        }
+        CollectionsKt.addAll(extraLines, this.resolveItemsForItemStack(stack));
+    }
+
+    private static Long resolvePreciseLbin(ItemStack stack) {
+        Object cached = holder.get(SkyBlockItemUtils.resolveTextSecondary(stack));
+        if (cached instanceof ItemPricesFeature.Contract.DataHolder dataContract) {
+            BazaarPriceService.SecondaryStateSnapshot snapshot = dataContract.getDataHolder();
+            if (snapshot != null) {
+                return snapshot.getAltTimestamp();
             }
         }
+        return null;
     }
 
     @Override
@@ -307,81 +289,83 @@ public final class ItemPricesFeature implements FeatureBase {
         return itemPricesCategory;
     }
 
-
-
-
-
-
-
-
-
-
-
-    private String resolveLabelForTimestamp(long longVal) {
-        long val = (System.currentTimeMillis() - longVal) / (long) '\uea60';
-        return val < 1L ? null : (val < 60L ? val + "m" : val / (long) 60 + "h");
+    private String resolveLabelForTimestamp(long fetchedAtMs) {
+        long minutes = (System.currentTimeMillis() - fetchedAtMs) / 60000L;
+        if (minutes < 1L) {
+            return null;
+        }
+        if (minutes < 60L) {
+            return minutes + "m";
+        }
+        return (minutes / 60L) + "h";
     }
 
-    private MutableComponent computeMutableComponent(String str) {
-        return Component.literal(str + ": ").withStyle(ChatFormatting.GRAY);
+    private MutableComponent computeMutableComponent(String label) {
+        return Component.literal(label + ": ").withStyle(ChatFormatting.GRAY);
     }
 
     @Subscribe
-    public final void onRawKeyEvent(RawKeyEvent rawKeyEvent) {
-        if (this.getEnabled() && SkyBlockProfileTracker.INSTANCE.isSecondaryActive() && rawKeyEvent.getAction() == 1) {
-            if (rawKeyEvent.getKey().getType() == Type.KEYSYM) {
-                int idx = KeybindDisplayFormatter.INSTANCE.resolveCountAlt(rawKeyEvent.getKey().getValue());
-                int index = KeybindDisplayFormatter.INSTANCE.getCount() | idx;
-                int index2 = COUNT | 1;
-                boolean flag = (index & 15) == index2 && (idx == 1 || idx == COUNT);
-                if (flag || idx == 1) {
-                    Screen screen = MinecraftAccessor.getInstance().gui.screen();
-                    if (screen != null) {
-                        Screen screen2 = screen;
-                        ItemStack itemStack = HoveredSlotTracker.INSTANCE.getItemStack();
-                        CharSequence str = SkyBlockItemUtils.resolveTextSecondary(itemStack);
-                        if (str.length() == 0) {
-                        } else {
-                            String text = (String) str;
-                            if (flag) {
-                                screenHolder = new ItemPricesFeature.ScreenHolder(screen2, text);
-                            }
-                            ItemPricesFeature.Contract contract = (ItemPricesFeature.Contract) holder.get(text);
-                            if (!Objects.equals(contract, ItemPricesFeature.Contract.HolderSecondary.INSTANCE)) {
-                                long nowMs = System.currentTimeMillis();
-                                if (contract instanceof ItemPricesFeature.Contract.DataHolder && nowMs - ((ItemPricesFeature.Contract.DataHolder) contract).getTimestamp() < 60000L) {
-                                    if (flag) {
-                                        this.applyLabel(text, contract);
-                                    }
-                                } else {
-                                    if (nowMs - timestamp >= 60000L) {
-                                        timestamp = nowMs;
-                                        tickCounter = 0;
-                                    }
-                                    if (tickCounter >= 60) {
-                                        holder.put(text, ItemPricesFeature.Contract.HolderPrimary.INSTANCE);
-                                        this.applyLabel(text, ItemPricesFeature.Contract.HolderPrimary.INSTANCE);
-                                    } else {
-                                        int index3 = tickCounter++;
-                                        holder.put(text, ItemPricesFeature.Contract.HolderSecondary.INSTANCE);
-                                        orderedMap.put(text, itemStack.copy());
-                                        if (activeJob != null) {
-                                            KotlinStdlib.cancelJob(activeJob, null, 1);
-                                        }
-                                        activeJob = CoroutineUtils.launch(NebulaRuntime.getCLIENT_SCOPE(), new ItemPricesFeature.AsyncTask(null));
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+    public final void onRawKeyEvent(RawKeyEvent event) {
+        if (!this.getEnabled() || !SkyBlockProfileTracker.INSTANCE.isSecondaryActive() || event.getAction() != 1) {
+            return;
         }
+        if (event.getKey().getType() != Type.KEYSYM) {
+            return;
+        }
+        int pressedMask = KeybindDisplayFormatter.INSTANCE.resolveCountAlt(event.getKey().getValue());
+        int activeModifiers = KeybindDisplayFormatter.INSTANCE.getCount() | pressedMask;
+        int viewAuctionCombo = COUNT | 1;
+        boolean openComparableAuction = (activeModifiers & 15) == viewAuctionCombo && (pressedMask == 1 || pressedMask == COUNT);
+        if (!openComparableAuction && pressedMask != 1) {
+            return;
+        }
+        Screen screen = MinecraftAccessor.getInstance().gui.screen();
+        if (screen == null) {
+            return;
+        }
+        ItemStack hoveredStack = HoveredSlotTracker.INSTANCE.getItemStack();
+        String itemKey = SkyBlockItemUtils.resolveTextSecondary(hoveredStack);
+        if (itemKey.isEmpty()) {
+            return;
+        }
+        this.requestOrReusePriceLookup(screen, hoveredStack, itemKey, openComparableAuction);
     }
 
+    private void requestOrReusePriceLookup(Screen screen, ItemStack hoveredStack, String itemKey, boolean openComparableAuction) {
+        if (openComparableAuction) {
+            screenHolder = new ItemPricesFeature.ScreenHolder(screen, itemKey);
+        }
+        ItemPricesFeature.Contract existing = (ItemPricesFeature.Contract) holder.get(itemKey);
+        if (Objects.equals(existing, ItemPricesFeature.Contract.HolderSecondary.INSTANCE)) {
+            return;
+        }
+        long nowMs = System.currentTimeMillis();
+        if (existing instanceof ItemPricesFeature.Contract.DataHolder dataContract && nowMs - dataContract.getTimestamp() < 60000L) {
+            if (openComparableAuction) {
+                this.applyLabel(itemKey, existing);
+            }
+            return;
+        }
+        if (nowMs - timestamp >= 60000L) {
+            timestamp = nowMs;
+            tickCounter = 0;
+        }
+        if (tickCounter >= 60) {
+            holder.put(itemKey, ItemPricesFeature.Contract.HolderPrimary.INSTANCE);
+            this.applyLabel(itemKey, ItemPricesFeature.Contract.HolderPrimary.INSTANCE);
+            return;
+        }
+        tickCounter++;
+        holder.put(itemKey, ItemPricesFeature.Contract.HolderSecondary.INSTANCE);
+        orderedMap.put(itemKey, hoveredStack.copy());
+        if (activeJob != null) {
+            KotlinStdlib.cancelJob(activeJob, null, 1);
+        }
+        activeJob = CoroutineUtils.launch(NebulaRuntime.getCLIENT_SCOPE(), new ItemPricesFeature.AsyncTask(null));
+    }
 
-    public static final void processItemPricesFeature(ItemPricesFeature itemPricesFeature, String str, ItemPricesFeature.Contract contract) {
-        itemPricesFeature.applyLabel(str, contract);
+    public static final void processItemPricesFeature(ItemPricesFeature feature, String itemKey, ItemPricesFeature.Contract contract) {
+        feature.applyLabel(itemKey, contract);
     }
 
     public static final class Holder extends LinkedHashMap {
@@ -398,42 +382,40 @@ public final class ItemPricesFeature implements FeatureBase {
             return super.containsValue(contract);
         }
 
-        public boolean canHandleLabel(String str) {
-            return super.containsKey(str);
+        public boolean canHandleLabel(String key) {
+            return super.containsKey(key);
         }
 
         public Collection getCollection() {
             return super.values();
         }
 
-        public ItemPricesFeature.Contract resolveContractForLabel(String str) {
-            return (ItemPricesFeature.Contract) super.get(str);
+        public ItemPricesFeature.Contract resolveContractForLabel(String key) {
+            return (ItemPricesFeature.Contract) super.get(key);
         }
 
         public Set getItemSetPrimary() {
             return super.keySet();
         }
 
-        public boolean canHandleLabel(String str, ItemPricesFeature.Contract contract) {
-            return super.remove(str, contract);
+        public boolean canHandleLabel(String key, ItemPricesFeature.Contract contract) {
+            return super.remove(key, contract);
         }
 
-        public ItemPricesFeature.Contract resolveContractForLabelPrimary(String str) {
-            return (ItemPricesFeature.Contract) super.remove(str);
-        }
-
-        @Override
-        public final Object remove(Object obj) {
-            return !(obj instanceof String) ? null : this.resolveContractForLabelPrimary((String) obj);
+        public ItemPricesFeature.Contract resolveContractForLabelPrimary(String key) {
+            return (ItemPricesFeature.Contract) super.remove(key);
         }
 
         @Override
-        public final boolean remove(Object obj, Object obj2) {
-            if (!(obj instanceof String)) {
-                return false;
-            } else {
-                return ((obj2 instanceof ItemPricesFeature.Contract)) && (this.canHandleLabel((String) obj, (ItemPricesFeature.Contract) obj2));
-            }
+        public final Object remove(Object key) {
+            return key instanceof String str ? this.resolveContractForLabelPrimary(str) : null;
+        }
+
+        @Override
+        public final boolean remove(Object key, Object value) {
+            return key instanceof String str
+                    && value instanceof ItemPricesFeature.Contract contract
+                    && this.canHandleLabel(str, contract);
         }
 
         @Override
@@ -442,8 +424,8 @@ public final class ItemPricesFeature implements FeatureBase {
         }
 
         @Override
-        public final Object get(Object obj) {
-            return !(obj instanceof String) ? null : this.resolveContractForLabel((String) obj);
+        public final Object get(Object key) {
+            return key instanceof String str ? this.resolveContractForLabel(str) : null;
         }
 
         @Override
@@ -462,46 +444,36 @@ public final class ItemPricesFeature implements FeatureBase {
         }
 
         @Override
-        public final boolean containsValue(Object obj) {
-            return ((obj instanceof ItemPricesFeature.Contract)) && (this.canHandleContract((ItemPricesFeature.Contract) obj));
+        public final boolean containsValue(Object value) {
+            return value instanceof ItemPricesFeature.Contract contract && this.canHandleContract(contract);
         }
 
         @Override
-        public final boolean containsKey(Object obj) {
-            return ((obj instanceof String)) && (this.canHandleLabel((String) obj));
+        public final boolean containsKey(Object key) {
+            return key instanceof String str && this.canHandleLabel(str);
         }
 
         @Override
-        public final Object getOrDefault(Object obj, Object obj2) {
-            return !(obj instanceof String) ? obj2 : this.resolveContractForLabel((String) obj, (ItemPricesFeature.Contract) obj2);
+        public final Object getOrDefault(Object key, Object defaultValue) {
+            return key instanceof String str ? this.resolveContractForLabel(str, (ItemPricesFeature.Contract) defaultValue) : defaultValue;
         }
 
         @Override
-        public boolean removeEldestEntry(Entry entry) {
+        public boolean removeEldestEntry(Entry eldest) {
             return this.size() > 1000;
         }
 
-        public ItemPricesFeature.Contract resolveContractForLabel(String str, ItemPricesFeature.Contract contract) {
-            return (ItemPricesFeature.Contract) super.getOrDefault(str, contract);
+        public ItemPricesFeature.Contract resolveContractForLabel(String key, ItemPricesFeature.Contract defaultContract) {
+            return (ItemPricesFeature.Contract) super.getOrDefault(key, defaultContract);
         }
     }
 
-    public static final class ScreenHolder {
-
-        public final Screen screen;
-
-        public final String label;
-
-        public ScreenHolder(Screen screen2, String label2) {
-            this.screen = screen2;
-            this.label = label2;
-        }
-
-        public final Screen getScreen() {
+    public record ScreenHolder(Screen screen, String label) {
+        public Screen getScreen() {
             return this.screen;
         }
 
-        public final String getLabel() {
+        public String getLabel() {
             return this.label;
         }
     }
@@ -517,13 +489,12 @@ public final class ItemPricesFeature implements FeatureBase {
         @Override
         public final Object invokeSuspend(Object obj) {
             Object coroutineSuspended = IntrinsicsKt.getCOROUTINE_SUSPENDED();
-            switch(this.label) {
+            switch (this.label) {
                 case 0:
                     ResultKt.throwOnFailure(obj);
-                    long val = DurationKt.toDuration(300L, DurationUnit.MILLISECONDS);
-                    Continuation continuation = this;
+                    long delayDuration = DurationKt.toDuration(300L, DurationUnit.MILLISECONDS);
                     this.label = 1;
-                    if (KotlinStdlib.delayDuration(val, continuation) == coroutineSuspended) {
+                    if (KotlinStdlib.delayDuration(delayDuration, this) == coroutineSuspended) {
                         return coroutineSuspended;
                     }
                     break;
@@ -533,7 +504,7 @@ public final class ItemPricesFeature implements FeatureBase {
                 default:
                     throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
             }
-            NebulaRuntime.processCompletionCallbackSecondary(((Runnable) ItemPricesFeature.AsyncTask::updateState));
+            NebulaRuntime.processCompletionCallbackSecondary(ItemPricesFeature.AsyncTask::updateState);
             return Unit.INSTANCE;
         }
 
@@ -558,33 +529,29 @@ public final class ItemPricesFeature implements FeatureBase {
 
     public interface Contract {
 
-        public static final class Holder implements ItemPricesFeature.Contract {
-
+        final class Holder implements ItemPricesFeature.Contract {
             public static final ItemPricesFeature.Contract.Holder INSTANCE = new ItemPricesFeature.Contract.Holder();
         }
 
-        public static final class HolderPrimary implements ItemPricesFeature.Contract {
-
+        final class HolderPrimary implements ItemPricesFeature.Contract {
             public static final ItemPricesFeature.Contract.HolderPrimary INSTANCE = new ItemPricesFeature.Contract.HolderPrimary();
         }
 
-        public static final class HolderSecondary implements ItemPricesFeature.Contract {
-
+        final class HolderSecondary implements ItemPricesFeature.Contract {
             public static final ItemPricesFeature.Contract.HolderSecondary INSTANCE = new ItemPricesFeature.Contract.HolderSecondary();
         }
 
-        public static final class DataHolder implements ItemPricesFeature.Contract {
-
-            public final BazaarPriceService.SecondaryStateSnapshot dataHolder;
-
-            public final long timestamp;
+        final class DataHolder implements ItemPricesFeature.Contract {
 
             @JvmField
             public static final int COUNT = BazaarPriceService.SecondaryStateSnapshot.COMPOSE_STABILITY;
 
-            public DataHolder(BazaarPriceService.SecondaryStateSnapshot dataHolder2, long timestamp2) {
-                this.dataHolder = dataHolder2;
-                this.timestamp = timestamp2;
+            public final BazaarPriceService.SecondaryStateSnapshot dataHolder;
+            public final long timestamp;
+
+            public DataHolder(BazaarPriceService.SecondaryStateSnapshot dataHolder, long timestamp) {
+                this.dataHolder = dataHolder;
+                this.timestamp = timestamp;
             }
 
             public final BazaarPriceService.SecondaryStateSnapshot getDataHolder() {
@@ -600,78 +567,45 @@ public final class ItemPricesFeature implements FeatureBase {
     public static final class ItemValueTask extends SuspendLambda implements Function2<Object, Object, Object> {
 
         public int label;
-
         public final Map lookupMap;
 
-        public ItemValueTask(Map lookupMap2, Continuation continuation) {
+        public ItemValueTask(Map lookupMap, Continuation continuation) {
             super(2, continuation);
-            this.lookupMap = lookupMap2;
+            this.lookupMap = lookupMap;
         }
 
-        // $VF: Handled exception range with multiple entry points by splitting it
-        // $VF: Inserted dummy exception handlers to handle obfuscated exceptions
         @Override
         public final Object invokeSuspend(Object obj) {
-            List list;
-            label45: {
-                Object cancellationException;
-                label44: {
-                    label43: {
-                        Object coroutineSuspended = IntrinsicsKt.getCOROUTINE_SUSPENDED();
-                        switch(this.label) {
-                            case 0:
-                                ResultKt.throwOnFailure(obj);
-                                try {
-                                    List list2 = CollectionsKt.toList(this.lookupMap.values());
-                                    Continuation continuation = this;
-                                    this.label = 1;
-                                    cancellationException = BazaarPriceService.INSTANCE.executeAsync(list2, continuation);
-                                } catch (CancellationException ex) {
-                                    cancellationException = ex;
-                                    break label44;
-                                } catch (Exception ex2) {
-                                    cancellationException = ((ex2));
-                                    break label43;
-                                }
-                                if (cancellationException == coroutineSuspended) {
-                                    return coroutineSuspended;
-                                }
-                                break;
-                            case 1:
-                                try {
-                                    ResultKt.throwOnFailure(obj);
-                                    cancellationException = obj;
-                                    break;
-                                } catch (CancellationException ex3) {
-                                    cancellationException = ex3;
-                                    break label44;
-                                } catch (Exception ex4) {
-                                    cancellationException = ((ex4));
-                                    break label43;
-                                }
-                            default:
-                                throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
+            Object coroutineSuspended = IntrinsicsKt.getCOROUTINE_SUSPENDED();
+            List resolvedSnapshots;
+            try {
+                Object rawResult;
+                switch (this.label) {
+                    case 0:
+                        ResultKt.throwOnFailure(obj);
+                        List stacks = CollectionsKt.toList(this.lookupMap.values());
+                        this.label = 1;
+                        rawResult = BazaarPriceService.INSTANCE.executeAsync(stacks, this);
+                        if (rawResult == coroutineSuspended) {
+                            return coroutineSuspended;
                         }
-                        try {
-                            list = (List) cancellationException;
-                            break label45;
-                        } catch (CancellationException ex5) {
-                            cancellationException = ex5;
-                            break label44;
-                        } catch (Exception ex6) {
-                            cancellationException = ((ex6));
-                        }
-                    }
-                    Exception ex7 = (Exception) cancellationException;
-                    NebulaClient.INSTANCE.getLOGGER().warn("Item value lookup failed: " + ex7.getMessage());
-                    list = null;
-                    break label45;
+                        break;
+                    case 1:
+                        ResultKt.throwOnFailure(obj);
+                        rawResult = obj;
+                        break;
+                    default:
+                        throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
                 }
-                CancellationException cancellationException2 = ((CancellationException) cancellationException);
-                throw cancellationException2;
+                resolvedSnapshots = (List) rawResult;
+            } catch (CancellationException cancelEx) {
+                throw cancelEx;
+            } catch (Exception ex) {
+                NebulaClient.INSTANCE.getLOGGER().warn("Item value lookup failed: " + ex.getMessage(), ex);
+                resolvedSnapshots = null;
             }
-            final java.util.List captured1 = list;
-            NebulaRuntime.processCompletionCallbackSecondary(((Runnable) () -> ItemPricesFeature.ItemValueTask.processLookupMap(this.lookupMap, captured1)));
+            final List capturedSnapshots = resolvedSnapshots;
+            NebulaRuntime.processCompletionCallbackSecondary(() -> ItemPricesFeature.ItemValueTask.processLookupMap(this.lookupMap, capturedSnapshots));
             return Unit.INSTANCE;
         }
 
@@ -684,26 +618,24 @@ public final class ItemPricesFeature implements FeatureBase {
             return ((ItemPricesFeature.ItemValueTask) this.create(scope, continuation)).invokeSuspend(Unit.INSTANCE);
         }
 
-        public static final void processLookupMap(Map map, List list) {
+        public static final void processLookupMap(Map map, List snapshots) {
             long nowMs = System.currentTimeMillis();
-            Iterable keys = map.keySet();
             int idx = 0;
-            for (Object item : keys) {
-                int index = idx++;
-                if (index < 0) {
+            for (Object keyObj : map.keySet()) {
+                int currentIdx = idx++;
+                if (currentIdx < 0) {
                     CollectionsKt.throwIndexOverflow();
                 }
-                String str = (String) item;
-                Map holder2 = ItemPricesFeature.getHolder();
-                ItemPricesFeature.Contract contract;
-                if (list != null) {
-                    contract = new ItemPricesFeature.Contract.DataHolder((BazaarPriceService.SecondaryStateSnapshot) list.get(index), nowMs);
-                } else {
-                    contract = ItemPricesFeature.Contract.Holder.INSTANCE;
-                }
-                ItemPricesFeature.Contract contract2 = contract;
-                holder2.put(str, contract2);
-                ItemPricesFeature.processItemPricesFeature(ItemPricesFeature.INSTANCE, str, (ItemPricesFeature.Contract) MapsKt.getValue(ItemPricesFeature.getHolder(), str));
+                String itemKey = (String) keyObj;
+                ItemPricesFeature.Contract contract = snapshots != null
+                        ? new ItemPricesFeature.Contract.DataHolder((BazaarPriceService.SecondaryStateSnapshot) snapshots.get(currentIdx), nowMs)
+                        : ItemPricesFeature.Contract.Holder.INSTANCE;
+                ItemPricesFeature.getHolder().put(itemKey, contract);
+                ItemPricesFeature.processItemPricesFeature(
+                        ItemPricesFeature.INSTANCE,
+                        itemKey,
+                        (ItemPricesFeature.Contract) MapsKt.getValue(ItemPricesFeature.getHolder(), itemKey)
+                );
             }
         }
 

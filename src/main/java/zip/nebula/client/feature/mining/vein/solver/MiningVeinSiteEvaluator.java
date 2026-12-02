@@ -1,9 +1,6 @@
 package zip.nebula.client.feature.mining.vein.solver;
-import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
-import androidx.compose.runtime.internal.StabilityInferred;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -11,7 +8,6 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Map.Entry;
 import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.Set;
@@ -25,51 +21,40 @@ import kotlin.jvm.functions.Function1;
 import kotlin.jvm.functions.Function2;
 import kotlin.ranges.RangesKt;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SnowLayerBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import zip.nebula.client.util.player.MinecraftAccessor;
-import zip.nebula.client.util.world.CachedBlockAccessor;
-import zip.nebula.client.util.world.MutableBlockEntry;
-import zip.nebula.client.util.world.WorldUtils;
-import zip.nebula.client.util.world.BlockQueryUtil;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.world.level.block.state.BlockState;
 import zip.nebula.client.feature.mining.block.ActiveBlockAimTarget;
 import zip.nebula.client.feature.mining.block.MiningBlock;
 import zip.nebula.client.feature.mining.block.MiningBlockPresets;
 import zip.nebula.client.feature.mining.core.OreKind;
+import zip.nebula.client.util.player.MinecraftAccessor;
+import zip.nebula.client.util.world.BlockQueryUtil;
+import zip.nebula.client.util.world.CachedBlockAccessor;
+import zip.nebula.client.util.world.WorldUtils;
+
 public final class MiningVeinSiteEvaluator {
 
     public static final MiningVeinSiteEvaluator INSTANCE = new MiningVeinSiteEvaluator();
 
     public static final Set LOW_VALUE_ORES;
-
     public static final List ORE_GROUP_SETS;
-
     public static final List ALL_ORE_TYPES;
-
     public static final List STANDABLE_ORE_TYPES;
 
     private MiningBlock matchOreType(BlockState blockState) {
-        Iterable iterable = ALL_ORE_TYPES;
-        Iterator it = iterable.iterator();
-        Object obj;
-        obj = null;
-        while (it.hasNext()) {
-                Object item = it.next();
-                MiningBlock miningBlock = (MiningBlock) item;
-                if (!miningBlock.matchesState(blockState)) {
-                    continue;
-                }
-                obj = item;
-                break;
+        for (Object raw : ALL_ORE_TYPES) {
+            MiningBlock miningBlock = (MiningBlock) raw;
+            if (miningBlock.matchesState(blockState)) {
+                return miningBlock;
             }
-        return (MiningBlock) obj;
+        }
+        return null;
     }
 
     private double getOreWeight(MiningBlock miningBlock) {
@@ -85,519 +70,551 @@ public final class MiningVeinSiteEvaluator {
     }
 
     public final OreKind classifyOreBlock(BlockState blockState) {
-        int idx = 0;
-        MiningBlock miningBlock = this.matchOreType(blockState);
-        if (miningBlock == null) {
+        MiningBlock matched = this.matchOreType(blockState);
+        if (matched == null) {
             return null;
-        } else {
-            MiningBlock miningBlock2 = miningBlock;
-            List list = ORE_GROUP_SETS;
-            int index = 0;
-            Iterator it = list.iterator();
-            idx = -1;
-            while (it.hasNext()) {
-                Object obj = it.next();
-                Set set = (Set) obj;
-                if (set.contains(miningBlock2)) {
-                    idx = index;
-                    break;
-                }
-                index++;
-            }
-            double oreWeight = this.getOreWeight(miningBlock2);
-            boolean flag = STANDABLE_ORE_TYPES.contains(miningBlock2);
-            double value = oreWeight;
-            int index2 = idx;
-            return new OreKind(index2, value, flag);
         }
-    }
-
-    private long packDensityCellKey(BlockPos pos, int idx, int index, int offset) {
-        return BlockPos.asLong(Math.floorDiv(pos.getX(), 6) + idx, Math.floorDiv(pos.getY(), 6) + index, Math.floorDiv(pos.getZ(), 6) + offset);
-    }
-
-    public static long packDensityCellKeyDefault(MiningVeinSiteEvaluator miningVeinSiteEvaluator, BlockPos pos, int idx, int index, int offset, int step, Object obj) {
-        if ((step & 2) != 0) {
-            idx = 0;
-        }
-        if ((step & 4) != 0) {
-            index = 0;
-        }
-        if ((step & 8) != 0) {
-            offset = 0;
-        }
-        return miningVeinSiteEvaluator.packDensityCellKey(pos, idx, index, offset);
-    }
-
-    private Map buildDensityGrid(List list) {
-        HashMap map = new HashMap();
-        for (BlockPos pos : ((Iterable<BlockPos>)(list))) {
-            map.merge(packDensityCellKeyDefault(this, pos, 0, 0, 0, 14, null), this.getBlockWeight(pos), ((java.util.function.BiFunction) (arg, obj) -> MiningVeinSiteEvaluator.invokeMergeCombiner(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (KotlinReflectBridge.unboxDouble(objVal)) + (KotlinReflectBridge.unboxDouble(obj2))), arg, obj)));
-        }
-        return map;
-    }
-
-    private double sampleNeighborhoodDensity(Map map, BlockPos pos) {
-        double value = 0.0;
-        for (int i = -1; i < 2; i++) {
-            for (int j = -1; j < 2; j++) {
-                for (int k = -1; k < 2; k++) {
-                    Double value2 = (Double) map.get(this.packDensityCellKey(pos, i, j, k));
-                    value += value2 != null ? value2 : 0.0;
-                }
-            }
-        }
-        return value;
-    }
-
-    private List findAdjacentSameGroupOres(BlockPos pos) {
-        Iterable iterable = ORE_GROUP_SETS;
-        Iterator it = iterable.iterator();
-        Object obj;
-        obj = null;
-        while (it.hasNext()) {
-                Object item2 = it.next();
-                Set set = (Set) item2;
-                if (!CollectionsKt.contains(set, INSTANCE.matchOreType(WorldUtils.getBlockStateOrCached(pos)))) {
-                    continue;
-                }
-                obj = item2;
+        int groupIdx = -1;
+        for (int i = 0; i < ORE_GROUP_SETS.size(); i++) {
+            Set<?> group = (Set<?>) ORE_GROUP_SETS.get(i);
+            if (group.contains(matched)) {
+                groupIdx = i;
                 break;
             }
-        obj = obj;
-        if ((Set) obj == null) {
+        }
+        return new OreKind(groupIdx, this.getOreWeight(matched), STANDABLE_ORE_TYPES.contains(matched));
+    }
+
+    private long packDensityCellKey(BlockPos pos, int dx, int dy, int dz) {
+        return BlockPos.asLong(
+            Math.floorDiv(pos.getX(), 6) + dx,
+            Math.floorDiv(pos.getY(), 6) + dy,
+            Math.floorDiv(pos.getZ(), 6) + dz
+        );
+    }
+
+    public static long packDensityCellKeyDefault(
+        MiningVeinSiteEvaluator evaluator,
+        BlockPos pos,
+        int dx,
+        int dy,
+        int dz,
+        int mask,
+        Object marker
+    ) {
+        int effX = (mask & 2) != 0 ? 0 : dx;
+        int effY = (mask & 4) != 0 ? 0 : dy;
+        int effZ = (mask & 8) != 0 ? 0 : dz;
+        return evaluator.packDensityCellKey(pos, effX, effY, effZ);
+    }
+
+    private Map<Long, Double> buildDensityGrid(List<BlockPos> blocks) {
+        Map<Long, Double> grid = new HashMap<>();
+        for (BlockPos pos : blocks) {
+            grid.merge(this.packDensityCellKey(pos, 0, 0, 0), this.getBlockWeight(pos), Double::sum);
+        }
+        return grid;
+    }
+
+    private double sampleNeighborhoodDensity(Map<Long, Double> densityGrid, BlockPos pos) {
+        double sum = 0.0;
+        for (int dx = -1; dx < 2; dx++) {
+            for (int dy = -1; dy < 2; dy++) {
+                for (int dz = -1; dz < 2; dz++) {
+                    Double cellVal = densityGrid.get(this.packDensityCellKey(pos, dx, dy, dz));
+                    sum += cellVal != null ? cellVal : 0.0;
+                }
+            }
+        }
+        return sum;
+    }
+
+    private List<MiningBlock> findAdjacentSameGroupOres(BlockPos pos) {
+        MiningBlock centerType = this.matchOreType(WorldUtils.getBlockStateOrCached(pos));
+        Set<?> matchedGroup = findGroupForOre(centerType);
+        if (matchedGroup == null) {
             return CollectionsKt.emptyList();
-        } else {
-            Set set2 = (Set) obj;
-            Iterable iterable2 = BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 1, 1));
-            Collection list = new ArrayList();
-            for (Object item : iterable2) {
-                BlockPos pos2 = (BlockPos) item;
-                if (Objects.equals(pos2, pos)) {
-                    obj = null;
-                } else {
-                    obj = INSTANCE.matchOreType(WorldUtils.getBlockStateOrCached(pos2));
-                    if (obj != null) {
-                        MiningBlock miningBlock = (MiningBlock) obj;
-                        obj = set2.contains(miningBlock) ? miningBlock : null;
-                    } else {
-                        obj = null;
-                    }
-                }
-                if (obj != null) {
-                    MiningBlock miningBlock2 = (MiningBlock) obj;
-                    list.add(miningBlock2);
-                }
-            }
-            return (List) list;
         }
+        List<MiningBlock> neighbors = new ArrayList<>();
+        for (BlockPos neighborPos : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 1, 1))) {
+            if (Objects.equals(neighborPos, pos)) {
+                continue;
+            }
+            MiningBlock neighborOre = this.matchOreType(WorldUtils.getBlockStateOrCached(neighborPos));
+            if (neighborOre != null && matchedGroup.contains(neighborOre)) {
+                neighbors.add(neighborOre);
+            }
+        }
+        return neighbors;
     }
 
-    public final double estimateSpreadYield(BlockPos pos, double doubleVal) {
-        MiningBlock miningBlock = this.matchOreType(WorldUtils.getBlockStateOrCached(pos));
-        if (miningBlock == null) {
+    private Set<?> findGroupForOre(MiningBlock oreType) {
+        for (Object rawGroup : ORE_GROUP_SETS) {
+            Set<?> group = (Set<?>) rawGroup;
+            if (CollectionsKt.contains(group, oreType)) {
+                return group;
+            }
+        }
+        return null;
+    }
+
+    public final double estimateSpreadYield(BlockPos pos, double spreadFactor) {
+        MiningBlock matched = this.matchOreType(WorldUtils.getBlockStateOrCached(pos));
+        if (matched == null) {
             return 1.0;
-        } else {
-            MiningBlock miningBlock2 = miningBlock;
-            List list = this.findAdjacentSameGroupOres(pos);
-            double value;
-            if (list.isEmpty()) {
-                value = this.getOreWeight(miningBlock2);
-            } else {
-                double oreWeight = this.getOreWeight(miningBlock2);
-                double value2 = Math.min(doubleVal, (double) list.size());
-                Iterable iterable = list;
-                double value3 = value2;
-                double value4 = oreWeight;
-                double value5 = 0.0;
-                for (Object item : iterable) {
-                    MiningBlock miningBlock3 = (MiningBlock) item;
-                    double oreWeight2 = INSTANCE.getOreWeight(miningBlock3);
-                    value5 += oreWeight2;
-                }
-                value = value4 + value3 * value5 / (double) list.size();
-            }
-            return value;
         }
+        double baseWeight = this.getOreWeight(matched);
+        List<MiningBlock> neighbors = this.findAdjacentSameGroupOres(pos);
+        if (neighbors.isEmpty()) {
+            return baseWeight;
+        }
+        double totalNeighborWeight = 0.0;
+        for (MiningBlock neighbor : neighbors) {
+            totalNeighborWeight += this.getOreWeight(neighbor);
+        }
+        double cappedCount = Math.min(spreadFactor, (double) neighbors.size());
+        return baseWeight + cappedCount * totalNeighborWeight / (double) neighbors.size();
     }
 
-    public final boolean meetsSpreadThreshold(BlockPos pos, double doubleVal) {
-        return this.getBlockWeight(pos) == 1.0 || (double) this.findAdjacentSameGroupOres(pos).size() >= RangesKt.coerceAtLeast(doubleVal, 1.0);
+    public final boolean meetsSpreadThreshold(BlockPos pos, double minSpread) {
+        if (this.getBlockWeight(pos) == 1.0) {
+            return true;
+        }
+        return (double) this.findAdjacentSameGroupOres(pos).size() >= RangesKt.coerceAtLeast(minSpread, 1.0);
     }
 
-    public final ActiveBlockAimTarget findBestStandSiteInRadius(Vec3 vec, Vec3 vec2, double doubleVal, double doubleVal2, double doubleVal3, double doubleVal4, Set set, Function2 block, Function2 block2, List list, Function1 callback, Function1 callback2) {
-        if (MinecraftAccessor.getLevel() == null) {
+    public final ActiveBlockAimTarget findBestStandSiteInRadius(
+        Vec3 searchCenter,
+        Vec3 playerOrigin,
+        double eyeHeight,
+        double searchRadius,
+        double reach,
+        double spreadFactor,
+        Set excludedStandBlocks,
+        Function2 oreFilter,
+        Function2 standFilter,
+        List obstacles,
+        Function1 routeCostFn,
+        Function1 extraPenaltyFn
+    ) {
+        List<BlockPos> matchingOres = collectMatchingOresInSphere(searchCenter, searchRadius, oreFilter);
+        if (matchingOres == null) {
             return null;
-        } else {
-            List list2 = new ArrayList();
-            Vec3 vec3 = vec;
-            int idx = (int) doubleVal2 + 1;
-            int x = (int) vec.x;
-            int y = (int) vec.y;
-            int z = (int) vec.z;
-            double value = doubleVal2 * doubleVal2;
-            int index = x - idx;
-            int index2 = y - idx;
-            int index3 = z - idx;
-            int index4 = x + idx;
-            int index5 = y + idx;
-            int index6 = z + idx;
-            CachedBlockAccessor cachedBlockAccessor = new CachedBlockAccessor(MinecraftAccessor.getLevel());
-            BlockQueryUtil.forEachBlockInBox(cachedBlockAccessor, index, index2, index3, index4, index5, index6, mutableBlockEntry -> {
-                BlockState blockState = mutableBlockEntry.state;
-                BlockPos pos = mutableBlockEntry.pos;
-                double value2 = (double) pos.getX() + 0.5 - vec3.x;
-                double value3 = (double) pos.getY() + 0.5 - vec3.y;
-                double value4 = (double) pos.getZ() + 0.5 - vec3.z;
-                if (value2 * value2 + value3 * value3 + value4 * value4 <= value && (Boolean) block.invoke(pos, blockState)) {
-                    list2.add(mutableBlockEntry.toImmutablePos());
-                }
-            });
-            return this.evaluateStandCandidates(list2, vec2, doubleVal, doubleVal3, doubleVal4, set, block, block2, list, callback, callback2);
         }
+        return this.evaluateStandCandidates(
+            matchingOres, playerOrigin, eyeHeight, reach, spreadFactor,
+            excludedStandBlocks, oreFilter, standFilter, obstacles, routeCostFn, extraPenaltyFn
+        );
     }
 
-    public final ActiveBlockAimTarget findBestDenseClusterSite(Vec3 vec, Vec3 vec2, double doubleVal, double doubleVal2, double doubleVal3, double doubleVal4, Set set, Function2 block, Function2 block2, List list, Function1 callback, Function1 callback2) {
-        if (MinecraftAccessor.getLevel() == null) {
+    public final ActiveBlockAimTarget findBestDenseClusterSite(
+        Vec3 searchCenter,
+        Vec3 playerOrigin,
+        double eyeHeight,
+        double searchRadius,
+        double reach,
+        double spreadFactor,
+        Set excludedStandBlocks,
+        Function2 oreFilter,
+        Function2 standFilter,
+        List obstacles,
+        Function1 routeCostFn,
+        Function1 extraPenaltyFn
+    ) {
+        List<BlockPos> matchingOres = collectMatchingOresInSphere(searchCenter, searchRadius, oreFilter);
+        if (matchingOres == null) {
             return null;
-        } else {
-            List list2 = new ArrayList();
-            Vec3 vec3 = vec;
-            int idx = (int) doubleVal2 + 1;
-            int x = (int) vec.x;
-            int y = (int) vec.y;
-            int z = (int) vec.z;
-            double value = doubleVal2 * doubleVal2;
-            int index = x - idx;
-            int index2 = y - idx;
-            int index3 = z - idx;
-            int index4 = x + idx;
-            int index5 = y + idx;
-            int index6 = z + idx;
-            CachedBlockAccessor cachedBlockAccessor = new CachedBlockAccessor(MinecraftAccessor.getLevel());
-            BlockQueryUtil.forEachBlockInBox(cachedBlockAccessor, index, index2, index3, index4, index5, index6, mutableBlockEntry -> {
-                BlockState blockState = mutableBlockEntry.state;
-                BlockPos pos = mutableBlockEntry.pos;
-                double value2 = (double) pos.getX() + 0.5 - vec3.x;
-                double value3 = (double) pos.getY() + 0.5 - vec3.y;
-                double value4 = (double) pos.getZ() + 0.5 - vec3.z;
-                if (value2 * value2 + value3 * value3 + value4 * value4 <= value && (Boolean) block.invoke(pos, blockState)) {
-                    list2.add(mutableBlockEntry.toImmutablePos());
-                }
-            });
-            Map map = this.buildDensityGrid(list2);
-            Iterable iterable = list2;
-            Iterator it = iterable.iterator();
-            Object obj;
-            if (!it.hasNext()) {
-                obj = null;
-            } else {
-                Object item2 = it.next();
-                if (!it.hasNext()) {
-                    obj = item2;
-                } else {
-                    BlockPos pos2 = (BlockPos) item2;
-                    double value5 = INSTANCE.sampleNeighborhoodDensity(map, pos2) / (WorldUtils.centerOf(pos2).distanceTo(vec) * 1.3 + 25.0);
-                    do {
-                        Object item3 = it.next();
-                        BlockPos pos3 = (BlockPos) item3;
-                        double value6 = INSTANCE.sampleNeighborhoodDensity(map, pos3) / (WorldUtils.centerOf(pos3).distanceTo(vec) * 1.3 + 25.0);
-                        if (Double.compare(value5, value6) < 0) {
-                            item2 = item3;
-                            value5 = value6;
-                        }
-                    } while (it.hasNext());
-                    obj = item2;
-                }
-            }
-            obj = obj;
-            if ((BlockPos) obj == null) {
-                return null;
-            } else {
-                BlockPos pos4 = (BlockPos) obj;
-                Iterable iterable2 = list2;
-                Collection list3 = new ArrayList();
-                for (Object item : iterable2) {
-                    BlockPos pos5 = (BlockPos) item;
-                    if (pos5.distSqr(pos4) <= 196.0) {
-                        list3.add(item);
-                    }
-                }
-                return this.evaluateStandCandidates((List) list3, vec2, doubleVal, doubleVal3, doubleVal4, set, block, block2, list, callback, callback2);
-            }
         }
-    }
-
-    private ActiveBlockAimTarget evaluateStandCandidates(List list2, Vec3 vec, double doubleVal, double doubleVal2, double doubleVal3, Set set, Function2 block, Function2 block2, List list3, Function1 callback, Function1 callback2) {
-        if (list2.isEmpty()) {
+        Map<Long, Double> densityGrid = this.buildDensityGrid(matchingOres);
+        BlockPos bestCenter = pickHighestDensityCenter(matchingOres, densityGrid, searchCenter);
+        if (bestCenter == null) {
             return null;
-        } else {
-            double value3 = (doubleVal2 - 0.3) * (doubleVal2 - 0.3);
-            Iterable iterable = list2;
-            LinkedHashMap map = new LinkedHashMap(RangesKt.coerceAtLeast(MapsKt.mapCapacity(CollectionsKt.collectionSizeOrDefault(iterable, 10)), 16));
-            Map map2 = map;
-            for (Object item : iterable) {
-                BlockPos pos = (BlockPos) item;
-                Double value4 = INSTANCE.estimateSpreadYield(pos, doubleVal3);
-                map2.put(item, value4);
-            }
-            Iterable iterable2 = list2;
-            LinkedHashMap map3 = new LinkedHashMap(RangesKt.coerceAtLeast(MapsKt.mapCapacity(CollectionsKt.collectionSizeOrDefault(iterable2, 10)), 16));
-            Map map4 = map3;
-            for (Object item2 : iterable2) {
-                BlockPos pos2 = (BlockPos) item2;
-                Double blockWeight = this.getBlockWeight(pos2);
-                map4.put(item2, blockWeight);
-            }
-            Map map5 = this.buildDensityGrid(list2);
-            HashSet set2 = new HashSet();
-            HashMap map6 = new HashMap();
-            HashMap map7 = new HashMap();
-            for (BlockPos pos3 : ((Iterable<BlockPos>)(list2))) {
-                for (BlockPos pos4 : BlockPos.betweenClosed(pos3.offset(-4, -6, -4), pos3.offset(4, 1, 4))) {
-                    if (!set2.contains(pos4)) {
-                        BlockPos pos5 = pos4.immutable();
-                        Object vec2 = map6.get(pos5);
-                        if (vec2 == null) {
-                            vec2 = this.resolveStandFootPosition(pos5, block, block2);
-                            if (vec2 != null) {
-                                Vec3 vec3 = ((Vec3) vec2);
-                                map6.put(pos5, vec3);
-                                vec2 = vec3;
-                            } else {
-                                vec2 = null;
-                            }
-                        }
-                        Vec3 vec4 = ((Vec3) vec2);
-                        if (vec4 == null || set.contains(pos5) || vec4.subtract(vec).horizontalDistance() < 4.0) {
-                            set2.add(pos5);
-                        } else if (new AABB(pos3).distanceToSqr(vec4.add(0.0, doubleVal, 0.0)) <= value3) {
-                            Map map8 = map7;
-                            Object obj = map8.get(pos5);
-                            if (obj == null) {
-                                Object list4 = new ArrayList();
-                                map8.put(pos5, ((List) list4));
-                                vec2 = ((list4));
-                            } else {
-                                vec2 = obj;
-                            }
-                            ((Collection) vec2).add(pos3);
-                        }
-                    }
-                }
-            }
-            Function1 callback3 = list -> MiningVeinSiteEvaluator.filterHighestWeightOres(map4, (java.util.List) list);
-            Function2 block3 = (standCandidate, list) -> MiningVeinSiteEvaluator.computeYieldPenalty(map2, (MiningVeinSiteEvaluator.StandCandidate) standCandidate, (java.util.List) list);
-            Function2 block4 = (standCandidate, list) -> MiningVeinSiteEvaluator.computeBestTierYieldPenalty(block3, callback3, (MiningVeinSiteEvaluator.StandCandidate) standCandidate, (java.util.List) list);
-            Map map9 = map7;
-            Collection list5 = new ArrayList(map9.size());
-            for (Entry entry : ((Iterable<java.util.Map.Entry>)(map9.entrySet()))) {
-                BlockPos key = (BlockPos) entry.getKey();
-                List value = (List) entry.getValue();
-                Vec3 value2 = (Vec3) MapsKt.getValue(map6, key);
-                list5.add(new MiningVeinSiteEvaluator.StandCandidate(key, value2, value2.add(0.0, doubleVal, 0.0), value, value2.distanceTo(vec) * 1.3, INSTANCE.sampleNeighborhoodDensity(map5, key)));
-            }
-            List list6 = (List) list5;
-            ActiveBlockAimTarget activeBlockAimTarget = null;
-            double MAX_VALUE = Double.MAX_VALUE;
-            ArrayList list7 = new ArrayList();
-            Iterable iterable3 = list6;
-            LinkedHashMap map10 = new LinkedHashMap(RangesKt.coerceAtLeast(MapsKt.mapCapacity(CollectionsKt.collectionSizeOrDefault(iterable3, 10)), 16));
-            Map map11 = map10;
-            for (Object item3 : iterable3) {
-                MiningVeinSiteEvaluator.StandCandidate standCandidate2 = (MiningVeinSiteEvaluator.StandCandidate) item3;
-                Double value5 = standCandidate2.getTravelPenalty() + 4.0 * Math.abs(standCandidate2.getFootPos().y - vec.y) + ((Number) block4.invoke(standCandidate2, standCandidate2.getReachableOres())).doubleValue();
-                map11.put(item3, value5);
-            }
-            Iterable iterable4 = list6;
-            for (MiningVeinSiteEvaluator.StandCandidate standCandidate3 : ((Iterable<MiningVeinSiteEvaluator.StandCandidate>)(CollectionsKt.sortedWith(iterable4, ((java.util.Comparator) (_cmpA1, _cmpB1) -> {
-            MiningVeinSiteEvaluator.StandCandidate cmpStandCandidate = (MiningVeinSiteEvaluator.StandCandidate) _cmpA1;
-            Comparable cmpComparable = ((Number) MapsKt.getValue((map11), cmpStandCandidate)).doubleValue();
-            cmpStandCandidate = (MiningVeinSiteEvaluator.StandCandidate) _cmpB1;
-            Comparable cmpComparable2 = cmpComparable;
-            return ComparisonsKt.compareValues(cmpComparable2, ((Number) MapsKt.getValue((map11), cmpStandCandidate)).doubleValue());
-        }))))) {
-                if (!(standCandidate3.getTravelPenalty() + ((Number) block3.invoke(standCandidate3, standCandidate3.getReachableOres())).doubleValue() >= MAX_VALUE)) {
-                    Iterable reachableOres = standCandidate3.getReachableOres();
-                    Collection list8 = new ArrayList();
-                    for (Object item4 : reachableOres) {
-                        BlockPos pos6 = (BlockPos) item4;
-                        if (WorldUtils.centerOf(pos6).subtract(standCandidate3.getEyePos()).normalize().y <= 0.866 && VeinMiningPlanner.findValidAimPointDefault(VeinMiningPlanner.INSTANCE, pos6, standCandidate3.getEyePos(), doubleVal2, list3, null, 16, null) != null) {
-                            list8.add(item4);
-                        }
-                    }
-                    List list9 = (List) list8;
-                    if (!list9.isEmpty() && !(standCandidate3.getTravelPenalty() + ((Number) block4.invoke(standCandidate3, list9)).doubleValue() >= MAX_VALUE)) {
-                        Iterable iterable5 = list7;
-                        Object item6;
-                        label133: {
-                            for (Object item5 : iterable5) {
-                                Pair pair = (Pair) item5;
-                                if (((BlockPos) pair.getFirst()).distSqr(standCandidate3.getBlockPos()) <= 36.0) {
-                                    item6 = item5;
-                                    break label133;
-                                }
-                            }
-                            item6 = null;
-                        }
-                        Pair pair2 = (Pair) item6;
-                        if (pair2 != null || list7.size() < 12) {
-                            if (pair2 != null) {
-                                item6 = pair2.getSecond();
-                            } else {
-                                Object item7 = callback.invoke(standCandidate3.getBlockPos());
-                                Double value6 = (Double) item7;
-                                list7.add(TuplesKt.to(standCandidate3.getBlockPos(), value6));
-                                item6 = item7;
-                            }
-                            if (item6 != null) {
-                                double value7 = ((Number)(item6)).doubleValue();
-                                double value8 = value7 + VeinMiningPlanner.INSTANCE.computeWallPenaltyAt(standCandidate3.getFootPos()) + ((Number) block4.invoke(standCandidate3, list9)).doubleValue();
-                                double value9 = value8 + ((Number) callback2.invoke(standCandidate3.getFootPos())).doubleValue();
-                                if (!(value9 >= MAX_VALUE)) {
-                                    activeBlockAimTarget = new ActiveBlockAimTarget(standCandidate3.getBlockPos(), standCandidate3.getFootPos(), standCandidate3.getEyePos(), (List) callback3.invoke(list9), value7, value8);
-                                    MAX_VALUE = value9;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            return activeBlockAimTarget;
         }
+        List<BlockPos> clusterOres = new ArrayList<>();
+        for (BlockPos pos : matchingOres) {
+            if (pos.distSqr(bestCenter) <= 196.0) {
+                clusterOres.add(pos);
+            }
+        }
+        return this.evaluateStandCandidates(
+            clusterOres, playerOrigin, eyeHeight, reach, spreadFactor,
+            excludedStandBlocks, oreFilter, standFilter, obstacles, routeCostFn, extraPenaltyFn
+        );
     }
 
-    public final Vec3 resolveStandFootPosition(BlockPos pos, Function2 block, Function2 block2) {
+    private List<BlockPos> collectMatchingOresInSphere(Vec3 center, double radius, Function2 oreFilter) {
         ClientLevel level = MinecraftAccessor.getLevel();
         if (level == null) {
             return null;
-        } else {
-            ClientLevel level2 = level;
-            BlockState blockStateOrCached = WorldUtils.getBlockStateOrCached(pos);
-            VoxelShape collisionShape = blockStateOrCached.getCollisionShape(level2, pos);
-            if (!collisionShape.isEmpty() && (Block.isShapeFullBlock(collisionShape) || blockStateOrCached.getBlock() instanceof SnowLayerBlock)) {
-                if (!WorldUtils.getBlockStateOrCached(pos.above()).getCollisionShape(level2, pos.above()).isEmpty() || !WorldUtils.getBlockStateOrCached(pos.above(2)).getCollisionShape(level2, pos.above(2)).isEmpty()) {
-                    return null;
-                } else {
-                    return !(blockStateOrCached.getBlock().getFriction() > 0.6F) && ((!((Boolean)(block.invoke(pos, blockStateOrCached))).booleanValue()) || CollectionsKt.contains(STANDABLE_ORE_TYPES, this.matchOreType(blockStateOrCached))) && ((Boolean)(block2.invoke(pos, blockStateOrCached))).booleanValue() ? new Vec3((double) pos.getX() + 0.5, (double) pos.getY() + collisionShape.max(Axis.Y), (double) pos.getZ() + 0.5) : null;
+        }
+        List<BlockPos> found = new ArrayList<>();
+        int bound = (int) radius + 1;
+        int cx = (int) center.x;
+        int cy = (int) center.y;
+        int cz = (int) center.z;
+        double radiusSq = radius * radius;
+        CachedBlockAccessor accessor = new CachedBlockAccessor(level);
+
+        BlockQueryUtil.forEachBlockInBox(
+            accessor, cx - bound, cy - bound, cz - bound, cx + bound, cy + bound, cz + bound,
+            entry -> {
+                BlockPos pos = entry.pos;
+                double dx = (double) pos.getX() + 0.5 - center.x;
+                double dy = (double) pos.getY() + 0.5 - center.y;
+                double dz = (double) pos.getZ() + 0.5 - center.z;
+                if (dx * dx + dy * dy + dz * dz <= radiusSq && Boolean.TRUE.equals(oreFilter.invoke(pos, entry.state))) {
+                    found.add(entry.toImmutablePos());
                 }
-            } else {
-                return null;
+            }
+        );
+        return found;
+    }
+
+    private BlockPos pickHighestDensityCenter(List<BlockPos> ores, Map<Long, Double> densityGrid, Vec3 referencePos) {
+        BlockPos best = null;
+        double bestScore = Double.NEGATIVE_INFINITY;
+        for (BlockPos pos : ores) {
+            double score = this.sampleNeighborhoodDensity(densityGrid, pos)
+                / (WorldUtils.centerOf(pos).distanceTo(referencePos) * 1.3 + 25.0);
+            if (best == null || Double.compare(bestScore, score) < 0) {
+                best = pos;
+                bestScore = score;
             }
         }
+        return best;
     }
 
-    public static final Double invokeMergeCombiner(Function2 block, Object obj, Object obj2) {
-        return (Double) block.invoke(obj, obj2);
+    private ActiveBlockAimTarget evaluateStandCandidates(
+        List<BlockPos> ores,
+        Vec3 playerOrigin,
+        double eyeHeight,
+        double reach,
+        double spreadFactor,
+        Set<?> excludedStandBlocks,
+        Function2 oreFilter,
+        Function2 standFilter,
+        List<?> obstacles,
+        Function1 routeCostFn,
+        Function1 extraPenaltyFn
+    ) {
+        if (ores.isEmpty()) {
+            return null;
+        }
+        Map<BlockPos, Double> spreadYieldMap = new LinkedHashMap<>();
+        Map<BlockPos, Double> weightMap = new LinkedHashMap<>();
+        for (BlockPos pos : ores) {
+            spreadYieldMap.put(pos, this.estimateSpreadYield(pos, spreadFactor));
+            weightMap.put(pos, this.getBlockWeight(pos));
+        }
+
+        List<StandCandidate> candidates = collectStandCandidates(
+            ores, playerOrigin, eyeHeight, reach, excludedStandBlocks, oreFilter, standFilter
+        );
+        List<StandCandidate> sorted = sortCandidatesByHeuristic(candidates, playerOrigin, spreadYieldMap, weightMap);
+        return selectBestAimableTarget(
+            sorted, reach, obstacles, spreadYieldMap, weightMap, routeCostFn, extraPenaltyFn
+        );
     }
 
-    public static final List filterHighestWeightOres(Map map, List list) {
-        Iterator it = list.iterator();
+    private List<StandCandidate> collectStandCandidates(
+        List<BlockPos> ores,
+        Vec3 playerOrigin,
+        double eyeHeight,
+        double reach,
+        Set<?> excludedStandBlocks,
+        Function2 oreFilter,
+        Function2 standFilter
+    ) {
+        double maxReachSq = (reach - 0.3) * (reach - 0.3);
+        Map<Long, Double> densityGrid = this.buildDensityGrid(ores);
+        Set<BlockPos> rejectedStands = new HashSet<>();
+        Map<BlockPos, Vec3> footPosCache = new HashMap<>();
+        Map<BlockPos, List<BlockPos>> reachableByStand = new HashMap<>();
+
+        for (BlockPos orePos : ores) {
+            for (BlockPos rawStand : BlockPos.betweenClosed(orePos.offset(-4, -6, -4), orePos.offset(4, 1, 4))) {
+                if (rejectedStands.contains(rawStand)) {
+                    continue;
+                }
+                BlockPos standPos = rawStand.immutable();
+                Vec3 footPos = resolveCachedFootPos(standPos, footPosCache, oreFilter, standFilter);
+                if (footPos == null
+                    || excludedStandBlocks.contains(standPos)
+                    || footPos.subtract(playerOrigin).horizontalDistance() < 4.0) {
+                    rejectedStands.add(standPos);
+                } else if (new AABB(orePos).distanceToSqr(footPos.add(0.0, eyeHeight, 0.0)) <= maxReachSq) {
+                    reachableByStand.computeIfAbsent(standPos, k -> new ArrayList<>()).add(orePos);
+                }
+            }
+        }
+
+        List<StandCandidate> candidates = new ArrayList<>(reachableByStand.size());
+        for (Map.Entry<BlockPos, List<BlockPos>> entry : reachableByStand.entrySet()) {
+            BlockPos standPos = entry.getKey();
+            Vec3 footPos = footPosCache.get(standPos);
+            candidates.add(new StandCandidate(
+                standPos,
+                footPos,
+                footPos.add(0.0, eyeHeight, 0.0),
+                entry.getValue(),
+                footPos.distanceTo(playerOrigin) * 1.3,
+                this.sampleNeighborhoodDensity(densityGrid, standPos)
+            ));
+        }
+        return candidates;
+    }
+
+    private Vec3 resolveCachedFootPos(
+        BlockPos standPos,
+        Map<BlockPos, Vec3> cache,
+        Function2 oreFilter,
+        Function2 standFilter
+    ) {
+        Vec3 cached = cache.get(standPos);
+        if (cached != null) {
+            return cached;
+        }
+        Vec3 computed = this.resolveStandFootPosition(standPos, oreFilter, standFilter);
+        if (computed != null) {
+            cache.put(standPos, computed);
+        }
+        return computed;
+    }
+
+    private List<StandCandidate> sortCandidatesByHeuristic(
+        List<StandCandidate> candidates,
+        Vec3 playerOrigin,
+        Map<BlockPos, Double> spreadYieldMap,
+        Map<BlockPos, Double> weightMap
+    ) {
+        Map<StandCandidate, Double> heuristicMap = new LinkedHashMap<>();
+        for (StandCandidate candidate : candidates) {
+            List<?> bestTier = filterHighestWeightOres(weightMap, candidate.getReachableOres());
+            double penalty = computeYieldPenalty(spreadYieldMap, candidate, bestTier);
+            double score = candidate.getTravelPenalty()
+                + 4.0 * Math.abs(candidate.getFootPos().y - playerOrigin.y)
+                + penalty;
+            heuristicMap.put(candidate, score);
+        }
+        Comparator<StandCandidate> comparator = (a, b) -> ComparisonsKt.compareValues(
+            heuristicMap.get(a), heuristicMap.get(b)
+        );
+        return CollectionsKt.sortedWith(candidates, comparator);
+    }
+
+    private ActiveBlockAimTarget selectBestAimableTarget(
+        List<StandCandidate> sortedCandidates,
+        double reach,
+        List<?> obstacles,
+        Map<BlockPos, Double> spreadYieldMap,
+        Map<BlockPos, Double> weightMap,
+        Function1 routeCostFn,
+        Function1 extraPenaltyFn
+    ) {
+        ActiveBlockAimTarget bestTarget = null;
+        double bestTotalCost = Double.MAX_VALUE;
+        List<Pair<BlockPos, Double>> routeCostCache = new ArrayList<>();
+
+        for (StandCandidate candidate : sortedCandidates) {
+            double lowerBound = candidate.getTravelPenalty()
+                + computeYieldPenalty(spreadYieldMap, candidate, candidate.getReachableOres());
+            if (lowerBound >= bestTotalCost) {
+                continue;
+            }
+            List<BlockPos> aimableOres = filterAimableOres(candidate, reach, obstacles);
+            if (aimableOres.isEmpty()) {
+                continue;
+            }
+            List<?> topTierOres = filterHighestWeightOres(weightMap, aimableOres);
+            double tierPenalty = computeYieldPenalty(spreadYieldMap, candidate, topTierOres);
+            if (candidate.getTravelPenalty() + tierPenalty >= bestTotalCost) {
+                continue;
+            }
+            Double routeCost = lookupOrComputeRouteCost(candidate.getBlockPos(), routeCostCache, routeCostFn);
+            if (routeCost == null) {
+                continue;
+            }
+            double siteScore = routeCost + VeinMiningPlanner.INSTANCE.computeWallPenaltyAt(candidate.getFootPos()) + tierPenalty;
+            double totalScore = siteScore + ((Number) extraPenaltyFn.invoke(candidate.getFootPos())).doubleValue();
+            if (totalScore < bestTotalCost) {
+                bestTarget = new ActiveBlockAimTarget(
+                    candidate.getBlockPos(),
+                    candidate.getFootPos(),
+                    candidate.getEyePos(),
+                    topTierOres,
+                    routeCost,
+                    siteScore
+                );
+                bestTotalCost = totalScore;
+            }
+        }
+        return bestTarget;
+    }
+
+    private List<BlockPos> filterAimableOres(StandCandidate candidate, double reach, List<?> obstacles) {
+        List<BlockPos> aimable = new ArrayList<>();
+        for (Object raw : candidate.getReachableOres()) {
+            BlockPos orePos = (BlockPos) raw;
+            if (WorldUtils.centerOf(orePos).subtract(candidate.getEyePos()).normalize().y <= 0.866
+                && VeinMiningPlanner.findValidAimPointDefault(
+                    VeinMiningPlanner.INSTANCE, orePos, candidate.getEyePos(), reach, obstacles, null, 16, null
+                ) != null) {
+                aimable.add(orePos);
+            }
+        }
+        return aimable;
+    }
+
+    private Double lookupOrComputeRouteCost(
+        BlockPos standPos,
+        List<Pair<BlockPos, Double>> cache,
+        Function1 routeCostFn
+    ) {
+        for (Pair<BlockPos, Double> entry : cache) {
+            if (entry.getFirst().distSqr(standPos) <= 36.0) {
+                return entry.getSecond();
+            }
+        }
+        if (cache.size() >= 12) {
+            return null;
+        }
+        Double computed = (Double) routeCostFn.invoke(standPos);
+        cache.add(TuplesKt.to(standPos, computed));
+        return computed;
+    }
+
+    public final Vec3 resolveStandFootPosition(BlockPos pos, Function2 oreFilter, Function2 standFilter) {
+        ClientLevel level = MinecraftAccessor.getLevel();
+        if (level == null) {
+            return null;
+        }
+        BlockState state = WorldUtils.getBlockStateOrCached(pos);
+        VoxelShape shape = state.getCollisionShape(level, pos);
+        if (shape.isEmpty() || (!Block.isShapeFullBlock(shape) && !(state.getBlock() instanceof SnowLayerBlock))) {
+            return null;
+        }
+        if (!WorldUtils.getBlockStateOrCached(pos.above()).getCollisionShape(level, pos.above()).isEmpty()
+            || !WorldUtils.getBlockStateOrCached(pos.above(2)).getCollisionShape(level, pos.above(2)).isEmpty()) {
+            return null;
+        }
+        if (state.getBlock().getFriction() > 0.6F) {
+            return null;
+        }
+        boolean isTargetOre = Boolean.TRUE.equals(oreFilter.invoke(pos, state));
+        if (isTargetOre && !CollectionsKt.contains(STANDABLE_ORE_TYPES, this.matchOreType(state))) {
+            return null;
+        }
+        if (!Boolean.TRUE.equals(standFilter.invoke(pos, state))) {
+            return null;
+        }
+        return new Vec3((double) pos.getX() + 0.5, (double) pos.getY() + shape.max(Axis.Y), (double) pos.getZ() + 0.5);
+    }
+
+    public static final Double invokeMergeCombiner(Function2 block, Object a, Object b) {
+        return (Double) block.invoke(a, b);
+    }
+
+    public static final List filterHighestWeightOres(Map weightMap, List ores) {
+        Iterator<?> it = ores.iterator();
         if (!it.hasNext()) {
             throw new NoSuchElementException();
-        } else {
-            BlockPos pos = (BlockPos) it.next();
-            double value = ((Number) MapsKt.getValue(map, pos)).doubleValue();
-            while (it.hasNext()) {
-                BlockPos pos2 = (BlockPos) it.next();
-                double value2 = ((Number) MapsKt.getValue(map, pos2)).doubleValue();
-                value = Math.max(value, value2);
-            }
-            double value3 = value;
-            Iterable iterable = list;
-            Collection list2 = new ArrayList();
-            for (Object item : iterable) {
-                BlockPos pos3 = (BlockPos) item;
-                if (((Number) MapsKt.getValue(map, pos3)).doubleValue() == value3) {
-                    list2.add(item);
-                }
-            }
-            return (List) list2;
         }
+        BlockPos first = (BlockPos) it.next();
+        double maxWeight = ((Number) MapsKt.getValue(weightMap, first)).doubleValue();
+        while (it.hasNext()) {
+            BlockPos next = (BlockPos) it.next();
+            maxWeight = Math.max(maxWeight, ((Number) MapsKt.getValue(weightMap, next)).doubleValue());
+        }
+        List<BlockPos> result = new ArrayList<>();
+        for (Object raw : ores) {
+            BlockPos pos = (BlockPos) raw;
+            if (((Number) MapsKt.getValue(weightMap, pos)).doubleValue() == maxWeight) {
+                result.add(pos);
+            }
+        }
+        return result;
     }
 
-    public static final double computeYieldPenalty(Map map, MiningVeinSiteEvaluator.StandCandidate standCandidate, List list) {
-        Iterable iterable = list;
-        double value = 1.0;
-        double value2 = 240.0;
-        double value3 = 0.0;
-        for (Object item : iterable) {
-            BlockPos pos = (BlockPos) item;
-            double value4 = ((Number) MapsKt.getValue(map, pos)).doubleValue();
-            value3 += value4;
+    public static final double computeYieldPenalty(Map yieldMap, StandCandidate candidate, List ores) {
+        double sumYield = 0.0;
+        for (Object raw : ores) {
+            BlockPos pos = (BlockPos) raw;
+            sumYield += ((Number) MapsKt.getValue(yieldMap, pos)).doubleValue();
         }
-        double localDensity = standCandidate.getLocalDensity();
-        return value2 * RangesKt.coerceAtLeast(value - Math.min(value3, localDensity) / 8.0, 0.0);
+        double effective = Math.min(sumYield, candidate.getLocalDensity()) / 8.0;
+        return 240.0 * RangesKt.coerceAtLeast(1.0 - effective, 0.0);
     }
 
-    public static final double computeBestTierYieldPenalty(Function2 block, Function1 callback, MiningVeinSiteEvaluator.StandCandidate standCandidate, List list) {
-        return ((Number) block.invoke(standCandidate, callback.invoke(list))).doubleValue();
+    public static final double computeBestTierYieldPenalty(
+        Function2 yieldPenaltyFn,
+        Function1 topTierFilter,
+        StandCandidate candidate,
+        List ores
+    ) {
+        return ((Number) yieldPenaltyFn.invoke(candidate, topTierFilter.invoke(ores))).doubleValue();
     }
 
     static {
-        MiningBlock[] miningBlocks = new MiningBlock[] { MiningBlockPresets.Glacite.INSTANCE.getTitaniumPreset(), MiningBlockPresets.Glacite.INSTANCE.getMEDIUM_MITHRIL_PRESET_SETTING() };
-        LOW_VALUE_ORES = SetsKt.setOf(miningBlocks);
-        Set[] sets = new Set[5];
-        MiningBlock[] miningBlocks2 = new MiningBlock[] { MiningBlockPresets.Glacite.INSTANCE.getTitaniumPreset(), MiningBlockPresets.Glacite.INSTANCE.getPURE_REDSTONE_PRESET_SETTING() };
-        sets[0] = SetsKt.setOf(miningBlocks2);
-        miningBlocks2 = new MiningBlock[] { MiningBlockPresets.Glacite.INSTANCE.getMEDIUM_MITHRIL_PRESET_SETTING(), MiningBlockPresets.Glacite.INSTANCE.getHighMithrilPreset() };
-        sets[1] = SetsKt.setOf(miningBlocks2);
-        sets[2] = SetsKt.setOf(MiningBlockPresets.Glacite.INSTANCE.getLOW_MITHRIL_PRESET_SETTING());
-        miningBlocks2 = new MiningBlock[] { MiningBlockPresets.HighMithril.INSTANCE.getLOW_MITHRIL_PRESET_SETTING(), MiningBlockPresets.HighMithril.INSTANCE.getMEDIUM_MITHRIL_PRESET_SETTING(), MiningBlockPresets.HighMithril.INSTANCE.getHighMithrilPreset() };
-        sets[3] = SetsKt.setOf(miningBlocks2);
-        sets[4] = SetsKt.setOf(MiningBlockPresets.HighMithril.INSTANCE.getTitaniumPreset());
-        ORE_GROUP_SETS = CollectionsKt.listOf(sets);
+        MiningBlock[] lowValue = new MiningBlock[] {
+            MiningBlockPresets.Glacite.INSTANCE.getTitaniumPreset(),
+            MiningBlockPresets.Glacite.INSTANCE.getMEDIUM_MITHRIL_PRESET_SETTING()
+        };
+        LOW_VALUE_ORES = SetsKt.setOf(lowValue);
+
+        Set[] groups = new Set[5];
+        groups[0] = SetsKt.setOf(new MiningBlock[] {
+            MiningBlockPresets.Glacite.INSTANCE.getTitaniumPreset(),
+            MiningBlockPresets.Glacite.INSTANCE.getPURE_REDSTONE_PRESET_SETTING()
+        });
+        groups[1] = SetsKt.setOf(new MiningBlock[] {
+            MiningBlockPresets.Glacite.INSTANCE.getMEDIUM_MITHRIL_PRESET_SETTING(),
+            MiningBlockPresets.Glacite.INSTANCE.getHighMithrilPreset()
+        });
+        groups[2] = SetsKt.setOf(MiningBlockPresets.Glacite.INSTANCE.getLOW_MITHRIL_PRESET_SETTING());
+        groups[3] = SetsKt.setOf(new MiningBlock[] {
+            MiningBlockPresets.HighMithril.INSTANCE.getLOW_MITHRIL_PRESET_SETTING(),
+            MiningBlockPresets.HighMithril.INSTANCE.getMEDIUM_MITHRIL_PRESET_SETTING(),
+            MiningBlockPresets.HighMithril.INSTANCE.getHighMithrilPreset()
+        });
+        groups[4] = SetsKt.setOf(MiningBlockPresets.HighMithril.INSTANCE.getTitaniumPreset());
+        ORE_GROUP_SETS = CollectionsKt.listOf(groups);
         ALL_ORE_TYPES = CollectionsKt.flatten(ORE_GROUP_SETS);
-        STANDABLE_ORE_TYPES = CollectionsKt.minus(ALL_ORE_TYPES, MiningBlockPresets.Glacite.INSTANCE.getLOW_MITHRIL_PRESET_SETTING());
+        STANDABLE_ORE_TYPES = CollectionsKt.minus(
+            ALL_ORE_TYPES,
+            MiningBlockPresets.Glacite.INSTANCE.getLOW_MITHRIL_PRESET_SETTING()
+        );
     }
 
-
-    public static final class StandCandidate {
-
-        public final BlockPos blockPos;
-
-        public final Vec3 footPos;
-
-        public final Vec3 eyePos;
-
-        public final List reachableOres;
-
-        public final double travelPenalty;
-
-        public final double localDensity;
-
-        public StandCandidate(BlockPos blockPos2, Vec3 footPos2, Vec3 eyePos2, List reachableOres2, double travelPenalty2, double localDensity2) {
-            this.blockPos = blockPos2;
-            this.footPos = footPos2;
-            this.eyePos = eyePos2;
-            this.reachableOres = reachableOres2;
-            this.travelPenalty = travelPenalty2;
-            this.localDensity = localDensity2;
-        }
-
-        public final BlockPos getBlockPos() {
+    public record StandCandidate(
+        BlockPos blockPos,
+        Vec3 footPos,
+        Vec3 eyePos,
+        List reachableOres,
+        double travelPenalty,
+        double localDensity
+    ) {
+        public BlockPos getBlockPos() {
             return this.blockPos;
         }
 
-        public final Vec3 getFootPos() {
+        public Vec3 getFootPos() {
             return this.footPos;
         }
 
-        public final Vec3 getEyePos() {
+        public Vec3 getEyePos() {
             return this.eyePos;
         }
 
-        public final List getReachableOres() {
+        public List getReachableOres() {
             return this.reachableOres;
         }
 
-        public final double getTravelPenalty() {
+        public double getTravelPenalty() {
             return this.travelPenalty;
         }
 
-        public final double getLocalDensity() {
+        public double getLocalDensity() {
             return this.localDensity;
         }
     }
-
 }

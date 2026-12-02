@@ -17,7 +17,76 @@ public final class HyperlaneRaycastEngine {
     private static final double PLAYER_HALF_WIDTH = 0.3;
     private static final double PLAYER_HEIGHT = 1.8;
 
+    private record SingleEtherwarpHit(int targetX, int targetY, int targetZ, boolean landable) {
+    }
+
+    private static final class DdaCursor {
+        int vx;
+        int vy;
+        int vz;
+        final int stepX;
+        final int stepY;
+        final int stepZ;
+        final double tDeltaX;
+        final double tDeltaY;
+        final double tDeltaZ;
+        double tMaxX;
+        double tMaxY;
+        double tMaxZ;
+        double t;
+
+        DdaCursor(Vec3 eyePos, double dx, double dy, double dz) {
+            this.vx = Mth.floor(eyePos.x);
+            this.vy = Mth.floor(eyePos.y);
+            this.vz = Mth.floor(eyePos.z);
+            this.stepX = axisStep(dx);
+            this.stepY = axisStep(dy);
+            this.stepZ = axisStep(dz);
+            this.tDeltaX = this.stepX != 0 ? Math.abs(1.0 / dx) : Double.POSITIVE_INFINITY;
+            this.tDeltaY = this.stepY != 0 ? Math.abs(1.0 / dy) : Double.POSITIVE_INFINITY;
+            this.tDeltaZ = this.stepZ != 0 ? Math.abs(1.0 / dz) : Double.POSITIVE_INFINITY;
+            this.tMaxX = initialTMax(this.vx, this.stepX, eyePos.x, this.tDeltaX);
+            this.tMaxY = initialTMax(this.vy, this.stepY, eyePos.y, this.tDeltaY);
+            this.tMaxZ = initialTMax(this.vz, this.stepZ, eyePos.z, this.tDeltaZ);
+        }
+
+        void advanceNextVoxel() {
+            if (this.tMaxX < this.tMaxY && this.tMaxX < this.tMaxZ) {
+                this.t = this.tMaxX;
+                this.tMaxX += this.tDeltaX;
+                this.vx += this.stepX;
+                return;
+            }
+            if (this.tMaxY < this.tMaxZ) {
+                this.t = this.tMaxY;
+                this.tMaxY += this.tDeltaY;
+                this.vy += this.stepY;
+                return;
+            }
+            this.t = this.tMaxZ;
+            this.tMaxZ += this.tDeltaZ;
+            this.vz += this.stepZ;
+        }
+    }
+
     private HyperlaneRaycastEngine() {
+    }
+
+    private static int axisStep(double delta) {
+        if (delta > 0.0) {
+            return 1;
+        }
+        return delta < 0.0 ? -1 : 0;
+    }
+
+    private static double initialTMax(int voxel, int step, double origin, double tDelta) {
+        if (step > 0) {
+            return (voxel + 1.0 - origin) * tDelta;
+        }
+        if (step < 0) {
+            return (origin - voxel) * tDelta;
+        }
+        return Double.POSITIVE_INFINITY;
     }
 
     public static boolean isEtherwarpLandingValid(HyperlaneWorldState world, int x, int y, int z) {
@@ -49,20 +118,6 @@ public final class HyperlaneRaycastEngine {
         return !world.isEntityBlocked(x, headY, z);
     }
 
-    private static final class SingleEtherwarpHit {
-        final int targetX;
-        final int targetY;
-        final int targetZ;
-        final boolean landable;
-
-        SingleEtherwarpHit(int targetX, int targetY, int targetZ, boolean landable) {
-            this.targetX = targetX;
-            this.targetY = targetY;
-            this.targetZ = targetZ;
-            this.landable = landable;
-        }
-    }
-
     public static EtherwarpStop raycastEtherwarp(
         HyperlaneWorldState world,
         Vec3 eyePos,
@@ -80,33 +135,43 @@ public final class HyperlaneRaycastEngine {
             return null;
         }
 
-        boolean steady;
-        if (!(jitterDeg > 0.0F)) {
-            steady = true;
-        } else if (!primary.landable) {
-            steady = false;
-        } else {
-            float pitchClamped = Mth.clamp(pitch, -90.0F, 90.0F);
-            float pitchMinus = Mth.clamp(pitch - jitterDeg, -90.0F, 90.0F);
-            float pitchPlus = Mth.clamp(pitch + jitterDeg, -90.0F, 90.0F);
-            float yawMinus = yaw - jitterDeg;
-            float yawPlus = yaw + jitterDeg;
-
-            steady = matchesLandableTarget(world, eyePos, yawMinus, pitchClamped, range, primary)
-                && matchesLandableTarget(world, eyePos, yawPlus, pitchClamped, range, primary)
-                && matchesLandableTarget(world, eyePos, yaw, pitchMinus, range, primary)
-                && matchesLandableTarget(world, eyePos, yaw, pitchPlus, range, primary)
-                && matchesLandableTarget(world, eyePos, yawMinus, pitchMinus, range, primary)
-                && matchesLandableTarget(world, eyePos, yawMinus, pitchPlus, range, primary)
-                && matchesLandableTarget(world, eyePos, yawPlus, pitchMinus, range, primary)
-                && matchesLandableTarget(world, eyePos, yawPlus, pitchPlus, range, primary);
-        }
-
+        boolean steady = isJitterSteady(world, eyePos, yaw, pitch, range, jitterDeg, primary);
         return new EtherwarpStop(
-            new BlockPos(primary.targetX, primary.targetY, primary.targetZ),
-            primary.landable,
+            new BlockPos(primary.targetX(), primary.targetY(), primary.targetZ()),
+            primary.landable(),
             steady
         );
+    }
+
+    private static boolean isJitterSteady(
+        HyperlaneWorldState world,
+        Vec3 eyePos,
+        float yaw,
+        float pitch,
+        double range,
+        float jitterDeg,
+        SingleEtherwarpHit primary
+    ) {
+        if (!(jitterDeg > 0.0F)) {
+            return true;
+        }
+        if (!primary.landable()) {
+            return false;
+        }
+        float pitchClamped = Mth.clamp(pitch, -90.0F, 90.0F);
+        float pitchMinus = Mth.clamp(pitch - jitterDeg, -90.0F, 90.0F);
+        float pitchPlus = Mth.clamp(pitch + jitterDeg, -90.0F, 90.0F);
+        float yawMinus = yaw - jitterDeg;
+        float yawPlus = yaw + jitterDeg;
+
+        return matchesLandableTarget(world, eyePos, yawMinus, pitchClamped, range, primary)
+            && matchesLandableTarget(world, eyePos, yawPlus, pitchClamped, range, primary)
+            && matchesLandableTarget(world, eyePos, yaw, pitchMinus, range, primary)
+            && matchesLandableTarget(world, eyePos, yaw, pitchPlus, range, primary)
+            && matchesLandableTarget(world, eyePos, yawMinus, pitchMinus, range, primary)
+            && matchesLandableTarget(world, eyePos, yawMinus, pitchPlus, range, primary)
+            && matchesLandableTarget(world, eyePos, yawPlus, pitchMinus, range, primary)
+            && matchesLandableTarget(world, eyePos, yawPlus, pitchPlus, range, primary);
     }
 
     private static boolean matchesLandableTarget(
@@ -119,10 +184,10 @@ public final class HyperlaneRaycastEngine {
     ) {
         SingleEtherwarpHit hit = traceSingleEtherwarpRay(world, eyePos, yaw, pitch, range);
         return hit != null
-            && hit.landable
-            && hit.targetX == expected.targetX
-            && hit.targetY == expected.targetY
-            && hit.targetZ == expected.targetZ;
+            && hit.landable()
+            && hit.targetX() == expected.targetX()
+            && hit.targetY() == expected.targetY()
+            && hit.targetZ() == expected.targetZ();
     }
 
     private static SingleEtherwarpHit traceSingleEtherwarpRay(
@@ -133,74 +198,25 @@ public final class HyperlaneRaycastEngine {
         double range
     ) {
         Vec3 dir = directionFromYawPitch(yaw, pitch);
-        double dx = dir.x;
-        double dy = dir.y;
-        double dz = dir.z;
-        double len = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        double len = dir.length();
         if (len < 1.0E-9) {
             return null;
         }
-        dx /= len;
-        dy /= len;
-        dz /= len;
-
+        DdaCursor cursor = new DdaCursor(eyePos, dir.x / len, dir.y / len, dir.z / len);
         double maxRange = Math.min(range, 256.0);
-        int vx = Mth.floor(eyePos.x);
-        int vy = Mth.floor(eyePos.y);
-        int vz = Mth.floor(eyePos.z);
-
-        int stepX = dx > 0.0 ? 1 : (dx < 0.0 ? -1 : 0);
-        int stepY = dy > 0.0 ? 1 : (dy < 0.0 ? -1 : 0);
-        int stepZ = dz > 0.0 ? 1 : (dz < 0.0 ? -1 : 0);
-
-        double tDeltaX = stepX != 0 ? Math.abs(1.0 / dx) : Double.POSITIVE_INFINITY;
-        double tDeltaY = stepY != 0 ? Math.abs(1.0 / dy) : Double.POSITIVE_INFINITY;
-        double tDeltaZ = stepZ != 0 ? Math.abs(1.0 / dz) : Double.POSITIVE_INFINITY;
-
-        double tMaxX = stepX > 0
-            ? ((vx + 1.0 - eyePos.x) * tDeltaX)
-            : (stepX < 0 ? ((eyePos.x - vx) * tDeltaX) : Double.POSITIVE_INFINITY);
-        double tMaxY = stepY > 0
-            ? ((vy + 1.0 - eyePos.y) * tDeltaY)
-            : (stepY < 0 ? ((eyePos.y - vy) * tDeltaY) : Double.POSITIVE_INFINITY);
-        double tMaxZ = stepZ > 0
-            ? ((vz + 1.0 - eyePos.z) * tDeltaZ)
-            : (stepZ < 0 ? ((eyePos.z - vz) * tDeltaZ) : Double.POSITIVE_INFINITY);
-
-        double t = 0.0;
         int maxIterations = (int) Math.ceil(maxRange * 3.0) + 8;
-        for (int iter = 0; iter < maxIterations && t <= maxRange; iter++) {
-            if (!world.isChunkLoaded(vx >> 4, vz >> 4)) {
-                return new SingleEtherwarpHit(vx, vy, vz, false);
-            }
-            HyperlaneBlockEntry entry = world.getBlockEntryAt(vx, vy, vz);
-            if ((entry.flags & HyperlaneBlockEntry.FLAG_PASSABLE_DECORATION) == 0) {
-                int targetY = ((entry.flags & HyperlaneBlockEntry.FLAG_TALL_BARRIER) != 0) ? (vy + 1) : vy;
-                boolean landable = checkEtherwarpSpaceAbove(world, vx, targetY, vz);
-                return new SingleEtherwarpHit(vx, targetY, vz, landable);
-            }
 
-            if (tMaxX < tMaxY) {
-                if (tMaxX < tMaxZ) {
-                    t = tMaxX;
-                    tMaxX += tDeltaX;
-                    vx += stepX;
-                } else {
-                    t = tMaxZ;
-                    tMaxZ += tDeltaZ;
-                    vz += stepZ;
-                }
-            } else {
-                if (tMaxY < tMaxZ) {
-                    t = tMaxY;
-                    tMaxY += tDeltaY;
-                    vy += stepY;
-                } else {
-                    t = tMaxZ;
-                    tMaxZ += tDeltaZ;
-                    vz += stepZ;
-                }
+        for (int iter = 0; iter < maxIterations && cursor.t <= maxRange; iter++) {
+            if (!world.isChunkLoaded(cursor.vx >> 4, cursor.vz >> 4)) {
+                return new SingleEtherwarpHit(cursor.vx, cursor.vy, cursor.vz, false);
             }
+            HyperlaneBlockEntry entry = world.getBlockEntryAt(cursor.vx, cursor.vy, cursor.vz);
+            if ((entry.flags & HyperlaneBlockEntry.FLAG_PASSABLE_DECORATION) == 0) {
+                int targetY = ((entry.flags & HyperlaneBlockEntry.FLAG_TALL_BARRIER) != 0) ? (cursor.vy + 1) : cursor.vy;
+                boolean landable = checkEtherwarpSpaceAbove(world, cursor.vx, targetY, cursor.vz);
+                return new SingleEtherwarpHit(cursor.vx, targetY, cursor.vz, landable);
+            }
+            cursor.advanceNextVoxel();
         }
         return null;
     }
@@ -215,8 +231,7 @@ public final class HyperlaneRaycastEngine {
         if (feet == null || rotation == null || !Double.isFinite(eyeHeight)) {
             return null;
         }
-        int clampedBlocks = Math.max(0, Math.min(distanceBlocks, 256));
-        int totalSteps = clampedBlocks * 100;
+        int totalSteps = Math.clamp(distanceBlocks, 0, 256) * 100;
         if (totalSteps <= 0) {
             return null;
         }
@@ -226,7 +241,6 @@ public final class HyperlaneRaycastEngine {
         double startY = feet.y + eyeHeight;
         double startZ = feet.z;
         double headExtra = Math.max(0.0, PLAYER_HEIGHT - eyeHeight);
-
         double stepX = dir.x * 0.01;
         double stepY = dir.y * 0.01;
         double stepZ = dir.z * 0.01;
@@ -241,12 +255,10 @@ public final class HyperlaneRaycastEngine {
                 if (step == 0) {
                     return null;
                 }
-                completedSteps = step - 1;
-                return resolveAotvLanding(world, startX, startY, startZ, dir, headExtra, completedSteps, totalSteps);
+                return resolveAotvLanding(world, startX, startY, startZ, dir, headExtra, step - 1, totalSteps);
             }
             completedSteps = step + 1;
         }
-
         return resolveAotvLanding(world, startX, startY, startZ, dir, headExtra, completedSteps, totalSteps);
     }
 
@@ -265,9 +277,10 @@ public final class HyperlaneRaycastEngine {
         }
         int wholeBlocks = completedSteps / 100;
         for (int candidateBlockDist = wholeBlocks; candidateBlockDist >= 0; candidateBlockDist--) {
-            double candX = candidateBlockDist > 0 ? (startX + dir.x * candidateBlockDist) : (startX + dir.x * (completedSteps * 0.01));
-            double candY = candidateBlockDist > 0 ? (startY + dir.y * candidateBlockDist) : (startY + dir.y * (completedSteps * 0.01));
-            double candZ = candidateBlockDist > 0 ? (startZ + dir.z * candidateBlockDist) : (startZ + dir.z * (completedSteps * 0.01));
+            double distScale = candidateBlockDist > 0 ? candidateBlockDist : (completedSteps * 0.01);
+            double candX = startX + dir.x * distScale;
+            double candY = startY + dir.y * distScale;
+            double candZ = startZ + dir.z * distScale;
 
             if (isAotvRayPointBlocked(world, candX, candY, candZ, false)
                 || isAotvRayPointBlocked(world, candX, candY + headExtra, candZ, false)) {
@@ -299,13 +312,20 @@ public final class HyperlaneRaycastEngine {
 
         List<AABB> belowBoxes = world.getWorldCollisionBoxes(bx, by - 1, bz);
         boolean emptyBelow = belowBoxes.isEmpty() && !world.isEntityBlocked(bx, by - 1, bz);
-        double feetY = emptyBelow ? (by - 1.0) : (double) by;
-        int baseFeetY = Mth.floor(feetY);
+        double primaryFeetY = emptyBelow ? (by - 1.0) : (double) by;
 
+        Vec3 primarySnap = trySnapAtFeetY(world, bx, bz, primaryFeetY);
+        if (primarySnap != null) {
+            return primarySnap;
+        }
+        return emptyBelow ? trySnapAtFeetY(world, bx, bz, by) : null;
+    }
+
+    private static Vec3 trySnapAtFeetY(HyperlaneWorldState world, int bx, int bz, double feetY) {
+        int baseFeetY = Mth.floor(feetY);
         if (world.isEntityBlocked(bx, baseFeetY, bz) || world.isEntityBlocked(bx, baseFeetY + 1, bz)) {
             return null;
         }
-
         double fx = bx + 0.5;
         double fz = bz + 0.5;
         AABB bodyBox = new AABB(
@@ -316,26 +336,8 @@ public final class HyperlaneRaycastEngine {
             feetY + PLAYER_HEIGHT - 1.0E-5,
             fz + PLAYER_HALF_WIDTH - 1.0E-5
         );
-
         if (intersectsColumnBoxes(world, bx, baseFeetY, bz, bodyBox)
             || intersectsColumnBoxes(world, bx, baseFeetY + 1, bz, bodyBox)) {
-            if (emptyBelow) {
-                double higherFeetY = by;
-                AABB higherBox = new AABB(
-                    fx - PLAYER_HALF_WIDTH + 1.0E-5,
-                    higherFeetY + 1.0E-5,
-                    fz - PLAYER_HALF_WIDTH + 1.0E-5,
-                    fx + PLAYER_HALF_WIDTH - 1.0E-5,
-                    higherFeetY + PLAYER_HEIGHT - 1.0E-5,
-                    fz + PLAYER_HALF_WIDTH - 1.0E-5
-                );
-                if (!world.isEntityBlocked(bx, by, bz)
-                    && !world.isEntityBlocked(bx, by + 1, bz)
-                    && !intersectsColumnBoxes(world, bx, by, bz, higherBox)
-                    && !intersectsColumnBoxes(world, bx, by + 1, bz, higherBox)) {
-                    return new Vec3(fx, higherFeetY, fz);
-                }
-            }
             return null;
         }
         return new Vec3(fx, feetY, fz);
@@ -373,10 +375,7 @@ public final class HyperlaneRaycastEngine {
         int bx = Mth.floor(px);
         int by = Mth.floor(py);
         int bz = Mth.floor(pz);
-        if (!world.isChunkLoaded(bx >> 4, bz >> 4)) {
-            return true;
-        }
-        if (world.isEntityBlocked(bx, by, bz)) {
+        if (!world.isChunkLoaded(bx >> 4, bz >> 4) || world.isEntityBlocked(bx, by, bz)) {
             return true;
         }
         HyperlaneBlockEntry entry = world.getBlockEntryAt(bx, by, bz);
@@ -392,9 +391,7 @@ public final class HyperlaneRaycastEngine {
         double lz = pz - bz;
         for (int i = 0, n = entry.collisionBoxes.size(); i < n; i++) {
             AABB box = entry.collisionBoxes.get(i);
-            if (lx > box.minX && lx < box.maxX
-                && ly > box.minY && ly < box.maxY
-                && lz > box.minZ && lz < box.maxZ) {
+            if (lx > box.minX && lx < box.maxX && ly > box.minY && ly < box.maxY && lz > box.minZ && lz < box.maxZ) {
                 return true;
             }
         }
@@ -413,7 +410,7 @@ public final class HyperlaneRaycastEngine {
 
     public static byte[] serializeAotvResponse(AotvLanding landing) {
         if (landing == null) {
-            return new byte[] { 0 };
+            return new byte[]{0};
         }
         return new HyperlaneBinaryCodec.Writer(26)
             .writeU8(1)
@@ -424,7 +421,7 @@ public final class HyperlaneRaycastEngine {
 
     public static byte[] serializeEtherwarpResponse(EtherwarpStop stop) {
         if (stop == null) {
-            return new byte[] { 0 };
+            return new byte[]{0};
         }
         return new HyperlaneBinaryCodec.Writer(15)
             .writeU8(1)

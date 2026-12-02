@@ -1,6 +1,5 @@
 package zip.nebula.client.feature.pelthunter;
 
-import androidx.compose.runtime.internal.StabilityInferred;
 import kotlin.Unit;
 import kotlin.time.DurationKt;
 import kotlin.time.DurationUnit;
@@ -13,186 +12,195 @@ import zip.nebula.client.util.pathfinding.engine.PathfindingMapCache;
 import zip.nebula.client.util.text.NebulaChatLogger;
 
 public final class PeltWarpController {
-   public static final PeltWarpController INSTANCE = new PeltWarpController();
-   public static boolean active;
+    public static final PeltWarpController INSTANCE = new PeltWarpController();
+    public static boolean active;
 
-   public final boolean isActive() {
-      return active;
-   }
+    public final boolean isActive() {
+        return active;
+    }
 
-   public final void updatePeltWarp() {
-      active = false;
-   }
+    public final void updatePeltWarp() {
+        active = false;
+    }
 
-   public final void executePeltWarpNative() {
-      PeltHunterFeature.INSTANCE.executePeltHunterNativeSafe();
-      PeltEspFeature.INSTANCE.updatePeltEsp();
-      active = true;
-      PeltHunterFeature.INSTANCE.setPrimaryActive(true);
-      NebulaChatLogger.processText(PeltHunterFeature.INSTANCE.getMacroName(), "Swapping lobby...");
-      PeltHunterFeature.INSTANCE.pause(MacroInterruptType.LOBBY_SWAP);
-      NebulaChatLogger.valueWithDefaults("/is", false, 2, null);
-      TickSchedulerUtils.waitUntil(
-         TickScheduler.COMPANION.getPreTickScheduler(),
-         PeltWarpController::isPeltWarp,
-         DurationKt.toDuration(10, DurationUnit.SECONDS),
-         PeltWarpController::updatePeltWarpCached,
-         PeltWarpController::updatePeltWarpActive
-      );
-   }
-
-   private void sendCommandPeltWarp(int idx) {
-      if (active) {
-         String str;
-         if (PeltHunterFeature.INSTANCE.getTrapperWarpUnlocked()) {
-            str = "/warp trapper";
-         } else if (PeltHunterFeature.INSTANCE.getGlowingMushroomCaveWarpUnlocked()) {
-            str = "/warp glowing";
-         } else {
-            if (!PeltHunterFeature.INSTANCE.getDesertWarpUnlocked()) {
-               this.handleText("No warp unlocked to return, disabling macro.");
-               return;
-            }
-
-            str = "/warp desert";
-         }
-
-         String text = str;
-         TickScheduler.COMPANION.getPreTickScheduler().scheduleDelayed(idx == 0 ? 80 : 60, ((kotlin.jvm.functions.Function0) () -> PeltWarpController.handleText(text, idx)));
-      }
-   }
-
-   public static void handlePeltWarpController(PeltWarpController peltWarpController, int idx, int index, Object obj) {
-      if ((index & 1) != 0) {
-         idx = 0;
-      }
-
-      peltWarpController.sendCommandPeltWarp(idx);
-   }
-
-   private void updatePeltWarpNow() {
-      TickSchedulerUtils.waitUntil(
-         TickScheduler.COMPANION.getPreTickScheduler(),
-         ((kotlin.jvm.functions.Function0) PeltWarpController::shouldPeltWarp),
-         DurationKt.toDuration(15, DurationUnit.SECONDS),
-         ((kotlin.jvm.functions.Function0) PeltWarpController::updatePeltWarpFallback),
-         ((kotlin.jvm.functions.Function0) PeltWarpController::updatePeltWarpInternal)
-      );
-   }
-
-   private void handleText(String str) {
-      PeltHunterFeature.INSTANCE.setPrimaryActive(false);
-      active = false;
-      NebulaChatLogger.processTextSecondary(PeltHunterFeature.INSTANCE.getMacroName(), str);
-      MacroLifecycleManager.INSTANCE.scheduleMacroTransition(PeltHunterFeature.INSTANCE, MacroLifecycleManager.Mode.ERROR);
-   }
-
-   private static final boolean isPeltWarp() {
-      return SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.PRIVATE_ISLAND;
-   }
-
-   public static final boolean isPeltWarpNow() {
-      return SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.PRIVATE_ISLAND;
-   }
-
-   public static final Unit updatePeltWarpSafe() {
-      INSTANCE.handleText("Failed to swap lobby, disabling macro.");
-      return Unit.INSTANCE;
-   }
-
-   public static final Unit updatePeltWarpDirect() {
-      handlePeltWarpController(INSTANCE, 0, 1, null);
-      return Unit.INSTANCE;
-   }
-
-   public static final Unit updatePeltWarpFast() {
-      if (!active) {
-         return Unit.INSTANCE;
-      } else {
-         NebulaChatLogger.valueWithDefaults("/is", false, 2, null);
-         TickSchedulerUtils.waitUntil(
+    public final void executePeltWarpNative() {
+        PeltHunterFeature.INSTANCE.executePeltHunterNativeSafe();
+        PeltEspFeature.INSTANCE.updatePeltEsp();
+        active = true;
+        PeltHunterFeature.INSTANCE.setPrimaryActive(true);
+        NebulaChatLogger.processText(PeltHunterFeature.INSTANCE.getMacroName(), "Swapping lobby...");
+        PeltHunterFeature.INSTANCE.pause(MacroInterruptType.LOBBY_SWAP);
+        NebulaChatLogger.valueWithDefaults("/is", false, 2, null);
+        TickSchedulerUtils.waitUntil(
             TickScheduler.COMPANION.getPreTickScheduler(),
-            ((kotlin.jvm.functions.Function0) PeltWarpController::isPeltWarpNow),
+            PeltWarpController::isPeltWarp,
             DurationKt.toDuration(10, DurationUnit.SECONDS),
-            ((kotlin.jvm.functions.Function0) PeltWarpController::updatePeltWarpSafe),
-            ((kotlin.jvm.functions.Function0) PeltWarpController::updatePeltWarpDirect)
-         );
-         return Unit.INSTANCE;
-      }
-   }
+            PeltWarpController::updatePeltWarpCached,
+            PeltWarpController::updatePeltWarpActive
+        );
+    }
 
-   private static final Unit updatePeltWarpCached() {
-      if (!active) {
-         return Unit.INSTANCE;
-      } else {
-         TickScheduler.COMPANION.getPreTickScheduler().scheduleDelayed(40, ((kotlin.jvm.functions.Function0) PeltWarpController::updatePeltWarpFast));
-         return Unit.INSTANCE;
-      }
-   }
+    private void sendCommandPeltWarp(int attempt) {
+        if (!active) {
+            return;
+        }
 
-   private static final Unit updatePeltWarpActive() {
-      handlePeltWarpController(INSTANCE, 0, 1, null);
-      return Unit.INSTANCE;
-   }
+        String command = resolveReturnWarpCommand();
+        if (command == null) {
+            this.handleText("No warp unlocked to return, disabling macro.");
+            return;
+        }
 
-   public static final boolean isPeltWarpSafe() {
-      return SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.THE_FARMING_ISLAND;
-   }
+        int delayTicks = attempt == 0 ? 80 : 60;
+        TickScheduler.COMPANION.getPreTickScheduler().scheduleDelayed(
+            delayTicks,
+            () -> PeltWarpController.handleText(command, attempt)
+        );
+    }
 
-   public static final Unit handlePeltWarp(int idx) {
-      if (idx < 4) {
-         NebulaChatLogger.processTextPrimary(PeltHunterFeature.INSTANCE.getMacroName(), "Warp back failed or is on cooldown, retrying...");
-         INSTANCE.sendCommandPeltWarp(idx + 1);
-      } else {
-         INSTANCE.handleText("Failed to warp back to Farming Island, disabling macro.");
-      }
+    private String resolveReturnWarpCommand() {
+        if (PeltHunterFeature.INSTANCE.getTrapperWarpUnlocked()) {
+            return "/warp trapper";
+        }
+        if (PeltHunterFeature.INSTANCE.getGlowingMushroomCaveWarpUnlocked()) {
+            return "/warp glowing";
+        }
+        if (PeltHunterFeature.INSTANCE.getDesertWarpUnlocked()) {
+            return "/warp desert";
+        }
+        return null;
+    }
 
-      return Unit.INSTANCE;
-   }
+    public static void handlePeltWarpController(PeltWarpController controller, int attempt, int mask, Object marker) {
+        int resolvedAttempt = (mask & 1) != 0 ? 0 : attempt;
+        controller.sendCommandPeltWarp(resolvedAttempt);
+    }
 
-   public static final Unit updatePeltWarpNext() {
-      INSTANCE.updatePeltWarpNow();
-      return Unit.INSTANCE;
-   }
-
-   public static final Unit handleText(String str, int idx) {
-      if (!active) {
-         return Unit.INSTANCE;
-      } else if (SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.THE_FARMING_ISLAND) {
-         INSTANCE.updatePeltWarpNow();
-         return Unit.INSTANCE;
-      } else {
-         NebulaChatLogger.processTextAlt(str, true);
-         TickSchedulerUtils.waitUntil(
+    private void updatePeltWarpNow() {
+        TickSchedulerUtils.waitUntil(
             TickScheduler.COMPANION.getPreTickScheduler(),
-            ((kotlin.jvm.functions.Function0) PeltWarpController::isPeltWarpSafe),
+            PeltWarpController::shouldPeltWarp,
+            DurationKt.toDuration(15, DurationUnit.SECONDS),
+            PeltWarpController::updatePeltWarpFallback,
+            PeltWarpController::updatePeltWarpInternal
+        );
+    }
+
+    private void handleText(String errorMessage) {
+        PeltHunterFeature.INSTANCE.setPrimaryActive(false);
+        active = false;
+        NebulaChatLogger.processTextSecondary(PeltHunterFeature.INSTANCE.getMacroName(), errorMessage);
+        MacroLifecycleManager.INSTANCE.scheduleMacroTransition(PeltHunterFeature.INSTANCE, MacroLifecycleManager.Mode.ERROR);
+    }
+
+    private static boolean isPeltWarp() {
+        return SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.PRIVATE_ISLAND;
+    }
+
+    public static boolean isPeltWarpNow() {
+        return SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.PRIVATE_ISLAND;
+    }
+
+    public static Unit updatePeltWarpSafe() {
+        INSTANCE.handleText("Failed to swap lobby, disabling macro.");
+        return Unit.INSTANCE;
+    }
+
+    public static Unit updatePeltWarpDirect() {
+        handlePeltWarpController(INSTANCE, 0, 1, null);
+        return Unit.INSTANCE;
+    }
+
+    public static Unit updatePeltWarpFast() {
+        if (!active) {
+            return Unit.INSTANCE;
+        }
+
+        NebulaChatLogger.valueWithDefaults("/is", false, 2, null);
+        TickSchedulerUtils.waitUntil(
+            TickScheduler.COMPANION.getPreTickScheduler(),
+            PeltWarpController::isPeltWarpNow,
+            DurationKt.toDuration(10, DurationUnit.SECONDS),
+            PeltWarpController::updatePeltWarpSafe,
+            PeltWarpController::updatePeltWarpDirect
+        );
+        return Unit.INSTANCE;
+    }
+
+    private static Unit updatePeltWarpCached() {
+        if (!active) {
+            return Unit.INSTANCE;
+        }
+
+        TickScheduler.COMPANION.getPreTickScheduler().scheduleDelayed(40, PeltWarpController::updatePeltWarpFast);
+        return Unit.INSTANCE;
+    }
+
+    private static Unit updatePeltWarpActive() {
+        handlePeltWarpController(INSTANCE, 0, 1, null);
+        return Unit.INSTANCE;
+    }
+
+    public static boolean isPeltWarpSafe() {
+        return SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.THE_FARMING_ISLAND;
+    }
+
+    public static Unit handlePeltWarp(int attempt) {
+        if (attempt < 4) {
+            NebulaChatLogger.processTextPrimary(
+                PeltHunterFeature.INSTANCE.getMacroName(),
+                "Warp back failed or is on cooldown, retrying..."
+            );
+            INSTANCE.sendCommandPeltWarp(attempt + 1);
+        } else {
+            INSTANCE.handleText("Failed to warp back to Farming Island, disabling macro.");
+        }
+        return Unit.INSTANCE;
+    }
+
+    public static Unit updatePeltWarpNext() {
+        INSTANCE.updatePeltWarpNow();
+        return Unit.INSTANCE;
+    }
+
+    public static Unit handleText(String command, int attempt) {
+        if (!active) {
+            return Unit.INSTANCE;
+        }
+        if (SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.THE_FARMING_ISLAND) {
+            INSTANCE.updatePeltWarpNow();
+            return Unit.INSTANCE;
+        }
+
+        NebulaChatLogger.processTextAlt(command, true);
+        TickSchedulerUtils.waitUntil(
+            TickScheduler.COMPANION.getPreTickScheduler(),
+            PeltWarpController::isPeltWarpSafe,
             DurationKt.toDuration(8, DurationUnit.SECONDS),
-            ((kotlin.jvm.functions.Function0) () -> PeltWarpController.handlePeltWarp(idx)),
-            ((kotlin.jvm.functions.Function0) PeltWarpController::updatePeltWarpNext)
-         );
-         return Unit.INSTANCE;
-      }
-   }
+            () -> PeltWarpController.handlePeltWarp(attempt),
+            PeltWarpController::updatePeltWarpNext
+        );
+        return Unit.INSTANCE;
+    }
 
-   public static final boolean shouldPeltWarp() {
-      return !active || PathfindingMapCache.INSTANCE.isActive();
-   }
+    public static boolean shouldPeltWarp() {
+        return !active || PathfindingMapCache.INSTANCE.isActive();
+    }
 
-   public static final Unit updatePeltWarpFallback() {
-      INSTANCE.handleText("The Farming Island map never loaded, disabling macro.");
-      return Unit.INSTANCE;
-   }
+    public static Unit updatePeltWarpFallback() {
+        INSTANCE.handleText("The Farming Island map never loaded, disabling macro.");
+        return Unit.INSTANCE;
+    }
 
-   public static final Unit updatePeltWarpInternal() {
-      if (!active) {
-         return Unit.INSTANCE;
-      } else {
-         PeltHunterFeature.INSTANCE.setPrimaryActive(false);
-         active = false;
-         PeltHunterFeature.INSTANCE.setLastTimestamp(0L);
-         PeltHunterFeature.INSTANCE.unpause(MacroInterruptType.LOBBY_SWAP);
-         return Unit.INSTANCE;
-      }
-   }
+    public static Unit updatePeltWarpInternal() {
+        if (!active) {
+            return Unit.INSTANCE;
+        }
 
+        PeltHunterFeature.INSTANCE.setPrimaryActive(false);
+        active = false;
+        PeltHunterFeature.INSTANCE.setLastTimestamp(0L);
+        PeltHunterFeature.INSTANCE.unpause(MacroInterruptType.LOBBY_SWAP);
+        return Unit.INSTANCE;
+    }
 }

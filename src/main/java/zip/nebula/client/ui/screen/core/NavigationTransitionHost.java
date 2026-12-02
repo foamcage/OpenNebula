@@ -1,7 +1,5 @@
 package zip.nebula.client.ui.screen.core;
-import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
-import zip.nebula.client.util.kotlin.ComposeUiReflectBridge;
 import androidx.compose.animation.AnimatedContentKt;
 import androidx.compose.animation.AnimatedContentScope;
 import androidx.compose.animation.AnimatedContentTransitionScope;
@@ -11,16 +9,12 @@ import androidx.compose.animation.ExitTransition;
 import androidx.compose.animation.core.AnimationSpecKt;
 import androidx.compose.animation.core.CubicBezierEasing;
 import androidx.compose.foundation.layout.BoxKt;
-import androidx.compose.foundation.layout.BoxScope;
-import androidx.compose.foundation.layout.BoxScopeInstance;
-import androidx.compose.runtime.Applier;
 import androidx.compose.runtime.Composer;
-import androidx.compose.runtime.ComposerKt;
 import androidx.compose.runtime.CompositionLocalKt;
-import androidx.compose.runtime.CompositionLocalMap;
 import androidx.compose.runtime.ProvidedValue;
 import androidx.compose.runtime.RecomposeScopeImplKt;
 import androidx.compose.runtime.ScopeUpdateScope;
+import androidx.compose.runtime.State;
 import androidx.compose.runtime.internal.ComposableLambdaKt;
 import androidx.compose.ui.Alignment;
 import androidx.compose.ui.Modifier;
@@ -30,302 +24,351 @@ import kotlin.Unit;
 import kotlin.jvm.functions.Function0;
 import kotlin.jvm.functions.Function1;
 import kotlin.jvm.functions.Function2;
+import kotlin.jvm.functions.Function4;
+import zip.nebula.client.ui.compose.facade.ComposeInteraction;
+import zip.nebula.client.ui.compose.runtime.ComposeLayoutHelpers;
 import zip.nebula.client.ui.compose.runtime.GuiNavigationLocals;
 import zip.nebula.client.ui.compose.runtime.NavController;
 import zip.nebula.client.ui.compose.runtime.NavGraph;
-import zip.nebula.client.ui.compose.runtime.ComposeLayoutHelpers;
 import zip.nebula.client.util.kotlin.ComposeStateUtils;
-import zip.nebula.client.ui.compose.facade.ComposeInteraction;
+import zip.nebula.client.util.kotlin.ComposeUiReflectBridge;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
+
 public final class NavigationTransitionHost {
-   public static final CubicBezierEasing TRANSITION_EASING = new CubicBezierEasing(0.4F, 0.0F, 0.2F, 1.0F);
+    public static final CubicBezierEasing TRANSITION_EASING = new CubicBezierEasing(0.4F, 0.0F, 0.2F, 1.0F);
 
-   public static final Unit renderContent(
-      NavController navController,
-      Modifier modifier,
-      Function0 action,
-      EnterTransition enterTransition,
-      ExitTransition exitTransition,
-      EnterTransition enterTransition2,
-      ExitTransition exitTransition2,
-      Function1 callback,
-      int idx,
-      int index,
-      Composer composer,
-      int changed
-   ) {
-      renderSection(navController, modifier, action, enterTransition, exitTransition, enterTransition2, exitTransition2, callback, composer, RecomposeScopeImplKt.updateChangedFlags(idx | 1), index);
-      return Unit.INSTANCE;
-   }
+    private NavigationTransitionHost() {
+    }
 
-   private static final String getText(androidx.compose.runtime.State state) {
-      return (String)state.getValue();
-   }
+    private static int dirtyControllerBit(Composer composer, NavController controller, int changed) {
+        boolean isChanged = (changed & 8) == 0 ? composer.changed(controller) : composer.changedInstance(controller);
+        return isChanged ? 4 : 2;
+    }
 
-   public static final Unit renderContent(
-      Modifier modifier,
-      EnterTransition enterTransition,
-      ExitTransition exitTransition,
-      EnterTransition enterTransition2,
-      ExitTransition exitTransition2,
-      androidx.compose.runtime.State state,
-      NavGraph navGraph,
-      Composer composer2,
-      int idx
-   ) {
-      if (composer2.shouldExecute((idx & 3) != 2, idx & 1)) {
-         byte sizeDp = 0;
-         Alignment topStart = Alignment.Companion.getTopStart();
-         boolean flag = false;
-         MeasurePolicy measurePolicy = BoxKt.maybeCachedBoxMeasurePolicy(topStart, flag);
-         ComposeLayoutHelpers.beginLayoutNode(composer2, measurePolicy, modifier);
-         String text = getText(state);
-         Object obj = null;
-         boolean matched = composer2.changed(enterTransition) | composer2.changed(exitTransition) | composer2.changed(enterTransition2) | composer2.changed(exitTransition2);
-         Object cachedValue = composer2.rememberedValue();
-         Object item;
-         if (!matched && cachedValue != Composer.Companion.getEmpty()) {
-            item = cachedValue;
-         } else {
-            Object item2 = null;
-            String text2 = text;
-            Function1 callback = animatedContentTransitionScope -> NavigationTransitionHost.resolveContentTransform(enterTransition, exitTransition, enterTransition2, exitTransition2, (androidx.compose.animation.AnimatedContentTransitionScope) animatedContentTransitionScope);
-            text = text2;
-            obj = item2;
-            composer2.updateRememberedValue(callback);
-            item = callback;
-         }
+    private static EnterTransition createDefaultEnterTransition() {
+        return ComposeInteraction.fadeIn(AnimationSpecKt.tween(400, 100, TRANSITION_EASING), 0.0F, 2)
+                .plus(
+                        ComposeUiReflectBridge.EnterExitTransitionKt_scaleIn_L8ZKh_E$default(
+                                AnimationSpecKt.tween(400, 100, TRANSITION_EASING),
+                                0.95F,
+                                0L,
+                                4,
+                                null
+                        )
+                );
+    }
 
-         AnimatedContentKt.AnimatedContent(
-            text,
-            (Modifier)obj,
-            (Function1)item,
-            null,
-            "navigation_animation",
-            null,
-            ((kotlin.jvm.functions.Function4)(ComposableLambdaKt.rememberComposableLambda(-1517478485, true, ((kotlin.jvm.functions.Function4) (animatedContentScope, str, composer, number) -> NavigationTransitionHost.renderContent(navGraph, (androidx.compose.animation.AnimatedContentScope) animatedContentScope, (java.lang.String) str, (androidx.compose.runtime.Composer) composer, ((java.lang.Number) number).intValue())), composer2, 54))),
-            composer2,
-            1597440,
-            42
-         );
-         composer2.endNode();
-      } else {
-         composer2.skipToGroupEnd();
-      }
+    private static ExitTransition createDefaultExitTransition() {
+        return ComposeInteraction.fadeOut(ComposeInteraction.tween(250, 0, TRANSITION_EASING, 2), 0.0F, 2)
+                .plus(
+                        ComposeUiReflectBridge.EnterExitTransitionKt_scaleOut_L8ZKh_E$default(
+                                ComposeInteraction.tween(250, 0, TRANSITION_EASING, 2),
+                                0.98F,
+                                0L,
+                                4,
+                                null
+                        )
+                );
+    }
 
-      return Unit.INSTANCE;
-   }
+    public static final String resolveText() {
+        return "";
+    }
 
-   public static final String resolveText() {
-      return "";
-   }
+    public static final ContentTransform resolveContentTransform(
+            EnterTransition sameRouteEnter,
+            ExitTransition sameRouteExit,
+            EnterTransition changeRouteEnter,
+            ExitTransition changeRouteExit,
+            AnimatedContentTransitionScope transitionScope
+    ) {
+        if (Objects.equals(transitionScope.getTargetState(), transitionScope.getInitialState())) {
+            return AnimatedContentKt.togetherWith(sameRouteEnter, sameRouteExit);
+        }
+        return AnimatedContentKt.togetherWith(changeRouteEnter, changeRouteExit);
+    }
 
-   public static final ContentTransform resolveContentTransform(
-      EnterTransition enterTransition, ExitTransition exitTransition, EnterTransition enterTransition2, ExitTransition exitTransition2, AnimatedContentTransitionScope animatedContentTransitionScope
-   ) {
-      return Objects.equals(animatedContentTransitionScope.getTargetState(), animatedContentTransitionScope.getInitialState())
-         ? AnimatedContentKt.togetherWith(enterTransition, exitTransition)
-         : AnimatedContentKt.togetherWith(enterTransition2, exitTransition2);
-   }
-
-   public static final void renderSection(
-      NavController navController,
-      Modifier modifier,
-      Function0 action,
-      EnterTransition enterTransition,
-      ExitTransition exitTransition,
-      EnterTransition enterTransition2,
-      ExitTransition exitTransition2,
-      Function1 callback,
-      Composer composer2,
-      int idx,
-      int defaultFlags
-   ) {
-      composer2 = composer2.startRestartGroup(-298001125);
-      int index = idx;
-      if ((idx & 6) == 0) {
-         index = idx | (((idx & 8) == 0 ? composer2.changed(navController) : composer2.changedInstance(navController)) ? 4 : 2);
-      }
-
-      if ((defaultFlags & 2) != 0) {
-         index |= 48;
-      } else if ((idx & 48) == 0) {
-         index |= composer2.changed(modifier) ? 32 : 16;
-      }
-
-      if ((defaultFlags & 4) != 0) {
-         index |= 384;
-      } else if ((idx & 384) == 0) {
-         index |= composer2.changedInstance(action) ? 256 : 128;
-      }
-
-      if ((idx & 3072) == 0) {
-         index |= (defaultFlags & 8) == 0 && composer2.changed(enterTransition) ? 2048 : 1024;
-      }
-
-      if ((idx & 24576) == 0) {
-         index |= (defaultFlags & 16) == 0 && composer2.changed(exitTransition) ? 16384 : 8192;
-      }
-
-      if ((idx & 196608) == 0) {
-         index |= (defaultFlags & 32) == 0 && composer2.changed(enterTransition2) ? 131072 : 65536;
-      }
-
-      if ((idx & 1572864) == 0) {
-         index |= (defaultFlags & 64) == 0 && composer2.changed(exitTransition2) ? 1048576 : 524288;
-      }
-
-      if ((idx & 12582912) == 0) {
-         index |= composer2.changedInstance(callback) ? 8388608 : 4194304;
-      }
-
-      if (composer2.shouldExecute((index & 4793491) != 4793490, index & 1)) {
-         composer2.startDefaults();
-         if ((idx & 1) != 0 && !composer2.getDefaultsInvalid()) {
-            composer2.skipToGroupEnd();
-            if ((defaultFlags & 8) != 0) {
-               index &= -7169;
+    public static final void renderSection(
+            NavController navController,
+            Modifier modifier,
+            Function0 searchQueryProvider,
+            EnterTransition enterTransition,
+            ExitTransition exitTransition,
+            EnterTransition popEnterTransition,
+            ExitTransition popExitTransition,
+            Function1 routeBuilderCallback,
+            Composer composer,
+            int changed,
+            int defaultFlags
+    ) {
+        composer = composer.startRestartGroup(-298001125);
+        int dirty = changed;
+        if ((changed & 6) == 0) {
+            dirty = changed | dirtyControllerBit(composer, navController, changed);
+        }
+        if ((defaultFlags & 2) != 0) {
+            dirty |= 48;
+        } else if ((changed & 48) == 0) {
+            dirty |= composer.changed(modifier) ? 32 : 16;
+        }
+        if ((defaultFlags & 4) != 0) {
+            dirty |= 384;
+        } else if ((changed & 384) == 0) {
+            dirty |= composer.changedInstance(searchQueryProvider) ? 256 : 128;
+        }
+        if ((changed & 3072) == 0) {
+            dirty |= (defaultFlags & 8) == 0 && composer.changed(enterTransition) ? 2048 : 1024;
+        }
+        if ((changed & 24576) == 0) {
+            dirty |= (defaultFlags & 16) == 0 && composer.changed(exitTransition) ? 16384 : 8192;
+        }
+        if ((changed & 196608) == 0) {
+            dirty |= (defaultFlags & 32) == 0 && composer.changed(popEnterTransition) ? 131072 : 65536;
+        }
+        if ((changed & 1572864) == 0) {
+            dirty |= (defaultFlags & 64) == 0 && composer.changed(popExitTransition) ? 1048576 : 524288;
+        }
+        if ((changed & 12582912) == 0) {
+            dirty |= composer.changedInstance(routeBuilderCallback) ? 8388608 : 4194304;
+        }
+        if (composer.shouldExecute((dirty & 4793491) != 4793490, dirty & 1)) {
+            composer.startDefaults();
+            if ((changed & 1) != 0 && !composer.getDefaultsInvalid()) {
+                composer.skipToGroupEnd();
+                if ((defaultFlags & 8) != 0) {
+                    dirty &= -7169;
+                }
+                if ((defaultFlags & 16) != 0) {
+                    dirty &= -57345;
+                }
+                if ((defaultFlags & 32) != 0) {
+                    dirty &= -458753;
+                }
+                if ((defaultFlags & 64) != 0) {
+                    dirty &= -3670017;
+                }
+            } else {
+                if ((defaultFlags & 2) != 0) {
+                    modifier = Modifier.Companion;
+                }
+                if ((defaultFlags & 4) != 0) {
+                    searchQueryProvider = (Function0) ComposeStateUtils.remember(
+                            composer,
+                            () -> (Function0) NavigationTransitionHost::resolveText
+                    );
+                }
+                if ((defaultFlags & 8) != 0) {
+                    enterTransition = createDefaultEnterTransition();
+                    dirty &= -7169;
+                }
+                if ((defaultFlags & 16) != 0) {
+                    exitTransition = createDefaultExitTransition();
+                    dirty &= -57345;
+                }
+                if ((defaultFlags & 32) != 0) {
+                    popEnterTransition = createDefaultEnterTransition();
+                    dirty &= -458753;
+                }
+                if ((defaultFlags & 64) != 0) {
+                    popExitTransition = createDefaultExitTransition();
+                    dirty &= -3670017;
+                }
             }
-
-            if ((defaultFlags & 16) != 0) {
-               index &= -57345;
+            composer.endDefaults();
+            Object rememberedGraph = composer.rememberedValue();
+            if (rememberedGraph == Composer.Companion.getEmpty()) {
+                NavigationRouteBuilder builder = new NavigationRouteBuilder();
+                routeBuilderCallback.invoke(builder);
+                NavGraph built = builder.buildGraph();
+                composer.updateRememberedValue(built);
+                rememberedGraph = built;
             }
+            NavGraph navGraph = (NavGraph) rememberedGraph;
+            State currentRoute = navController.getCurrentRoute();
+            ProvidedValue[] locals = new ProvidedValue[]{
+                    LocalNavController.getCOMPOSITION_LOCAL().provides(navController),
+                    GuiNavigationLocals.getLOCAL_SEARCH_QUERY().provides(searchQueryProvider.invoke())
+            };
+            Modifier capturedMod = modifier;
+            EnterTransition capturedPopEnter = popEnterTransition;
+            ExitTransition capturedPopExit = popExitTransition;
+            EnterTransition capturedEnter = enterTransition;
+            ExitTransition capturedExit = exitTransition;
+            CompositionLocalKt.CompositionLocalProvider(
+                    locals,
+                    (Function2) ComposableLambdaKt.rememberComposableLambda(
+                            705998939,
+                            true,
+                            (Function2) (innerComposer, innerChanged) -> renderContent(
+                                    capturedMod,
+                                    capturedPopEnter,
+                                    capturedPopExit,
+                                    capturedEnter,
+                                    capturedExit,
+                                    currentRoute,
+                                    navGraph,
+                                    (Composer) innerComposer,
+                                    KotlinReflectBridge.unboxInt(innerChanged)
+                            ),
+                            composer,
+                            54
+                    ),
+                    composer,
+                    48
+            );
+        } else {
+            composer.skipToGroupEnd();
+        }
+        ScopeUpdateScope scope = composer.endRestartGroup();
+        if (scope != null) {
+            Modifier finalModifier = modifier;
+            Function0 finalQueryProvider = searchQueryProvider;
+            EnterTransition finalEnter = enterTransition;
+            ExitTransition finalExit = exitTransition;
+            EnterTransition finalPopEnter = popEnterTransition;
+            ExitTransition finalPopExit = popExitTransition;
+            scope.updateScope(
+                    (Function2) (c, n) -> renderContent(
+                            navController,
+                            finalModifier,
+                            finalQueryProvider,
+                            finalEnter,
+                            finalExit,
+                            finalPopEnter,
+                            finalPopExit,
+                            routeBuilderCallback,
+                            changed,
+                            defaultFlags,
+                            (Composer) c,
+                            ((Number) n).intValue()
+                    )
+            );
+        }
+    }
 
-            if ((defaultFlags & 32) != 0) {
-               index &= -458753;
+    public static final Unit renderContent(
+            NavController navController,
+            Modifier modifier,
+            Function0 searchQueryProvider,
+            EnterTransition enterTransition,
+            ExitTransition exitTransition,
+            EnterTransition popEnterTransition,
+            ExitTransition popExitTransition,
+            Function1 routeBuilderCallback,
+            int idx,
+            int defaultFlags,
+            Composer composer,
+            int changed
+    ) {
+        renderSection(
+                navController,
+                modifier,
+                searchQueryProvider,
+                enterTransition,
+                exitTransition,
+                popEnterTransition,
+                popExitTransition,
+                routeBuilderCallback,
+                composer,
+                RecomposeScopeImplKt.updateChangedFlags(idx | 1),
+                defaultFlags
+        );
+        return Unit.INSTANCE;
+    }
+
+    public static final Unit renderContent(
+            Modifier modifier,
+            EnterTransition sameEnter,
+            ExitTransition sameExit,
+            EnterTransition changeEnter,
+            ExitTransition changeExit,
+            State routeState,
+            NavGraph navGraph,
+            Composer composer,
+            int changed
+    ) {
+        if (composer.shouldExecute((changed & 3) != 2, changed & 1)) {
+            MeasurePolicy boxPolicy = BoxKt.maybeCachedBoxMeasurePolicy(Alignment.Companion.getTopStart(), false);
+            ComposeLayoutHelpers.beginLayoutNode(composer, boxPolicy, modifier);
+            String currentRoute = (String) routeState.getValue();
+            boolean transformChanged = composer.changed(sameEnter)
+                    | composer.changed(sameExit)
+                    | composer.changed(changeEnter)
+                    | composer.changed(changeExit);
+            Object rememberedTransform = composer.rememberedValue();
+            if (transformChanged || rememberedTransform == Composer.Companion.getEmpty()) {
+                Function1 cb = scope -> resolveContentTransform(
+                        sameEnter,
+                        sameExit,
+                        changeEnter,
+                        changeExit,
+                        (AnimatedContentTransitionScope) scope
+                );
+                composer.updateRememberedValue(cb);
+                rememberedTransform = cb;
             }
-
-            if ((defaultFlags & 64) != 0) {
-               index &= -3670017;
-            }
-         } else {
-            if ((defaultFlags & 2) != 0) {
-               modifier = Modifier.Companion;
-            }
-
-            if ((defaultFlags & 4) != 0) {
-               Object remembered = ComposeStateUtils.remember(composer2, () -> (Function0) (NavigationTransitionHost::resolveText));
-
-               action = (Function0)remembered;
-            }
-
-            if ((defaultFlags & 8) != 0) {
-               enterTransition = ComposeInteraction.fadeIn(AnimationSpecKt.tween(400, 100, TRANSITION_EASING), 0.0F, 2)
-                  .plus(ComposeUiReflectBridge.EnterExitTransitionKt_scaleIn_L8ZKh_E$default(AnimationSpecKt.tween(400, 100, TRANSITION_EASING), 0.95F, 0L, 4, null));
-               index &= -7169;
-            }
-
-            if ((defaultFlags & 16) != 0) {
-               exitTransition = ComposeInteraction.fadeOut(ComposeInteraction.tween(250, 0, TRANSITION_EASING, 2), 0.0F, 2)
-                  .plus(
-                     ComposeUiReflectBridge.EnterExitTransitionKt_scaleOut_L8ZKh_E$default(
-                        ComposeInteraction.tween(250, 0, TRANSITION_EASING, 2), 0.98F, 0L, 4, null
-                     )
-                  );
-               index &= -57345;
-            }
-
-            if ((defaultFlags & 32) != 0) {
-               enterTransition2 = ComposeInteraction.fadeIn(AnimationSpecKt.tween(400, 100, TRANSITION_EASING), 0.0F, 2)
-                  .plus(ComposeUiReflectBridge.EnterExitTransitionKt_scaleIn_L8ZKh_E$default(AnimationSpecKt.tween(400, 100, TRANSITION_EASING), 0.95F, 0L, 4, null));
-               index &= -458753;
-            }
-
-            if ((defaultFlags & 64) != 0) {
-               exitTransition2 = ComposeInteraction.fadeOut(ComposeInteraction.tween(250, 0, TRANSITION_EASING, 2), 0.0F, 2)
-                  .plus(
-                     ComposeUiReflectBridge.EnterExitTransitionKt_scaleOut_L8ZKh_E$default(
-                        ComposeInteraction.tween(250, 0, TRANSITION_EASING, 2), 0.98F, 0L, 4, null
-                     )
-                  );
-               index &= -3670017;
-            }
-         }
-
-         composer2.endDefaults();
-         Object cachedValue = composer2.rememberedValue();
-         Object item;
-         if (cachedValue == Composer.Companion.getEmpty()) {
-            NavigationRouteBuilder navigationRouteBuilder = new NavigationRouteBuilder();
-            callback.invoke(navigationRouteBuilder);
-            NavGraph navGraph = navigationRouteBuilder.buildGraph();
-            composer2.updateRememberedValue(navGraph);
-            item = navGraph;
-         } else {
-            item = cachedValue;
-         }
-
-         NavGraph navGraph2 = (NavGraph)item;
-         androidx.compose.runtime.State currentRoute = navController.getCurrentRoute();
-         ProvidedValue[] providedValues = new ProvidedValue[]{
-            LocalNavController.getCOMPOSITION_LOCAL().provides(navController), GuiNavigationLocals.getLOCAL_SEARCH_QUERY().provides(action.invoke())
-         };
-         final androidx.compose.ui.Modifier captured1 = modifier;
-         final androidx.compose.animation.EnterTransition captured2 = enterTransition2;
-         final androidx.compose.animation.ExitTransition captured3 = exitTransition2;
-         final androidx.compose.animation.EnterTransition captured4 = enterTransition;
-         final androidx.compose.animation.ExitTransition captured5 = exitTransition;
-         CompositionLocalKt.CompositionLocalProvider(
-            providedValues,
-            ((kotlin.jvm.functions.Function2)(ComposableLambdaKt.rememberComposableLambda(
-               705998939, true, ((kotlin.jvm.functions.Function2) (composer, number) -> NavigationTransitionHost.renderContent(captured1, captured2, captured3, captured4, captured5, currentRoute, navGraph2, (androidx.compose.runtime.Composer) composer, KotlinReflectBridge.unboxInt(number))), composer2, 54
-            ))),
-            composer2,
-            48
-         );
-      } else {
-         composer2.skipToGroupEnd();
-      }
-
-      ScopeUpdateScope scopeUpdateScope = composer2.endRestartGroup();
-      if (scopeUpdateScope != null) {
-         final androidx.compose.ui.Modifier captured6 = modifier;
-         final kotlin.jvm.functions.Function0 captured7 = action;
-         final androidx.compose.animation.EnterTransition captured8 = enterTransition;
-         final androidx.compose.animation.ExitTransition captured9 = exitTransition;
-         final androidx.compose.animation.EnterTransition captured10 = enterTransition2;
-         final androidx.compose.animation.ExitTransition captured11 = exitTransition2;
-         scopeUpdateScope.updateScope(((kotlin.jvm.functions.Function2) (composer, number) -> NavigationTransitionHost.renderContent(navController, captured6, captured7, captured8, captured9, captured10, captured11, callback, idx, defaultFlags, (androidx.compose.runtime.Composer) composer, ((java.lang.Number) number).intValue())));
-      }
-   }
-
-   public static final Unit renderContent(NavGraph navGraph, AnimatedContentScope animatedContentScope, String str, Composer composer, int idx) {
-      int index = idx;
-      if ((idx & 48) == 0) {
-         index = idx | (composer.changed(str) ? 32 : 16);
-      }
-
-      if (composer.shouldExecute((index & 145) != 144, index & 1)) {
-         Function2 destination = navGraph.getDestination(str);
-         Unit unit;
-         if (destination == null) {
-            composer.startReplaceGroup(1624261902);
-            composer.endReplaceGroup();
-            unit = null;
-         } else {
-            composer.startReplaceGroup(1992058195);
-            destination.invoke(composer, 0);
-            composer.endReplaceGroup();
-            unit = Unit.INSTANCE;
-         }
-
-         if (unit == null) {
-            composer.startReplaceGroup(1992058577);
-            byte sizeDp = 0;
-            Modifier Companion = Modifier.Companion;
-            Alignment topStart = Alignment.Companion.getTopStart();
-            boolean flag = false;
-            MeasurePolicy measurePolicy = BoxKt.maybeCachedBoxMeasurePolicy(topStart, flag);
-            ComposeLayoutHelpers.beginLayoutNode(composer, measurePolicy, Companion);
+            AnimatedContentKt.AnimatedContent(
+                    currentRoute,
+                    null,
+                    (Function1) rememberedTransform,
+                    null,
+                    "navigation_animation",
+                    null,
+                    (Function4) ComposableLambdaKt.rememberComposableLambda(
+                            -1517478485,
+                            true,
+                            (Function4) (contentScope, route, innerComposer, innerChanged) -> renderContent(
+                                    navGraph,
+                                    (AnimatedContentScope) contentScope,
+                                    (String) route,
+                                    (Composer) innerComposer,
+                                    ((Number) innerChanged).intValue()
+                            ),
+                            composer,
+                            54
+                    ),
+                    composer,
+                    1597440,
+                    42
+            );
             composer.endNode();
-            composer.endReplaceGroup();
-         } else {
-            composer.startReplaceGroup(1992057461);
-            composer.endReplaceGroup();
-         }
-      } else {
-         composer.skipToGroupEnd();
-      }
+        } else {
+            composer.skipToGroupEnd();
+        }
+        return Unit.INSTANCE;
+    }
 
-      return Unit.INSTANCE;
-   }
+    public static final Unit renderContent(
+            NavGraph navGraph,
+            AnimatedContentScope contentScope,
+            String route,
+            Composer composer,
+            int changed
+    ) {
+        int dirty = changed;
+        if ((changed & 48) == 0) {
+            dirty = changed | (composer.changed(route) ? 32 : 16);
+        }
+        if (composer.shouldExecute((dirty & 145) != 144, dirty & 1)) {
+            Function2 destination = navGraph.getDestination(route);
+            if (destination == null) {
+                composer.startReplaceGroup(1624261902);
+                composer.endReplaceGroup();
+                composer.startReplaceGroup(1992058577);
+                MeasurePolicy emptyBox = BoxKt.maybeCachedBoxMeasurePolicy(Alignment.Companion.getTopStart(), false);
+                ComposeLayoutHelpers.beginLayoutNode(composer, emptyBox, Modifier.Companion);
+                composer.endNode();
+                composer.endReplaceGroup();
+            } else {
+                composer.startReplaceGroup(1992058195);
+                destination.invoke(composer, 0);
+                composer.endReplaceGroup();
+                composer.startReplaceGroup(1992057461);
+                composer.endReplaceGroup();
+            }
+        } else {
+            composer.skipToGroupEnd();
+        }
+        return Unit.INSTANCE;
+    }
 }

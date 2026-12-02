@@ -205,7 +205,7 @@ final class DianaMacroTasks {
         if (DianaMacroFeature.livingEntity == null) {
             DianaMacroFeature.active = false;
             DianaIronBlockDodger.INSTANCE.updateBlockDodger();
-            DianaMacroFeature.CretanBullWaitHandler.INSTANCE.updateBullWait();
+            DianaMacroCallbacks.CretanBullWaitHandler.INSTANCE.updateBullWait();
             InputController.INSTANCE.releaseAllInputs();
             DianaMacroFeature.lastTimestamp = 0L;
             self.setMacroState(DianaMacroFeature.MacroState.WALK_TO_BURROW);
@@ -214,7 +214,7 @@ final class DianaMacroTasks {
                 DianaMacroFeature.active = false;
                 FireVeilController.INSTANCE.stopIfRunning();
                 InputController.INSTANCE.releaseAllInputs();
-                self.handleActionCallback(self.getAttackWardrobeSlot().intValue(), 0, ((kotlin.jvm.functions.Function0) DianaMacroFeature::updateDianaMacroDirect), ((kotlin.jvm.functions.Function0) DianaMacroFeature::updateDianaMacroCached));
+                self.handleActionCallback(self.getAttackWardrobeSlot().intValue(), 0, ((kotlin.jvm.functions.Function0) DianaMacroCallbacks::updateDianaMacroDirect), ((kotlin.jvm.functions.Function0) DianaMacroCallbacks::updateDianaMacroCached));
             }
         } else if (DianaFlareManager.INSTANCE.shouldDianaFlare()) {
             FireVeilController.INSTANCE.stopIfRunning();
@@ -234,7 +234,7 @@ final class DianaMacroTasks {
             self.updateDianaMacro();
             self.setMacroState(DianaMacroFeature.MacroState.START_PREDICTION);
             DianaMacroFeature.cooldownTimer.reset();
-        } else if (!DianaMacroFeature.CretanBullWaitHandler.INSTANCE.isLivingEntity(DianaMacroFeature.livingEntity)) {
+        } else if (!DianaMacroCallbacks.CretanBullWaitHandler.INSTANCE.isLivingEntity(DianaMacroFeature.livingEntity)) {
             DianaIronBlockDodger.DodgeResult dodgeResult;
             if (self.getDodgeIronBlocks()) {
                 dodgeResult = DianaIronBlockDodger.INSTANCE.resolveDodgeResult(DianaMacroFeature.livingEntity);
@@ -266,11 +266,11 @@ final class DianaMacroTasks {
                     }
                 } else {
                     CombatTarget combatTarget = CombatTargetExtensions.asCombatTarget(DianaMacroFeature.livingEntity);
-                    boolean matched2 = dodgeResult2.isDodging() || DianaMacroFeature.CretanBullWaitHandler.INSTANCE.isActive();
+                    boolean matched2 = dodgeResult2.isDodging() || DianaMacroCallbacks.CretanBullWaitHandler.INSTANCE.isActive();
                     List blacklistedAreas = dodgeResult2.getBlacklistedAreas();
                     RotationSettings rotationSettings = new RotationSettings(self.getRotationDurationMultiplier().doubleValue(), true);
-                    Runnable task = DianaMacroFeature::updateDianaMacroMain;
-                    Runnable task2 = DianaMacroFeature::updateDianaMacroCustom;
+                    Runnable task = DianaMacroCallbacks::updateDianaMacroMain;
+                    Runnable task2 = DianaMacroCallbacks::updateDianaMacroCustom;
                     FireVeilController.INSTANCE.updateFB(combatTarget, new FireVeilController.CombatSettings(combatStrategy, matched2, rotationSettings, blacklistedAreas, task, task2));
                 }
             }
@@ -287,7 +287,7 @@ final class DianaMacroTasks {
             String[] strs = new String[] { livingEntity2.getName().getString(), null };
             Component customName = livingEntity2.getCustomName();
             strs[1] = customName != null ? customName.getString() : null;
-            Iterator it = SequencesKt.plus(SequencesKt.filterNotNull(SequencesKt.sequenceOf(strs)), SequencesKt.mapNotNull(MobHeadTextureUtil.resolveSequenceForEntity(livingEntity2), ((kotlin.jvm.functions.Function1) armorStand -> DianaMacroFeature.formatText((ArmorStand) armorStand)))).iterator();
+            Iterator it = SequencesKt.plus(SequencesKt.filterNotNull(SequencesKt.sequenceOf(strs)), SequencesKt.mapNotNull(MobHeadTextureUtil.resolveSequenceForEntity(livingEntity2), ((kotlin.jvm.functions.Function1) armorStand -> DianaMacroCallbacks.formatText((ArmorStand) armorStand)))).iterator();
             Integer intVal2;
             while (true) {
                 if (!it.hasNext()) {
@@ -404,7 +404,7 @@ final class DianaMacroTasks {
             } else {
                 if (DianaMacroFeature.macroState == DianaMacroFeature.MacroState.COMBAT && DianaMacroFeature.livingEntity != null && DianaMacroFeature.livingEntity instanceof Cat && Objects.equals(clientboundLevelParticlesPacket.getParticle().getType(), ParticleTypes.ANGRY_VILLAGER.getType()) && clientboundLevelParticlesPacket.getXDist() == 0.2F && clientboundLevelParticlesPacket.getYDist() == 0.1F && clientboundLevelParticlesPacket.getZDist() == 0.2F && clientboundLevelParticlesPacket.getMaxSpeed() == -2.0F && clientboundLevelParticlesPacket.getCount() == 4) {
                     Sequence sequence = CollectionsKt.asSequence(DianaMacroFeature.entries);
-                    sequence = SequencesKt.filter(SequencesKt.filter(sequence, DianaMacroFeature.CurrentCatFilter.INSTANCE), ((kotlin.jvm.functions.Function1) cat -> DianaMacroFeature.canCat((Cat) cat)));
+                    sequence = SequencesKt.filter(SequencesKt.filter(sequence, DianaMacroCallbacks.CurrentCatFilter.INSTANCE), ((kotlin.jvm.functions.Function1) cat -> DianaMacroCallbacks.canCat((Cat) cat)));
                     Iterator it = sequence.iterator();
                     Object obj;
                     if (!it.hasNext()) {
@@ -679,7 +679,7 @@ final class DianaMacroTasks {
 
     static BlockPos collectBlockPos(DianaMacroFeature self, BlockPos pos2) {
         Vec3 vec = WorldUtils.topCenterOf(pos2).add(0.0, -0.01, 0.0);
-        List list = SequencesKt.toList(SequencesKt.filter(BlockQueryUtil.boxPositions(pos2.offset(-2, -2, -2), pos2.offset(2, 2, 2)), ((kotlin.jvm.functions.Function1) pos -> DianaMacroFeature.canPosition(vec, pos2, (BlockPos) pos))));
+        List list = SequencesKt.toList(SequencesKt.filter(BlockQueryUtil.boxPositions(pos2.offset(-2, -2, -2), pos2.offset(2, 2, 2)), ((kotlin.jvm.functions.Function1) pos -> DianaMacroCallbacks.canPosition(vec, pos2, (BlockPos) pos))));
         Vec3 vec2 = MinecraftAccessor.getPlayer().position();
         Iterable iterable = list;
         Collection list2 = new ArrayList();
@@ -835,8 +835,8 @@ final class DianaMacroTasks {
                         MacroTravelSettings travelConfig2 = self.getTravelConfig();
                         WalkSettings walkSettings = new WalkSettings(new PathRotationSettings(0.0, 0.0, 0.0, 0.0, self.getRotationDurationMultiplier().doubleValue(), 0.0, false, 111, null));
                         Vec3 vec2 = WorldUtils.topCenterOf(pos2);
-                        Runnable task = DianaMacroFeature::updateDianaMacroNow;
-                        PathfindingEngine.INSTANCE.handlePathOptionsAlt(spatialTarget, pathTravelModes, travelConfig2.resolveTarget(new PathfindingEngine.Settings(task, ((kotlin.jvm.functions.Function1) str -> DianaMacroFeature.handleBlockPos(pos2, (java.lang.String) str)), vec2, walkSettings)));
+                        Runnable task = DianaMacroCallbacks::updateDianaMacroNow;
+                        PathfindingEngine.INSTANCE.handlePathOptionsAlt(spatialTarget, pathTravelModes, travelConfig2.resolveTarget(new PathfindingEngine.Settings(task, ((kotlin.jvm.functions.Function1) str -> DianaMacroCallbacks.handleBlockPos(pos2, (java.lang.String) str)), vec2, walkSettings)));
                     }
                 }
             }
@@ -864,7 +864,7 @@ final class DianaMacroTasks {
         DianaUtilityItemManager.INSTANCE.resetUtilityItem();
         MinosHunterCaptureHandler.INSTANCE.updateHunterCaptureNow();
         DianaIronBlockDodger.INSTANCE.updateBlockDodger();
-        DianaMacroFeature.CretanBullWaitHandler.INSTANCE.updateBullWait();
+        DianaMacroCallbacks.CretanBullWaitHandler.INSTANCE.updateBullWait();
         DianaAirborneAotvHelper.INSTANCE.updateAirborneAotv();
         DianaMacroFeature.lookupCache.invalidateAll();
         DianaMacroFeature.activeLookupCache.invalidateAll();
@@ -896,7 +896,7 @@ final class DianaMacroTasks {
         double value = 10.0;
         AABB bounds = new AABB(vec3.x - value - (double) 1, vec3.y - value - (double) 1, vec3.z - value - (double) 1, vec3.x + value + (double) 1, vec3.y + value + (double) 1, vec3.z + value + (double) 1);
         Sequence sequence = MobHeadTextureUtil.resolveSequenceForBounds(bounds);
-        Sequence sequence2 = SequencesKt.filter(SequencesKt.filter(SequencesKt.filter(sequence, DianaMacroFeature.LivingEntityFilter.INSTANCE), new DianaMacroFeature.ActiveCatFilter(vec3, value)), ((kotlin.jvm.functions.Function1) livingEntity -> DianaMacroFeature.canPosition(vec2, (LivingEntity) livingEntity)));
+        Sequence sequence2 = SequencesKt.filter(SequencesKt.filter(SequencesKt.filter(sequence, DianaMacroCallbacks.LivingEntityFilter.INSTANCE), new DianaMacroCallbacks.ActiveCatFilter(vec3, value)), ((kotlin.jvm.functions.Function1) livingEntity -> DianaMacroCallbacks.canPosition(vec2, (LivingEntity) livingEntity)));
         return SequencesKt.toList(SequencesKt.sortedWith(sequence2, ((java.util.Comparator) (_cmpA1, _cmpB1) -> {
          LivingEntity cmpLivingEntity2 = (LivingEntity)_cmpA1;
          Comparable cmpComparable = WorldUtils.horizontalDistance(cmpLivingEntity2.position(), MinecraftAccessor.getPlayer().position());
@@ -956,9 +956,9 @@ final class DianaMacroTasks {
             DianaMacroFeature.killedMobsStat.applyDistance((double) index2);
         }
         DianaMacroFeature.livingEntity = null;
-        DianaMacroFeature.CretanBullWaitHandler.INSTANCE.updateBullWait();
+        DianaMacroCallbacks.CretanBullWaitHandler.INSTANCE.updateBullWait();
         NebulaChatLogger.logText(DianaMacroFeature.INSTANCE.getMacroName(), "Removed " + index2 + " dead mobs from dug mobs list");
-        final kotlin.jvm.functions.Function1 captured2 = livingEntity -> DianaMacroFeature.canLivingEntityNow((LivingEntity) livingEntity);
-        DianaMacroFeature.entries.removeIf(((java.util.function.Predicate) arg -> DianaMacroFeature.dispatchHandlerCallback(captured2, arg)));
+        final kotlin.jvm.functions.Function1 captured2 = livingEntity -> DianaMacroCallbacks.canLivingEntityNow((LivingEntity) livingEntity);
+        DianaMacroFeature.entries.removeIf(((java.util.function.Predicate) arg -> DianaMacroCallbacks.dispatchHandlerCallback(captured2, arg)));
     }
 }

@@ -1,11 +1,9 @@
 package zip.nebula.client.ui.shader;
-import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.ui.geometry.Rect;
-import androidx.compose.ui.graphics.BlendMode;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import java.util.ArrayList;
-import java.util.Iterator;
+import java.util.List;
 import kotlin.Lazy;
 import kotlin.LazyKt;
 import kotlin.Pair;
@@ -13,248 +11,354 @@ import kotlin.TuplesKt;
 import kotlin.Unit;
 import kotlin.collections.CollectionsKt;
 import kotlin.jvm.functions.Function1;
-import kotlin.jvm.internal.FunctionReferenceImpl;
+import zip.nebula.client.ui.compose.facade.ComposeGraphics;
 import zip.nebula.client.ui.compose.runtime.NebulaComposeCanvas;
 import zip.nebula.client.ui.render.gpu.ComposeGpuResources;
 import zip.nebula.client.ui.render.gpu.ComposeOffscreenBuffer;
 import zip.nebula.client.ui.render.gpu.GpuTextureResource;
-import zip.nebula.client.ui.render.world.OffscreenComposeSink;
 import zip.nebula.client.ui.render.gpu.TextureBindingContent;
+import zip.nebula.client.ui.render.world.OffscreenComposeSink;
 
-import zip.nebula.client.ui.compose.facade.ComposeGraphics;
 public final class UiBlurShader {
-   public static final UiBlurShader INSTANCE = new UiBlurShader();
-   public static final Lazy lazyValue = LazyKt.lazy(((kotlin.jvm.functions.Function0) UiBlurShader::resolveUiBlur));
+    private static final int MAX_DOWNSAMPLE_FACTOR = 16;
+    private static final float MAX_DOWNSAMPLE_SIGMA = 8.0F;
+    private static final float MIN_BLUR_SIGMA = 0.05F;
+    private static final float SIGMA_KERNEL_MULTIPLIER = 3.0F;
+    private static final int MAX_KERNEL_RADIUS = 24;
 
-   private int resolveCountForRatio(float floatVal, boolean flag) {
-      return flag ? (int)((float)Math.ceil((double)(3.0F * floatVal))) : 0;
-   }
+    public static final UiBlurShader INSTANCE = new UiBlurShader();
+    public static final Lazy<RenderPipeline> lazyValue = LazyKt.lazy(UiBlurShader::resolveUiBlur);
 
-   public final Pair resolvePairForCount(int idx, int offset, float floatVal, boolean flag) {
-      int index = this.resolveCountForRatio(floatVal);
-      int index2 = this.resolveCountForRatio(floatVal, flag);
-      return TuplesKt.to(
-         Math.max(1, (int)((float)Math.ceil((double)(((float)idx + 2.0F * (float)index2) / (float)index)))),
-         Math.max(1, (int)((float)Math.ceil((double)(((float)offset + 2.0F * (float)index2) / (float)index))))
-      );
-   }
+    private UiBlurShader() {
+    }
 
-   public static UiBlurShader.DataHolder computeDataHolder(
-      UiBlurShader uiBlurShader,
-      GpuTextureResource gpuTextureResource,
-      int idx,
-      int index,
-      float floatVal,
-      float floatVal2,
-      boolean flag,
-      int[] idxs,
-      GpuTextureResource gpuTextureResource2,
-      boolean flag2,
-      Function1 callback,
-      int offset,
-      Object obj
-   ) {
-      if ((offset & 64) != 0) {
-         idxs = null;
-      }
+    private int resolveBorderPadding(float maxRadius, boolean decalEdge) {
+        return decalEdge ? (int) ((float) Math.ceil((double) (SIGMA_KERNEL_MULTIPLIER * maxRadius))) : 0;
+    }
 
-      if ((offset & 128) != 0) {
-         gpuTextureResource2 = null;
-      }
+    public Pair<Integer, Integer> resolvePairForCount(int width, int height, float radius, boolean decalEdge) {
+        int downsample = this.resolveCountForRatio(radius);
+        int borderPad = this.resolveBorderPadding(radius, decalEdge);
+        int outWidth = Math.max(1, (int) ((float) Math.ceil((double) (((float) width + 2.0F * (float) borderPad) / (float) downsample))));
+        int outHeight = Math.max(1, (int) ((float) Math.ceil((double) (((float) height + 2.0F * (float) borderPad) / (float) downsample))));
+        return TuplesKt.to(outWidth, outHeight);
+    }
 
-      if ((offset & 256) != 0) {
-         flag2 = false;
-      }
-
-      if ((offset & 512) != 0) {
-         callback = ((kotlin.jvm.functions.Function1) (_a0) -> { ((ComposeGpuResources)(ComposeGpuResources.INSTANCE)).registerOffscreenBuffer(((zip.nebula.client.ui.render.gpu.ComposeOffscreenBuffer) _a0)); return kotlin.Unit.INSTANCE; });
-      }
-
-      return uiBlurShader.resolveDataHolderForContext(gpuTextureResource, idx, index, floatVal, floatVal2, flag, idxs, gpuTextureResource2, flag2, callback);
-   }
-
-   public static final RenderPipeline resolveUiBlur() {
-      return ComposeUiPipelines.INSTANCE.getRenderPipeline("ui_blur", "compose/ui_blur", ComposeGraphics.blendModeSrc());
-   }
-
-   public final int resolveCountForRatio(float floatVal) {
-      byte sizeDp = 1;
-
-      while (sizeDp < 16 && floatVal / (float)sizeDp > 8.0F) {
-         sizeDp *= 2;
-      }
-
-      return sizeDp;
-   }
-
-   public final UiBlurShader.DataHolder resolveDataHolderForContext(
-      GpuTextureResource gpuTextureResource, int idx, int offset, float floatVal, float floatVal2, boolean flag, int[] idxs, GpuTextureResource gpuTextureResource2, boolean flag2, Function1 callback
-   ) {
-      float amount = Math.max(floatVal, floatVal2);
-      int index = this.resolveCountForRatio(amount);
-      int index2 = this.resolveCountForRatio(amount, flag);
-      Pair pair = this.resolvePairForCount(idx, offset, amount, flag);
-      int index3 = ((Number)pair.component1()).intValue();
-      int index4 = ((Number)pair.component2()).intValue();
-      float amount2 = flag ? 1.0F : (flag2 ? 2.0F : 0.0F);
-      ArrayList list = new ArrayList();
-      if (index > 1) {
-         list.add(new UiBlurShader.RatioHolder(1.0F, 0.0F, 0.0F, (float)index, 0));
-      }
-
-      Pair[] pairs = new Pair[]{TuplesKt.to(floatVal, true), TuplesKt.to(floatVal2, false)};
-
-      for (Pair pair2 : CollectionsKt.listOf(pairs)) {
-         float amount3 = KotlinReflectBridge.unboxFloat(pair2.component1());
-         boolean matched = (Boolean)pair2.component2();
-         float amount4 = amount3 / (float)index;
-         if (!(amount4 <= 0.05F)) {
-            list.add(new UiBlurShader.RatioHolder(0.0F, matched ? 1.0F : 0.0F, matched ? 0.0F : 1.0F, amount4, Math.min((int)((float)Math.ceil((double)(3.0F * amount4))), 24)));
-         }
-      }
-
-      if (list.isEmpty()) {
-         list.add(new UiBlurShader.RatioHolder(0.0F, 1.0F, 0.0F, 1.0F, 0));
-      }
-
-      int[] idxs2 = new int[]{0, 0, index3, index4};
-      int[] idxs3 = idxs2;
-      if (idxs != null) {
-         int[] idxs4 = new int[]{
-            Math.max(0, (int)((float)Math.floor((double)((float)(idxs[0] + index2) / (float)index))) - 1),
-            Math.max(0, (int)((float)Math.floor((double)((float)(idxs[1] + index2) / (float)index))) - 1),
-            Math.min(index3, (int)((float)Math.ceil((double)((float)(idxs[2] + index2) / (float)index))) + 1),
-            Math.min(index4, (int)((float)Math.ceil((double)((float)(idxs[3] + index2) / (float)index))) + 1)
-         };
-         idxs3 = idxs4;
-      }
-
-      int[][] idxsArr = new int[list.size()][];
-      int index5 = list.size() + -1;
-      if (0 <= index5) {
-         do {
-            int index6 = index5--;
-            UiBlurShader.RatioHolder ratioHolder = (UiBlurShader.RatioHolder)list.get(index6);
-            idxsArr[index6] = idxs3;
-            int index7 = ratioHolder.getRatioPrimary() > 0.0F ? ratioHolder.getCount() : 0;
-            int index8 = ratioHolder.getRatioSecondary() > 0.0F ? ratioHolder.getCount() : 0;
-            int[] idxs5 = new int[]{
-               Math.max(0, idxs3[0] - index7), Math.max(0, idxs3[1] - index8), Math.min(index3, idxs3[2] + index7), Math.min(index4, idxs3[3] + index8)
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static DataHolder computeDataHolder(
+        UiBlurShader shader,
+        GpuTextureResource sourceTexture,
+        int sourceWidth,
+        int sourceHeight,
+        float radiusX,
+        float radiusY,
+        boolean decalEdge,
+        int[] dirtyRect,
+        GpuTextureResource targetTexture,
+        boolean mirrorEdge,
+        Function1 bufferConsumer,
+        int defaultMask,
+        Object marker
+    ) {
+        if ((defaultMask & 64) != 0) {
+            dirtyRect = null;
+        }
+        if ((defaultMask & 128) != 0) {
+            targetTexture = null;
+        }
+        if ((defaultMask & 256) != 0) {
+            mirrorEdge = false;
+        }
+        if ((defaultMask & 512) != 0) {
+            bufferConsumer = buffer -> {
+                ComposeGpuResources.INSTANCE.registerOffscreenBuffer((ComposeOffscreenBuffer) buffer);
+                return Unit.INSTANCE;
             };
-            idxs3 = idxs5;
-         } while (0 <= index5);
-      }
+        }
+        return shader.resolveDataHolderForContext(
+            sourceTexture,
+            sourceWidth,
+            sourceHeight,
+            radiusX,
+            radiusY,
+            decalEdge,
+            dirtyRect,
+            targetTexture,
+            mirrorEdge,
+            bufferConsumer
+        );
+    }
 
-      GpuTextureResource gpuTextureResource3 = gpuTextureResource;
-      int index9 = idx;
-      int index10 = offset;
-      Iterator it = list.iterator();
+    public static RenderPipeline resolveUiBlur() {
+        return ComposeUiPipelines.INSTANCE.getRenderPipeline("ui_blur", "compose/ui_blur", ComposeGraphics.blendModeSrc());
+    }
 
-      for (int i = 0; it.hasNext(); index10 = index4) {
-         int index11 = i++;
-         UiBlurShader.RatioHolder ratioHolder2 = (UiBlurShader.RatioHolder)it.next();
-         int[] idxs6 = idxsArr[index11];
-         boolean matched2 = index11 == 0;
-         GpuTextureResource gpuTextureResource4 = index11 == CollectionsKt.getLastIndex(list) && gpuTextureResource2 != null
-            ? gpuTextureResource2
-            : ComposeGpuResources.INSTANCE.getDynamicTransforms().resolveNebulaComposeLayer(index3, index4);
-         ComposeOffscreenBuffer composeOffscreenBuffer = new ComposeOffscreenBuffer(gpuTextureResource4, index3, index4, ComposeGpuResources.INSTANCE.getVertexBatch());
-         composeOffscreenBuffer.setEnabled(false);
-         NebulaComposeCanvas nebulaComposeCanvas = new NebulaComposeCanvas(new OffscreenComposeSink(composeOffscreenBuffer), index3, index4);
-         float amount5 = matched2 ? (float)index : 1.0F;
-         float amount6 = matched2 ? -((float)index2) : 0.0F;
-         RenderPipeline renderPipeline = this.getRenderPipeline();
-         TextureBindingContent textureBindingContent = new TextureBindingContent(gpuTextureResource3.getTextureView(), ComposeGpuResources.INSTANCE.getGpuSamplerPrimary());
-         Rect rect = new Rect((float)idxs6[0], (float)idxs6[1], (float)idxs6[2], (float)idxs6[3]);
-         float[] floatVals = new float[]{ratioHolder2.getRatio(), amount2, (float)index9, (float)index10};
-         float[] floatVals2 = new float[]{amount5, amount5, amount6, amount6};
-         float[] floatVals3 = new float[]{ratioHolder2.getRatioPrimary(), ratioHolder2.getRatioSecondary(), ratioHolder2.getRatioFallback(), (float)ratioHolder2.getCount()};
-         nebulaComposeCanvas.drawCustomPipelineQuad(renderPipeline, textureBindingContent, rect, floatVals, floatVals2, floatVals3);
-         nebulaComposeCanvas.flushAndRestoreAll();
-         callback.invoke(composeOffscreenBuffer);
-         gpuTextureResource3 = gpuTextureResource4;
-         index9 = index3;
-      }
+    public int resolveCountForRatio(float radius) {
+        int factor = 1;
+        while (factor < MAX_DOWNSAMPLE_FACTOR && radius / (float) factor > MAX_DOWNSAMPLE_SIGMA) {
+            factor *= 2;
+        }
+        return factor;
+    }
 
-      return new UiBlurShader.DataHolder(gpuTextureResource3, index3, index4, index, index2);
-   }
+    private static float resolveEdgeModeCode(boolean decalEdge, boolean mirrorEdge) {
+        if (decalEdge) {
+            return 1.0F;
+        }
+        if (mirrorEdge) {
+            return 2.0F;
+        }
+        return 0.0F;
+    }
 
-   private RenderPipeline getRenderPipeline() {
-      Lazy lazy = lazyValue;
-      return (RenderPipeline)lazy.getValue();
-   }
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public DataHolder resolveDataHolderForContext(
+        GpuTextureResource sourceTexture,
+        int sourceWidth,
+        int sourceHeight,
+        float radiusX,
+        float radiusY,
+        boolean decalEdge,
+        int[] dirtyRect,
+        GpuTextureResource finalTargetOverride,
+        boolean mirrorEdge,
+        Function1 bufferConsumer
+    ) {
+        float maxRadius = Math.max(radiusX, radiusY);
+        int downsample = this.resolveCountForRatio(maxRadius);
+        int borderPad = this.resolveBorderPadding(maxRadius, decalEdge);
+        Pair<Integer, Integer> targetDims = this.resolvePairForCount(sourceWidth, sourceHeight, maxRadius, decalEdge);
+        int scaledWidth = targetDims.component1();
+        int scaledHeight = targetDims.component2();
 
-   public static final class RatioHolder {
-      public final float ratio;
-      public final float ratioPrimary;
-      public final float ratioSecondary;
-      public final float ratioFallback;
-      public final int count;
+        List<RatioHolder> passes = buildBlurPassSpecs(radiusX, radiusY, downsample);
+        int[][] passBounds = computePassBounds(passes, dirtyRect, borderPad, downsample, scaledWidth, scaledHeight);
+        float edgeModeCode = resolveEdgeModeCode(decalEdge, mirrorEdge);
 
-      public final int getCount() {
-         return this.count;
-      }
+        GpuTextureResource currentInput = this.executeBlurPasses(
+            passes,
+            passBounds,
+            sourceTexture,
+            sourceWidth,
+            sourceHeight,
+            scaledWidth,
+            scaledHeight,
+            downsample,
+            borderPad,
+            edgeModeCode,
+            finalTargetOverride,
+            bufferConsumer
+        );
+        return new DataHolder(currentInput, scaledWidth, scaledHeight, downsample, borderPad);
+    }
 
-      public final float getRatio() {
-         return this.ratio;
-      }
+    private static List<RatioHolder> buildBlurPassSpecs(float radiusX, float radiusY, int downsample) {
+        List<RatioHolder> passes = new ArrayList<>();
+        if (downsample > 1) {
+            passes.add(new RatioHolder(1.0F, 0.0F, 0.0F, (float) downsample, 0));
+        }
 
-      public final float getRatioPrimary() {
-         return this.ratioPrimary;
-      }
+        appendAxisBlurPass(passes, radiusX, downsample, true);
+        appendAxisBlurPass(passes, radiusY, downsample, false);
 
-      public RatioHolder(float ratio2, float ratioPrimary2, float ratioSecondary2, float ratioFallback2, int count2) {
-         this.ratio = ratio2;
-         this.ratioPrimary = ratioPrimary2;
-         this.ratioSecondary = ratioSecondary2;
-         this.ratioFallback = ratioFallback2;
-         this.count = count2;
-      }
+        if (passes.isEmpty()) {
+            passes.add(new RatioHolder(0.0F, 1.0F, 0.0F, 1.0F, 0));
+        }
+        return passes;
+    }
 
-      public final float getRatioFallback() {
-         return this.ratioFallback;
-      }
+    private static void appendAxisBlurPass(List<RatioHolder> passes, float radius, int downsample, boolean horizontal) {
+        float scaledSigma = radius / (float) downsample;
+        if (scaledSigma <= MIN_BLUR_SIGMA) {
+            return;
+        }
+        float dirX = horizontal ? 1.0F : 0.0F;
+        float dirY = horizontal ? 0.0F : 1.0F;
+        int kernelRadius = Math.min((int) ((float) Math.ceil((double) (SIGMA_KERNEL_MULTIPLIER * scaledSigma))), MAX_KERNEL_RADIUS);
+        passes.add(new RatioHolder(0.0F, dirX, dirY, scaledSigma, kernelRadius));
+    }
 
-      public final float getRatioSecondary() {
-         return this.ratioSecondary;
-      }
-   }
+    private static int[][] computePassBounds(
+        List<RatioHolder> passes,
+        int[] dirtyRect,
+        int borderPad,
+        int downsample,
+        int scaledWidth,
+        int scaledHeight
+    ) {
+        int[] currentBounds;
+        if (dirtyRect != null) {
+            currentBounds = new int[] {
+                Math.max(0, (int) ((float) Math.floor((double) ((float) (dirtyRect[0] + borderPad) / (float) downsample))) - 1),
+                Math.max(0, (int) ((float) Math.floor((double) ((float) (dirtyRect[1] + borderPad) / (float) downsample))) - 1),
+                Math.min(scaledWidth, (int) ((float) Math.ceil((double) ((float) (dirtyRect[2] + borderPad) / (float) downsample))) + 1),
+                Math.min(scaledHeight, (int) ((float) Math.ceil((double) ((float) (dirtyRect[3] + borderPad) / (float) downsample))) + 1)
+            };
+        } else {
+            currentBounds = new int[] {0, 0, scaledWidth, scaledHeight};
+        }
 
+        int[][] passBounds = new int[passes.size()][];
+        for (int i = passes.size() - 1; i >= 0; i--) {
+            RatioHolder pass = passes.get(i);
+            passBounds[i] = currentBounds;
+            int padX = pass.getRatioPrimary() > 0.0F ? pass.getCount() : 0;
+            int padY = pass.getRatioSecondary() > 0.0F ? pass.getCount() : 0;
+            currentBounds = new int[] {
+                Math.max(0, currentBounds[0] - padX),
+                Math.max(0, currentBounds[1] - padY),
+                Math.min(scaledWidth, currentBounds[2] + padX),
+                Math.min(scaledHeight, currentBounds[3] + padY)
+            };
+        }
+        return passBounds;
+    }
 
-   public static final class DataHolder {
-      public final GpuTextureResource context;
-      public final int count;
-      public final int countPrimary;
-      public final int countSecondary;
-      public final int countFallback;
-      public static final int COUNT = 8;
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private GpuTextureResource executeBlurPasses(
+        List<RatioHolder> passes,
+        int[][] passBounds,
+        GpuTextureResource sourceTexture,
+        int sourceWidth,
+        int sourceHeight,
+        int scaledWidth,
+        int scaledHeight,
+        int downsample,
+        int borderPad,
+        float edgeModeCode,
+        GpuTextureResource finalTargetOverride,
+        Function1 bufferConsumer
+    ) {
+        GpuTextureResource currentInput = sourceTexture;
+        int currentInputWidth = sourceWidth;
+        int currentInputHeight = sourceHeight;
+        int lastIndex = CollectionsKt.getLastIndex(passes);
 
-      public final int getCountFallback() {
-         return this.countFallback;
-      }
+        for (int passIndex = 0; passIndex < passes.size(); passIndex++) {
+            RatioHolder pass = passes.get(passIndex);
+            int[] bounds = passBounds[passIndex];
+            boolean firstPass = passIndex == 0;
+            GpuTextureResource passOutput = passIndex == lastIndex && finalTargetOverride != null
+                ? finalTargetOverride
+                : ComposeGpuResources.INSTANCE.getDynamicTransforms().resolveNebulaComposeLayer(scaledWidth, scaledHeight);
 
-      public final int getCount() {
-         return this.count;
-      }
+            ComposeOffscreenBuffer offscreenBuffer = new ComposeOffscreenBuffer(
+                passOutput,
+                scaledWidth,
+                scaledHeight,
+                ComposeGpuResources.INSTANCE.getVertexBatch()
+            );
+            offscreenBuffer.setEnabled(false);
 
-      public final GpuTextureResource getContext() {
-         return this.context;
-      }
+            NebulaComposeCanvas canvas = new NebulaComposeCanvas(new OffscreenComposeSink(offscreenBuffer), scaledWidth, scaledHeight);
+            float coordScale = firstPass ? (float) downsample : 1.0F;
+            float coordOffset = firstPass ? -((float) borderPad) : 0.0F;
+            TextureBindingContent binding = new TextureBindingContent(
+                currentInput.getTextureView(),
+                ComposeGpuResources.INSTANCE.getGpuSamplerPrimary()
+            );
+            Rect quadRect = new Rect((float) bounds[0], (float) bounds[1], (float) bounds[2], (float) bounds[3]);
+            float[] uniformA = new float[] {pass.getRatio(), edgeModeCode, (float) currentInputWidth, (float) currentInputHeight};
+            float[] uniformB = new float[] {coordScale, coordScale, coordOffset, coordOffset};
+            float[] uniformC = new float[] {
+                pass.getRatioPrimary(),
+                pass.getRatioSecondary(),
+                pass.getRatioFallback(),
+                (float) pass.getCount()
+            };
 
-      public DataHolder(GpuTextureResource context2, int count2, int countPrimary2, int countSecondary2, int countFallback2) {
-         this.context = context2;
-         this.count = count2;
-         this.countPrimary = countPrimary2;
-         this.countSecondary = countSecondary2;
-         this.countFallback = countFallback2;
-      }
+            canvas.drawCustomPipelineQuad(this.getRenderPipeline(), binding, quadRect, uniformA, uniformB, uniformC);
+            canvas.flushAndRestoreAll();
+            bufferConsumer.invoke(offscreenBuffer);
 
-      public final int getCountPrimary() {
-         return this.countPrimary;
-      }
+            currentInput = passOutput;
+            currentInputWidth = scaledWidth;
+            currentInputHeight = scaledHeight;
+        }
+        return currentInput;
+    }
 
-      public final int getCountSecondary() {
-         return this.countSecondary;
-      }
-   }
+    private RenderPipeline getRenderPipeline() {
+        return lazyValue.getValue();
+    }
+
+    public static final class RatioHolder {
+        public final float ratio;
+        public final float ratioPrimary;
+        public final float ratioSecondary;
+        public final float ratioFallback;
+        public final int count;
+
+        public RatioHolder(float ratio, float ratioPrimary, float ratioSecondary, float ratioFallback, int count) {
+            this.ratio = ratio;
+            this.ratioPrimary = ratioPrimary;
+            this.ratioSecondary = ratioSecondary;
+            this.ratioFallback = ratioFallback;
+            this.count = count;
+        }
+
+        public float getRatio() {
+            return this.ratio;
+        }
+
+        public float getRatioPrimary() {
+            return this.ratioPrimary;
+        }
+
+        public float getRatioSecondary() {
+            return this.ratioSecondary;
+        }
+
+        public float getRatioFallback() {
+            return this.ratioFallback;
+        }
+
+        public int getCount() {
+            return this.count;
+        }
+    }
+
+    public static final class DataHolder {
+        public static final int COUNT = 8;
+
+        public final GpuTextureResource context;
+        public final int count;
+        public final int countPrimary;
+        public final int countSecondary;
+        public final int countFallback;
+
+        public DataHolder(
+            GpuTextureResource context,
+            int count,
+            int countPrimary,
+            int countSecondary,
+            int countFallback
+        ) {
+            this.context = context;
+            this.count = count;
+            this.countPrimary = countPrimary;
+            this.countSecondary = countSecondary;
+            this.countFallback = countFallback;
+        }
+
+        public GpuTextureResource getContext() {
+            return this.context;
+        }
+
+        public int getCount() {
+            return this.count;
+        }
+
+        public int getCountPrimary() {
+            return this.countPrimary;
+        }
+
+        public int getCountSecondary() {
+            return this.countSecondary;
+        }
+
+        public int getCountFallback() {
+            return this.countFallback;
+        }
+    }
 }
