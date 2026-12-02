@@ -181,7 +181,7 @@ public final class VeinBlockSelector {
                     if (timestampHolder5.getTimestamp() != shortestPathTree.getSourceCell()) {
                         continue;
                     }
-                    item13 = (Double) item14;
+                    item13 = item14;
                     break;
                 }
             VeinBlockSelector.TimestampHolder timestampHolder6 = (VeinBlockSelector.TimestampHolder) item13;
@@ -254,7 +254,7 @@ public final class VeinBlockSelector {
                 Vec3 vec5 = (Vec3) item13;
                 BlockPos pos16 = list15.isEmpty() ? pos2 : ((VeinBreakSample) CollectionsKt.last(list15)).getBlockPos();
                 for (VeinBlockSelector.TimestampHolder timestampHolder7 : ((Iterable<VeinBlockSelector.TimestampHolder>)(list8))) {
-                    item13 = (Double) shortestPathTree.getDistances().get(timestampHolder7.getTimestamp());
+                    item13 = shortestPathTree.getDistances().get(timestampHolder7.getTimestamp());
                     if (item13 != null) {
                         double value9 = ((Number)(item13)).doubleValue();
                         Iterable items3 = timestampHolder7.getItems();
@@ -503,7 +503,7 @@ public final class VeinBlockSelector {
                 obj = item2;
             }
         }
-        obj = (Direction) obj;
+        obj = obj;
         if ((Direction) obj == null) {
             obj = Direction.UP;
         }

@@ -377,7 +377,7 @@ private Rotation collectRotation(BlockPos pos) {
          MatchResult match2 = ((MatchResult) match);
          Object str = match2.getGroupValues().get(1);
          if (((CharSequence) str).length() == 0) {
-            match = (((String)match2.getGroupValues().get(3)));
+            match = ((match2.getGroupValues().get(3)));
          } else {
             match = ((str));
          }

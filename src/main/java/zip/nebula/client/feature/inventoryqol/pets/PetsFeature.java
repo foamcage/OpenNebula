@@ -546,9 +546,9 @@ public final class PetsFeature extends ContainerComposeOverlay implements Featur
             break;
          }
 
-      obj = (SkyBlockPet)obj;
+      obj = obj;
       if ((SkyBlockPet)obj == null) {
-         obj = (SkyBlockPet)CollectionsKt.firstOrNull(list2);
+         obj = CollectionsKt.firstOrNull(list2);
       }
 
       SkyBlockPet skyBlockPet3 = (SkyBlockPet)obj;
@@ -779,7 +779,7 @@ public final class PetsFeature extends ContainerComposeOverlay implements Featur
                continue;
             }
 
-            obj = (Pair)item;
+            obj = item;
             break;
          }
 

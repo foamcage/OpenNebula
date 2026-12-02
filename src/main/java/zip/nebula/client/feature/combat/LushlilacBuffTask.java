@@ -138,7 +138,7 @@ public final class LushlilacBuffTask extends SubTaskBase {
                continue;
             }
 
-            obj = (Integer)item;
+            obj = item;
             break;
          }
 
@@ -540,7 +540,7 @@ private void updateLushlilacItem() {
                      continue;
                   }
 
-                  obj = (Integer)item;
+                  obj = item;
                   break;
                }
 

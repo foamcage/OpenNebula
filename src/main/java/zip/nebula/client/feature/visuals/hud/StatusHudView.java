@@ -436,7 +436,7 @@ public final class StatusHudView {
          MutableState state8 = (MutableState)item;
          item = ComposeStateUtils.remember(composer2, () -> ComposeStateUtils.mutableStateOf("N/A"));
 
-         obj = (MutableState)item;
+         obj = item;
          item = ComposeStateUtils.remember(composer2, () -> ComposeStateUtils.mutableStateOf(0));
 
          MutableState state11 = (MutableState)item;

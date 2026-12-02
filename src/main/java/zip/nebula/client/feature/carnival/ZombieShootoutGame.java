@@ -317,7 +317,7 @@ public final class ZombieShootoutGame implements CarnivalMinigame {
 
          Object zombieCandidate6 = (vec4);
          Iterable iterable4 = list5;
-         zombieCandidate3 = ((ZombieShootoutGame.ZombieCandidate) zombieCandidate6);
+         zombieCandidate3 = (zombieCandidate6);
 
          label102: {
             for (Object item2 : iterable4) {

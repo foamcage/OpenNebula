@@ -860,7 +860,7 @@ private void updateStateFallback() {
          }
       }
 
-      obj = (Vec3)obj;
+      obj = obj;
       if ((Vec3)obj == null) {
          return false;
       } else {
@@ -959,7 +959,7 @@ private void updateStateFallback() {
                      break;
                   case 1:
                      boolean flag = false;
-                     item = (CoroutineScope)this.coroutineSlot;
+                     item = this.coroutineSlot;
 
                      try {
                         ResultKt.throwOnFailure(obj);

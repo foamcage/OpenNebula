@@ -562,7 +562,7 @@ public final class BlazeSolverFeature implements FeatureBase {
                         }
                      }
 
-                     obj = (Blaze)obj;
+                     obj = obj;
                      if ((Blaze)obj == null) {
                         return null;
                      }

@@ -1440,7 +1440,7 @@ public final class HotmTreePlannerView {
                 do {
                     PointerEvent pointerEvent = (PointerEvent) primaryEntry;
                     if (ComposeInteraction.pointerEventTypeEquals(ComposeInteraction.pointerEventType(pointerEvent), ComposeUiReflectBridge.PointerEventType$Companion_getScroll_7fucELk(PointerEventType.Companion))) {
-                        primaryEntry = (PointerInputChange) CollectionsKt.firstOrNull(pointerEvent.getChanges());
+                        primaryEntry = CollectionsKt.firstOrNull(pointerEvent.getChanges());
                         if (primaryEntry != null) {
                             long colorValue = ComposeUiReflectBridge.PointerInputChange_getScrollDelta_F1C5BW0((PointerInputChange) primaryEntry);
                             int changed = (int) (colorValue & 4294967295L);

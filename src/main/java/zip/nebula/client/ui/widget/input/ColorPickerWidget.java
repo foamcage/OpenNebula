@@ -361,7 +361,7 @@ public final class ColorPickerWidget {
             item = resolveText(state7);
             boolean matched4 = (index & 14) == 4 || (index & 8) != 0 && composer2.changedInstance(colorSettingDescriptor);
             item2 = ComposeStateUtils.remember(composer2, matched4, () -> ((kotlin.jvm.functions.Function1) str -> ColorPickerWidget.resolveUiState(state7, colorSettingDescriptor, (java.lang.String) str)));
-            item2 = (Function1) item2;
+            item2 = item2;
             item3 = ComposeLayout.rowWeight(rowScope, Modifier.Companion, 1.0F, false, 2);
             Object remembered = ComposeStateUtils.remember(composer2, () -> (Function1) (focusState -> ColorPickerWidget.resolveUiState(state9, (androidx.compose.ui.focus.FocusState) focusState)));
             NebulaUiPrimitives.renderSection((String) item, (Function1) item2, FocusChangedModifierKt.onFocusChanged((Modifier) item3, (Function1) remembered), null, null, false, false, null, 0, null, null, null, null, null, composer2, 0, 0, 16376);
@@ -774,7 +774,7 @@ public final class ColorPickerWidget {
             } else {
                 item = cachedValue3;
             }
-            obj = (MutableFloatState) item;
+            obj = item;
             item = color;
             sizeDp = ((composer2.changedInstance(color)) ? (byte) 1 : (byte) 0);
             sizeDp2 = 0;

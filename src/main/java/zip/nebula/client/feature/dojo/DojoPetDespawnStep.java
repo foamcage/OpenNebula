@@ -58,7 +58,7 @@ public final class DojoPetDespawnStep extends CrimsonFactionMenuTask {
                   continue;
                }
 
-               obj = (StateLogger)item;
+               obj = item;
                break;
             }
 
@@ -118,7 +118,7 @@ public final class DojoPetDespawnStep extends CrimsonFactionMenuTask {
                   Object item2 = it2.next();
                   int index2 = ((Number)item2).intValue();
                   if (this.hasItemStack((ItemStack)CollectionsKt.getOrNull(list, index2), statePrimary)) {
-                     obj = (StateLogger)item2;
+                     obj = item2;
                      break;
                   }
                }

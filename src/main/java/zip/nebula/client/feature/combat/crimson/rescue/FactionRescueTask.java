@@ -1061,7 +1061,7 @@ public final class FactionRescueTask implements CrimsonQuestTask {
          }
       }
 
-      obj = (FactionRescueTask.GuardPatrolWindow)obj;
+      obj = obj;
       if ((FactionRescueTask.GuardPatrolWindow)obj != null) {
          FactionRescueTask.GuardPatrolWindow guardPatrolWindow3 = (FactionRescueTask.GuardPatrolWindow)obj;
          if (this.latestCounter >= guardPatrolWindow3.getCounter() - 4) {

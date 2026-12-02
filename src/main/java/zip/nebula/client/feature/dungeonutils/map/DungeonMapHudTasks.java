@@ -311,7 +311,7 @@ final class DungeonMapHudTasks {
             } else {
                 dungeonGridCells = cachedValue2;
             }
-            obj = (androidx.compose.runtime.MutableState)(dungeonGridCells);
+            obj = (dungeonGridCells);
             androidx.compose.runtime.State state5 = SnapshotStateKt.rememberUpdatedState(list, composer2, 0);
             androidx.compose.runtime.State state6 = SnapshotStateKt.rememberUpdatedState(dungeonGridCells2, composer2, 0);
             cachedValue = SnapshotStateKt.rememberUpdatedState(dungeonRoomNameUtil2, composer2, DungeonRoomNameUtil.COUNT);
@@ -799,7 +799,7 @@ final class DungeonMapHudTasks {
                         break;
                     }
                 }
-                item4 = (DungeonPlayer) item4;
+                item4 = item4;
                 if ((DungeonPlayer) item4 != null) {
                     DungeonPlayer dungeonPlayer2 = (DungeonPlayer) item4;
                     DungeonPlayer.MapPosition mapPosition = DungeonMapHudRenderer.resolveEntry(dungeonPlayer2);

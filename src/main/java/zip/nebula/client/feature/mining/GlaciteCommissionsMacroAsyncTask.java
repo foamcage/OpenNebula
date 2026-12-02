@@ -233,7 +233,7 @@ public final class GlaciteCommissionsMacroAsyncTask extends SuspendLambda implem
                                 break;
                             case 1:
                                 boolean flag = false;
-                                item = (CoroutineScope) this.secondaryPayload;
+                                item = this.secondaryPayload;
                                 pos2 = (BlockPos) this.primaryPayload;
                                 pos = (BlockPos) this.payload;
                                 try {
@@ -250,7 +250,7 @@ public final class GlaciteCommissionsMacroAsyncTask extends SuspendLambda implem
                                 CompletableDeferred alternatePayload2 = (CompletableDeferred) this.alternatePayload;
                                 GlaciteCommissionsMacroAsyncTask secondaryPayload2 = (GlaciteCommissionsMacroAsyncTask) this.secondaryPayload;
                                 Pair primaryPayload2 = (Pair) this.primaryPayload;
-                                item = (CoroutineScope) this.payload;
+                                item = this.payload;
                                 try {
                                     ResultKt.throwOnFailure(obj);
                                     break label62;

@@ -167,7 +167,7 @@ public final class FarmRouteValidator {
       } else {
          Object item4 = it.next();
          if (!it.hasNext()) {
-            obj = (FarmingRouteLane)item4;
+            obj = item4;
          } else {
             FarmingRouteLane farmingRouteLane2 = (FarmingRouteLane)item4;
             double value = farmingRouteLane2.resolveDistanceForVecSecondary(vec);
@@ -182,7 +182,7 @@ public final class FarmRouteValidator {
                }
             } while (it.hasNext());
 
-            obj = (FarmingRouteLane)item4;
+            obj = item4;
          }
       }
 
@@ -205,7 +205,7 @@ public final class FarmRouteValidator {
          } else {
             Object item6 = it2.next();
             if (!it2.hasNext()) {
-               obj = (FarmingRouteLane)item6;
+               obj = item6;
             } else {
                FarmingRouteLane farmingRouteLane5 = (FarmingRouteLane)item6;
                double value3 = farmingRouteLane5.resolveDistanceForVecPrimary(vec);
@@ -220,7 +220,7 @@ public final class FarmRouteValidator {
                   }
                } while (it2.hasNext());
 
-               obj = (FarmingRouteLane)item6;
+               obj = item6;
             }
          }
 
@@ -242,7 +242,7 @@ public final class FarmRouteValidator {
             } else {
                Object item8 = it3.next();
                if (!it3.hasNext()) {
-                  obj = (FarmingRouteLane)item8;
+                  obj = item8;
                } else {
                   FarmingRouteLane farmingRouteLane8 = (FarmingRouteLane)item8;
                   double value5 = farmingRouteLane8.resolveDistanceForVecPrimary(vec);
@@ -257,7 +257,7 @@ public final class FarmRouteValidator {
                      }
                   } while (it3.hasNext());
 
-                  obj = (FarmingRouteLane)item8;
+                  obj = item8;
                }
             }
 

@@ -450,7 +450,7 @@ public final class BacteArenaOrbitController {
       } else {
          Object item3 = it.next();
          if (!it.hasNext()) {
-            obj = (Vec3)item3;
+            obj = item3;
          } else {
             Vec3 vec6 = (Vec3)item3;
             double value10 = Math.hypot(vec6.x - vec.x, vec6.z - vec.z)
@@ -469,7 +469,7 @@ public final class BacteArenaOrbitController {
                }
             } while (it.hasNext());
 
-            obj = (Vec3)item3;
+            obj = item3;
          }
       }
 

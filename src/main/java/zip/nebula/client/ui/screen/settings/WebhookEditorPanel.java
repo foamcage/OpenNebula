@@ -338,7 +338,7 @@ public final class WebhookEditorPanel {
                 androidx.compose.ui.Alignment.Vertical centerVertically = Alignment.Companion.getCenterVertically();
                 sizeDp2 = 8;
                 obj = ComposeLayout.spacedBy(ComposeUnits.dp((float) sizeDp2));
-                cachedValue = (androidx.compose.foundation.layout.Arrangement.Horizontal) obj;
+                cachedValue = obj;
                 short mask = 432;
                 MeasurePolicy measurePolicy = RowKt.rowMeasurePolicy((androidx.compose.foundation.layout.Arrangement.Horizontal) cachedValue, centerVertically, composer, 14 & mask >> 3 | 112 & mask >> 3);
                 ComposeLayoutHelpers.beginLayoutNode(composer, measurePolicy, modifier2);
@@ -539,7 +539,7 @@ public final class WebhookEditorPanel {
                 composer.updateRememberedValue(callback);
                 item = callback;
             }
-            item = (Function1) item;
+            item = item;
             String text4 = "Optional plain message";
             boolean matched = false;
             boolean matched2 = false;
@@ -1489,7 +1489,7 @@ public final class WebhookEditorPanel {
                     composer.updateRememberedValue(auxiliaryActionCallback);
                     item = auxiliaryActionCallback;
                 }
-                item = (Function0) item;
+                item = item;
                 matched = composer.changedInstance(this.accountName) | ((index2 & 112 ^ 48) > 32 && composer.changedInstance(eventBinding) || (index2 & 48) == 32);
                 Object remembered = ComposeStateUtils.remember(composer, matched, () -> new WebhookEditorPanel.AltActionCallback(this.accountName, eventBinding));
                 WebhookEditorPanel.renderPanelAlt(eventBinding2, flag, (Function0) item, (Function0) remembered, composer, EventBinding.count | 14 & index2 >> 3);

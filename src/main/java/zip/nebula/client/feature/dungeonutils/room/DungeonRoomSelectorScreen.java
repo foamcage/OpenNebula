@@ -124,7 +124,7 @@ public final class DungeonRoomSelectorScreen extends ComposeScreen {
             Modifier modifier3 = ComposeLayout.fillMaxSize(Modifier.Companion, 0.0F, 1);
             Object remembered = ComposeStateUtils.remember(composer, () -> ((kotlin.jvm.functions.Function2) (dungeonRoomNameUtil, boolVal) -> DungeonRoomSelectorScreen.SelectorContent.resolveEntry((DungeonRoomNameUtil) dungeonRoomNameUtil, ((java.lang.Boolean) boolVal).booleanValue())));
 
-            remembered = (Function2)remembered;
+            remembered = remembered;
             Object remembered2 = ComposeStateUtils.remember(composer, () -> (Function1) (dungeonDoor -> DungeonRoomSelectorScreen.SelectorContent.resolveEntry((DungeonDoor) dungeonDoor)));
 
             DungeonMapHudRenderer.renderPanel(modifier3, (Function2)remembered, (Function1)remembered2, composer, 438, 0);

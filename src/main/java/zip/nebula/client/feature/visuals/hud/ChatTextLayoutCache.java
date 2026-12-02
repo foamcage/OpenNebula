@@ -111,7 +111,7 @@ public final class ChatTextLayoutCache {
                         if ((!(0 <= index2) || (index2 >= textLayout2.getLayoutInput().getText().length())) || !ComposeUnits.rectContains(textLayout2.getBoundingBox(index2), val)) {
                             continue;
                         }
-                        obj = (Integer) item;
+                        obj = item;
                         break;
                     }
                 if (obj == null) {

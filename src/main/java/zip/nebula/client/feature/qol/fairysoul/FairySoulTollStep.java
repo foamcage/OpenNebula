@@ -104,7 +104,7 @@ public final class FairySoulTollStep extends FairySoulStep {
                   continue;
                }
 
-               obj = (Component)item;
+               obj = item;
                break;
             }
 

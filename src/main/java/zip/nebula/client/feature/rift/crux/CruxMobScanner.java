@@ -239,7 +239,7 @@ public final class CruxMobScanner {
          } else {
             Object item2 = it.next();
             if (!it.hasNext()) {
-               obj = (LivingEntity)item2;
+               obj = item2;
             } else {
                LivingEntity livingEntity4 = (LivingEntity)item2;
                double distSq = livingEntity4.position().distanceToSqr(vec);
@@ -254,7 +254,7 @@ public final class CruxMobScanner {
                   }
                } while (it.hasNext());
 
-               obj = (LivingEntity)item2;
+               obj = item2;
             }
          }
 
@@ -266,7 +266,7 @@ public final class CruxMobScanner {
             } else {
                Object item4 = it2.next();
                if (!it2.hasNext()) {
-                  obj = (LivingEntity)item4;
+                  obj = item4;
                } else {
                   LivingEntity livingEntity6 = (LivingEntity)item4;
                   double distSq3 = livingEntity6.position().distanceToSqr(vec);
@@ -281,7 +281,7 @@ public final class CruxMobScanner {
                      }
                   } while (it2.hasNext());
 
-                  obj = (LivingEntity)item4;
+                  obj = item4;
                }
             }
 

@@ -98,7 +98,7 @@ public final class FarmEditorToolbarView {
             item = obj;
          }
 
-         item = (Function0)item;
+         item = item;
          byte sizeDp = 28;
          NebulaUiPrimitives.renderSectionAlt(
             str, text, (Function0)item, null, false, false, false, ComposeUnits.dp((float)sizeDp), 0.0F, composer, 12582966, 376
@@ -235,7 +235,7 @@ public final class FarmEditorToolbarView {
             item = obj;
          }
 
-         item = (Function0)item;
+         item = item;
          Modifier Companion = Modifier.Companion;
          byte sizeDp = 24;
          NebulaUiPrimitives.renderSection(

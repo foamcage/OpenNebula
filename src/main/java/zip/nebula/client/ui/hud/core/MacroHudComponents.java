@@ -652,7 +652,7 @@ public final class MacroHudComponents {
          boolean flag = (index & 14) == 4;
          Object remembered = ComposeStateUtils.remember(composer2, flag, () -> (Function0) (() -> MacroHudComponents.resolveFactor(floatVal)));
 
-         remembered = (Function0)remembered;
+         remembered = remembered;
          Modifier modifier2 = ComposeLayout.rowWeight(rowScope, Modifier.Companion, 1.0F, false, 2);
          byte sizeDp2 = 4;
          flag = false;

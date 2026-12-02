@@ -255,7 +255,7 @@ final class NebulaUiPrimitivesSections {
             } else {
                 item2 = cachedValue;
             }
-            item2 = (MutableInteractionSource) item2;
+            item2 = item2;
             Object item3 = null;
             boolean matched3 = false;
             Object item4 = null;

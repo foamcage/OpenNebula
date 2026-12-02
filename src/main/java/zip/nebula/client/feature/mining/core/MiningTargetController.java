@@ -117,7 +117,7 @@ public final class MiningTargetController {
                     obj = item;
                     break;
                 }
-            obj = (BlockPos) obj;
+            obj = obj;
             if ((BlockPos) obj == null) {
                 return null;
             } else {

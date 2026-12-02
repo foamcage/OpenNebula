@@ -295,7 +295,7 @@ public final class DungeonListener {
                 if (!dungeonPlayer.isExtraEnabled()) {
                     continue;
                 }
-                obj = (DungeonPlayer) item;
+                obj = item;
                 break;
             }
         if (obj != null) {
@@ -524,7 +524,7 @@ public final class DungeonListener {
                             } while (it2.hasNext());
                             item4 = item6;
                         }
-                        item4 = (M7DragonType) item4;
+                        item4 = item4;
                     }
       M7DragonType m7DragonType3 = (M7DragonType) item4;
       int id2 = ((ClientboundAddEntityPacket) packet).getId();
@@ -547,7 +547,7 @@ public final class DungeonListener {
                         for (Object item : iterable) {
                             DataValue dataValue = (DataValue) item;
                             if (dataValue.id() == LivingEntityHealthAccessor.nebulaClient$getHealthDataAccessor().id()) {
-                                item8 = (Float) item;
+                                item8 = item;
                                 break label281;
                             }
                         }

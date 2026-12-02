@@ -459,7 +459,7 @@ public final class ItemPickerDialogWidget {
             } else {
                 remembered2 = cachedValue;
             }
-            remembered2 = (Function1) remembered2;
+            remembered2 = remembered2;
             Modifier modifier2 = modifier;
             String text2 = "Search items...";
             String text3 = "search";
@@ -763,7 +763,7 @@ public final class ItemPickerDialogWidget {
                     composer6.updateRememberedValue(action);
                     item3 = action;
                 }
-                item3 = (Function0) item3;
+                item3 = item3;
                 changed = false;
                 cachedValue4 = composer6.rememberedValue();
                 Object item4;
@@ -788,7 +788,7 @@ public final class ItemPickerDialogWidget {
                 } else {
                     item4 = cachedValue4;
                 }
-                item4 = (Function0) item4;
+                item4 = item4;
                 changed = composer6.changed(callback3) | composer6.changed(i);
                 cachedValue4 = composer6.rememberedValue();
                 Object item5;
@@ -935,7 +935,7 @@ public final class ItemPickerDialogWidget {
             NebulaDropdownMenu.renderSection((Function0) item2, null, flag, null, ComposableLambdaKt.rememberComposableLambda(-1475319740, true, ((kotlin.jvm.functions.Function3) (rowScope, composer, number) -> ItemPickerDialogWidget.renderContentAlt(str, (androidx.compose.foundation.layout.RowScope) rowScope, (androidx.compose.runtime.Composer) composer, ((java.lang.Number) number).intValue())), composer2, 54), composer2, 24576, 10);
             Iterable iterable = list;
             for (Object item : iterable) {
-                obj = (ForgeRecipe) item;
+                obj = item;
                 boolean matched = Objects.equals(((ForgeRecipe) obj).getLabel(), str);
                 boolean matched2 = composer2.changed(callback) | composer2.changedInstance(obj);
                 Object cachedValue = composer2.rememberedValue();

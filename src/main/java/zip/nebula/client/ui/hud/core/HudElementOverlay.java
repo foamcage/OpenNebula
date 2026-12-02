@@ -204,7 +204,7 @@ public final class HudElementOverlay {
                item = action;
             }
 
-            item = (Function0)item;
+            item = item;
             matched = (index & 112) == 32 || (index & 64) != 0 && composer2.changedInstance(hudPanelEntry);
             Object remembered2 = ComposeStateUtils.remember(composer2, matched, () -> (Function1) (offset -> HudElementOverlay.onCornerScaleDrag(hudPanelEntry, (androidx.compose.ui.geometry.Offset) offset)));
 
@@ -332,7 +332,7 @@ public final class HudElementOverlay {
             item = action;
          }
 
-         item = (Function0)item;
+         item = item;
          flag = ((index & 112) == 32 || (index & 64) != 0 && composer2.changedInstance(hudPanelEntry)) | (index & 7168) == 2048 | (index & 57344) == 16384;
          Object remembered = ComposeStateUtils.remember(composer2, flag, () -> (Function1) (offset -> HudElementOverlay.onEdgeResizeDrag(hudPanelEntry, alignmentAnchor, alignmentAnchor2, (androidx.compose.ui.geometry.Offset) offset)));
 
@@ -550,14 +550,14 @@ public final class HudElementOverlay {
                   Continuation continuation = this;
                   this.receiver = receiver2;
                   this.label = 1;
-                  item = (HudEditorState)ComposeUiReflectBridge.AwaitPointerEventScope_awaitPointerEvent$default(receiver2, null, continuation, 1, null);
+                  item = ComposeUiReflectBridge.AwaitPointerEventScope_awaitPointerEvent$default(receiver2, null, continuation, 1, null);
                   if (item == coroutineSuspended) {
                      return coroutineSuspended;
                   }
                   break;
                case 1:
                   ResultKt.throwOnFailure(obj);
-                  item = (HudEditorState)obj;
+                  item = obj;
                   break;
                default:
                   throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
@@ -566,7 +566,7 @@ public final class HudElementOverlay {
             do {
                PointerEvent pointerEvent = (PointerEvent)item;
                if (ComposeInteraction.pointerEventTypeEquals(ComposeInteraction.pointerEventType(pointerEvent), ComposeUiReflectBridge.PointerEventType$Companion_getScroll_7fucELk(PointerEventType.Companion))) {
-                  item = (PointerInputChange)CollectionsKt.firstOrNull(pointerEvent.getChanges());
+                  item = CollectionsKt.firstOrNull(pointerEvent.getChanges());
                   if (item != null) {
                      PointerInputChange pointerInputChange = (PointerInputChange)item;
                      item = HudEditorState.INSTANCE;
@@ -581,7 +581,7 @@ public final class HudElementOverlay {
                Continuation continuation2 = this;
                this.receiver = receiver2;
                this.label = 1;
-               item = (HudEditorState)ComposeUiReflectBridge.AwaitPointerEventScope_awaitPointerEvent$default(receiver2, null, continuation2, 1, null);
+               item = ComposeUiReflectBridge.AwaitPointerEventScope_awaitPointerEvent$default(receiver2, null, continuation2, 1, null);
             } while (item != coroutineSuspended);
 
             return coroutineSuspended;

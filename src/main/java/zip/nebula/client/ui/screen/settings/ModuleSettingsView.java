@@ -641,7 +641,7 @@ public final class ModuleSettingsView {
                     composer.updateRememberedValue(openRefSecondary);
                     item = openRefSecondary;
                 }
-                item = (Function1) item;
+                item = item;
                 flag = composer.changedInstance(moduleNavigationState);
                 Object remembered = ComposeStateUtils.remember(composer, flag, () -> ((kotlin.jvm.functions.Function2) (objVal, obj2) -> { ((ModuleNavigationState) moduleNavigationState).openModule(((ModuleBase) objVal), ((Setting) obj2)); return kotlin.Unit.INSTANCE; }));
                 renderSection(text, map2, lazyListState2, text2, moduleBase2, (Function1) item, (Function2) remembered, null, composer, ModuleBase.STABILITY_FLAGS << 12, 128);
@@ -662,7 +662,7 @@ public final class ModuleSettingsView {
                     composer.updateRememberedValue(openRefPrimary);
                     item2 = openRefPrimary;
                 }
-                item2 = (Function1) item2;
+                item2 = item2;
                 changed = composer.changedInstance(moduleNavigationState);
                 Object remembered2 = ComposeStateUtils.remember(composer, changed, () -> ((kotlin.jvm.functions.Function0) () -> { ((ModuleNavigationState) moduleNavigationState).closeModule(); return kotlin.Unit.INSTANCE; }));
                 ModuleSettingsBodyUi.renderSection(moduleBase5, list2, (Function1) item2, (Function0) remembered2, composer, ModuleBase.STABILITY_FLAGS | 14 & index >> 3);
@@ -847,7 +847,7 @@ public final class ModuleSettingsView {
                 composer2.updateRememberedValue(list6);
                 item6 = list6;
             }
-            obj = (List) item6;
+            obj = item6;
             matched = composer2.changed(list3);
             Object cachedValue4 = composer2.rememberedValue();
             if (!matched && cachedValue4 != Composer.Companion.getEmpty()) {
@@ -872,7 +872,7 @@ public final class ModuleSettingsView {
                 composer2.updateRememberedValue(map2);
                 item6 = map2;
             }
-            item5 = (LinkedHashMap) item6;
+            item5 = item6;
             cachedValue = LazyListStateKt.rememberLazyListState(0, 0, composer2, 0, 3);
             matched2 = composer2.changed(item5);
             Object cachedValue5 = composer2.rememberedValue();
@@ -952,7 +952,7 @@ public final class ModuleSettingsView {
             EffectsKt.LaunchedEffect(item6, (Function2) item9, composer2, 0);
             matched4 = false;
             item6 = ComposeStateUtils.remember(composer2, () -> ComposeStateUtils.mutableStateOf(selectedModule));
-            cachedValue5 = (MutableState) item6;
+            cachedValue5 = item6;
             matched4 = false;
             matched5 = false;
             Object cachedValue10 = composer2.rememberedValue();
@@ -1000,7 +1000,7 @@ public final class ModuleSettingsView {
             } else {
                 item10 = cachedValue12;
             }
-            item10 = (Function1) item10;
+            item10 = item10;
             Object item11 = null;
             String text2 = "ModulesView";
             cachedValue12 = composer2.rememberedValue();

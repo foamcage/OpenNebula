@@ -368,7 +368,7 @@ final class SiteMiningSessionTasks {
                 break;
             }
         }
-        obj = (MiningSite) obj;
+        obj = obj;
         if ((MiningSite) obj == null) {
             Iterable iterable2 = list;
             Iterator it3 = iterable2.iterator();
@@ -414,7 +414,7 @@ final class SiteMiningSessionTasks {
                     obj = item3;
                 }
             }
-            obj = (MiningSite) obj;
+            obj = obj;
             if ((MiningSite) obj == null) {
                 return;
             }
@@ -1179,10 +1179,10 @@ final class SiteMiningSessionTasks {
                 if (!self.canHandleContextAlt(miningSite, itemSetHolderHolderPrimary.getItemSetHolder())) {
                     continue;
                 }
-                obj = (Integer) item;
+                obj = item;
                 break;
             }
-        obj = (SiteMiningSession.ItemSetHolderHolderPrimary) obj;
+        obj = obj;
         if ((SiteMiningSession.ItemSetHolderHolderPrimary) obj == null) {
             return false;
         } else {

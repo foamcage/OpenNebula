@@ -252,7 +252,7 @@ public final class StorageAutoSorter {
             label427: {
                for (Object item6 : iterable4) {
                   StorageAutoSorter.DataHolder dataHolder3 = (StorageAutoSorter.DataHolder)item6;
-                  item8 = (Integer)map3.get(dataHolder3.getContextPrimary());
+                  item8 = map3.get(dataHolder3.getContextPrimary());
                   if (((Number)((item8 != null ? item8 : 0))).intValue() > 0 && pageSpotHolder4.getContext().matches(dataHolder3.getItemStack())) {
                      item8 = item6;
                      break label427;

@@ -280,7 +280,7 @@ public final class MineshaftKillStep extends AbstractMineshaftStep {
                break;
             }
 
-         obj = (MineshaftMobFact)obj;
+         obj = obj;
          if ((MineshaftMobFact)obj != null) {
             MineshaftMobFact mineshaftMobFact2 = (MineshaftMobFact)obj;
             obj = mineshaftMobFact2.isKilled() || MineshaftCombatGuard.INSTANCE.canHandleEntry(mineshaftMobFact2, shaftFacts, this.getMineshaftContext()) ? mineshaftMobFact2 : null;
@@ -309,7 +309,7 @@ public final class MineshaftKillStep extends AbstractMineshaftStep {
                   }
                }
 
-               obj = (MineshaftMobFact)obj;
+               obj = obj;
                if ((MineshaftMobFact)obj == null) {
                   return mineshaftMobFact3;
                }

@@ -128,7 +128,7 @@ public final class RiftWeaponSelector {
                 if (resolveItemStack(player.getInventory().getItem(index2)) == null) {
                     continue;
                 }
-                item2 = (Integer) item3;
+                item2 = item3;
                 break;
             }
         int index3;

@@ -802,7 +802,7 @@ final class StoragePresetsHelpers {
 
             Object item = it.next();
             StoragePageKey storagePageKey = (StoragePageKey)item;
-            obj = (List)StoragePresetsFeature.INSTANCE.getUiState().getObservableMap().get(storagePageKey);
+            obj = StoragePresetsFeature.INSTANCE.getUiState().getObservableMap().get(storagePageKey);
             boolean flag;
             if (obj != null) {
                Iterable iterable = (Iterable)obj;
@@ -985,9 +985,9 @@ final class StoragePresetsHelpers {
             break;
          }
 
-      obj = (Slot)obj;
+      obj = obj;
       if ((Slot)obj == null) {
-         obj = (Slot)CollectionsKt.firstOrNull(list2);
+         obj = CollectionsKt.firstOrNull(list2);
       }
 
       return obj != null ? ((Slot)obj).index : null;

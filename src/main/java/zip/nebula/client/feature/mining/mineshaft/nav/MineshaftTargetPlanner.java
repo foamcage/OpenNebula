@@ -143,7 +143,7 @@ public final class MineshaftTargetPlanner {
                         break;
                     }
                 }
-                obj = (MineshaftMobFact) obj;
+                obj = obj;
                 int idx;
                 if ((MineshaftMobFact) obj != null) {
                     MineshaftMobFact mineshaftMobFact3 = (MineshaftMobFact) obj;
@@ -758,7 +758,7 @@ public final class MineshaftTargetPlanner {
                     if (!Objects.equals(corpseEntry.getGridCell(), mineshaftTourStop.getSpot())) {
                         continue;
                     }
-                    item2 = (CorpseEntry) item3;
+                    item2 = item3;
                     break;
                 }
             label54: {

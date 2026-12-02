@@ -573,7 +573,7 @@ public final class MeleeJumpAttackPlanner {
          }
       }
 
-      obj = (WalkPathExecutor.Controls)obj;
+      obj = obj;
       if ((WalkPathExecutor.Controls)obj != null) {
          WalkPathExecutor.Controls controls3 = (WalkPathExecutor.Controls)obj;
          index3 = this.resolveCount(position, livingEntity, mobMotionTracker, doubleVal, ((kotlin.jvm.functions.Function1) number -> MeleeJumpAttackPlanner.resolveTarget(controls3, KotlinReflectBridge.unboxInt(number))));
@@ -639,7 +639,7 @@ public final class MeleeJumpAttackPlanner {
             }
          }
 
-         obj = (MeleeJumpAttackPlanner.StateData)obj;
+         obj = obj;
          if ((MeleeJumpAttackPlanner.StateData)obj != null) {
             MeleeJumpAttackPlanner.StateData stateData5 = (MeleeJumpAttackPlanner.StateData)obj;
             list3.add(stateData5);

@@ -122,7 +122,7 @@ public final class DojoWardrobeKitStep extends CrimsonFactionMenuTask {
                 if (!Objects.equals(equippedWardrobeEntry.getLabel(), "Equipped")) {
                     continue;
                 }
-                obj = (TaskStepResult) item;
+                obj = item;
                 break;
             }
         DojoWardrobeKitStep.EquippedWardrobeEntry equippedWardrobeEntry2 = (DojoWardrobeKitStep.EquippedWardrobeEntry) obj;
@@ -167,7 +167,7 @@ public final class DojoWardrobeKitStep extends CrimsonFactionMenuTask {
                     obj = item;
                     break;
                 }
-            obj = (DojoWardrobeKitStep.EquippedWardrobeEntry) obj;
+            obj = obj;
             if ((DojoWardrobeKitStep.EquippedWardrobeEntry) obj == null) {
                 return new TaskStepResult.Failed("No " + this.armorSets + " slot " + idx);
             } else {

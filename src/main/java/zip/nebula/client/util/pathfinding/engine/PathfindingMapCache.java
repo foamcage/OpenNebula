@@ -171,7 +171,7 @@ public final class PathfindingMapCache {
                         obj = item;
                         break;
                     }
-                obj = (SkyBlockProfileTracker.Stage) obj;
+                obj = obj;
                 if ((SkyBlockProfileTracker.Stage) obj != null) {
                     SkyBlockProfileTracker.Stage stage2 = (SkyBlockProfileTracker.Stage) obj;
                     int idx = NativePathfinderBridge.INSTANCE.saveMapCacheFile(this.resolveFile(stage2).getAbsolutePath());

@@ -120,7 +120,7 @@ public final class HypixelMobTracker {
                     Object item = it.next();
                     AttributeSnapshot attributeSnapshot = (AttributeSnapshot) item;
                     if (Objects.equals(attributeSnapshot.attribute(), Attributes.MAX_HEALTH)) {
-                        obj = (AttributeSnapshot) item;
+                        obj = item;
                         break;
                     }
                 }

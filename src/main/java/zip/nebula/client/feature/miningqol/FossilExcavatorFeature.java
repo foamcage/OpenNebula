@@ -596,22 +596,22 @@ public final class FossilExcavatorFeature extends SkyblockMacroBase implements F
         } else {
             Object item3 = it.next();
             if (!it.hasNext()) {
-                obj = (Integer) item3;
+                obj = item3;
             } else {
                 index = ((Number) item3).intValue();
-                obj = (Integer) excavatorBoardState.getEntriesByKey().get(new FossilTile(index));
+                obj = excavatorBoardState.getEntriesByKey().get(new FossilTile(index));
                 index = ((Number)((obj != null ? obj : 0))).intValue() * 2 + (set3.contains(index) ? 0 : 1);
                 do {
                     Object item4 = it.next();
                     int index3 = ((Number) item4).intValue();
-                    obj = (Integer) excavatorBoardState.getEntriesByKey().get(new FossilTile(index3));
+                    obj = excavatorBoardState.getEntriesByKey().get(new FossilTile(index3));
                     index3 = ((Number)((obj != null ? obj : 0))).intValue() * 2 + (set3.contains(index3) ? 0 : 1);
                     if (index > index3) {
                         item3 = item4;
                         index = index3;
                     }
                 } while (it.hasNext());
-                obj = (Integer) item3;
+                obj = item3;
             }
         }
         return ((java.lang.Integer)(obj));

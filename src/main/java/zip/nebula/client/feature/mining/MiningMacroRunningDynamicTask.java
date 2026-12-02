@@ -226,7 +226,7 @@ public final class MiningMacroRunningDynamicTask extends SuspendLambda implement
                                 break;
                             case 1:
                                 boolean flag = false;
-                                item = (CoroutineScope) this.coroutineSlot;
+                                item = this.coroutineSlot;
                                 try {
                                     ResultKt.throwOnFailure(obj);
                                     ex = obj;
@@ -241,7 +241,7 @@ public final class MiningMacroRunningDynamicTask extends SuspendLambda implement
                                 CompletableDeferred coroutineSlotFallback2 = (CompletableDeferred) this.coroutineSlotFallback;
                                 MiningMacroRunningDynamicTask coroutineSlotSecondary2 = (MiningMacroRunningDynamicTask) this.coroutineSlotSecondary;
                                 Pair coroutineSlotPrimary2 = (Pair) this.coroutineSlotPrimary;
-                                item = (CoroutineScope) this.coroutineSlot;
+                                item = this.coroutineSlot;
                                 try {
                                     ResultKt.throwOnFailure(obj);
                                     break label62;

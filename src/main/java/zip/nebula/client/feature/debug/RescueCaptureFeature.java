@@ -509,12 +509,12 @@ public final class RescueCaptureFeature implements FeatureBase {
                   Object item = it.next();
                   AttributeSnapshot attributeSnapshot = (AttributeSnapshot)item;
                   if (Objects.equals(attributeSnapshot.attribute(), Attributes.MOVEMENT_SPEED)) {
-                     obj = (RescueCaptureFeature)item;
+                     obj = item;
                      break;
                   }
                }
 
-               obj = (AttributeSnapshot)obj;
+               obj = obj;
                if ((AttributeSnapshot)obj != null) {
                   AttributeSnapshot attributeSnapshot2 = (AttributeSnapshot)obj;
                   obj = INSTANCE;

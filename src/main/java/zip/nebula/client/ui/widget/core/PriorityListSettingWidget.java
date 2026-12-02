@@ -357,7 +357,7 @@ public final class PriorityListSettingWidget {
                 composer2.updateRememberedValue(action2);
                 item2 = action2;
             }
-            item2 = (Function0) item2;
+            item2 = item2;
             boolean matched4 = !matched;
             sizeDp3 = 26;
             matched2 = false;
@@ -381,7 +381,7 @@ public final class PriorityListSettingWidget {
                 composer2.updateRememberedValue(action3);
                 item2 = action3;
             }
-            item2 = (Function0) item2;
+            item2 = item2;
             matched4 = !flag;
             sizeDp3 = 26;
             matched2 = false;
@@ -988,7 +988,7 @@ public final class PriorityListSettingWidget {
                 BoxScope boxScope = BoxScopeInstance.INSTANCE;
                 int index4 = idx;
                 String str = this.optionLabels[index3];
-                obj = (String) CollectionsKt.getOrNull(this.optionDescriptions, index3);
+                obj = CollectionsKt.getOrNull(this.optionDescriptions, index3);
                 boolean matched = idx == CollectionsKt.getLastIndex(this.visibleSelectedIds);
                 boolean matched2 = composer.changed(this.onMutateSelection) | ((index2 & 896 ^ 384) > 256 && composer.changed(index3) || (index2 & 384) == 256);
                 boolean matched3 = false;
@@ -1009,7 +1009,7 @@ public final class PriorityListSettingWidget {
                     composer.updateRememberedValue(reorderOptionAction);
                     item = reorderOptionAction;
                 }
-                item = (Function1) item;
+                item = item;
                 matched2 = composer.changed(this.onMutateSelection) | ((index2 & 896 ^ 384) > 256 && composer.changed(index3) || (index2 & 384) == 256);
                 matched3 = false;
                 cachedValue = composer.rememberedValue();

@@ -263,7 +263,7 @@ public final class KeyboardLayoutVisualizer {
                     composer4.updateRememberedValue(action);
                     item2 = action;
                 }
-                item2 = (Function0) item2;
+                item2 = item2;
                 Modifier Companion2 = Modifier.Companion;
                 float columnOffset = virtualKeyCap.getColumnOffset();
                 sizeDp3 = 0;
@@ -382,7 +382,7 @@ public final class KeyboardLayoutVisualizer {
                     composer4.updateRememberedValue(action);
                     item4 = action;
                 }
-                item4 = (Function0) item4;
+                item4 = item4;
                 Modifier Companion3 = Modifier.Companion;
                 Companion3 = ComposeLayout.height(Companion3, ComposeUnits.dp(floatVal - floatVal2 + 0.0F));
                 float amount2 = 1.5F;

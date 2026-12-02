@@ -304,7 +304,7 @@ public final class FactionBossHazardEvader {
                 obj = item3;
             }
         }
-        obj = (BlockPos) obj;
+        obj = obj;
         if ((BlockPos) obj == null) {
             Iterable iterable3 = list2;
             Iterator it2 = iterable3.iterator();
@@ -329,7 +329,7 @@ public final class FactionBossHazardEvader {
                     obj = item5;
                 }
             }
-            obj = (BlockPos) obj;
+            obj = obj;
             if ((BlockPos) obj == null) {
                 this.recordHazardKind(FactionBossHazardEvader.HazardKind.BOOM, "No spot out of the boom left to walk to");
                 return;

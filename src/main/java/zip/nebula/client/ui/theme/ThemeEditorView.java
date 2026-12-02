@@ -117,7 +117,7 @@ public final class ThemeEditorView {
             if (obj == Composer.Companion.getEmpty()) {
                 item = CustomThemeRepository.INSTANCE.getState();
                 if (item == null) {
-                    item = (CustomTheme) CollectionsKt.firstOrNull(CustomThemeRepository.INSTANCE.getItems());
+                    item = CollectionsKt.firstOrNull(CustomThemeRepository.INSTANCE.getItems());
                     if (item == null) {
                         item = CustomTheme.Companion.invokeWithDefaults(CustomTheme.COMPANION, null, 1, null);
                     }
@@ -136,7 +136,7 @@ public final class ThemeEditorView {
             item = ComposeStateUtils.remember(composer2, () -> ComposeStateUtils.mutableStateOf(null));
             MutableState state6 = (MutableState) item;
             item = ComposeStateUtils.remember(composer2, () -> ComposeStateUtils.mutableStateOf(false));
-            obj = (MutableState) item;
+            obj = item;
             final androidx.compose.runtime.MutableState captured1 = (MutableState) obj;
             NebulaTheme.provideTheme(null, null, null, ComposableLambdaKt.rememberComposableLambda(-1449927027, true, ((kotlin.jvm.functions.Function2) (composer, number) -> ThemeEditorView.composeContent(action, state2, state6, captured1, state4, (androidx.compose.runtime.Composer) composer, ((java.lang.Number) number).intValue())), composer2, 54), composer2, 3072, 7);
         } else {
@@ -854,7 +854,7 @@ public final class ThemeEditorView {
                     list3.add(item);
                 }
             }
-            obj = (List) list3;
+            obj = list3;
             item2 = ComposeGraphics.background(modifier, ThemeColors.INSTANCE.background(composer2, 6), CORNER_SHAPE);
             sizeDp = 1;
             Modifier modifier2 = ComposeGraphics.border((Modifier) item2, ComposeUnits.dp((float) sizeDp), ThemeColors.INSTANCE.divider(composer2, 6), CORNER_SHAPE);
@@ -1486,7 +1486,7 @@ public final class ThemeEditorView {
             } else {
                 item2 = obj;
             }
-            item2 = (Function0) item2;
+            item2 = item2;
             obj = composer2.rememberedValue();
             Object item3;
             if (obj == Composer.Companion.getEmpty()) {
@@ -1502,7 +1502,7 @@ public final class ThemeEditorView {
             } else {
                 item3 = obj;
             }
-            item3 = (Function1) item3;
+            item3 = item3;
             Object remembered = ComposeStateUtils.remember(composer2, () -> (Function0) (() -> ThemeEditorView.onUiStateAlt(state, state2, state3)));
             renderSection(customTheme2, callback3, (Function0) item2, (Function1) item3, (Function0) remembered, action, resolveLabelForUiState(state2), matchesUiStatePrimary(state3), composer2, 28080 | CustomTheme.COMPOSE_STABILITY);
             composer2.endNode();
@@ -1519,9 +1519,9 @@ public final class ThemeEditorView {
             CustomTheme customTheme7 = resolveCustomThemeForUiState(state);
             boolean matched = matchesUiState(state4);
             item2 = ComposeStateUtils.remember(composer2, () -> (Function1) (boolVal -> ThemeEditorView.onUiStateAlt(state4, ((java.lang.Boolean) boolVal).booleanValue())));
-            item2 = (Function1) item2;
+            item2 = item2;
             item3 = ComposeStateUtils.remember(composer2, () -> (Function2) ((paletteField, number) -> ThemeEditorView.onUiState(state4, state, (ThemeEditorView.PaletteField) paletteField, KotlinReflectBridge.unboxLong(number))));
-            item3 = (Function2) item3;
+            item3 = item3;
             remembered = Modifier.Companion;
             short mask2 = 510;
             renderSection(customTheme7, matched, (Function1) item2, (Function2) item3, ComposeLayout.fillMaxHeight(ComposeLayout.width((Modifier) remembered, ComposeUnits.dp((float) mask2)), 0.0F, 1), composer2, 28032 | CustomTheme.COMPOSE_STABILITY, 0);

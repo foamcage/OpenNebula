@@ -42,7 +42,7 @@ public final class MineshaftHotbarHelper {
                 if (!inventory.getItem(index).isEmpty()) {
                     continue;
                 }
-                item2 = (Integer) item3;
+                item2 = item3;
                 break;
             }
         int index2;

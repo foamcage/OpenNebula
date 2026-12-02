@@ -399,7 +399,7 @@ public final class CompactionPriceResolver {
                         CompactionPriceResolver.FetchRecipesTask spilledContinuation2 = (CompactionPriceResolver.FetchRecipesTask)this.spilledContinuation;
                         String spilledUrl2 = (String)this.spilledUrl;
                         HttpClient spilledClient2 = (HttpClient)this.spilledClient;
-                        item2 = (CoroutineScope)this.spilledScope;
+                        item2 = this.spilledScope;
 
                         try {
                            ResultKt.throwOnFailure(obj);
@@ -411,7 +411,7 @@ public final class CompactionPriceResolver {
                         }
                      case 2:
                         boolean matched5 = false;
-                        item2 = (CoroutineScope)this.spilledScope;
+                        item2 = this.spilledScope;
 
                         try {
                            ResultKt.throwOnFailure(obj);

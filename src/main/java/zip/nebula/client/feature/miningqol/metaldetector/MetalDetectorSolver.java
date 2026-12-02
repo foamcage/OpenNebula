@@ -258,7 +258,7 @@ public final class MetalDetectorSolver {
          list = list5;
       }
 
-      Object collection3 = ((List) list);
+      Object collection3 = (list);
       if (((Collection) collection3).isEmpty()) {
          LocalPlayer player = MinecraftAccessor.getPlayer();
          list = CollectionsKt.listOfNotNull(player != null ? player.position() : null);

@@ -174,7 +174,7 @@ public final class FarmingCommandHandler {
                     obj = item;
                     break;
                 }
-            obj = (FarmSetup) obj;
+            obj = obj;
             if ((FarmSetup) obj == null) {
                 NebulaChatLogger.processTextPrimary("No farm named '" + str + "'.");
             } else {

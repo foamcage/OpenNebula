@@ -139,7 +139,7 @@ public final class FontFamilyLoader {
          list.add(new File(str));
       }
 
-      iterable = (List)list;
+      iterable = list;
       Iterator it = ((Iterable) iterable).iterator();
 
       Object obj;
@@ -155,7 +155,7 @@ public final class FontFamilyLoader {
             break;
          }
 
-      obj = (File)obj;
+      obj = obj;
       if ((File)obj == null) {
          return null;
       } else {
@@ -249,7 +249,7 @@ public final class FontFamilyLoader {
             break;
          }
 
-      obj = (String)obj;
+      obj = obj;
       if ((String)obj == null) {
          obj = Objects.equals(fontFamily, FontFamily.Companion.getMonospace())
             ? "Monospaced"

@@ -66,7 +66,7 @@ public final class NoticeBannerWidget {
             String displayText = infoSettingState.getDisplayText();
             boolean flag = composer2.changed(state) | ((index & 14) == 4 || (index & 8) != 0 && composer2.changedInstance(infoSettingState));
             Object remembered = ComposeStateUtils.remember(composer2, flag, () -> ((kotlin.jvm.functions.Function0) () -> NoticeBannerWidget.resolveTarget(infoSettingState, state)));
-            remembered = (Function0) remembered;
+            remembered = remembered;
             byte sizeDp = 100;
             flag = false;
             NebulaUiPrimitives.renderSection(displayText, (Function0) remembered, ComposeLayout.widthIn(modifier, ComposeUnits.dp((float) sizeDp), 0.0F, 2), null, ButtonStyleVariant.Primary, false, composer2, 24576, 40);

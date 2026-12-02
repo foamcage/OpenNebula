@@ -162,7 +162,7 @@ final class CustomChatOverlayUiSections {
                 composer2.updateRememberedValue(mutableTransitionState);
                 item = mutableTransitionState;
             } else {
-                item = (ScopeUpdateScope) obj;
+                item = obj;
             }
             MutableTransitionState mutableTransitionState2 = (MutableTransitionState) item;
             flag = composer2.changedInstance(mutableTransitionState2);
@@ -194,13 +194,13 @@ final class CustomChatOverlayUiSections {
             if (transition.isSeeking()) {
                 composer2.startReplaceGroup(1666827533);
                 composer2.endReplaceGroup();
-                item = (ScopeUpdateScope) transition.getCurrentState();
+                item = transition.getCurrentState();
             } else {
                 composer2.startReplaceGroup(1666573488);
                 boolean matched2 = (index2 & 14 ^ 6) > 4 && composer2.changed(transition) || (index2 & 6) == 4;
                 Object cachedValue = composer2.rememberedValue();
                 if (!matched2 && cachedValue != Composer.Companion.getEmpty()) {
-                    item = (ScopeUpdateScope) cachedValue;
+                    item = cachedValue;
                 } else {
                     Companion Companion = Snapshot.Companion;
                     Snapshot currentThreadSnapshot = Companion.getCurrentThreadSnapshot();
@@ -213,11 +213,11 @@ final class CustomChatOverlayUiSections {
                         Companion.restoreNonObservable(currentThreadSnapshot, snapshot, callback);
                     }
                     composer2.updateRememberedValue(item2);
-                    item = (ScopeUpdateScope) item2;
+                    item = item2;
                 }
                 Object item3 = item;
                 composer2.endReplaceGroup();
-                item = (ScopeUpdateScope) item3;
+                item = item3;
             }
             Object item4 = item;
             boolean matched3 = (Boolean) item4;
@@ -229,14 +229,14 @@ final class CustomChatOverlayUiSections {
             boolean matched5 = false;
             Object cachedValue2 = composer2.rememberedValue();
             if (!matched4 && cachedValue2 != Composer.Companion.getEmpty()) {
-                item = (ScopeUpdateScope) cachedValue2;
+                item = cachedValue2;
             } else {
                 androidx.compose.runtime.State state = SnapshotStateKt.derivedStateOf(new CustomChatOverlayUi.AlternateHolder(transition));
                 composer2.updateRememberedValue(state);
                 item = state;
             }
             androidx.compose.runtime.State state2 = (androidx.compose.runtime.State) item;
-            item = (ScopeUpdateScope) state2.getValue();
+            item = state2.getValue();
             matched3 = (Boolean) item;
             composer2.startReplaceGroup(-1148052245);
             amount = matched3 ? 1.0F : 0.0F;
@@ -266,7 +266,7 @@ final class CustomChatOverlayUiSections {
                 composer2.updateRememberedValue(popupPlacementState);
                 item = popupPlacementState;
             } else {
-                item = (ScopeUpdateScope) cachedValue4;
+                item = cachedValue4;
             }
             CustomChatOverlayUi.PopupPlacementState popupPlacementState2 = (CustomChatOverlayUi.PopupPlacementState) item;
             Modifier modifier = CustomChatOverlayUi.resolveModifier(Modifier.Companion, popupPlacementState2);
@@ -393,7 +393,7 @@ final class CustomChatOverlayUiSections {
                 composer2.updateRememberedValue(annotatedString);
                 item2 = annotatedString;
             }
-            cachedValue = (AnnotatedString) item2;
+            cachedValue = item2;
             item2 = chatTextLayoutCache;
             matched3 = (index & 14) == 4 || (index & 8) != 0 && composer2.changedInstance(chatTextLayoutCache);
             matched5 = false;

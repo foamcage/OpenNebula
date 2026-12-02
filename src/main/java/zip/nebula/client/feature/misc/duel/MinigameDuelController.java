@@ -585,7 +585,7 @@ public final class MinigameDuelController {
                   obj = name;
                }
 
-               obj = (String)obj;
+               obj = obj;
                long val = KotlinReflectBridge.unboxLong(this.clockMsProvider.invoke()) + (long)30000;
                Object item = null;
                short mask = 448;
@@ -626,7 +626,7 @@ public final class MinigameDuelController {
                   item3 = name2;
                }
 
-               item3 = (String)item3;
+               item3 = item3;
                long val3 = KotlinReflectBridge.unboxLong(this.clockMsProvider.invoke()) + (long)30000;
                Object item4 = null;
                short mask2 = 448;

@@ -257,7 +257,7 @@ final class DashboardCalendarPanelSections {
             } else {
                 item3 = cachedValue2;
             }
-            obj = (Animatable) item3;
+            obj = item3;
             item3 = Unit.INSTANCE;
             matched2 = composer2.changedInstance(obj);
             Object cachedValue3 = composer2.rememberedValue();
@@ -544,11 +544,11 @@ final class DashboardCalendarPanelSections {
                 composer2.updateRememberedValue(list3);
                 item2 = list3;
             }
-            obj = (List) item2;
+            obj = item2;
             matched = false;
             matched2 = false;
             item2 = ComposeStateUtils.remember(composer2, () -> ComposeInteraction.animatable(0.0F, 0.0F, 2));
-            cachedValue = (Animatable) item2;
+            cachedValue = item2;
             item2 = Unit.INSTANCE;
             matched = composer2.changedInstance(cachedValue);
             matched2 = false;
@@ -1236,7 +1236,7 @@ final class DashboardCalendarPanelSections {
                 composer2.updateRememberedValue(list2);
                 item = list2;
             }
-            obj = (List) item;
+            obj = item;
             LazyListState lazyListState = LazyListStateKt.rememberLazyListState(0, 0, composer2, 0, 3);
             Modifier modifier = ComposeGraphics.backgroundDefault(ComposeLayout.fillMaxSize(Modifier.Companion, 0.0F, 1), ThemeColors.INSTANCE.surface(composer2, 6), null, 2);
             byte sizeDp = 0;
@@ -1547,7 +1547,7 @@ final class DashboardCalendarPanelSections {
                 } else {
                     item2 = obj;
                 }
-                item2 = (Function1) item2;
+                item2 = item2;
                 Modifier Companion = Modifier.Companion;
                 short mask2 = 150;
                 sizeDp5 = 0;

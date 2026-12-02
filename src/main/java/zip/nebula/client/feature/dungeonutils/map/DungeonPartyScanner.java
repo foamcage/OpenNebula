@@ -287,7 +287,7 @@ public final class DungeonPartyScanner {
                     entriesMap.put(name, dungeonPlayer);
                     item3 = dungeonPlayer;
                 } else {
-                    item3 = (DungeonPlayer) obj;
+                    item3 = obj;
                 }
                 DungeonPlayer dungeonPlayer2 = ((DungeonPlayer)(item3));
                 dungeonPlayer2.setSkin(tabPlayer2.getInfo().getSkin());
@@ -319,7 +319,7 @@ public final class DungeonPartyScanner {
                                 Object item5 = it.next();
                                 AbstractClientPlayer abstractClientPlayer = (AbstractClientPlayer) item5;
                                 if (Objects.equals(abstractClientPlayer.getGameProfile().name(), tabPlayer2.getName())) {
-                                    item3 = (DungeonPlayer) item5;
+                                    item3 = item5;
                                     break;
                                 }
                             }

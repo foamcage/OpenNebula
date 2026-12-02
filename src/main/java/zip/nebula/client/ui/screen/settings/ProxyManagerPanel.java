@@ -150,7 +150,7 @@ public final class ProxyManagerPanel {
         } else {
             text = trimmed;
         }
-        Object text2 = ((String) text);
+        Object text2 = (text);
         if (StringsKt.isBlank(((CharSequence) text2))) {
             text = "Unknown error";
         } else {

@@ -259,7 +259,7 @@ public final class CatchAFishGame implements CarnivalMinigame {
                 obj = item3;
             }
         }
-        obj = (CatchAFishGame.FishAimSolution) obj;
+        obj = obj;
         if ((CatchAFishGame.FishAimSolution) obj == null) {
             return null;
         } else {
@@ -276,7 +276,7 @@ public final class CatchAFishGame implements CarnivalMinigame {
                     obj = item5;
                     break;
                 }
-            obj = (CatchAFishGame.FishAimSolution) obj;
+            obj = obj;
             if ((CatchAFishGame.FishAimSolution) obj == null) {
                 return fishAimSolution5;
             } else {

@@ -143,7 +143,7 @@ public final class GlaciteLanternPlacer {
                continue;
             }
 
-            obj = (Rotation)item4;
+            obj = item4;
             break;
          }
 
@@ -157,7 +157,7 @@ public final class GlaciteLanternPlacer {
             Object item5 = it2.next();
             Rotation rotation2 = (Rotation)item5;
             if (this.canHandleRotation(rotation2)) {
-               obj = (Rotation)item5;
+               obj = item5;
                break;
             }
          }

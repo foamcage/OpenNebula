@@ -317,7 +317,7 @@ public final class MultiSelectDropdownWidget {
                 composer2.startReplaceGroup(-1172332170);
                 String text = resolveTextAlt(state);
                 Object remembered = ComposeStateUtils.remember(composer2, () -> ((kotlin.jvm.functions.Function1) str -> MultiSelectDropdownWidget.resolveUiState(state, (java.lang.String) str)));
-                remembered = (Function1) remembered;
+                remembered = remembered;
                 Modifier Companion = Modifier.Companion;
                 short mask2 = 260;
                 renderSectionAlt(text, (Function1) remembered, ComposeLayout.width(Companion, ComposeUnits.dp((float) mask2)), composer2, 432, 0);
@@ -442,7 +442,7 @@ public final class MultiSelectDropdownWidget {
                 if (!matched2 && cachedValue2 != Composer.Companion.getEmpty()) {
                     item2 = cachedValue2;
                 } else {
-                    item = (HypixelEntityData) HypixelEntityData.COMPANION.getPresetsById().get(str);
+                    item = HypixelEntityData.COMPANION.getPresetsById().get(str);
                     Class classVal = item != null ? ((HypixelEntityData)(item)).getEntity() : null;
                     item = str;
                     list2 = list;
@@ -755,7 +755,7 @@ public final class MultiSelectDropdownWidget {
             } else {
                 obj = text2;
             }
-            obj = (String) obj;
+            obj = obj;
             boolean matched2 = getCount(state).length == 0;
             boolean isUiState = isUiState(state2);
             Object remembered = ComposeStateUtils.remember(composer, () -> (Function0) (() -> MultiSelectDropdownWidget.resolveUiState(state2)));

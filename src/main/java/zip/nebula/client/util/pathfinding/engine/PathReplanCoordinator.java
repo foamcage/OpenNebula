@@ -96,7 +96,7 @@ public final class PathReplanCoordinator {
                obj = KotlinResultUtils.of(ResultKt.createFailure(throwable));
             }
 
-            Object item = (NativePathfinderBridge.WalkIndexStatus)(KotlinResultUtils.isFailure(obj) ? null : obj);
+            Object item = (KotlinResultUtils.isFailure(obj) ? null : obj);
             if (item == null) {
                item = "unknown";
             }

@@ -213,7 +213,7 @@ public final class CruxTalismanParser {
             }
          }
 
-         obj = (Pair)obj;
+         obj = obj;
          if ((Pair)obj == null) {
             return null;
          } else {

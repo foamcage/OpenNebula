@@ -647,7 +647,7 @@ public final class BloodCampHelperFeature implements FeatureBase {
                 obj = item;
             }
         }
-        obj = (Pair) obj;
+        obj = obj;
         if ((Pair) obj == null) {
             this.updateSecondaryEntry();
         } else {

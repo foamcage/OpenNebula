@@ -112,10 +112,11 @@ public final class SkyBlockWikiNpcLookup {
                altAsyncContinuation.state = SpillingKt.nullOutSpilledVariable(str);
                altAsyncContinuation.secondaryState = text2;
                altAsyncContinuation.count = 1;
-               map = (Map)this.executeAsync(altAsyncContinuation);
-               if (map == coroutineSuspended) {
+               Object asyncResult = this.executeAsync(altAsyncContinuation);
+               if (asyncResult == coroutineSuspended) {
                   return coroutineSuspended;
                }
+               map = (Map)asyncResult;
                break;
             case 1:
                text2 = (String)altAsyncContinuation.secondaryState;
@@ -267,7 +268,7 @@ public final class SkyBlockWikiNpcLookup {
             }
          }
 
-         stage = ((SkyBlockProfileTracker.Stage) stage);
+         stage = (stage);
       }
 
       SkyBlockProfileTracker.Stage stage3 = ((SkyBlockProfileTracker.Stage) stage);
@@ -435,7 +436,7 @@ public final class SkyBlockWikiNpcLookup {
                CollectionsKt.addAll(list4, items);
             }
 
-            key2 = (List)list4;
+            key2 = list4;
             iterable2 = value;
             List list5 = (List)key2;
             list4 = new ArrayList();

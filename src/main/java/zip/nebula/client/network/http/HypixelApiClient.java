@@ -109,7 +109,7 @@ public final class HypixelApiClient {
       asyncContinuation.deferredState = null;
       asyncContinuation.pendingState = null;
       asyncContinuation.count = 2;
-      obj = (HttpStatement)KotlinReflectBridge.HttpResponseKt_bodyAsText$default(httpResponse, null, asyncContinuation, 1, null);
+      obj = KotlinReflectBridge.HttpResponseKt_bodyAsText$default(httpResponse, null, asyncContinuation, 1, null);
       return obj == coroutineSuspended ? coroutineSuspended : obj;
    }
 

@@ -449,7 +449,7 @@ public final class TownBoardMenuTask extends SubTaskBase {
         } else {
             Object item7 = it.next();
             if (!it.hasNext()) {
-                item6 = (List) item7;
+                item6 = item7;
             } else {
                 List list6 = (List) item7;
                 idx = list6.size();
@@ -462,7 +462,7 @@ public final class TownBoardMenuTask extends SubTaskBase {
                         idx = count;
                     }
                 } while (it.hasNext());
-                item6 = (List) item7;
+                item6 = item7;
             }
         }
         if (item6 != null) {
@@ -499,7 +499,7 @@ public final class TownBoardMenuTask extends SubTaskBase {
                         break;
                     }
                 }
-                item6 = (ItemFrame) item6;
+                item6 = item6;
                 if ((ItemFrame) item6 == null) {
                     item6 = itemFrame4;
                 }

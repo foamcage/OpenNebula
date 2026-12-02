@@ -204,7 +204,7 @@ public final class TerminalAuraFeature implements FeatureBase {
          }
       }
 
-      obj = (Triple)obj;
+      obj = obj;
       if ((Triple)obj != null) {
          Triple triple3 = (Triple)obj;
          PlayerInteractionUtil.interactEntityDefault(new EntityHitResult((Entity)triple3.getFirst(), (Vec3)triple3.getSecond()), null, 2, null);

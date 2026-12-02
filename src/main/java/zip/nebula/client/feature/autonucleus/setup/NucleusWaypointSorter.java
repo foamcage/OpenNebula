@@ -26,14 +26,14 @@ public final class NucleusWaypointSorter {
          Object item = it.next();
          Object item2;
          if (!it.hasNext()) {
-            item2 = (BlockPos)item;
+            item2 = item;
          } else {
-            item2 = (BlockPos)callback.invoke(item);
+            item2 = callback.invoke(item);
             double value = item2 != null ? ((BlockPos)item2).distSqr((Vec3i)obj) : Double.MAX_VALUE;
 
             do {
                Object item3 = it.next();
-               item2 = (BlockPos)callback.invoke(item3);
+               item2 = callback.invoke(item3);
                double value2 = item2 != null ? ((BlockPos)item2).distSqr((Vec3i)obj) : Double.MAX_VALUE;
                if (Double.compare(value, value2) > 0) {
                   item = item3;
@@ -41,15 +41,15 @@ public final class NucleusWaypointSorter {
                }
             } while (it.hasNext());
 
-            item2 = (BlockPos)item;
+            item2 = item;
          }
 
          Object item4 = item2;
          list2.remove(item4);
          list3.add(item4);
-         item2 = (BlockPos)callback.invoke(item4);
+         item2 = callback.invoke(item4);
          if (item2 == null) {
-            item2 = (BlockPos)obj;
+            item2 = obj;
          }
 
          obj = item2;

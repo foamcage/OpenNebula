@@ -1038,7 +1038,7 @@ public static final class AsyncContinuation extends ContinuationImpl {
                             CompletableDeferred completableDeferred = (CompletableDeferred) pair.component2();
                             list.add(CoroutineUtils.async(receiver2, new AssetRepository.AsyncTask.SecondaryAsyncTask.VineflowerDecompilationTask(completableDeferred, str, null)));
                         }
-                        item2 = (List) list;
+                        item2 = list;
                         Continuation continuation = this;
                         this.receiver = SpillingKt.nullOutSpilledVariable(receiver2);
                         this.label = 1;

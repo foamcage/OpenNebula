@@ -481,7 +481,7 @@ public final class InfernoWaitController {
                 if (idxs[index] != idx) {
                     continue;
                 }
-                obj = (Integer) item;
+                obj = item;
                 break;
             }
         if (obj == null) {

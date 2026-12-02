@@ -1545,7 +1545,7 @@ public final class MainMenuOverlayUi {
                         MainMenuOverlayUi.AsyncTask alternatePayload2 = (MainMenuOverlayUi.AsyncTask)this.alternatePayload;
                         String secondaryPayload2 = (String)this.secondaryPayload;
                         HttpClient primaryPayload2 = (HttpClient)this.primaryPayload;
-                        item3 = (CoroutineScope)this.payload;
+                        item3 = this.payload;
 
                         try {
                            ResultKt.throwOnFailure(obj);
@@ -1560,7 +1560,7 @@ public final class MainMenuOverlayUi {
                         boolean matched6 = false;
                         MainMenuOverlayUi.AsyncTask secondaryPayload3 = (MainMenuOverlayUi.AsyncTask)this.secondaryPayload;
                         HttpResponse primaryPayload3 = (HttpResponse)this.primaryPayload;
-                        item3 = (CoroutineScope)this.payload;
+                        item3 = this.payload;
 
                         try {
                            ResultKt.throwOnFailure(obj);

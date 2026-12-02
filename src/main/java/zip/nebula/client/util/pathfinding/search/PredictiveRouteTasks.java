@@ -322,7 +322,7 @@ final class PredictiveRouteTasks {
          }
       }
 
-      Object iterable = (List)list;
+      Object iterable = list;
       Comparator pairSecondComparator = ((java.util.Comparator) (_cmpA1, _cmpB1) -> {
          Pair cmpPair = (Pair)_cmpA1;
          Comparable cmpSecond = (Comparable)cmpPair.getSecond();

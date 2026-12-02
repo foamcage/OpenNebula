@@ -556,7 +556,7 @@ public final class ShootTargetsDeviceFeature implements FeatureBase {
                }
             }
 
-            obj = (BlockPos)obj;
+            obj = obj;
             if ((BlockPos)obj == null) {
                this.updateTargetsDeviceDirect();
             } else {

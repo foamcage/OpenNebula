@@ -504,7 +504,7 @@ public final class InventoryPresetsView {
             } else {
                 item = obj;
             }
-            item = (Function0) item;
+            item = item;
             byte sizeDp = 20;
             float dpSize = ComposeUnits.dp((float) sizeDp);
             sizeDp = 12;
@@ -540,7 +540,7 @@ public final class InventoryPresetsView {
                 composer.updateRememberedValue(action);
                 item = action;
             }
-            item = (Function0) item;
+            item = item;
             byte sizeDp = 20;
             flag = false;
             float dpSize = ComposeUnits.dp((float) sizeDp);
@@ -572,7 +572,7 @@ public final class InventoryPresetsView {
             } else {
                 item = obj;
             }
-            item = (Function0) item;
+            item = item;
             byte sizeDp = 20;
             float dpSize = ComposeUnits.dp((float) sizeDp);
             sizeDp = 12;
@@ -602,7 +602,7 @@ public final class InventoryPresetsView {
             } else {
                 item = obj;
             }
-            item = (Function0) item;
+            item = item;
             byte sizeDp = 20;
             float dpSize = ComposeUnits.dp((float) sizeDp);
             sizeDp = 12;
@@ -1204,7 +1204,7 @@ public final class InventoryPresetsView {
             } else {
                 item = obj;
             }
-            item = (Function0) item;
+            item = item;
             byte sizeDp = 20;
             float dpSize = ComposeUnits.dp((float) sizeDp);
             sizeDp = 12;
@@ -1235,7 +1235,7 @@ public final class InventoryPresetsView {
                 composer.updateRememberedValue(togglePinCollapsedRef);
                 item = togglePinCollapsedRef;
             }
-            item = (Function0) item;
+            item = item;
             byte sizeDp = 20;
             flag = false;
             float dpSize = ComposeUnits.dp((float) sizeDp);
@@ -1360,7 +1360,7 @@ public final class InventoryPresetsView {
             } else {
                 item = obj;
             }
-            item = (Function0) item;
+            item = item;
             String text2 = idx == 1 ? "1 preset" : idx + " presets";
             short mask = 400;
             NebulaUiPrimitives.renderSection(name, (Function0) item, null, text2, ComposeUnits.dp((float) mask), false, ComposableLambdaKt.rememberComposableLambda(-380169607, true, ((kotlin.jvm.functions.Function3) (rowScope, composer, number) -> InventoryPresetsView.composeContentHelper(str, presetsInfoFeature, (androidx.compose.foundation.layout.RowScope) rowScope, (androidx.compose.runtime.Composer) composer, ((java.lang.Number) number).intValue())), composer2, 54), ComposableLambdaKt.rememberComposableLambda(-1799964432, true, ((kotlin.jvm.functions.Function3) (columnScope, composer, number) -> InventoryPresetsView.composeContentSecondary(str, presetCategory, presetsInfoFeature, (androidx.compose.foundation.layout.ColumnScope) columnScope, (androidx.compose.runtime.Composer) composer, ((java.lang.Number) number).intValue())), composer2, 54), composer2, 14180352, 36);

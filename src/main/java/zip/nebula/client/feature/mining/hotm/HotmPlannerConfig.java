@@ -664,12 +664,12 @@ public final class HotmPlannerConfig {
                continue;
             }
 
-            obj = (HotmSavedPlan)item;
+            obj = item;
             break;
          }
 
       if (obj == null) {
-         obj = (HotmSavedPlan)CollectionsKt.firstOrNull(this.customPlans);
+         obj = CollectionsKt.firstOrNull(this.customPlans);
       }
 
       return ((HotmSavedPlan)(obj));

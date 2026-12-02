@@ -404,7 +404,7 @@ final class DwarvenCommissionsMacroTasks {
         } else {
             Object item2 = it.next();
             if (!it.hasNext()) {
-                obj = (RouteExecutor) item2;
+                obj = item2;
             } else {
                 AbstractClientPlayer abstractClientPlayer2 = (AbstractClientPlayer) item2;
                 double distance = abstractClientPlayer2.position().distanceTo(MinecraftAccessor.getPlayer().position());
@@ -417,7 +417,7 @@ final class DwarvenCommissionsMacroTasks {
                         distance = distance2;
                     }
                 } while (it.hasNext());
-                obj = (RouteExecutor) item2;
+                obj = item2;
             }
         }
         AbstractClientPlayer abstractClientPlayer4 = (AbstractClientPlayer) obj;
@@ -564,7 +564,7 @@ final class DwarvenCommissionsMacroTasks {
                     String macroName2 = self.getMacroName();
                     String text3 = pos4.toShortString();
                     String text4 = DwarvenCommissionsMacroFeature.currentMiningArea;
-                    Object obj = (Integer) map2.get(pos4);
+                    Object obj = map2.get(pos4);
                     if (obj == null) {
                         obj = "not loaded";
                     }

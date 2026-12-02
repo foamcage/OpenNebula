@@ -182,7 +182,7 @@ final class ConfigSharingUiSections {
             item9 = keys2;
          }
 
-         obj = (Set)item9;
+         obj = item9;
          matched3 = (index & 14) == 4 || (index & 8) != 0 && composer2.changed(configPayload);
          matched4 = false;
          cachedValue3 = composer2.rememberedValue();

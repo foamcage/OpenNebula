@@ -471,7 +471,7 @@ public final class CustomScoreboardView {
                 Object obj = composer2.rememberedValue();
                 Object item3;
                 if (!matched && obj != Composer.Companion.getEmpty()) {
-                    item3 = (ScopeUpdateScope) obj;
+                    item3 = obj;
                 } else {
                     Iterable iterable = list;
                     Collection list2 = new ArrayList(CollectionsKt.collectionSizeOrDefault(iterable, 10));
@@ -479,7 +479,7 @@ public final class CustomScoreboardView {
                         TextRun textRun2 = (TextRun) item;
                         list2.add(TextRun.copyWithDefaults(textRun2, null, scoreboardRenderConfig.getScoreboardColorPalette().resolveCountForTextRun(textRun2, flag), false, false, false, false, null, 125, null));
                     }
-                    item3 = (List) list2;
+                    item3 = list2;
                     boolean isEnabledExtra2 = scoreboardRenderConfig.getContext().isEnabledExtra();
                     List list3 = (List) item3;
                     MinecraftLine minecraftLine = new MinecraftLine(list3, isEnabledExtra2);
@@ -570,7 +570,7 @@ public final class CustomScoreboardView {
                 composer2.updateRememberedValue(annotatedString);
                 item5 = annotatedString;
             }
-            item4 = (AnnotatedString) item5;
+            item4 = item5;
             Map lookupMap2 = minecraftTextRenderer2.getLookupMap();
             cachedValue = scoreboardRenderConfig.getTextStyle();
             long sp = TextUnitKt.getSp(amount);

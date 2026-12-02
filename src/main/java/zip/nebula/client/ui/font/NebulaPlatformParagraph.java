@@ -628,7 +628,7 @@ public final class NebulaPlatformParagraph extends PlatformParagraphAdapter {
             }
          }
 
-         obj = (NebulaPlatformParagraph.MeasuredLine)obj;
+         obj = obj;
          if ((NebulaPlatformParagraph.MeasuredLine)obj == null) {
             obj = null;
          } else {
@@ -651,7 +651,7 @@ public final class NebulaPlatformParagraph extends PlatformParagraphAdapter {
                      break;
                   }
 
-               obj = (StyledTextRun)obj;
+               obj = obj;
                if ((StyledTextRun)obj == null) {
                   obj = null;
                } else {

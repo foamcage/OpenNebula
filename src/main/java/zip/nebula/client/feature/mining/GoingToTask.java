@@ -214,7 +214,7 @@ public final class GoingToTask extends SuspendLambda implements Function2<Object
                         Object item = it.next();
                         Object item2;
                         if (!it.hasNext()) {
-                            item2 = (PathResult) item;
+                            item2 = item;
                         } else {
                             label75: {
                                 Entry entry = (Entry) item;
@@ -252,7 +252,7 @@ public final class GoingToTask extends SuspendLambda implements Function2<Object
                                     index2 = index3;
                                 }
                             } while (it.hasNext());
-                            item2 = (PathResult) item;
+                            item2 = item;
                         }
                         objectRef.element = item2;
                         if (flag) {
@@ -265,7 +265,7 @@ public final class GoingToTask extends SuspendLambda implements Function2<Object
                             }
                             item = it.next();
                             if (!it.hasNext()) {
-                                item2 = (PathResult) item;
+                                item2 = item;
                             } else {
                                 Entry entry3 = (Entry) item;
                                 double value = WorldUtils.distanceFromCorner((BlockPos) entry3.getValue(), position2);
@@ -278,7 +278,7 @@ public final class GoingToTask extends SuspendLambda implements Function2<Object
                                         value = value2;
                                     }
                                 } while (it.hasNext());
-                                item2 = (PathResult) item;
+                                item2 = item;
                             }
                             objectRef.element = item2;
                         }

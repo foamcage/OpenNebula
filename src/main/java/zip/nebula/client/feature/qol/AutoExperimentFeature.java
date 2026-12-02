@@ -485,7 +485,7 @@ public final class AutoExperimentFeature extends MacroBase implements FeatureBas
                             obj = item3;
                         }
                     }
-                    obj = (AutoExperimentFeature.StateSnapshot) obj;
+                    obj = obj;
                     if ((AutoExperimentFeature.StateSnapshot) obj == null) {
                         Iterable iterable2 = list4;
                         Collection list6 = new ArrayList();
@@ -518,7 +518,7 @@ public final class AutoExperimentFeature extends MacroBase implements FeatureBas
                                 obj = item4;
                             }
                         }
-                        obj = (AutoExperimentFeature.StateSnapshot) obj;
+                        obj = obj;
                         if ((AutoExperimentFeature.StateSnapshot) obj == null) {
                             this.updateTextSecondary("No Experience Bottle raises your level.");
                             return;
@@ -572,7 +572,7 @@ public final class AutoExperimentFeature extends MacroBase implements FeatureBas
                 if (!Objects.equals(experimentMinigameType.name(), trimmed)) {
                     continue;
                 }
-                obj = (Integer) item3;
+                obj = item3;
                 break;
             }
         ExperimentMinigameType experimentMinigameType2 = (ExperimentMinigameType) obj;
@@ -585,7 +585,7 @@ public final class AutoExperimentFeature extends MacroBase implements FeatureBas
                     list2.add(item);
                 }
             }
-            obj = (List) list2;
+            obj = list2;
         } else {
             Iterable iterable = CollectionsKt.take(ExperimentDifficulty.getEntries(), this.getMaxTier() + 1);
             Collection list3 = new ArrayList(CollectionsKt.collectionSizeOrDefault(iterable, 10));
@@ -593,7 +593,7 @@ public final class AutoExperimentFeature extends MacroBase implements FeatureBas
                 ExperimentDifficulty experimentDifficulty = (ExperimentDifficulty) item2;
                 list3.add(experimentDifficulty.getCount());
             }
-            obj = (List) list3;
+            obj = list3;
         }
         List list4 = (List) obj;
         if (!list4.isEmpty()) {
@@ -1123,7 +1123,7 @@ FeatureBase featureBase = INSTANCE;
                 if (!INSTANCE.canHandleItems(SkyBlockItemUtils.resolveItems((ItemStack) list.get(idx)), "Click to claim rewards!")) {
                     continue;
                 }
-                obj = (Integer) item;
+                obj = item;
                 break;
             }
         if (obj != null) {

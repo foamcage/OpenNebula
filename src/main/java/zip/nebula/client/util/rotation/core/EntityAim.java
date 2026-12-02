@@ -290,7 +290,7 @@ public final class EntityAim implements RotationTarget {
             }
          }
 
-         obj = (Vec3)obj;
+         obj = obj;
       } else {
          obj = null;
       }

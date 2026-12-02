@@ -1164,7 +1164,7 @@ public final class FigTreeHarvester extends AbstractTreeChopper {
                     Object item5 = it3.next();
                     Object item6;
                     if (!it3.hasNext()) {
-                        item6 = (ForagingMacroFeature) item5;
+                        item6 = item5;
                     } else {
                         ForagingTreeScanner.MappedTree mappedTree2 = (ForagingTreeScanner.MappedTree) item5;
                         double value2;
@@ -1211,7 +1211,7 @@ public final class FigTreeHarvester extends AbstractTreeChopper {
                                 value3 = value5;
                             }
                         } while (it3.hasNext());
-                        item6 = (ForagingMacroFeature) item5;
+                        item6 = item5;
                     }
                     ForagingTreeScanner.MappedTree mappedTree4 = (ForagingTreeScanner.MappedTree) item6;
                     ForagingTreeCluster foragingTreeCluster = this.selectTreeFromCluster(mappedTree4);
@@ -1267,7 +1267,7 @@ public final class FigTreeHarvester extends AbstractTreeChopper {
                                     item6 = item8;
                                 }
                             }
-                            item6 = (BlockPos) item6;
+                            item6 = item6;
                         }
                         BlockPos pos15 = (BlockPos) item6;
                         if (pos15 == null) {

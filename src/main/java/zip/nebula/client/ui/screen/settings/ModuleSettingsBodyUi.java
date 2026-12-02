@@ -151,7 +151,7 @@ public final class ModuleSettingsBodyUi {
                 float amount3 = SECONDARY_FACTOR;
                 amount2 = ComposeUnits.dp(amount2 + amount3 + 0.0F);
                 int index2 = (int) (dpSize / amount2);
-                item = (Integer) map.get(moduleBase.getModuleName());
+                item = map.get(moduleBase.getModuleName());
                 Integer intVal = RangesKt.coerceAtLeast(((Number)((item != null ? item : 0))).intValue() - index2, 0);
                 composer.updateRememberedValue(intVal);
                 item = intVal;
@@ -725,7 +725,7 @@ public final class ModuleSettingsBodyUi {
             } else {
                 item = description;
             }
-            item = (String) item;
+            item = item;
             String text4 = moduleBase.getModuleName() + " has nothing to configure.";
             Object item2 = null;
             boolean matched = (index & 14) == 4 || (index & 8) != 0 && composer2.changed(moduleBase);
@@ -761,10 +761,10 @@ public final class ModuleSettingsBodyUi {
                 composer2.updateRememberedValue(text9);
                 item3 = text9;
             }
-            item3 = (String) item3;
+            item3 = item3;
             matched = (index & 14) == 4 || (index & 8) != 0 && composer2.changed(moduleBase);
             Object remembered = ComposeStateUtils.remember(composer2, matched, () -> moduleNavigationState.consumePendingFocusSetting());
-            remembered = (Setting) remembered;
+            remembered = remembered;
             matched = composer2.changedInstance(moduleNavigationState) | ((index & 14) == 4 || (index & 8) != 0 && composer2.changedInstance(moduleBase));
             Object remembered2 = ComposeStateUtils.remember(composer2, matched, () -> (Function1) (str -> ModuleSettingsBodyUi.resolveTarget(moduleNavigationState, moduleBase, (java.lang.String) str)));
             ModuleSettingsListUi.renderSection(configManager, text, action, moduleName, (String) item, text4, (Modifier) item2, (String) item3, (Setting) remembered, (Function1) remembered2, composer2, ConfigManager.STABILITY_FLAGS | 112 & index, 64);
@@ -1600,12 +1600,12 @@ public final class ModuleSettingsBodyUi {
                             obj = item;
                             break;
                         }
-                    obj = (LazyListItemInfo) obj;
+                    obj = obj;
                     if ((LazyListItemInfo) obj == null) {
                         return Unit.INSTANCE;
                     } else {
                         LazyListItemInfo lazyListItemInfo2 = (LazyListItemInfo) obj;
-                        obj = (ModuleFilterChipItem) CollectionsKt.getOrNull(this.items, lazyListItemInfo2.getIndex());
+                        obj = CollectionsKt.getOrNull(this.items, lazyListItemInfo2.getIndex());
                         if (obj != null) {
                             ModuleFilterChipItem moduleFilterChipItem = (ModuleFilterChipItem) obj;
                             ModuleNavigationState primaryClientClass2 = this.primaryClientClass;

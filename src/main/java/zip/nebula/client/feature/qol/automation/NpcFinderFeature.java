@@ -440,7 +440,7 @@ public final class NpcFinderFeature implements FeatureBase {
                            break;
                         case 1:
                            boolean flag = false;
-                           item = (CoroutineScope)this.secondaryState;
+                           item = this.secondaryState;
                            str = (String)this.state;
 
                            try {
@@ -466,7 +466,7 @@ public final class NpcFinderFeature implements FeatureBase {
                            iterable = (Iterable)this.fallbackState;
                            stateSnapshot = (SkyBlockWikiNpcLookup.StateSnapshot)this.altState;
                            list = (List)this.secondaryState;
-                           item = (CoroutineScope)this.state;
+                           item = this.state;
 
                            try {
                               ResultKt.throwOnFailure(obj);
@@ -492,7 +492,7 @@ public final class NpcFinderFeature implements FeatureBase {
                            stateSnapshot = (SkyBlockWikiNpcLookup.StateSnapshot)this.fallbackState;
                            List altState2 = (List)this.altState;
                            list = (List)this.secondaryState;
-                           item = (CoroutineScope)this.state;
+                           item = this.state;
 
                            try {
                               ResultKt.throwOnFailure(obj);

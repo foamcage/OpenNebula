@@ -229,7 +229,7 @@ public final class BacteMovementPlanner {
             obj = null;
             break;
         }
-        obj = (BacteMovementPlanner.AlternateStateData) obj;
+        obj = obj;
         if ((BacteMovementPlanner.AlternateStateData) obj != null) {
             BacteMovementPlanner.AlternateStateData alternateStateData2 = (BacteMovementPlanner.AlternateStateData) obj;
             obj = alternateStateData2.getStill().resolveBacteMove((int) (longVal + (long) 3 - alternateStateData2.getTimestamp()));
@@ -526,7 +526,7 @@ public final class BacteMovementPlanner {
             obj = null;
             break;
         }
-        obj = (BacteMovementPlanner.AlternateStateData) obj;
+        obj = obj;
         if ((BacteMovementPlanner.AlternateStateData) obj == null) {
             return new WalkPathExecutor.Controls(0, 0, false, false, false, false, 63, null);
         } else {

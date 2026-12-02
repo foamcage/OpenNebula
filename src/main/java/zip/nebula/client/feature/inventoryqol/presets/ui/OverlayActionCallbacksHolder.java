@@ -309,7 +309,7 @@ public final class OverlayActionCallbacksHolder implements PointerInputEventHand
                 }
                 do {
                     PointerEvent pointerEvent = (PointerEvent) item;
-                    item = (PointerInputChange) CollectionsKt.firstOrNull(pointerEvent.getChanges());
+                    item = CollectionsKt.firstOrNull(pointerEvent.getChanges());
                     if (item != null) {
                         PointerInputChange pointerInputChange = (PointerInputChange) item;
                         int index = ComposeInteraction.pointerEventType(pointerEvent);

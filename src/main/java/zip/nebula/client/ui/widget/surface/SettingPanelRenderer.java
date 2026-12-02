@@ -353,7 +353,7 @@ public final class SettingPanelRenderer {
             item2 = callback;
          }
 
-         item2 = (Function1)item2;
+         item2 = item2;
          flag = false;
          Object remembered = ComposeStateUtils.remember(composer, () -> (Function1) (conflictInfo -> SettingPanelRenderer.onKeybindConflictDetected(state, (ConflictInfo) conflictInfo)));
 

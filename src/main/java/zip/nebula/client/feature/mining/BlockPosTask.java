@@ -237,7 +237,7 @@ public final class BlockPosTask extends SuspendLambda implements Function2<Objec
                                 break;
                             case 1:
                                 boolean flag = false;
-                                item = (CoroutineScope) this.coroutineSlotSecondary;
+                                item = this.coroutineSlotSecondary;
                                 pos2 = (BlockPos) this.coroutineSlotPrimary;
                                 pos = (BlockPos) this.coroutineSlot;
                                 try {
@@ -254,7 +254,7 @@ public final class BlockPosTask extends SuspendLambda implements Function2<Objec
                                 CompletableDeferred coroutineSlotFallback2 = (CompletableDeferred) this.coroutineSlotFallback;
                                 BlockPosTask coroutineSlotSecondary2 = (BlockPosTask) this.coroutineSlotSecondary;
                                 Pair coroutineSlotPrimary2 = (Pair) this.coroutineSlotPrimary;
-                                item = (CoroutineScope) this.coroutineSlot;
+                                item = this.coroutineSlot;
                                 try {
                                     ResultKt.throwOnFailure(obj);
                                     break label62;

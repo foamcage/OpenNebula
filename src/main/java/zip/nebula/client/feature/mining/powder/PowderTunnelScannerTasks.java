@@ -750,7 +750,7 @@ final class PowderTunnelScannerTasks {
                   break;
                }
 
-            obj = (BlockState)obj;
+            obj = obj;
             if ((BlockState)obj == null) {
                return null;
             }

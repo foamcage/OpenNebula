@@ -681,7 +681,7 @@ public final class VeinMiningPlanner {
                     if (standSpot4.getCellKey() != shortestPathTree.getSourceCell()) {
                         continue;
                     }
-                    obj = (Double) item8;
+                    obj = item8;
                     break;
                 }
             VeinMiningPlanner.StandSpot standSpot5 = (VeinMiningPlanner.StandSpot) obj;
@@ -731,7 +731,7 @@ public final class VeinMiningPlanner {
                 int index5 = index;
                 double value11 = value3 * (double) Math.min(sizeDp, index5);
                 for (VeinMiningPlanner.StandSpot standSpot6 : ((Iterable<VeinMiningPlanner.StandSpot>)(list8))) {
-                    obj = (Double) shortestPathTree.getDistances().get(standSpot6.getCellKey());
+                    obj = shortestPathTree.getDistances().get(standSpot6.getCellKey());
                     if (obj != null) {
                         double value12 = ((Number)(obj)).doubleValue();
                         Iterable reachableBlocks3 = standSpot6.getReachableBlocks();

@@ -523,7 +523,7 @@ final class CruxMacroTasks {
             }
          }
 
-         obj = (CruxMobCandidate)obj;
+         obj = obj;
          if ((CruxMobCandidate)obj == null) {
             return false;
          } else {
@@ -916,7 +916,7 @@ final class CruxMacroTasks {
                   }
                }
 
-               obj = (CruxMobCandidate)obj;
+               obj = obj;
                if ((CruxMobCandidate)obj == null) {
                   if (riftCruxMobType.isReadyPrimary()) {
                      self.handleRiftCruxMobTypeNow(riftCruxMobType);

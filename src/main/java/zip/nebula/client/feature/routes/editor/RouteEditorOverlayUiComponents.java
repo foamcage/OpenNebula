@@ -435,7 +435,7 @@ final class RouteEditorOverlayUiComponents {
                 composer.updateRememberedValue(callback2);
                 item3 = callback2;
             }
-            item3 = (Function1) item3;
+            item3 = item3;
             Object item7 = null;
             matched = false;
             cachedValue = composer.rememberedValue();
@@ -581,7 +581,7 @@ final class RouteEditorOverlayUiComponents {
                 composer.updateRememberedValue(callback2);
                 item3 = callback2;
             }
-            item3 = (Function1) item3;
+            item3 = item3;
             Object item7 = null;
             matched = false;
             cachedValue = composer.rememberedValue();

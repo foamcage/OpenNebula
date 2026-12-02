@@ -128,11 +128,11 @@ public final class LivingCaveSnakesFeature implements FeatureBase {
                     if (livingMetalSnake.getState() == LivingMetalSnake.State.CALM) {
                         continue;
                     }
-                    obj = (LivingMetalSnake) item;
+                    obj = item;
                     break;
                 }
             if (obj == null) {
-                obj = (LivingMetalSnake) CollectionsKt.first(list);
+                obj = CollectionsKt.first(list);
             }
             return ((LivingMetalSnake)(obj));
         }

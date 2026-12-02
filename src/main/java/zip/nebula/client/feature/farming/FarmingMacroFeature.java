@@ -1558,7 +1558,7 @@ FeatureBase featureBase = INSTANCE;
                Object item = it.next();
                BlockPos pos3 = (BlockPos)item;
                if (!seenSet.contains(pos3) && WorldUtils.getBlockStateOrCached(pos3).is(Blocks.DIRT) && INSTANCE.canHandleBlockPos(pos3)) {
-                  obj = (BlockPos)item;
+                  obj = item;
                   break;
                }
             }

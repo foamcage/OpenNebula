@@ -1041,13 +1041,13 @@ public final class HotmPerkDetailPanel {
                     composer.updateRememberedValue(secondaryActionEntry);
                     item3 = secondaryActionEntry;
                 }
-                item3 = (Function1) item3;
+                item3 = item3;
                 matched = composer.changed(this.lazyListState) | composer.changed(this.transformCallback) | composer.changedInstance(this.unknown) | composer.changed(this.uNLOCKS.ordinal()) | ((index4 & 112 ^ 48) > 32 && composer.changed(idx) || (index4 & 48) == 32);
                 Object remembered = ComposeStateUtils.remember(composer, matched, () -> new HotmPerkDetailPanel.AlternateActionEntry(idx, this.lazyListState, this.transformCallback, this.unknown, this.uNLOCKS));
-                remembered = (Function0) remembered;
+                remembered = remembered;
                 matched = composer.changed(this.lazyListState) | composer.changed(this.transformCallback) | composer.changedInstance(this.unknown) | composer.changed(this.uNLOCKS.ordinal()) | ((index4 & 112 ^ 48) > 32 && composer.changed(idx) || (index4 & 48) == 32);
                 Object remembered2 = ComposeStateUtils.remember(composer, matched, () -> new HotmPerkDetailPanel.ActionEntry(idx, this.lazyListState, this.transformCallback, this.unknown, this.uNLOCKS));
-                remembered2 = (Function0) remembered2;
+                remembered2 = remembered2;
                 matched = composer.changed(this.transformCallback) | composer.changedInstance(this.unknown) | composer.changed(this.uNLOCKS.ordinal()) | ((index4 & 112 ^ 48) > 32 && composer.changed(idx) || (index4 & 48) == 32);
                 Object remembered3 = ComposeStateUtils.remember(composer, matched, () -> new HotmPerkDetailPanel.PrimaryActionEntry(this.transformCallback, this.unknown, this.uNLOCKS, idx));
                 HotmPerkDetailPanel.renderSectionPrimary(timelineEntry5, index11, (String) obj, index14, index15, timestamp2, isItemsPrimary, isItemsPrimary2, (Function1) item3, (Function0) remembered, (Function0) remembered2, (Function0) remembered3, composer, 14 & index4 >> 6, 0);

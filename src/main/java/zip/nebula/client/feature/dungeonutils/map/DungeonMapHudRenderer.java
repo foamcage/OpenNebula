@@ -589,7 +589,7 @@ public final class DungeonMapHudRenderer {
                 }
                 obj = item2;
             }
-            obj = (Path) obj;
+            obj = obj;
             if ((Path) obj != null) {
                 Path path4 = (Path) obj;
                 ComposeGraphicsReflectBridge.DrawScope_drawPath_LG529CI$default(drawScope, path4, longVal, 0.0F, KotlinReflectBridge.newSynthetic(Stroke.class, "(FFIILandroidx/compose/ui/graphics/PathEffect;ILkotlin/jvm/internal/DefaultConstructorMarker;)V", 0.8F, 0.0F, 0, 0, null, 30, null), null, 0, 52, null);

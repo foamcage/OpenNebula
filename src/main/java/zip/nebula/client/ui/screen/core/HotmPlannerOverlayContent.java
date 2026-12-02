@@ -84,11 +84,11 @@ public final class HotmPlannerOverlayContent {
             item = kFunction;
          }
 
-         item = (Function1)item;
+         item = item;
          flag = composer.changedInstance(hotmPlanSettingState);
          Object remembered = ComposeStateUtils.remember(composer, flag, () -> ((kotlin.jvm.functions.Function1) objVal -> { ((HotmPlanSettingState)hotmPlanSettingState).updateValue(((HotmPlannerConfig)objVal)); return kotlin.Unit.INSTANCE; }));
 
-         remembered = (Function1)remembered;
+         remembered = remembered;
          flag = false;
          Object remembered2 = ComposeStateUtils.remember(composer, () -> (Function0) (HotmPlannerOverlayContent::returnToClientGui));
 

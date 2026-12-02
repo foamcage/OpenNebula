@@ -223,7 +223,7 @@ public final class BacteHazardEvaluator {
             item = obj;
          }
 
-         item = (Pair)item;
+         item = item;
          if ((Pair)item == null) {
             return BacteClearance.COMPANION.getBacteClearance();
          } else {
@@ -264,7 +264,7 @@ public final class BacteHazardEvaluator {
             item = obj;
          }
 
-         item = (Pair)item;
+         item = item;
          if ((Pair)item == null) {
             return this.evaluateSlimecopterClearance(bounds, longVal, doubleVal);
          } else {

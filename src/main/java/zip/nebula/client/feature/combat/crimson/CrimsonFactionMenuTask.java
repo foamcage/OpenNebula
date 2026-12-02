@@ -315,7 +315,7 @@ public abstract class CrimsonFactionMenuTask {
       } else {
          Object item2 = it.next();
          if (!it.hasNext()) {
-            obj = (Integer)item2;
+            obj = item2;
          } else {
             index = ((Number)item2).intValue();
             index = Math.abs(index - idx);
@@ -330,7 +330,7 @@ public abstract class CrimsonFactionMenuTask {
                }
             } while (it.hasNext());
 
-            obj = (Integer)item2;
+            obj = item2;
          }
       }
 

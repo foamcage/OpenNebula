@@ -603,7 +603,7 @@ final class StaminaChallengeTasks {
                         item5 = item6;
                     }
                 }
-                item5 = (DataHolderFallback) item5;
+                item5 = item5;
                 if ((DataHolderFallback) item5 != null) {
                     DataHolderFallback dataHolderFallback6 = (DataHolderFallback) item5;
                     for (DataHolderFallback dataHolderFallback7 : ((Iterable<DataHolderFallback>)(list4))) {
@@ -1328,11 +1328,11 @@ final class StaminaChallengeTasks {
             Object item = it.next();
             int index3 = ((Number) item).intValue();
             if (index3 >= 0 && StaminaChallengeFeature.INSTANCE.canHandleDataHolderFallbackPrimary(dataHolderFallback, idx, index3)) {
-                obj = (String) item;
+                obj = item;
                 break;
             }
         }
-        obj = (Integer) obj;
+        obj = obj;
         if ((Integer) obj != null) {
             index2 = ((Number) obj).intValue();
             String labelPrimary = dataHolderFallback.getOption().getLabelPrimary();

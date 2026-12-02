@@ -180,7 +180,7 @@ public final class RouteSharingCodec {
             } else {
                 item4 = cachedValue3;
             }
-            obj = (androidx.compose.runtime.State) item4;
+            obj = item4;
             String str = state2.getValue() + " of " + valueWithDefaults(list3.size(), "route", null, 4, null) + " \u00b7 " + valueWithDefaults(((Number) ((androidx.compose.runtime.State) obj).getValue()).intValue(), "waypoint", null, 4, null);
             matched = ((Number) state2.getValue()).intValue() > 0;
             if (matched3) {
@@ -310,7 +310,7 @@ public final class RouteSharingCodec {
             androidx.compose.runtime.State state2 = (androidx.compose.runtime.State) item5;
             matched2 = false;
             item5 = ComposeStateUtils.remember(composer2, () -> SnapshotStateKt.derivedStateOf(((kotlin.jvm.functions.Function0) () -> RouteSharingCodec.resolveCountPrimary(list5, snapshotStateMap3))));
-            obj = (androidx.compose.runtime.State) item5;
+            obj = item5;
             matched2 = false;
             Object cachedValue3 = composer2.rememberedValue();
             if (cachedValue3 != Composer.Companion.getEmpty()) {

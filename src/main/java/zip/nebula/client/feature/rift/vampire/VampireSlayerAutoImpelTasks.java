@@ -992,7 +992,7 @@ final class VampireSlayerAutoImpelTasks {
                   }
                }
 
-               obj = (VampireSlayerAutoImpelFeature.GreenBurst)obj;
+               obj = obj;
                if ((VampireSlayerAutoImpelFeature.GreenBurst)obj != null) {
                   VampireSlayerAutoImpelFeature.GreenBurst greenBurst3 = (VampireSlayerAutoImpelFeature.GreenBurst)obj;
                   if (KotlinStdlib.durationCompare(KotlinStdlib.instantMinus(instant2, greenBurst3.getLastChangeAt()), DurationKt.toDuration(50, DurationUnit.MILLISECONDS))

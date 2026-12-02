@@ -448,7 +448,7 @@ public final class FarmingHudComposables {
                      text = ((formatted));
                   }
 
-                  text = ((String) text);
+                  text = (text);
                   Object item3 = null;
                   byte sizeDp4 = 28;
                   Object item4 = null;

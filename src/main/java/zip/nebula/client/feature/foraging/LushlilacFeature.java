@@ -553,7 +553,7 @@ public final class LushlilacFeature extends SkyblockMacroBase implements Feature
       } else {
          Object item3 = it.next();
          if (!it.hasNext()) {
-            obj = (SkyBlockMenuHelper)item3;
+            obj = item3;
          } else {
             BlockPos pos2 = (BlockPos)item3;
             double value = player.position().distanceTo(Vec3.atCenterOf(pos2)) + Math.abs((double)pos2.getY() - player.getY()) * 1.5;
@@ -568,11 +568,11 @@ public final class LushlilacFeature extends SkyblockMacroBase implements Feature
                }
             } while (it.hasNext());
 
-            obj = (SkyBlockMenuHelper)item3;
+            obj = item3;
          }
       }
 
-      obj = (BlockPos)obj;
+      obj = obj;
       if ((BlockPos)obj != null) {
          BlockPos pos4 = (BlockPos)obj;
          obj = SkyBlockMenuHelper.INSTANCE;

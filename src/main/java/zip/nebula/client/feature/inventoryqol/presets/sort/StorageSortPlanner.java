@@ -348,7 +348,7 @@ public final class StorageSortPlanner {
                     obj = it2.next();
                     StoragePageSpot storagePageSpot3 = (StoragePageSpot) obj;
                     if (!set.contains(storagePageSpot3) && resolveItemStackForCacheMap(map, list2, storagePageSpot3).isEmpty()) {
-                        item = (PresetSlotTarget) map2.get(storagePageSpot3);
+                        item = map2.get(storagePageSpot3);
                         if ((item != null ? ((PresetSlotTarget) item).getItemKey() : null) == null) {
                             flag = true;
                             break label54;

@@ -346,7 +346,7 @@ public final class CombatDebugCommand {
                     obj = null;
                 }
       String text35 = resolveTextSecondaryExtra(obj);
-      Object item = (Tag) DataComponentPatch.CODEC.encodeStart(MinecraftAccessor.getPlayer().registryAccess().createSerializationContext(NbtOps.INSTANCE), stack.getComponentsPatch()).result().orElse(null);
+      Object item = DataComponentPatch.CODEC.encodeStart(MinecraftAccessor.getPlayer().registryAccess().createSerializationContext(NbtOps.INSTANCE), stack.getComponentsPatch()).result().orElse(null);
       if (item == null) {
                     item = "<failed to encode>";
                 }
@@ -837,7 +837,7 @@ public final class CombatDebugCommand {
                 text2 = "";
             }
             String text6 = itemBySlot.getCount() > 1 ? " x" + itemBySlot.getCount() : "";
-            Object obj = (Tag) DataComponentPatch.CODEC.encodeStart(MinecraftAccessor.getPlayer().registryAccess().createSerializationContext(NbtOps.INSTANCE), itemBySlot.getComponentsPatch()).result().orElse(null);
+            Object obj = DataComponentPatch.CODEC.encodeStart(MinecraftAccessor.getPlayer().registryAccess().createSerializationContext(NbtOps.INSTANCE), itemBySlot.getComponentsPatch()).result().orElse(null);
             if (obj == null) {
                 obj = "<failed to encode>";
             }

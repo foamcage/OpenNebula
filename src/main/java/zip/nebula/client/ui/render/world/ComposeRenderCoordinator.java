@@ -257,7 +257,7 @@ public final class ComposeRenderCoordinator {
          }
       }
 
-      obj = (ComposeRenderCoordinator.StateData)obj;
+      obj = obj;
       if ((ComposeRenderCoordinator.StateData)obj == null) {
          RenderTarget renderTarget = MinecraftAccessor.getInstance().gameRenderer.mainRenderTarget();
          count = renderTarget.width;

@@ -239,7 +239,7 @@ public final class QuizSolverFeature implements FeatureBase {
             Object item;
             while (true) {
                 if (!it.hasNext()) {
-                    item = (Integer) (!flag ? null : obj);
+                    item = (!flag ? null : obj);
                     break;
                 }
                 Object item2 = it.next();

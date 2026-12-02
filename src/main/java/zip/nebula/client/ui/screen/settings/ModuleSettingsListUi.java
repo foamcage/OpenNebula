@@ -359,7 +359,7 @@ public final class ModuleSettingsListUi {
             } else {
                 item4 = cachedFlatIdx;
             }
-            cachedValue = (Integer) item4;
+            cachedValue = item4;
             index3 = 0;
             Object cachedValue2 = composer2.rememberedValue();
             if (cachedValue2 != Composer.Companion.getEmpty()) {
@@ -369,7 +369,7 @@ public final class ModuleSettingsListUi {
                     if (cachedValue != null) {
                         List groupByFlatIndex = settingSearchIndex2.getGroupByFlatIndex();
                         int index5 = ((Number) cachedValue).intValue();
-                        item4 = (String) groupByFlatIndex.get(index5);
+                        item4 = groupByFlatIndex.get(index5);
                         if (item4 != null) {
                             break label355;
                         }
@@ -420,7 +420,7 @@ public final class ModuleSettingsListUi {
                         break label347;
                     }
                 }
-                item4 = (String) CollectionsKt.firstOrNull(groupNames);
+                item4 = CollectionsKt.firstOrNull(groupNames);
             }
             String text5 = (String) item4;
             Object cachedValue5 = composer2.rememberedValue();
@@ -432,7 +432,7 @@ public final class ModuleSettingsListUi {
             } else {
                 item4 = cachedValue5;
             }
-            cachedValue3 = (MutableState) item4;
+            cachedValue3 = item4;
             Object cachedValue6 = composer2.rememberedValue();
             boolean matched3 = false;
             if (cachedValue6 == Composer.Companion.getEmpty()) {
@@ -452,7 +452,7 @@ public final class ModuleSettingsListUi {
             } else {
                 item4 = cachedValue7;
             }
-            cachedValue4 = (MutableState) item4;
+            cachedValue4 = item4;
             matched2 = false;
             matched3 = false;
             item4 = ComposeStateUtils.remember(composer2, () -> ComposeStateUtils.mutableStateOf(null));
@@ -508,7 +508,7 @@ public final class ModuleSettingsListUi {
             } else {
                 item4 = cachedValue11;
             }
-            cachedValue5 = (MutableState) item4;
+            cachedValue5 = item4;
             item4 = item3;
             matched3 = composer2.changed(item3) | composer2.changed(state2) | composer2.changed(lazyListState);
             Object cachedValue12 = composer2.rememberedValue();
@@ -551,7 +551,7 @@ public final class ModuleSettingsListUi {
                 composer2.updateRememberedValue(list2);
                 item6 = list2;
             }
-            item6 = (List) item6;
+            item6 = item6;
             changed = composer2.changed(settingSearchIndex2);
             matched4 = false;
             cachedValue13 = composer2.rememberedValue();
@@ -570,7 +570,7 @@ public final class ModuleSettingsListUi {
                 composer2.updateRememberedValue(set);
                 item7 = set;
             }
-            item7 = (Set) item7;
+            item7 = item7;
             Object text8 = text5;
             changed = composer2.changedInstance(scope2) | composer2.changed(state2) | composer2.changedInstance(suspendEditGuard2) | composer2.changed(lazyListState);
             matched4 = false;
@@ -593,7 +593,7 @@ public final class ModuleSettingsListUi {
                 composer2.updateRememberedValue(jumpToRef);
                 item8 = jumpToRef;
             }
-            item8 = (Function1) item8;
+            item8 = item8;
             Object Companion = Modifier.Companion;
             short mask = 232;
             changed = false;
@@ -1326,7 +1326,7 @@ public final class ModuleSettingsListUi {
             }
             SnapshotStateMap snapshotStateMap2 = (SnapshotStateMap) item2;
             if (str != null) {
-                item2 = (Pair) snapshotStateMap2.get(str);
+                item2 = snapshotStateMap2.get(str);
             } else {
                 item2 = null;
             }
@@ -1351,7 +1351,7 @@ public final class ModuleSettingsListUi {
             } else {
                 item2 = cachedValue2;
             }
-            obj = (MutableState) item2;
+            obj = item2;
             item2 = pair;
             boolean matched = composer2.changed(pair) | composer2.changedInstance(animatable2) | composer2.changedInstance(animatable4) | composer2.changed(density) | (index & 57344) == 16384;
             Object cachedValue3 = composer2.rememberedValue();

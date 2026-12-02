@@ -97,7 +97,7 @@ public final class CrystalAuraFeature implements FeatureBase {
             }
          }
 
-         obj = (EndCrystal)obj;
+         obj = obj;
          if ((EndCrystal)obj != null) {
             EndCrystal endCrystal3 = (EndCrystal)obj;
             AABB boundingBox = endCrystal3.getBoundingBox();

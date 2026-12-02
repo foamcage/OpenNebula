@@ -288,7 +288,7 @@ public final class SearchInputField {
             item = action;
          }
 
-         item = (Function0)item;
+         item = item;
          byte sizeDp = 24;
          flag = false;
          float dpSize = ComposeUnits.dp((float)sizeDp);

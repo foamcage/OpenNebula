@@ -1108,7 +1108,7 @@ public final class MineshaftLeapPlanner {
          }
 
          if (matched) {
-            obj = (String)item;
+            obj = item;
             break;
          }
       }

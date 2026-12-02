@@ -339,7 +339,7 @@ final class WebhookEditorPanelSections {
                 } else {
                     item = cachedValue5;
                 }
-                item = (Function0) item;
+                item = item;
                 boolean matched4 = composer2.changedInstance(webhookEditorState) | ((index & 14) == 4 || (index & 8) != 0 && composer2.changedInstance(eventBinding));
                 Object remembered2 = ComposeStateUtils.remember(composer2, matched4, () -> (Function0) (() -> WebhookEditorPanel.resolveAccountName(webhookEditorState, eventBinding, state2)));
                 WebhookEditorPanel.renderPanel((String) remembered, text6, (Function0) item, (Function0) remembered2, composer2, 390);
@@ -376,7 +376,7 @@ final class WebhookEditorPanelSections {
                 composer2.updateRememberedValue(callback);
                 item = callback;
             }
-            item = (Function1) item;
+            item = item;
             String text4 = "Optional";
             boolean matched = false;
             boolean matched2 = false;
@@ -418,7 +418,7 @@ final class WebhookEditorPanelSections {
                 composer2.updateRememberedValue(callback3);
                 item = callback3;
             }
-            item = (Function1) item;
+            item = item;
             text4 = "Supports {placeholders}";
             matched = false;
             matched2 = false;
@@ -461,7 +461,7 @@ final class WebhookEditorPanelSections {
                 composer2.updateRememberedValue(callback5);
                 item = callback5;
             }
-            item = (Function1) item;
+            item = item;
             text4 = "Optional";
             matched = false;
             matched2 = false;
@@ -502,7 +502,7 @@ final class WebhookEditorPanelSections {
                 composer2.updateRememberedValue(callback7);
                 item = callback7;
             }
-            item = (Function1) item;
+            item = item;
             text4 = "Optional";
             matched = false;
             matched2 = false;

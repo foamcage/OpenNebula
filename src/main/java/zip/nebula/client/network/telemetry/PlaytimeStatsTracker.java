@@ -536,7 +536,7 @@ public final class PlaytimeStatsTracker {
          }
       }
 
-      obj = (PlaytimeStatsTracker.IronmanKind)obj;
+      obj = obj;
       if ((PlaytimeStatsTracker.IronmanKind)obj != null) {
          PlaytimeStatsTracker.IronmanKind ironmanKind2 = (PlaytimeStatsTracker.IronmanKind)obj;
          PlaytimeStatsTracker.ProfileStatistics profileStatistics = this.resolveEntries(str);

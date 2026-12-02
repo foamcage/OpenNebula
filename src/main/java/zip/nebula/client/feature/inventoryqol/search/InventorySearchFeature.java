@@ -368,7 +368,7 @@ public final class InventorySearchFeature extends ContainerComposeOverlay implem
         if (composer.shouldExecute((idx & 3) != 2, idx & 1)) {
             TextFieldValue uiStateSecondary2 = INSTANCE.getUiStateSecondary();
             Object remembered = ComposeStateUtils.remember(composer, () -> ((kotlin.jvm.functions.Function1) textFieldValue -> InventorySearchFeature.onTextFieldValue((androidx.compose.ui.text.input.TextFieldValue) textFieldValue)));
-            remembered = (Function1) remembered;
+            remembered = remembered;
             Modifier modifier = ComposeLayout.fillMaxSize(Modifier.Companion, 0.0F, 1);
             byte sizeDp = 6;
             NebulaUiPrimitives.renderSectionAlt(uiStateSecondary2, (Function1) remembered, INSTANCE.trackFocusModifier(InventoryPanelModifiers.inventoryPanelBackground(modifier, ComposeUnits.dp((float) sizeDp), composer, 54), "search"), "Search items", "search", false, false, null, 0, null, null, focusRequester, InventorySearchFeature.SearchClearButton.INSTANCE.getFunction(), null, composer, 27696, 432, 10208);

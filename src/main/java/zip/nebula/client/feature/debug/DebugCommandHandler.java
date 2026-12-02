@@ -937,7 +937,7 @@ public final class DebugCommandHandler {
          }
       }
 
-      obj = (SkyBlockProfileTracker.Stage)obj;
+      obj = obj;
       if ((SkyBlockProfileTracker.Stage)obj == null) {
          NebulaChatLogger.processTextSecondary(
             "Debug",

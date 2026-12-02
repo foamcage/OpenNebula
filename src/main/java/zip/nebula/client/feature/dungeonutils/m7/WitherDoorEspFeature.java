@@ -108,7 +108,7 @@ public final class WitherDoorEspFeature implements FeatureBase {
          }
       }
 
-      obj = (DungeonGridCell)obj;
+      obj = obj;
       if ((DungeonGridCell)obj == null) {
          return false;
       } else {
@@ -122,7 +122,7 @@ public final class WitherDoorEspFeature implements FeatureBase {
             Pair pair2 = (Pair)item2;
             int index5 = ((Number)pair2.component1()).intValue();
             int index6 = ((Number)pair2.component2()).intValue();
-            obj = (DungeonGridCell)ArraysKt.getOrNull(DungeonScannerFeature.CannotRenameState.INSTANCE.getClientInterfaceArray(), 11 * (index + index6) + index4 + index5);
+            obj = ArraysKt.getOrNull(DungeonScannerFeature.CannotRenameState.INSTANCE.getClientInterfaceArray(), 11 * (index + index6) + index4 + index5);
             if (obj != null) {
                DungeonGridCell dungeonGridCell4 = (DungeonGridCell)obj;
                list2.add(dungeonGridCell4);

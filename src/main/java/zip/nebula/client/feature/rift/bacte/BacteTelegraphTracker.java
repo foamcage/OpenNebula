@@ -67,7 +67,7 @@ public final class BacteTelegraphTracker {
                }
             }
 
-            obj = (BacteTelegraphTracker.SpikeSquareGrid)obj;
+            obj = obj;
             if ((BacteTelegraphTracker.SpikeSquareGrid)obj == null) {
                BacteTelegraphTracker.SpikeSquareGrid spikeSquareGrid2 = new BacteTelegraphTracker.SpikeSquareGrid(pos.getX(), pos.getZ(), pos.getX(), pos.getZ(), longVal);
                items = CollectionsKt.plus(items, spikeSquareGrid2);
@@ -90,7 +90,7 @@ public final class BacteTelegraphTracker {
                Object item3 = listIterator.previous();
                BacteTelegraphTracker.SpikeSquareGrid spikeSquareGrid4 = (BacteTelegraphTracker.SpikeSquareGrid)item3;
                if (spikeSquareGrid4.canSquareGrid(pos.getX(), pos.getZ())) {
-                  item2 = (BacteTelegraphTracker.SpikeSquareGrid)item3;
+                  item2 = item3;
                   break;
                }
             }
@@ -117,7 +117,7 @@ public final class BacteTelegraphTracker {
                }
             }
 
-            item4 = (BacteTelegraphTracker.SpikeSquareGrid)item4;
+            item4 = item4;
             if ((BacteTelegraphTracker.SpikeSquareGrid)item4 == null) {
                return;
             }

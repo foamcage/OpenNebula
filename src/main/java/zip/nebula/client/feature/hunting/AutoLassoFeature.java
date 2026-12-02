@@ -259,7 +259,7 @@ public final class AutoLassoFeature implements FeatureBase {
         } else {
             Object item3 = it.next();
             if (!it.hasNext()) {
-                obj = (ArmorStand) item3;
+                obj = item3;
             } else {
                 ArmorStand armorStand3 = (ArmorStand) item3;
                 double distSq = armorStand3.distanceToSqr(MinecraftAccessor.getPlayer());
@@ -272,7 +272,7 @@ public final class AutoLassoFeature implements FeatureBase {
                         distSq = distSq2;
                     }
                 } while (it.hasNext());
-                obj = (ArmorStand) item3;
+                obj = item3;
             }
         }
         if (obj != null) {
@@ -294,7 +294,7 @@ public final class AutoLassoFeature implements FeatureBase {
                 } else {
                     Object item5 = it2.next();
                     if (!it2.hasNext()) {
-                        obj = (ArmorStand) item5;
+                        obj = item5;
                     } else {
                         ArmorStand armorStand6 = (ArmorStand) item5;
                         double distSq3 = armorStand6.distanceToSqr(entity);
@@ -307,7 +307,7 @@ public final class AutoLassoFeature implements FeatureBase {
                                 distSq3 = distSq4;
                             }
                         } while (it2.hasNext());
-                        obj = (ArmorStand) item5;
+                        obj = item5;
                     }
                 }
                 return ((ArmorStand)(obj));

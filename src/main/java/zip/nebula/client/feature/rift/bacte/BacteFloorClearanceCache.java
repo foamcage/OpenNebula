@@ -96,7 +96,7 @@ public final class BacteFloorClearanceCache {
          map.put(cell, value5);
          item3 = value5;
       } else {
-         item3 = (Double)obj;
+         item3 = obj;
       }
 
       return ((Number)(item3)).doubleValue();

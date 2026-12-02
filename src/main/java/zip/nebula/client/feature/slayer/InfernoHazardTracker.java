@@ -529,7 +529,7 @@ public final class InfernoHazardTracker {
          }
 
          if (flag) {
-            item3 = (BlockPos)obj;
+            item3 = obj;
             break;
          }
       }
@@ -1097,7 +1097,7 @@ public final class InfernoHazardTracker {
          Object item4 = it.next();
          Object item5;
          if (!it.hasNext()) {
-            item5 = (Double)item4;
+            item5 = item4;
          } else {
             Guardian guardian3 = (Guardian)item4;
             Comparable y = guardian3.getY();
@@ -1112,7 +1112,7 @@ public final class InfernoHazardTracker {
                }
             } while (it.hasNext());
 
-            item5 = (Double)item4;
+            item5 = item4;
          }
 
          Guardian guardian5 = (Guardian)item5;

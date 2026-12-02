@@ -361,7 +361,7 @@ public final class AssetImageLoader {
          switch (this.label) {
             case 0:
                ResultKt.throwOnFailure(obj);
-               item = (ImageBitmap)AssetImageLoader.getEntriesMap().get(this.text);
+               item = AssetImageLoader.getEntriesMap().get(this.text);
                if (item != null) {
                   ImageBitmap imageBitmap = (ImageBitmap)item;
                   int count2 = this.count;
@@ -387,7 +387,7 @@ public final class AssetImageLoader {
                throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
          }
 
-         item = (ImageBitmap)item;
+         item = item;
          if ((ImageBitmap)item == null) {
             return Unit.INSTANCE;
          } else {

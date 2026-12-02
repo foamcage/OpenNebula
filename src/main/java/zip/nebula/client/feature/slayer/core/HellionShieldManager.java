@@ -359,7 +359,7 @@ public final class HellionShieldManager {
                 obj = item;
                 break;
             }
-        obj = (String) obj;
+        obj = obj;
         if ((String) obj != null) {
             obj = NebulaRuntime.parseTextSecondary((String) obj);
             if (obj != null) {
@@ -460,13 +460,13 @@ public final class HellionShieldManager {
                 if (!Objects.equals(primaryMode.name(), str)) {
                     continue;
                 }
-                obj = (HellionShieldManager.StateData) item;
+                obj = item;
                 break;
             }
-        obj = (HellionShieldManager.PrimaryMode) obj;
+        obj = obj;
         if ((HellionShieldManager.PrimaryMode) obj != null) {
             HellionShieldManager.PrimaryMode primaryMode2 = (HellionShieldManager.PrimaryMode) obj;
-            obj = (HellionShieldManager.StateData) enumMap.get(primaryMode2.getNestedState());
+            obj = enumMap.get(primaryMode2.getNestedState());
             if (obj != null) {
                 HellionShieldManager.StateData stateData = (HellionShieldManager.StateData) obj;
                 obj = stateData.getNestedState() == primaryMode2 ? stateData : null;

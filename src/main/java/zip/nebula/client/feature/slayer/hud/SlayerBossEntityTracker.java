@@ -360,7 +360,7 @@ public final class SlayerBossEntityTracker {
                         obj = item;
                     }
                 }
-                obj = (LivingEntity) obj;
+                obj = obj;
                 if ((LivingEntity) obj != null) {
                     LivingEntity livingEntity4 = (LivingEntity) obj;
                     secondaryPosition = livingEntity4.position();

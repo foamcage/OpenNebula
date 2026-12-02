@@ -463,7 +463,7 @@ public abstract class AbstractPresetOverlayFeature extends ContainerComposeOverl
                 if (((Number) pair.getFirst()).intValue() != idx) {
                     continue;
                 }
-                obj = (Pair) item;
+                obj = item;
                 break;
             }
         if (obj != null) {
@@ -575,7 +575,7 @@ public abstract class AbstractPresetOverlayFeature extends ContainerComposeOverl
                 if (((Number) pair.getFirst()).intValue() != idx) {
                     continue;
                 }
-                obj = (Pair) item;
+                obj = item;
                 break;
             }
         if (obj != null) {
@@ -905,7 +905,7 @@ public abstract class AbstractPresetOverlayFeature extends ContainerComposeOverl
                         item = item2;
                         break;
                     }
-                item = (Pair) item;
+                item = item;
                 if ((Pair) item != null) {
                     int index2 = ((Number) ((kotlin.Pair) item).getFirst()).intValue();
                     this.triggerSlotSwap(index2);

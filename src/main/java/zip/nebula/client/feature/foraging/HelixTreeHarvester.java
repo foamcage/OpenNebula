@@ -1270,7 +1270,7 @@ public final class HelixTreeHarvester extends AbstractTreeChopper {
                 obj = item2;
             }
         }
-        obj = (ForagingTreeScanner.MappedTree) obj;
+        obj = obj;
         if ((ForagingTreeScanner.MappedTree) obj == null) {
             return false;
         } else {

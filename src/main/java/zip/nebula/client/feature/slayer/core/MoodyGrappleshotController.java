@@ -105,7 +105,7 @@ public final class MoodyGrappleshotController {
          }
       }
 
-      obj = (Entity)obj;
+      obj = obj;
       if ((Entity)obj == null) {
          return null;
       } else {

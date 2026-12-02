@@ -75,7 +75,7 @@ public final class MiningTargetProfiles {
                 obj = item;
                 break;
             }
-        obj = (MiningBlock) obj;
+        obj = obj;
         if ((MiningBlock) obj == null) {
             return 0.0;
         } else {

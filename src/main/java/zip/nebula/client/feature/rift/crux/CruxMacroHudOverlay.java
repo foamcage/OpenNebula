@@ -49,7 +49,7 @@ public final class CruxMacroHudOverlay {
             if (riftCruxMobType != null) {
                cruxProgress = cruxTalismanState2 != null ? cruxTalismanState2.resolveMAXED(riftCruxMobType) : null;
                if (cruxProgress != null) {
-                  cruxProgress2 = ((CruxProgress) cruxProgress);
+                  cruxProgress2 = (cruxProgress);
                   cruxProgress = !((CruxProgress) cruxProgress2).isMaxed() && ((CruxProgress) cruxProgress2).getGoal() > 0 ? ((CruxProgress) cruxProgress2) : null;
                   break label75;
                }

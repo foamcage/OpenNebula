@@ -202,7 +202,7 @@ final class RoutesBrowserScreenSections {
                 composer2.startReplaceGroup(1387109549);
                 boolean changed = composer2.changed(routesScreenState);
                 item2 = ComposeStateUtils.remember(composer2, changed, () -> (Function0) (() -> RoutesBrowserScreen.resolveTargetSecondary(routesScreenState)));
-                item2 = (Function0) item2;
+                item2 = item2;
                 changed = false;
                 Object remembered = ComposeStateUtils.remember(composer2, () -> ((kotlin.jvm.functions.Function0) () -> RoutesBrowserScreen.resolveUiStatePrimary(state4)));
                 RoutesBrowserScreen.renderSection((Function0) item2, (Function0) remembered, composer2, 48);
@@ -249,7 +249,7 @@ final class RoutesBrowserScreenSections {
                 } else {
                     item3 = cachedValue3;
                 }
-                item3 = (Function1) item3;
+                item3 = item3;
                 matched4 = composer2.changed(routesScreenState);
                 matched5 = false;
                 cachedValue3 = composer2.rememberedValue();
@@ -268,7 +268,7 @@ final class RoutesBrowserScreenSections {
                     composer2.updateRememberedValue(action4);
                     item4 = action4;
                 }
-                item4 = (Function0) item4;
+                item4 = item4;
                 matched4 = false;
                 matched5 = false;
                 cachedValue3 = composer2.rememberedValue();
@@ -289,7 +289,7 @@ final class RoutesBrowserScreenSections {
                 } else {
                     item5 = cachedValue3;
                 }
-                item5 = (Function0) item5;
+                item5 = item5;
                 matched4 = false;
                 matched5 = false;
                 cachedValue3 = composer2.rememberedValue();
@@ -312,7 +312,7 @@ final class RoutesBrowserScreenSections {
                 } else {
                     item6 = cachedValue3;
                 }
-                item6 = (Function0) item6;
+                item6 = item6;
                 matched4 = false;
                 matched5 = false;
                 cachedValue3 = composer2.rememberedValue();
@@ -465,7 +465,7 @@ final class RoutesBrowserScreenSections {
                 } else {
                     item19 = cachedValue6;
                 }
-                item19 = (Function0) item19;
+                item19 = item19;
                 Object remembered2 = ComposeStateUtils.remember(composer2, () -> (Function2) ((primaryMode, str) -> RoutesBrowserScreen.resolveUiStateAlt(state4, (RouteBuilderCommand.PrimaryMode) primaryMode, (java.lang.String) str)));
                 RoutesBrowserScreen.renderSectionEntry((RoutesScreenState) item2, (Function0) item19, (Function2) remembered2, composer2, 432);
                 composer2.endReplaceGroup();
@@ -785,7 +785,7 @@ final class RoutesBrowserScreenSections {
             } else {
                 item3 = cachedValue;
             }
-            item3 = (Function0) item3;
+            item3 = item3;
             matched2 = false;
             cachedValue = composer2.rememberedValue();
             sizeDp3 = 0;
@@ -1408,7 +1408,7 @@ final class RoutesBrowserScreenSections {
             } else {
                 item = cachedValue2;
             }
-            obj = (MutableState) item;
+            obj = item;
             item = ComposeStateUtils.remember(composer2, () -> ComposeStateUtils.mutableStateOf(false));
             label144: {
                 state = (MutableState) item;

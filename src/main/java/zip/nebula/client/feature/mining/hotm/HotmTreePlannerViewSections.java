@@ -187,7 +187,7 @@ final class HotmTreePlannerViewSections {
             item = ComposeStateUtils.remember(composer2, () -> ComposeStateUtils.mutableStateOf(HotmSummaryCategory.MITHRIL));
             MutableState state8 = (MutableState) item;
             item = ComposeStateUtils.remember(composer2, () -> PrimitiveSnapshotStateKt.mutableFloatStateOf(1.0F));
-            obj = (MutableFloatState) item;
+            obj = item;
             item = ComposeStateUtils.remember(composer2, () -> ComposeStateUtils.mutableStateOf(true));
             MutableState state10 = (MutableState) item;
             item = ComposeStateUtils.remember(composer2, () -> ComposeStateUtils.mutableStateOf(null));
@@ -402,13 +402,13 @@ final class HotmTreePlannerViewSections {
                 composer2.startReplaceGroup(1388867977);
                 item = HotmTreePlannerView.computeHotmPlannerConfigPrimary(state4);
                 item4 = ComposeStateUtils.remember(composer2, () -> (Function1) (hotmPresetPlanType -> HotmTreePlannerView.onUiStateAlt(state4, state12, state16, state20, state18, (HotmPresetPlanType) hotmPresetPlanType)));
-                item4 = (Function1) item4;
+                item4 = item4;
                 Object remembered = ComposeStateUtils.remember(composer2, () -> (Function1) (hotmPresetPlanType -> HotmTreePlannerView.onUiStateExtra(state4, state12, state16, state20, state18, state6, (HotmPresetPlanType) hotmPresetPlanType)));
-                remembered = (Function1) remembered;
+                remembered = remembered;
                 Object remembered2 = ComposeStateUtils.remember(composer2, () -> (Function1) (str -> HotmTreePlannerView.onUiStateExtra(state4, state12, state16, state20, state18, (java.lang.String) str)));
-                remembered2 = (Function1) remembered2;
+                remembered2 = remembered2;
                 Object remembered3 = ComposeStateUtils.remember(composer2, () -> (Function1) (str -> HotmTreePlannerView.onUiState(state4, state12, state16, state20, state18, state6, (java.lang.String) str)));
-                remembered3 = (Function1) remembered3;
+                remembered3 = remembered3;
                 Object remembered4 = ComposeStateUtils.remember(composer2, () -> (Function0) (() -> HotmTreePlannerView.onUiStatePrimary(state4, state12, state16, state20, state18, state6)));
                 HotmTreePlannerView.renderSection((HotmPlannerConfig) item, (Function1) item4, (Function1) remembered, (Function1) remembered2, (Function1) remembered3, (Function0) remembered4, ComposeLayout.fillMaxWidth(ComposeLayout.columnWeight(columnScope, Modifier.Companion, 1.0F, false, 2), 0.0F, 1), composer2, 224688 | HotmPlannerConfig.COMPOSE_STABILITY, 0);
                 composer2.endReplaceGroup();
@@ -466,7 +466,7 @@ final class HotmTreePlannerViewSections {
                     } else {
                         item4 = cachedValue8;
                     }
-                    item4 = (Function1) item4;
+                    item4 = item4;
                     Modifier Companion = Modifier.Companion;
                     short mask4 = 300;
                     Companion = ComposeLayout.fillMaxWidth(ComposeLayout.widthIn(Companion, 0.0F, ComposeUnits.dp((float) mask4), 1), 0.0F, 1);
@@ -688,19 +688,19 @@ final class HotmTreePlannerViewSections {
                     } else {
                         item16 = cachedValue15;
                     }
-                    item16 = (Function1) item16;
+                    item16 = item16;
                     matched12 = composer2.changedInstance(hotmPlan);
                     Object remembered5 = ComposeStateUtils.remember(composer2, matched12, () -> (Function1) (hotmPerkId -> HotmTreePlannerView.onHotmPlan(hotmPlan, state12, state10, state14, (HotmPerkId) hotmPerkId)));
-                    remembered5 = (Function1) remembered5;
+                    remembered5 = remembered5;
                     matched12 = false;
                     Object remembered6 = ComposeStateUtils.remember(composer2, () -> (Function0) (() -> HotmTreePlannerView.onUiStateAux(state12)));
-                    remembered6 = (Function0) remembered6;
+                    remembered6 = remembered6;
                     matched12 = false;
                     Object remembered7 = ComposeStateUtils.remember(composer2, () -> (Function1) (boolVal -> HotmTreePlannerView.onUiStateAlt(state10, ((java.lang.Boolean) boolVal).booleanValue())));
-                    remembered7 = (Function1) remembered7;
+                    remembered7 = remembered7;
                     matched12 = false;
                     Object remembered8 = ComposeStateUtils.remember(composer2, () -> (Function1) (str -> HotmTreePlannerView.onUiState(state14, (java.lang.String) str)));
-                    remembered8 = (Function1) remembered8;
+                    remembered8 = remembered8;
                     matched12 = composer2.changedInstance(hotmPlan);
                     Object remembered9 = ComposeStateUtils.remember(composer2, matched12, () -> (Function2) ((intVal, boolVal) -> HotmTreePlannerView.onUiStateAlt(state12, hotmPlan, state4, state14, state8, (java.lang.Integer) intVal, ((java.lang.Boolean) boolVal).booleanValue())));
                     HotmTreePlannerView.renderSection((HotmPlan) item, (HotmPerkId) item4, matched11, text15, amount, (Function1) item16, (Function1) remembered5, (Function0) remembered6, (Function1) remembered7, (Function1) remembered8, (Function2) remembered9, ComposeLayout.fillMaxWidth(ComposeLayout.columnWeight(columnScope, Modifier.Companion, 1.0F, false, 2), 0.0F, 1), composer2, 918749184 | HotmPlan.COMPOSE_STABILITY, 0, 0);
@@ -723,7 +723,7 @@ final class HotmTreePlannerViewSections {
                     } else {
                         item17 = cachedValue16;
                     }
-                    item17 = (Function1) item17;
+                    item17 = item17;
                     Object remembered10 = ComposeStateUtils.remember(composer2, () -> new HotmTreePlannerView.SetPlanRef(state4));
                     HotmTreePlannerView.renderSectionAlt((HotmPlan) item, (HotmSummaryCategory) item4, list, (Function1) item17, (Function1) remembered10, ComposeLayout.fillMaxWidth(ComposeLayout.columnWeight(columnScope, Modifier.Companion, 1.0F, false, 2), 0.0F, 1), composer2, 27648 | HotmPlan.COMPOSE_STABILITY, 0);
                     composer2.endReplaceGroup();
@@ -772,7 +772,7 @@ final class HotmTreePlannerViewSections {
                         composer2.updateRememberedValue(importPlansRef);
                         item4 = importPlansRef;
                     }
-                    item4 = (Function1) item4;
+                    item4 = item4;
                     matched17 = false;
                     matched18 = false;
                     Object cachedValue19 = composer2.rememberedValue();
@@ -1509,7 +1509,7 @@ final class HotmTreePlannerViewSections {
                 HotmPresetPlanType hotmPresetPlanType = (HotmPresetPlanType) item;
                 list.add(new HotmTreePlannerView.HotmPlanChoice(hotmPresetPlanType.getLabel(), hotmPresetPlanType));
             }
-            item3 = (List) list;
+            item3 = list;
             obj = HotmTreePlannerView.computeHotmPlannerConfigAlt(state).getCustomPlans();
             Collection collection = (Collection) item3;
             list = new ArrayList(CollectionsKt.collectionSizeOrDefault((Iterable) obj, 10));

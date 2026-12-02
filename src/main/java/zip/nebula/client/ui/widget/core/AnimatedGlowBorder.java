@@ -242,7 +242,7 @@ public final class AnimatedGlowBorder {
          obj = cachedValue8;
       }
 
-      cachedValue4 = (Path)obj;
+      cachedValue4 = obj;
       Object cachedState6 = composer2.rememberedValue();
       matched3 = false;
       if (cachedState6 == Composer.Companion.getEmpty()) {

@@ -196,7 +196,7 @@ public final class DensityHolder implements PointerInputEventHandler {
                 do {
                     PointerEvent pointerEvent = (PointerEvent) item;
                     if (ComposeInteraction.pointerEventTypeEquals(ComposeInteraction.pointerEventType(pointerEvent), ComposeUiReflectBridge.PointerEventType$Companion_getScroll_7fucELk(PointerEventType.Companion))) {
-                        item = (PointerInputChange) CollectionsKt.firstOrNull(pointerEvent.getChanges());
+                        item = CollectionsKt.firstOrNull(pointerEvent.getChanges());
                         if (item != null) {
                             PointerInputChange pointerInputChange = (PointerInputChange) item;
                             long val = ComposeUiReflectBridge.PointerInputChange_getScrollDelta_F1C5BW0(pointerInputChange);

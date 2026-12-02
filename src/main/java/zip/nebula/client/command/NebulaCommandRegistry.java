@@ -442,7 +442,7 @@ public final void initializeCommands() {
                break;
             }
 
-         obj = (MacroBase)obj;
+         obj = obj;
          if ((MacroBase)obj == null) {
             NebulaChatLogger.processTextPrimary("No macro with name \"" + str + "\" found!");
          } else {
@@ -551,7 +551,7 @@ public final void initializeCommands() {
                         boolean flag = false;
                         file2 = (File)this.outputFile;
                         file = (File)this.reportFile;
-                        item = (CoroutineScope)this.spilledScope;
+                        item = this.spilledScope;
 
                         try {
                            ResultKt.throwOnFailure(obj);
@@ -579,7 +579,7 @@ public final void initializeCommands() {
             }
 
             if (KotlinStdlib.resultIsSuccess(item)) {
-               item = (File)item;
+               item = item;
                final java.io.File captured1 = (File)item;
                NebulaRuntime.processCompletionCallbackSecondary(((Runnable) () -> NebulaCommandRegistry.NebulaRootCommand.SaveLocalBugReportTask.notifySaveSuccess(captured1)));
             }

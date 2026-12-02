@@ -293,7 +293,7 @@ final class PetsTasks {
                   obj = null;
                }
 
-               obj = (Integer)obj;
+               obj = obj;
             }
 
             Integer intVal3 = (Integer)obj;
@@ -397,7 +397,7 @@ final class PetsTasks {
                      continue;
                   }
 
-                  item = (Pair)item2;
+                  item = item2;
                   break;
                }
 

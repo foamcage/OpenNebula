@@ -94,7 +94,7 @@ public final class InfernoHazardPathfinder {
                   continue;
                }
 
-               obj = (InfernoHazardPathfinder.PositionEntry)item;
+               obj = item;
                break;
             }
 

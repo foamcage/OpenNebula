@@ -709,7 +709,7 @@ public final class TempleSkipController {
                   continue;
                }
 
-               obj = (Integer)item2;
+               obj = item2;
                break;
             }
 
@@ -998,14 +998,14 @@ public final class TempleSkipController {
             Object item2 = it.next();
             Zombie zombie = (Zombie)item2;
             if (this.extraCount != null && zombie.getId() == this.extraCount) {
-               obj = (Entity)item2;
+               obj = item2;
                break;
             }
          }
 
-         obj = (Zombie)obj;
+         obj = obj;
          if ((Zombie)obj != null) {
-            obj = (Entity)obj;
+            obj = obj;
          } else {
             Iterable iterable2 = list;
             Collection list2 = new ArrayList();
@@ -1024,7 +1024,7 @@ public final class TempleSkipController {
             } else {
                Object item3 = it2.next();
                if (!it2.hasNext()) {
-                  obj = (Entity)item3;
+                  obj = item3;
                } else {
                   Zombie zombie3 = (Zombie)item3;
                   double distSq = zombie3.distanceToSqr(player);
@@ -1039,7 +1039,7 @@ public final class TempleSkipController {
                      }
                   } while (it2.hasNext());
 
-                  obj = (Entity)item3;
+                  obj = item3;
                }
             }
 

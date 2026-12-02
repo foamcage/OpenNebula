@@ -493,7 +493,7 @@ final class DianaMacroTasks {
                             obj = item2;
                         }
                     }
-                    obj = (DianaMacroFeature.Warp) obj;
+                    obj = obj;
                     if ((DianaMacroFeature.Warp) obj == null) {
                         return false;
                     }

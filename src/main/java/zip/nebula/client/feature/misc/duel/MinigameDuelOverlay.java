@@ -66,7 +66,7 @@ public final class MinigameDuelOverlay {
             item = obj;
          }
 
-         item = (Function0)item;
+         item = item;
          duelSessionManager = DuelSessionManager.INSTANCE;
          obj = composer2.rememberedValue();
          Object item2;
@@ -82,7 +82,7 @@ public final class MinigameDuelOverlay {
             item2 = obj;
          }
 
-         item2 = (Function1)item2;
+         item2 = item2;
          Object remembered = ComposeStateUtils.remember(composer2, () -> (Function1) (rect -> MinigameDuelOverlay.updateOverlayBounds((androidx.compose.ui.geometry.Rect) rect)));
 
          DuelBoardUi.renderSection(state, (Function0)item, (Function1)item2, (Function1)remembered, composer2, 3072 | DuelSessionManager.View.STABILITY_FLAGS);

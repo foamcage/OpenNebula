@@ -268,7 +268,7 @@ public final class RouteEditorNodeTypeSelector {
             MeasurePolicy measurePolicy2 = RowKt.rowMeasurePolicy(spaceBetween, centerVertically, composer2, 14 & mask >> 3 | 112 & mask >> 3);
             ComposeLayoutHelpers.beginLayoutNode(composer2, measurePolicy2, modifier5);
             RowScope rowScope = RowScopeInstance.INSTANCE;
-            item = (String) ArraysKt.getOrNull(options, resolveCount(state));
+            item = ArraysKt.getOrNull(options, resolveCount(state));
             if (item == null) {
                 item = "Unknown";
             }

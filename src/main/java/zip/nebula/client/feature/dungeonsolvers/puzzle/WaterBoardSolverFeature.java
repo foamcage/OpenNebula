@@ -1069,7 +1069,7 @@ FeatureBase featureBase = INSTANCE;
                     if (!INSTANCE.canItemStack(MinecraftAccessor.getPlayer().getInventory().getItem(idx))) {
                         continue;
                     }
-                    obj = (Integer) item4;
+                    obj = item4;
                     break;
                 }
             if (obj != null) {

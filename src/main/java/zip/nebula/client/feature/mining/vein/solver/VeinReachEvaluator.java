@@ -125,11 +125,11 @@ public final class VeinReachEvaluator {
                continue;
             }
 
-            obj = (VeinBreakBatch)item;
+            obj = item;
             break;
          }
 
-      obj = (BlockPos)obj;
+      obj = obj;
       if ((BlockPos)obj != null) {
          BlockPos pos2 = (BlockPos)obj;
          obj = itemsHolder.resolveContextForBlockPos(pos2);
@@ -252,7 +252,7 @@ public final class VeinReachEvaluator {
                continue;
             }
 
-            obj = (Pair)item;
+            obj = item;
             break;
          }
 

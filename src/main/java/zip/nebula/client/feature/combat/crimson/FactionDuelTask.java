@@ -304,7 +304,7 @@ public final class FactionDuelTask implements FactionNpcQuestTask {
                }
             }
 
-            obj = (Component)obj;
+            obj = obj;
             if ((Component)obj == null) {
                return;
             }

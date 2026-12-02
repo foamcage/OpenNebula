@@ -214,7 +214,7 @@ public final class RouteEditorFieldWidgets {
                 composer2.updateRememberedValue(callback3);
                 item2 = callback3;
             }
-            item2 = (Function1) item2;
+            item2 = item2;
             item3 = Modifier.Companion;
             short mask = 180;
             item3 = ComposeLayout.width((Modifier) item3, ComposeUnits.dp((float) mask));

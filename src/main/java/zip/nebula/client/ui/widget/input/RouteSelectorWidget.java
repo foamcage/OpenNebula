@@ -233,7 +233,7 @@ public final class RouteSelectorWidget {
             } else {
                 item3 = cachedValue2;
             }
-            obj = (MutableState) item3;
+            obj = item3;
             Object cachedValue3 = composer2.rememberedValue();
             int index2 = 0;
             if (cachedValue3 == Composer.Companion.getEmpty()) {
@@ -243,7 +243,7 @@ public final class RouteSelectorWidget {
             } else {
                 item3 = cachedValue3;
             }
-            cachedValue = (MutableState) item3;
+            cachedValue = item3;
             matched = false;
             item3 = ComposeStateUtils.remember(composer2, () -> InteractionSourceKt.MutableInteractionSource());
             MutableInteractionSource mutableInteractionSource2 = (MutableInteractionSource) item3;
@@ -275,7 +275,7 @@ public final class RouteSelectorWidget {
                 composer2.updateRememberedValue(list2);
                 item3 = list2;
             }
-            cachedValue2 = (List) item3;
+            cachedValue2 = item3;
             String str = resolveText((MutableState) cachedValue);
             matched2 = composer2.changed(cachedValue2) | composer2.changed(str);
             cachedValue4 = composer2.rememberedValue();
@@ -493,7 +493,7 @@ public final class RouteSelectorWidget {
             } else {
                 item4 = cachedValue6;
             }
-            item4 = (Function0) item4;
+            item4 = item4;
             mask = 340;
             final androidx.compose.runtime.MutableState captured3 = (MutableState) cachedValue;
             final androidx.compose.runtime.MutableState captured4 = (MutableState) obj;
@@ -562,7 +562,7 @@ public final class RouteSelectorWidget {
             } else {
                 remembered2 = cachedValue;
             }
-            remembered2 = (Function1) remembered2;
+            remembered2 = remembered2;
             Modifier modifier2 = modifier;
             String text2 = "Search routes...";
             String text3 = "search";
@@ -712,7 +712,7 @@ public final class RouteSelectorWidget {
                 composer2.startReplaceGroup(-666662830);
                 Iterable iterable = list;
                 for (Object item : iterable) {
-                    obj = (NamedSettingOption) item;
+                    obj = item;
                     boolean matched = Objects.equals(((NamedSettingOption) obj).getDisplayName(), str);
                     boolean matched2 = composer2.changedInstance(routeOptionSetting) | composer2.changedInstance(obj);
                     Object cachedValue = composer2.rememberedValue();

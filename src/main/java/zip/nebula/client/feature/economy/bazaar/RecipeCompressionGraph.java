@@ -183,7 +183,7 @@ public final class RecipeCompressionGraph {
          HashSet set = SetsKt.hashSetOf(strs);
 
          while (true) {
-            item = (Pair)this.productToIngredient.get(text);
+            item = this.productToIngredient.get(text);
             if (item == null) {
                break;
             }

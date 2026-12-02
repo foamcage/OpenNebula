@@ -538,7 +538,7 @@ public final class HudEditorOverlayUi {
             } else {
                 item = obj;
             }
-            item = (Function0) item;
+            item = item;
             byte sizeDp6 = 26;
             float dpSize5 = ComposeUnits.dp((float) sizeDp6);
             byte sizeDp7 = 13;
@@ -558,7 +558,7 @@ public final class HudEditorOverlayUi {
             } else {
                 item = obj;
             }
-            item = (Function0) item;
+            item = item;
             byte sizeDp8 = 26;
             dpSize5 = ComposeUnits.dp((float) sizeDp8);
             byte sizeDp9 = 13;
@@ -720,7 +720,7 @@ public final class HudEditorOverlayUi {
                 composer2.updateRememberedValue(action);
                 item = action;
             }
-            item = (Function0) item;
+            item = item;
             boolean matched2 = flag;
             matched = (index & 14) == 4 || (index & 8) != 0 && composer2.changedInstance(hudPanelEntry);
             cachedValue = composer2.rememberedValue();

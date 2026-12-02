@@ -213,7 +213,7 @@ public final class PersonalCompactorManager extends SubTaskBase {
                break;
             }
 
-         obj = (Rotation)obj;
+         obj = obj;
          if ((Rotation)obj == null) {
             this.processText("Can't find a way to open the compactor");
          } else {

@@ -273,7 +273,7 @@ public final class DungeonSplitsFeature implements FeatureBase {
         Integer intVal4;
         if ((DungeonRoomNameUtil) item9 != null) {
             DungeonRoomNameUtil dungeonRoomNameUtil6 = dungeonRoomNameUtil5;
-            item9 = (Integer) map3.get(dungeonRoomNameUtil6);
+            item9 = map3.get(dungeonRoomNameUtil6);
             item7 = map4;
             collection = collection2;
             intVal4 = (Integer) item9;
@@ -311,7 +311,7 @@ public final class DungeonSplitsFeature implements FeatureBase {
         Integer intVal6;
         if ((DungeonRoomNameUtil) item11 != null) {
             DungeonRoomNameUtil dungeonRoomNameUtil9 = dungeonRoomNameUtil8;
-            item11 = (Integer) map3.get(dungeonRoomNameUtil9);
+            item11 = map3.get(dungeonRoomNameUtil9);
             item7 = map5;
             collection = collection2;
             intVal5 = (Integer) item9;
@@ -434,7 +434,7 @@ public final class DungeonSplitsFeature implements FeatureBase {
         } else {
             Object item = it.next();
             if (!it.hasNext()) {
-                obj = (DungeonRoomCheckmark) item;
+                obj = item;
             } else {
                 DungeonRoomCheckmark dungeonRoomCheckmark = (DungeonRoomCheckmark) item;
                 int idx = dungeonRoomCheckmark.ordinal();
@@ -447,7 +447,7 @@ public final class DungeonSplitsFeature implements FeatureBase {
                         idx = index;
                     }
                 } while (it.hasNext());
-                obj = (DungeonRoomCheckmark) item;
+                obj = item;
             }
         }
         if (obj == null) {

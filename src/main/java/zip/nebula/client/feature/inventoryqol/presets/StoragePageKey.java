@@ -103,11 +103,11 @@ public final class StoragePageKey implements NamedStorageEntry, Comparable {
                   continue;
                }
 
-               obj = (Integer)item;
+               obj = item;
                break;
             }
 
-         obj = (StorageContainerKind)obj;
+         obj = obj;
          if ((StorageContainerKind)obj == null) {
             return null;
          } else {

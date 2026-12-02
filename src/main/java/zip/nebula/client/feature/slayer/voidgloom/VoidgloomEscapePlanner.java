@@ -112,7 +112,7 @@ public final class VoidgloomEscapePlanner {
                continue;
             }
 
-            obj = (VoidgloomEscapePlanner.SecondaryStateSnapshot)item;
+            obj = item;
             break;
          }
 
@@ -247,7 +247,7 @@ public final class VoidgloomEscapePlanner {
                   list3 = ((secondaryItems));
                }
 
-               list3 = ((List) list3);
+               list3 = (list3);
             } else {
                list3 = bowKind.getItems();
             }

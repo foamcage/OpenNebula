@@ -170,7 +170,7 @@ public final class CrystalRunCoordinator {
                   continue;
                }
 
-               obj = (BlockPos)item;
+               obj = item;
                break;
             }
 
@@ -183,7 +183,7 @@ public final class CrystalRunCoordinator {
 
             Object item2 = it.next();
             if (!it.hasNext()) {
-               obj = (BlockPos)item2;
+               obj = item2;
             } else {
                BlockPos pos2 = (BlockPos)item2;
                double distSq = Vec3.atCenterOf(pos2).distanceToSqr(vec);
@@ -198,7 +198,7 @@ public final class CrystalRunCoordinator {
                   }
                } while (it.hasNext());
 
-               obj = (BlockPos)item2;
+               obj = item2;
             }
 
          }

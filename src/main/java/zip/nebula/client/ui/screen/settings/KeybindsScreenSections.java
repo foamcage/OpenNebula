@@ -198,7 +198,7 @@ final class KeybindsScreenSections {
             NavController navController = (NavController) item8;
             CompositionLocal local_scroll_host = ScrollHostCompositionLocal.getLOCAL_SCROLL_HOST();
             Object item9 = composer2.consume(local_scroll_host);
-            obj = (ModuleNavigationState) item9;
+            obj = item9;
             index = keybindEditorState2.getChangeVersion();
             List macroEntries = keybindEditorState2.getMacroEntries();
             boolean matched = composer2.changed(index) | composer2.changed(macroEntries);
@@ -284,7 +284,7 @@ final class KeybindsScreenSections {
                 matched3 = false;
                 item6 = KeyboardLayoutStandard.ANSI;
             }
-            item9 = (KeyboardLayoutStandard) item6;
+            item9 = item6;
             matched2 = composer2.changed(((Enum) item9).ordinal());
             matched3 = false;
             Object cachedValue5 = composer2.rememberedValue();
@@ -315,13 +315,13 @@ final class KeybindsScreenSections {
                         list7.add(item5);
                     }
                 }
-                item6 = (List) list7;
+                item6 = list7;
                 Function1[] callbacks = new Function1[] { ((kotlin.jvm.functions.Function1) key -> KeybindsManagerScreen.resolveComparable((com.mojang.blaze3d.platform.InputConstants.Key) key)), ((kotlin.jvm.functions.Function1) key -> KeybindsManagerScreen.getComparable((com.mojang.blaze3d.platform.InputConstants.Key) key)) };
                 List list8 = CollectionsKt.sortedWith((Iterable) item6, ComparisonsKt.compareBy(callbacks));
                 composer2.updateRememberedValue(list8);
                 item6 = list8;
             }
-            cachedValue2 = (List) item6;
+            cachedValue2 = item6;
             boolean matched4 = composer2.changed(map5) | composer2.changed(text);
             Object cachedValue7 = composer2.rememberedValue();
             if (!matched4 && cachedValue7 != Composer.Companion.getEmpty()) {
@@ -363,7 +363,7 @@ final class KeybindsScreenSections {
             item6 = ComposeStateUtils.remember(composer2, () -> ComposeStateUtils.mutableStateOf(null));
             MutableState state4 = (MutableState) item6;
             item6 = ComposeStateUtils.remember(composer2, () -> ComposeStateUtils.mutableStateOf(null));
-            cachedValue5 = (MutableState) item6;
+            cachedValue5 = item6;
             Iterable iterable3 = list3;
             Iterator it2 = iterable3.iterator();
             item6 = null;
@@ -410,7 +410,7 @@ final class KeybindsScreenSections {
             } else {
                 item6 = cachedValue10;
             }
-            cachedValue8 = (Map) item6;
+            cachedValue8 = item6;
             item6 = ComposeStateUtils.remember(composer2, () -> ComposeStateUtils.mutableStateOf(null));
             MutableState state15 = (MutableState) item6;
             index2 = KeybindsManagerScreen.rememberUiValue(keybindEntry6 != null || KeybindsManagerScreen.resolveUiStateAlternate(state7) != null, composer2, 0);
@@ -562,7 +562,7 @@ final class KeybindsScreenSections {
                 composer2.updateRememberedValue(callback3);
                 item15 = callback3;
             }
-            item15 = (Function1) item15;
+            item15 = item15;
             Modifier Companion = Modifier.Companion;
             byte sizeDp5 = 24;
             matched7 = false;
@@ -580,7 +580,7 @@ final class KeybindsScreenSections {
             if (key15 != null) {
                 Key key16 = key15;
                 Key key17 = (Key) item6;
-                item6 = (KeybindConflictSummary) map5.get(key16);
+                item6 = map5.get(key16);
                 list10 = item6 != null ? ((KeybindConflictSummary)(item6)).getEntries() : null;
                 item6 = key17;
             } else {
@@ -699,7 +699,7 @@ final class KeybindsScreenSections {
             } else {
                 item15 = cachedValue15;
             }
-            item15 = (Function1) item15;
+            item15 = item15;
             boolean changed2 = composer2.changedInstance(cachedValue8);
             cachedValue15 = composer2.rememberedValue();
             if (!changed2 && cachedValue15 != Composer.Companion.getEmpty()) {
@@ -777,7 +777,7 @@ final class KeybindsScreenSections {
                 composer2.updateRememberedValue(action2);
                 item19 = action2;
             }
-            item19 = (Function0) item19;
+            item19 = item19;
             Object remembered = ComposeStateUtils.remember(composer2, () -> (Function0) (() -> KeybindsManagerScreen.resolveUiState(state7)));
             Function0 action5 = (Function0) remembered;
             Modifier Companion3 = Modifier.Companion;
@@ -888,7 +888,7 @@ final class KeybindsScreenSections {
                             list2.add(item);
                         }
                     }
-                    item6 = (List) list2;
+                    item6 = list2;
                 }
                 List list3 = (List) item6;
                 composer2.updateRememberedValue(list3);
@@ -977,7 +977,7 @@ final class KeybindsScreenSections {
                 String text4 = text2 + " " + index6;
                 list8.add(new ChipItem(text3, text4));
             }
-            item6 = (List) list8;
+            item6 = list8;
             String text5 = KeybindsManagerScreen.resolveAllEnum(state2).name();
             Object cachedValue3 = composer2.rememberedValue();
             Object item8;
@@ -993,7 +993,7 @@ final class KeybindsScreenSections {
             } else {
                 item8 = cachedValue3;
             }
-            item8 = (Function1) item8;
+            item8 = item8;
             Modifier modifier4 = ComposeLayout.fillMaxWidth(Modifier.Companion, 0.0F, 1);
             byte sizeDp5 = 16;
             float dpSize4 = ComposeUnits.dp((float) sizeDp5);
@@ -1122,7 +1122,7 @@ final class KeybindsScreenSections {
             } else {
                 item = cachedValue;
             }
-            obj = (MutableState) item;
+            obj = item;
             androidx.compose.runtime.State state3 = SnapshotStateKt.rememberUpdatedState(callback, composer2, 14 & index >> 12);
             androidx.compose.runtime.State state4 = SnapshotStateKt.rememberUpdatedState(callback2, composer2, 14 & index >> 15);
             androidx.compose.runtime.State state5 = SnapshotStateKt.rememberUpdatedState(action2, composer2, 14 & index >> 18);

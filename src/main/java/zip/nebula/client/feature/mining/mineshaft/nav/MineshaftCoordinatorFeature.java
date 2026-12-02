@@ -309,13 +309,13 @@ public final class MineshaftCoordinatorFeature implements FeatureBase, SettingsO
                     list4.add(item2);
                 }
             }
-            Object collection = (List) list4;
+            Object collection = list4;
             if (((Collection) collection).isEmpty()) {
                 list3 = list2;
             } else {
                 list3 = ((collection));
             }
-            list3 = ((List) list3);
+            list3 = (list3);
         } else {
             list3 = list2;
         }

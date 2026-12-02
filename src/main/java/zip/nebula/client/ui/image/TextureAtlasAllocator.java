@@ -119,7 +119,7 @@ public final class TextureAtlasAllocator implements AutoCloseable {
                continue;
             }
 
-            obj = (TextureAtlasAllocator.GpuTextureHolder)item;
+            obj = item;
             break;
          }
 
@@ -362,7 +362,7 @@ public final class TextureAtlasAllocator implements AutoCloseable {
             }
          }
 
-         obj = (TextureAtlasAllocator.GpuTextureHolder)obj;
+         obj = obj;
          if ((TextureAtlasAllocator.GpuTextureHolder)obj == null) {
             iterable = list2;
             Iterator it2 = iterable.iterator();
@@ -390,7 +390,7 @@ public final class TextureAtlasAllocator implements AutoCloseable {
                }
             }
 
-            obj = (TextureAtlasAllocator.GpuTextureHolder)obj;
+            obj = obj;
          }
 
          TextureAtlasAllocator.GpuTextureHolder gpuTextureHolder10 = (TextureAtlasAllocator.GpuTextureHolder)obj;

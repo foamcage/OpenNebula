@@ -356,7 +356,7 @@ public final class MineshaftPlanScheduler {
                     MineshaftCombatRole mineshaftCombatRole = (MineshaftCombatRole) item;
                     label54: if (set.contains(mineshaftCombatRole) && !mineshaftTracker.getCompletedPhases().contains(mineshaftCombatRole)) {
                         if (mineshaftCombatRole != MineshaftCombatRole.DEFEND) {
-                            obj = (Integer) mineshaftTracker.getPhaseRetryCounts().get(mineshaftCombatRole);
+                            obj = mineshaftTracker.getPhaseRetryCounts().get(mineshaftCombatRole);
                             if (((Number)((obj != null ? obj : 0))).intValue() >= 6) {
                                 break label54;
                             }

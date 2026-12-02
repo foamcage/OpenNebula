@@ -140,7 +140,7 @@ public final class DebugLogsHudWidget {
             CoroutineScope scope2 = (CoroutineScope) remembered;
             List list = DebugLogStore.INSTANCE.getObservableList().toList();
             int count = list.size();
-            remembered = (DebugLogEntry) CollectionsKt.lastOrNull(list);
+            remembered = CollectionsKt.lastOrNull(list);
             Long val = remembered != null ? ((DebugLogEntry) remembered).getId() : null;
             remembered = val;
             boolean flag = composer2.changed(count) | composer2.changed(lazyListState) | composer2.changedInstance(list);
@@ -586,7 +586,7 @@ public final class DebugLogsHudWidget {
                 do {
                     PointerEvent pointerEvent = (PointerEvent) item2;
                     if (ComposeInteraction.pointerEventTypeEquals(ComposeInteraction.pointerEventType(pointerEvent), ComposeUiReflectBridge.PointerEventType$Companion_getScroll_7fucELk(PointerEventType.Companion)) && this.count != 0) {
-                        item2 = (PointerInputChange) CollectionsKt.firstOrNull(pointerEvent.getChanges());
+                        item2 = CollectionsKt.firstOrNull(pointerEvent.getChanges());
                         float amount;
                         if (item2 != null) {
                             long val = ComposeUiReflectBridge.PointerInputChange_getScrollDelta_F1C5BW0((PointerInputChange) item2);

@@ -204,7 +204,7 @@ public final class ShurikenThrowTask {
                     break;
                 }
             }
-            obj = (Entity) obj;
+            obj = obj;
             if ((Entity) obj == null) {
                 return false;
             } else {

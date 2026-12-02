@@ -845,7 +845,7 @@ final class TenacityChallengeTasks {
       } else {
          Object item3 = it.next();
          if (!it.hasNext()) {
-            obj = (Long)item3;
+            obj = item3;
          } else {
             long val2 = ((Number)item3).longValue();
             double value = ((Number)map.get(val2)).doubleValue();
@@ -860,7 +860,7 @@ final class TenacityChallengeTasks {
                }
             } while (it.hasNext());
 
-            obj = (Long)item3;
+            obj = item3;
          }
       }
 
@@ -910,7 +910,7 @@ final class TenacityChallengeTasks {
       } else {
          Object item3 = it.next();
          if (!it.hasNext()) {
-            obj = (Long)item3;
+            obj = item3;
          } else {
             long val2 = ((Number)item3).longValue();
             double value = Math.hypot((double)TenacityChallengeFeature.INSTANCE.resolveCountForTimestampPrimary(val2) + 0.5 - player.getX(), (double)TenacityChallengeFeature.INSTANCE.resolveCountForTimestamp(val2) + 0.5 - player.getZ());
@@ -925,7 +925,7 @@ final class TenacityChallengeTasks {
                }
             } while (it.hasNext());
 
-            obj = (Long)item3;
+            obj = item3;
          }
       }
 

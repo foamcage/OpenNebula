@@ -130,7 +130,7 @@ public final class SlayerCommand {
          }
       }
 
-      obj = (SlayerBossType)obj;
+      obj = obj;
       if ((SlayerBossType)obj == null) {
          NebulaChatLogger.processTextSecondary(
             "Slayer",

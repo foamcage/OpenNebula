@@ -365,7 +365,7 @@ public final class ConfigSharingScreen extends ComposeScreen {
       }
 
       if (KotlinStdlib.resultIsSuccess(obj)) {
-         obj = (String)obj;
+         obj = obj;
          if (StringsKt.isBlank((CharSequence)obj)) {
             resetUiStatePrimary(state, "Clipboard is empty. Copy a config string first.");
          } else {

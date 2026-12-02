@@ -845,7 +845,7 @@ public final class MiningStatsFetcher {
                 if (!text.contains("Flat:")) {
                     continue;
                 }
-                obj = (MatchResult) item2;
+                obj = item2;
                 break;
             }
         label37: {
@@ -998,7 +998,7 @@ public final class MiningStatsFetcher {
                     break;
                 }
             }
-            obj = (String) obj;
+            obj = obj;
             if ((String) obj != null) {
                 obj = NebulaRuntime.parseTextSecondary((String) obj);
                 if (obj != null) {

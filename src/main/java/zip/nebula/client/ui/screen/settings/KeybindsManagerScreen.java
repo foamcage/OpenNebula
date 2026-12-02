@@ -721,7 +721,7 @@ public final class KeybindsManagerScreen {
                 composer.updateRememberedValue(callback2);
                 item2 = callback2;
             }
-            item2 = (Function1) item2;
+            item2 = item2;
             Modifier modifier3 = modifier2;
             ConflictInfo conflictInfo3 = conflictInfo2;
             Function1 callback3 = conflictChecker;
@@ -826,10 +826,10 @@ public final class KeybindsManagerScreen {
                     composer.updateRememberedValue(callback3);
                     item2 = callback3;
                 }
-                item2 = (Function1) item2;
+                item2 = item2;
                 flag = composer.changed(callback) | composer.changedInstance(keybindEntry);
                 Object remembered = ComposeStateUtils.remember(composer, flag, () -> (Function0) (() -> KeybindsManagerScreen.resolveTransformCallbackAlt(callback, keybindEntry)));
-                remembered = (Function0) remembered;
+                remembered = remembered;
                 flag = composer.changed(callback2) | composer.changedInstance(keybindEntry);
                 Object remembered2 = ComposeStateUtils.remember(composer, flag, () -> (Function0) (() -> KeybindsManagerScreen.resolveTransformCallbackPrimary(callback2, keybindEntry)));
                 renderSection(keybindEntry2, (Function1) item2, (Function0) remembered, (Function0) remembered2, composer, 0);
@@ -1401,7 +1401,7 @@ public final class KeybindsManagerScreen {
                     composer.updateRememberedValue(alternateActionEntry);
                     item = alternateActionEntry;
                 }
-                item = (Function0) item;
+                item = item;
                 matched2 = composer.changed(this.composableContent) | ((index2 & 112 ^ 48) > 32 && composer.changedInstance(keybindEntry) || (index2 & 48) == 32);
                 Object remembered = ComposeStateUtils.remember(composer, matched2, () -> new KeybindsManagerScreen.ActionEntry(this.composableContent, keybindEntry));
                 KeybindsManagerScreen.renderSectionPrimary(keybindEntry2, flag, matched, (Function0) item, (Function1) remembered, this.primaryTransformCallback, this.actionCallback, this.primaryActionCallback, composer, 14 & index2 >> 3);

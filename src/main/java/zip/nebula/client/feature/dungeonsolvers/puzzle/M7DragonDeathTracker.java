@@ -54,7 +54,7 @@ public final class M7DragonDeathTracker {
          }
       }
 
-      obj = (M7DragonAttempt)obj;
+      obj = obj;
       if ((M7DragonAttempt)obj != null) {
          M7DragonAttempt m7DragonAttempt2 = (M7DragonAttempt)obj;
          m7DragonAttempt2.setState(M7DragonLifecycleState.UNLOADED);
@@ -137,7 +137,7 @@ public final class M7DragonDeathTracker {
             }
          }
 
-         obj = (M7DragonAttempt)obj;
+         obj = obj;
          if ((M7DragonAttempt)obj != null) {
             M7DragonAttempt m7DragonAttempt2 = (M7DragonAttempt)obj;
             if (!Intrinsics.areEqual(m7DragonAttempt2.getLastHealth(), floatVal)) {

@@ -807,11 +807,11 @@ public final class BoardGameCanvas {
                 Continuation continuation = this;
                 this.spilledScope = frameTimeMsState2;
                 this.label = 1;
-                callback = (Function1) MonotonicFrameClockKt.withFrameNanos(callback, continuation);
-                if (callback == coroutineSuspended) {
+                Object frameResult = MonotonicFrameClockKt.withFrameNanos(callback, continuation);
+                if (frameResult == coroutineSuspended) {
                     return coroutineSuspended;
                 }
-                BoardGameCanvas.writeFrameTimeMsBridge(frameTimeMsState2, KotlinReflectBridge.unboxLong(callback));
+                BoardGameCanvas.writeFrameTimeMsBridge(frameTimeMsState2, KotlinReflectBridge.unboxLong(frameResult));
             }
             return Unit.INSTANCE;
         }
@@ -889,7 +889,7 @@ public final class BoardGameCanvas {
          } else {
             Object item = it.next();
             if (!it.hasNext()) {
-               obj = (Integer)item;
+               obj = item;
             } else {
                int idx = ((Number)item).intValue();
                int index = 0;
@@ -905,7 +905,7 @@ public final class BoardGameCanvas {
                   }
                } while (it.hasNext());
 
-               obj = (Integer)item;
+               obj = item;
             }
          }
 

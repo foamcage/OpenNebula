@@ -626,7 +626,7 @@ public final class ChocolateFactoryModule extends FeatureModule {
             obj = null;
             break;
         }
-        obj = (ChocolateFactoryModule.SecondaryStateSnapshot) obj;
+        obj = obj;
         if ((ChocolateFactoryModule.SecondaryStateSnapshot) obj == null) {
             return doubleVal;
         } else {

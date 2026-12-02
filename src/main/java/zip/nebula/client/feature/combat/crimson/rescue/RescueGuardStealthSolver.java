@@ -365,7 +365,7 @@ public final class RescueGuardStealthSolver {
                   map3.put(pair3, set2);
                   item6 = set2;
                } else {
-                  item6 = (IntRef)item5;
+                  item6 = item5;
                }
 
                ((Collection)item6).add(key);

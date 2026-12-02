@@ -522,7 +522,7 @@ public final class AlchemyMacroFeature extends MacroBase implements FeatureBase 
                         }
                      }
 
-                     obj = (AlchemyMacroFeature.BrewingStand)obj;
+                     obj = obj;
                      if ((AlchemyMacroFeature.BrewingStand)obj == null) {
                         AlchemyMacroFeature.BrewingStand brewingStand3 = new AlchemyMacroFeature.BrewingStand(pos3);
                         ACTIVE_ITEMS.add(brewingStand3);

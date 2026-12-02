@@ -197,7 +197,7 @@ public final class BacteSlimecopterEvader {
                }
             }
 
-            obj = (BacteSlimecopterEvader.EvaluatedHopPlan)obj;
+            obj = obj;
             if ((BacteSlimecopterEvader.EvaluatedHopPlan)obj == null) {
                Iterable iterable5 = list4;
                Collection list6 = new ArrayList();
@@ -236,7 +236,7 @@ public final class BacteSlimecopterEvader {
                   }
                }
 
-               obj = (BacteSlimecopterEvader.EvaluatedHopPlan)obj;
+               obj = obj;
                if ((BacteSlimecopterEvader.EvaluatedHopPlan)obj == null) {
                   Iterable iterable7 = list4;
                   Iterator it3 = iterable7.iterator();
@@ -264,7 +264,7 @@ public final class BacteSlimecopterEvader {
                      }
                   }
 
-                  obj = (BacteSlimecopterEvader.EvaluatedHopPlan)obj;
+                  obj = obj;
                   if ((BacteSlimecopterEvader.EvaluatedHopPlan)obj == null) {
                      Iterable iterable8 = list2;
                      Iterator it4 = iterable8.iterator();
@@ -292,7 +292,7 @@ public final class BacteSlimecopterEvader {
                         }
                      }
 
-                     obj = (BacteSlimecopterEvader.EvaluatedHopPlan)obj;
+                     obj = obj;
                   }
                }
             }
@@ -811,7 +811,7 @@ public final class BacteSlimecopterEvader {
                continue;
             }
 
-            obj = (Integer)item;
+            obj = item;
             break;
          }
 

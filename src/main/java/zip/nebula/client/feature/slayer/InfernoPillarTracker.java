@@ -418,12 +418,12 @@ private void clearState() {
                continue;
             }
 
-            obj = (Vec3)item3;
+            obj = item3;
             break;
          }
 
       if (obj == null) {
-         obj = (Vec3)CollectionsKt.firstOrNull(list2);
+         obj = CollectionsKt.firstOrNull(list2);
       }
 
       return ((Vec3)(obj));

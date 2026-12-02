@@ -199,7 +199,7 @@ public final class MineshaftDefendStep extends AbstractMineshaftStep {
                break;
             }
 
-         obj = (MineshaftMobFact)obj;
+         obj = obj;
          if ((MineshaftMobFact)obj == null) {
             Object item2 = null;
             this.updateMineshaft("#" + count2 + " left (untracked)");
@@ -232,7 +232,7 @@ public final class MineshaftDefendStep extends AbstractMineshaftStep {
                   }
                }
 
-               obj = (MineshaftMobFact)obj;
+               obj = obj;
                if ((MineshaftMobFact)obj == null) {
                   return mineshaftMobFact2;
                } else {

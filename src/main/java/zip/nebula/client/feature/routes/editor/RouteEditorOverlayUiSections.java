@@ -615,7 +615,7 @@ final class RouteEditorOverlayUiSections {
       throw new NoWhenBranchMatchedException();
                }
             }
-            item = (List) routeDraft.getAnchors().get(idx);
+            item = routeDraft.getAnchors().get(idx);
             if (item == null) {
                 item = CollectionsKt.emptyList();
             }
@@ -735,7 +735,7 @@ final class RouteEditorOverlayUiSections {
             Object cachedValue = composer2.rememberedValue();
             Object item;
             if (!matched && cachedValue != Composer.Companion.getEmpty()) {
-                item = (Modifier) cachedValue;
+                item = cachedValue;
             } else {
                 MutableState state = ComposeStateUtils.mutableStateOf(str2);
                 composer2.updateRememberedValue(state);
@@ -1290,7 +1290,7 @@ final class RouteEditorOverlayUiSections {
                 composer2.updateRememberedValue(state);
                 item = state;
             } else {
-                item = (ScopeUpdateScope) obj;
+                item = obj;
             }
             MutableState state2 = (MutableState) item;
             if (RouteEditorOverlayUi.isUiStateSecondary(state2)) {
@@ -1327,7 +1327,7 @@ final class RouteEditorOverlayUiSections {
                 } else {
                     item5 = cachedValue;
                 }
-                item5 = (Function0) item5;
+                item5 = item5;
                 matched = false;
                 Object remembered = ComposeStateUtils.remember(composer2, () -> new RouteEditorOverlayUi.RenameRef(RouteEditorFeature.INSTANCE));
                 RouteEditorOverlayUi.renderSection((String) item, ((Modifier) modifier2), (String) item2, matched2, (String) item3, textStyle, focusRequester3, (Function1) item4, (Function0) item5, (Function1) remembered, composer2, 102236160 | 14 & index | 112 & index, 156);
@@ -1362,9 +1362,9 @@ final class RouteEditorOverlayUiSections {
                 composer2.updateRememberedValue(mutableInteractionSource);
                 item = mutableInteractionSource;
             } else {
-                item = (ScopeUpdateScope) cachedValue3;
+                item = cachedValue3;
             }
-            obj = (MutableInteractionSource) item;
+            obj = item;
             Modifier modifier5 = modifier4;
             MutableInteractionSource mutableInteractionSource2 = (MutableInteractionSource) obj;
             Object item9 = null;

@@ -170,7 +170,7 @@ public final class TopTierTask extends SuspendLambda implements Function2<Object
                Function2 functionFallback2 = this.functionFallback;
                if (collection2.isEmpty()) {
                   matched3 = false;
-                  item5 = (List)content.invoke("every block", functionFallback2, Boolean.valueOf(true));
+                  item5 = content.invoke("every block", functionFallback2, Boolean.valueOf(true));
                } else {
                   item5 = collection2;
                }

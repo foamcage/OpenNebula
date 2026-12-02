@@ -822,7 +822,7 @@ public final class PresetPagesOverlayView {
             } else {
                 entry = primaryText;
             }
-            entry = (String) entry;
+            entry = entry;
             boolean hasChanged = composer.changedInstance(abstractPresetOverlayFeature);
             Function0 onBack = ComposeStateUtils.remember(composer, hasChanged,
                     () -> (Function0) () -> { abstractPresetOverlayFeature.refreshOverlayPages(); return Unit.INSTANCE; });

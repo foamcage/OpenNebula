@@ -114,7 +114,7 @@ public final class FarmingToolCatalog {
                continue;
             }
 
-            obj = (Integer)item;
+            obj = item;
             break;
          }
 

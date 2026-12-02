@@ -71,7 +71,7 @@ public interface SkyblockNpcTarget {
          }
       }
 
-      obj = (ArmorStand)obj;
+      obj = obj;
       if ((ArmorStand)obj == null) {
          return null;
       } else {

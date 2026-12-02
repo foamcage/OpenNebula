@@ -588,7 +588,7 @@ public final class FactionQuestTracker {
                 Object item3 = it.next();
                 CrimsonFactionQuest crimsonFactionQuest = (CrimsonFactionQuest) item3;
                 if (Objects.equals(crimsonFactionQuest.getName(), tabQuest.getName())) {
-                    obj = (CrimsonFactionQuest) item3;
+                    obj = item3;
                     break;
                 }
             }

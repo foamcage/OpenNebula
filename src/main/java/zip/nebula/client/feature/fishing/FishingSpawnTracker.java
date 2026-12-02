@@ -558,7 +558,7 @@ private void updateFishingSpawnFast() {
             }
          }
 
-         obj = (FishingSpawnTracker.PendingSpawn)obj;
+         obj = obj;
          if ((FishingSpawnTracker.PendingSpawn)obj != null) {
             FishingSpawnTracker.PendingSpawn pendingSpawn2 = (FishingSpawnTracker.PendingSpawn)obj;
             ENTRIES_BY_KEY.remove(pendingSpawn2.getEntity().getId());

@@ -304,7 +304,7 @@ public final class NebulaDashboardApiClient {
          }
 
          Object item5 = KotlinReflectBridge.Result_unbox_impl((Result)item3);
-         item3 = (Statistics)(KotlinResultUtils.isFailure(item) ? null : item);
+         item3 = (KotlinResultUtils.isFailure(item) ? null : item);
          ProfileLeaderboardSummary profileLeaderboardSummary = (ProfileLeaderboardSummary)(KotlinResultUtils.isFailure(item2) ? null : item2);
          List list = CollectionsKt.emptyList();
          List list2 = (List)(KotlinResultUtils.isFailure(item5) ? list : item5);

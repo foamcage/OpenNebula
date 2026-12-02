@@ -151,7 +151,7 @@ public final class DianaBurrowParticleTracker {
                }
             }
 
-            obj = (Vec3)obj;
+            obj = obj;
             if ((Vec3)obj == null) {
                break;
             }

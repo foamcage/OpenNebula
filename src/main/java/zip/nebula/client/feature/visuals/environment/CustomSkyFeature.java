@@ -170,7 +170,7 @@ public final class CustomSkyFeature implements FeatureBase {
                }
             }
 
-            obj = (CustomSkyPresetFeature)obj;
+            obj = obj;
             if ((CustomSkyPresetFeature)obj == null) {
                return null;
             } else {

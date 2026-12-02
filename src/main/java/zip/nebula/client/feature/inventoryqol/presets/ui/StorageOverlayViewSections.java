@@ -1390,7 +1390,7 @@ final class StorageOverlayViewSections {
             Object item8;
             OverlayActionCallbacks overlayActionCallbacks3;
             label182: {
-                obj = (Function1) obj;
+                obj = obj;
                 item5 = null;
                 item6 = null;
                 item7 = null;
@@ -1441,7 +1441,7 @@ final class StorageOverlayViewSections {
             }
             matched = (index2 & 14) == 4 || (index2 & 8) != 0 && composer2.changedInstance(storagePageKey);
             Object remembered = ComposeStateUtils.remember(composer2, matched, () -> (Function1) (number -> StorageOverlayView.onPresetsInfoFeatureExtra(StoragePresetsFeature.INSTANCE, storagePageKey, KotlinReflectBridge.unboxInt(number))));
-            remembered = (Function1) remembered;
+            remembered = remembered;
             matched = (index2 & 14) == 4 || (index2 & 8) != 0 && composer2.changedInstance(storagePageKey);
             Object remembered2 = ComposeStateUtils.remember(composer2, matched, () -> (Function2) ((number, boolVal) -> StorageOverlayView.onPresetsInfoFeaturePrimary(StoragePresetsFeature.INSTANCE, storagePageKey, KotlinReflectBridge.unboxInt(number), ((java.lang.Boolean) boolVal).booleanValue())));
             StorageOverlayView.renderSection(((List) list2), sizeDp, storagePageKey2, index5, list11, list12, list13, (Function1) obj, (List) item5, (List) item6, (List) item7, sizeDp3, (Function2) item8, overlayActionCallbacks3, collection2, (Function1) remembered, (Function2) remembered2, composer2, 48 | 14 & index2 >> 3 | StoragePageKey.COMPOSE_STABILITY << 6 | 896 & index2 << 6, 0, 7936);
@@ -1572,7 +1572,7 @@ final class StorageOverlayViewSections {
                 composer2.updateRememberedValue(block);
                 item14 = block;
             }
-            item14 = (Function2) item14;
+            item14 = item14;
             Object item17 = null;
             Object item18 = null;
             Object item19 = null;

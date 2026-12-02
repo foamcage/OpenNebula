@@ -772,7 +772,7 @@ final class HotmTreePlannerViewComponents {
                     composer.updateRememberedValue(action2);
                     item2 = action2;
                 }
-                item2 = (Function0) item2;
+                item2 = item2;
                 matched3 = composer.changed(callback2) | composer.changedInstance(hotmSavedPlan);
                 obj = composer.rememberedValue();
                 Object item3;
@@ -933,7 +933,7 @@ final class HotmTreePlannerViewComponents {
                     composer.updateRememberedValue(callback5);
                     item = callback5;
                 }
-                item = (Function1) item;
+                item = item;
                 Modifier modifier3 = ComposeLayout.fillMaxHeight(ComposeLayout.rowWeight(rowScope, Modifier.Companion, 1.0F, false, 2), 0.0F, 1);
                 short mask2 = 20;
                 matched3 = false;
@@ -964,7 +964,7 @@ final class HotmTreePlannerViewComponents {
                     composer.updateRememberedValue(callback6);
                     item3 = callback6;
                 }
-                item3 = (Function1) item3;
+                item3 = item3;
                 Modifier modifier4 = ComposeLayout.fillMaxSize(Modifier.Companion, 0.0F, 1);
                 byte sizeDp2 = 20;
                 matched = false;
@@ -1042,10 +1042,10 @@ final class HotmTreePlannerViewComponents {
                     composer2.updateRememberedValue(action2);
                     item = action2;
                 }
-                item = (Function0) item;
+                item = item;
                 matched2 = composer2.changed(callback);
                 Object remembered = ComposeStateUtils.remember(composer2, matched2, () -> (Function0) (() -> HotmTreePlannerView.onFunction(callback)));
-                remembered = (Function0) remembered;
+                remembered = remembered;
                 matched2 = composer2.changed(callback) | composer2.changed(floatVal);
                 Object remembered2 = ComposeStateUtils.remember(composer2, matched2, () -> (Function0) (() -> HotmTreePlannerView.onFunctionPrimary(callback, floatVal)));
                 HotmTreePlannerView.renderSectionSecondary(amount, (Function0) item, (Function0) remembered, (Function0) remembered2, composer2, 0);
@@ -1318,7 +1318,7 @@ final class HotmTreePlannerViewComponents {
                     composer.updateRememberedValue(action);
                     item2 = action;
                 }
-                item2 = (Function0) item2;
+                item2 = item2;
                 matched3 = composer.changed(callback2) | composer.changed(hotmPresetPlanType.ordinal());
                 Object remembered = ComposeStateUtils.remember(composer, matched3, () -> (Function0) (() -> HotmTreePlannerView.onFunctionExtra(callback2, hotmPresetPlanType)));
                 HotmTreePlannerView.renderSection(label, str, text, flag, matched, matched2, text2, (Function0) item2, (Function0) remembered, composer, 1572864, 0);

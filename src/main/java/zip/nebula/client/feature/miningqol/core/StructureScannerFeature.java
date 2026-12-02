@@ -386,7 +386,7 @@ public final class StructureScannerFeature implements FeatureBase {
             break;
          }
 
-      obj = (StructureScannerFeature.CrystalStructureType)obj;
+      obj = obj;
       if ((StructureScannerFeature.CrystalStructureType)obj == null) {
          NebulaChatLogger.processTextSecondary("Structure Scanner", "Unknown structure");
       } else {
@@ -534,7 +534,7 @@ public final class StructureScannerFeature implements FeatureBase {
          }
       }
 
-      obj = (StructureScannerFeature.DetectedStructure)obj;
+      obj = obj;
       if ((StructureScannerFeature.DetectedStructure)obj == null) {
          return null;
       } else {
@@ -696,7 +696,7 @@ public final class StructureScannerFeature implements FeatureBase {
             break;
          }
 
-      obj = (StructureScannerFeature.CrystalStructureType)obj;
+      obj = obj;
       if ((StructureScannerFeature.CrystalStructureType)obj != null) {
          StructureScannerFeature.CrystalStructureType crystalStructureType2 = (StructureScannerFeature.CrystalStructureType)obj;
          obj = str2;
@@ -720,7 +720,7 @@ public final class StructureScannerFeature implements FeatureBase {
                (int)((Number)list2.get(0)).longValue(), (int)((Number)list2.get(1)).longValue(), (int)((Number)list2.get(2)).longValue()
             );
             if (boundingBox.isInside(pos)) {
-               obj = (Long)CollectionsKt.getOrNull(list2, 3);
+               obj = CollectionsKt.getOrNull(list2, 3);
                Integer intVal = obj != null ? (int)((Number)(obj)).longValue() : null;
                obj = this.resolveDetectedStructure(crystalStructureType2, pos, StructureScannerFeature.DetectionSource.REMOTE);
                if (obj != null) {

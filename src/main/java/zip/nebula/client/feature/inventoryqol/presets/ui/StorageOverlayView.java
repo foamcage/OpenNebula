@@ -881,7 +881,7 @@ public final class StorageOverlayView {
             String text = flag ? "Expand" : "Collapse";
             boolean changed = composer.changedInstance(storagePageKey);
             Object remembered = ComposeStateUtils.remember(composer, changed, () -> (Function0) (() -> StorageOverlayView.onPresetsInfoFeaturePrimaryAlt(presetsInfoFeature, storagePageKey)));
-            remembered = (Function0) remembered;
+            remembered = remembered;
             byte sizeDp = 20;
             changed = false;
             float dpSize = ComposeUnits.dp((float) sizeDp);
@@ -1408,7 +1408,7 @@ public final class StorageOverlayView {
                 do {
                     PointerEvent pointerEvent = (PointerEvent) item;
                     if (ComposeInteraction.pointerEventTypeEquals(ComposeInteraction.pointerEventType(pointerEvent), ComposeUiReflectBridge.PointerEventType$Companion_getPress_7fucELk(PointerEventType.Companion))) {
-                        item = (PointerInputChange) CollectionsKt.firstOrNull(pointerEvent.getChanges());
+                        item = CollectionsKt.firstOrNull(pointerEvent.getChanges());
                         if (item != null) {
                             PointerInputChange pointerInputChange = (PointerInputChange) item;
                             PointerButton pointerButton = ComposeUiReflectBridge.PointerEvent_getButton_RaE_XpY(pointerEvent);

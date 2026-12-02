@@ -55,7 +55,7 @@ public final class DiscordWebhookFormatter {
             obj = text2;
          }
 
-         obj = (String)obj;
+         obj = obj;
          text2 = text;
          Object item;
          if (StringsKt.isBlank(text2)) {
@@ -66,7 +66,7 @@ public final class DiscordWebhookFormatter {
             item = text2;
          }
 
-         item = (String)item;
+         item = item;
          boolean isInline = webhookField.isInline();
          String text4 = (String)item;
          String text5 = (String)obj;

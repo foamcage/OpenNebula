@@ -847,7 +847,7 @@ FeatureBase featureBase = INSTANCE;
                   Object item2 = it.next();
                   int idx = ((Number)item2).intValue();
                   if (Objects.equals(this.items.get(idx), item)) {
-                     obj = (Integer)item2;
+                     obj = item2;
                      break;
                   }
                }

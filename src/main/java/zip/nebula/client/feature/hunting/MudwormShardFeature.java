@@ -251,7 +251,7 @@ public final class MudwormShardFeature extends SkyblockMacroBase implements Feat
                      }
                   }
 
-                  item3 = (BlockPos)item3;
+                  item3 = item3;
                   if ((BlockPos)item3 == null) {
                      return;
                   }

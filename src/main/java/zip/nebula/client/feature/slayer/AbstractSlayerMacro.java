@@ -602,7 +602,7 @@ public abstract class AbstractSlayerMacro extends SkyblockMacroBase implements F
                     }
                 }
                 label87: {
-                    obj = (Vec3) item2;
+                    obj = item2;
                     if (this.entitySecondary != null) {
                         item2 = this.entitySecondary.position();
                         if (item2 != null) {

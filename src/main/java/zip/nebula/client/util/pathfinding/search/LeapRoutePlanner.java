@@ -230,7 +230,7 @@ public final class LeapRoutePlanner {
             }
 
             Object pair3 = (list3);
-            obj = (ShaftPoint)((Pair) pair3).component1();
+            obj = ((Pair) pair3).component1();
             double value6 = ((Number)((Pair) pair3).component2()).doubleValue();
             list.add(new LeapRoutePlanner.LaunchPoint((ShaftPoint)obj, value6, this.config.getVerticals(), false));
          }

@@ -85,7 +85,7 @@ public final class VeinMapIndex {
                 obj = item2;
                 break;
             }
-        obj = (VeinCluster) obj;
+        obj = obj;
         if ((VeinCluster) obj == null) {
             return false;
         } else {

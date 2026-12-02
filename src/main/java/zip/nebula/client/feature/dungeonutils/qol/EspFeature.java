@@ -808,7 +808,7 @@ String[] strs = new String[]{"Wither Key", "Blood Key"};
          } else {
             Object item = it.next();
             if (!it.hasNext()) {
-               obj = (ArmorStand)item;
+               obj = item;
             } else {
                ArmorStand armorStand3 = (ArmorStand)item;
                double distSq = armorStand3.distanceToSqr(armorStand2);
@@ -823,7 +823,7 @@ String[] strs = new String[]{"Wither Key", "Blood Key"};
                   }
                } while (it.hasNext());
 
-               obj = (ArmorStand)item;
+               obj = item;
             }
          }
 

@@ -1040,7 +1040,7 @@ public final class PredictiveRoute {
          Object item = it.next();
          int index3 = ((Number)item).intValue();
          if (((KeyNode)this.nodes.get(index3)).isLiquid() && !((KeyNode)this.nodes.get(index3)).isClimbable()) {
-            obj = (Integer)item;
+            obj = item;
             break;
          }
       }

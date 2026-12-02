@@ -121,7 +121,7 @@ public final class MeleeMovementPlanner {
                continue;
             }
 
-            obj = (MeleeMovementPlanner.ScheduledCandidate)item;
+            obj = item;
             break;
          }
 

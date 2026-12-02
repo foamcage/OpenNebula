@@ -367,7 +367,7 @@ public final class RoutesFeature implements FeatureBase {
                item5 = item4;
             }
 
-            item5 = (ArrayList)item5;
+            item5 = item5;
             List list6 = (List)entriesMap.get(dungeonRoomNameUtil.getUnknown());
             if (list6 == null) {
                list6 = CollectionsKt.emptyList();

@@ -679,7 +679,7 @@ public final class MineshaftLittlefootStep extends AbstractMineshaftStep {
                 break;
             }
         }
-        item5 = (MineshaftMobFact) item5;
+        item5 = item5;
         if ((MineshaftMobFact) item5 == null) {
             return null;
         } else {

@@ -639,7 +639,7 @@ public final class BazaarPriceService {
          this.state = SpillingKt.nullOutSpilledVariable(deferred);
          this.enabled = flag;
          this.label = 2;
-         item = (BazaarPriceService)deferred.await(continuation2);
+         item = deferred.await(continuation2);
          return item == coroutineSuspended ? coroutineSuspended : Boolean.valueOf((Boolean)item && flag);
       }
 

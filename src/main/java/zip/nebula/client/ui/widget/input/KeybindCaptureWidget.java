@@ -154,7 +154,7 @@ public final class KeybindCaptureWidget {
             } else {
                 item = cachedValue;
             }
-            obj = (FocusRequester) item;
+            obj = item;
             item = ComposeStateUtils.remember(composer2, () -> InteractionSourceKt.MutableInteractionSource());
             MutableInteractionSource mutableInteractionSource2 = (MutableInteractionSource) item;
             androidx.compose.runtime.State state5 = HoverInteractionKt.collectIsHoveredAsState(mutableInteractionSource2, composer2, 6);

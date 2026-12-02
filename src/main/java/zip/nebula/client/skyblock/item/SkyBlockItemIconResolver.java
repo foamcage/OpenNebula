@@ -120,12 +120,12 @@ public final class SkyBlockItemIconResolver {
                                 int index = idx;
                                 List list = (List) primaryLookupMap.get(text);
                                 if (list != null) {
-                                    obj = (String) CollectionsKt.getOrNull(list, index);
+                                    obj = CollectionsKt.getOrNull(list, index);
                                     if (obj != null) {
                                         break label116;
                                     }
                                 }
-                                obj = (String) lookupMap.get(text);
+                                obj = lookupMap.get(text);
                                 if (obj == null) {
                                     obj = text.toLowerCase(Locale.ROOT);
                                 }

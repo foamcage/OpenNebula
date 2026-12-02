@@ -380,7 +380,7 @@ public final class ConfigShareDialog {
                 composer2.startReplaceGroup(-1593968293);
                 item5 = Modifier.Companion;
                 Object remembered2 = ComposeStateUtils.remember(composer2, () -> InteractionSourceKt.MutableInteractionSource());
-                remembered2 = (MutableInteractionSource) remembered2;
+                remembered2 = remembered2;
                 Object item6 = null;
                 boolean matched4 = false;
                 Object item7 = null;

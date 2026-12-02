@@ -94,10 +94,10 @@ public final class AutoNucleusHudRenderer {
                     String text = (String) item;
                     list.add(((CrystalPlacementTracker) cachedValue).computeSecondaryEntries(text));
                 }
-                item3 = (List) list;
+                item3 = list;
             }
             obj = item3;
-            cachedValue = (Iterable) obj;
+            cachedValue = obj;
             matched = false;
             int index2;
             if (cachedValue instanceof Collection && ((Collection) cachedValue).isEmpty()) {

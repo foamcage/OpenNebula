@@ -143,7 +143,7 @@ public final class ComposeGpuResources {
          map.put(pair, textureSetup);
          item = textureSetup;
       } else {
-         item = (TextureSetup)obj;
+         item = obj;
       }
 
       return ((TextureSetup)(item));

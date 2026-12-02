@@ -517,7 +517,7 @@ public final class MarkdownRenderer {
                }
             }
 
-            item2 = (List)list;
+            item2 = list;
             Comparator inlineMatchStartComparator = ((java.util.Comparator) (_cmpA1, _cmpB1) -> {
          InlineMatch cmpInlineMatch = (InlineMatch)_cmpA1;
          Comparable cmpFirst = cmpInlineMatch.getMatch().getRange().getFirst();
@@ -572,7 +572,7 @@ public final class MarkdownRenderer {
                      CharSequence text = (CharSequence)groups.get(1);
                      Object item3;
                      if (text.length() == 0) {
-                        item3 = (String)groups.get(2);
+                        item3 = groups.get(2);
                         item2 = builder4;
                      } else {
                         item3 = text;
@@ -619,7 +619,7 @@ public final class MarkdownRenderer {
                      CharSequence text2 = (CharSequence)groups.get(1);
                      Object item4;
                      if (text2.length() == 0) {
-                        item4 = (String)groups.get(2);
+                        item4 = groups.get(2);
                         item2 = builder7;
                      } else {
                         item4 = text2;

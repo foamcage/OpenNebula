@@ -248,7 +248,7 @@ public abstract class AbstractTreeChopper implements ForagingTreeStrategy {
                     obj = item;
                 }
             }
-            obj = (ForagingTreeScanner.MappedTree) obj;
+            obj = obj;
             if ((ForagingTreeScanner.MappedTree) obj != null) {
                 ForagingTreeScanner.MappedTree mappedTree3 = (ForagingTreeScanner.MappedTree) obj;
                 if (this.hasValidStandSpot(mappedTree3)) {
@@ -696,7 +696,7 @@ public abstract class AbstractTreeChopper implements ForagingTreeStrategy {
                 Object obj = it.next();
                 Object item;
                 if (!it.hasNext()) {
-                    item = (ForagingTreeCluster) obj;
+                    item = obj;
                 } else {
                     BlockPos pos = (BlockPos) obj;
                     double distSq = MinecraftAccessor.getPlayer().position().distanceToSqr(WorldUtils.centerOf(pos));
@@ -709,7 +709,7 @@ public abstract class AbstractTreeChopper implements ForagingTreeStrategy {
                             distSq = distSq2;
                         }
                     } while (it.hasNext());
-                    item = (ForagingTreeCluster) obj;
+                    item = obj;
                 }
                 BlockPos pos3 = (BlockPos) item;
                 ForagingTreeCluster activeTreeTarget = this.getActiveTreeTarget();

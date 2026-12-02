@@ -453,7 +453,7 @@ final class RouteEditorTasks {
                for (Object item : iterable) {
                   int index2 = ((Number)item).intValue();
                   if (!(routeDraft.getWaypoints().get(index2) instanceof ItemPlaceWaypoint)) {
-                     obj = (Integer)item;
+                     obj = item;
                      break label40;
                   }
                }

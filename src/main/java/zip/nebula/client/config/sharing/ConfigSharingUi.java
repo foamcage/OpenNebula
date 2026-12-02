@@ -422,7 +422,7 @@ public final class ConfigSharingUi {
          boolean changed2 = composer2.changed(list5);
          item6 = ComposeStateUtils.remember(composer2, changed2, () -> SnapshotStateKt.derivedStateOf(((kotlin.jvm.functions.Function0) () -> ConfigSharingUi.resolveCount(list5, snapshotStateMap3))));
 
-         obj = (androidx.compose.runtime.State)item6;
+         obj = item6;
          String str = state4.getValue()
             + " of "
             + valueWithDefaults(list5.size(), "module", null, 4, null)
@@ -461,7 +461,7 @@ public final class ConfigSharingUi {
             item7 = action2;
          }
 
-         item7 = (Function0)item7;
+         item7 = item7;
          Function0 action3 = action;
          boolean matched4 = false;
          Function2 block = ComposableLambdaKt.rememberComposableLambda(-666787124, true, ((kotlin.jvm.functions.Function2) (composer, number) -> ConfigSharingUi.renderContent(state2, (androidx.compose.runtime.Composer) composer, ((java.lang.Number) number).intValue())), composer2, 54);

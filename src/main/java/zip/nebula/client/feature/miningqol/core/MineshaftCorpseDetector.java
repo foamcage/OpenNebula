@@ -1129,7 +1129,7 @@ public final class MineshaftCorpseDetector {
                     obj = item5;
                 }
             }
-            obj = (MineshaftEntityMatcher) obj;
+            obj = obj;
             if ((MineshaftEntityMatcher) obj == null) {
                 return;
             }
@@ -1231,7 +1231,7 @@ public final class MineshaftCorpseDetector {
                 obj = item;
             }
         }
-        obj = (ArmorStand) obj;
+        obj = obj;
         if ((ArmorStand) obj != null) {
             armorStand = (ArmorStand) obj;
         }

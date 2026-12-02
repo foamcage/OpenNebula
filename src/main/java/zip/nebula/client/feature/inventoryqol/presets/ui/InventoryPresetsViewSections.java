@@ -315,7 +315,7 @@ final class InventoryPresetsViewSections {
                     composer4.updateRememberedValue(block);
                     item14 = block;
                 }
-                item14 = (Function2) item14;
+                item14 = item14;
                 Object item15 = null;
                 Object item16 = null;
                 Object item17 = null;

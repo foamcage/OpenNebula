@@ -246,7 +246,7 @@ public final class ClientNavigationShell {
                 navController2 = ((pair2));
             }
             Object pair3 = (navController2);
-            cachedValue = (String) ((Pair) pair3).component1();
+            cachedValue = ((Pair) pair3).component1();
             String text2 = (String) ((Pair) pair3).component2();
             String textAlt2 = getTextAlt(currentRoute);
             matched3 = composer2.changed(textAlt2) | composer2.changed(moduleBase);
@@ -292,7 +292,7 @@ public final class ClientNavigationShell {
                 composer2.updateRememberedValue(text4);
                 navController2 = ((text4));
             }
-            cachedValue2 = (java.lang.String)(navController2);
+            cachedValue2 = (navController2);
             Modifier modifier = ComposeLayout.fillMaxSize(Modifier.Companion, 0.0F, 1);
             cachedValue3 = Alignment.Companion.getCenter();
             byte sizeDp = 54;
@@ -558,7 +558,7 @@ public final class ClientNavigationShell {
                 composer2.updateRememberedValue(jumpToCategoryRef);
                 item = jumpToCategoryRef;
             }
-            item = (Function1) item;
+            item = item;
             flag = (index & 7168) == 2048 || (index & 4096) != 0 && composer2.changedInstance(moduleNavigationState);
             Object remembered = ComposeStateUtils.remember(composer2, flag, () -> (Function1) (str -> ClientNavigationShell.resolveModules(moduleNavigationState, (java.lang.String) str)));
             SidebarNavigation.renderSidebar(navController2, list2, text, list3, selectedCategory, (Function1) item, (Function1) remembered, composer2, NavController.STABLE_MASK | 14 & index | 896 & index << 3, 0);
@@ -659,7 +659,7 @@ public final class ClientNavigationShell {
                 composer.updateRememberedValue(action);
                 item = action;
             }
-            item = (Function0) item;
+            item = item;
             Object item2 = null;
             Object item3 = null;
             Object item4 = null;

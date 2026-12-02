@@ -260,7 +260,7 @@ public final class AutonullCombatHandler {
                   }
                }
 
-               player2 = ((LocalPlayer) player2);
+               player2 = (player2);
                if (player2 == null) {
                   return;
                }

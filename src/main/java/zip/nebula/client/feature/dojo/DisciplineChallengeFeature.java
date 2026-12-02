@@ -302,7 +302,7 @@ public final class DisciplineChallengeFeature implements FeatureBase {
          }
       }
 
-      obj = (Pair)obj;
+      obj = obj;
       if ((Pair)obj == null) {
          return null;
       } else {
@@ -322,7 +322,7 @@ public final class DisciplineChallengeFeature implements FeatureBase {
                break;
             }
 
-         obj = (Pair)obj;
+         obj = obj;
          if ((Pair)obj == null) {
             return (Zombie)pair5.getFirst();
          } else {

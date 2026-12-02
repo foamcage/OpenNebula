@@ -370,7 +370,7 @@ public final class RouteEditorItemPicker {
             } else {
                 obj = formatted;
             }
-            obj = (String) obj;
+            obj = obj;
             boolean isEmpty = resolveItemsAlt(state).isEmpty();
             boolean matched2 = canHandleUiState(state2);
             Object remembered = ComposeStateUtils.remember(composer, () -> (Function0) (() -> RouteEditorItemPicker.resolveUiState(state2)));
@@ -556,10 +556,10 @@ public final class RouteEditorItemPicker {
                     composer5.updateRememberedValue(callback2);
                     item2 = callback2;
                 }
-                item2 = (Function1) item2;
+                item2 = item2;
                 matched3 = composer2.changedInstance(focusManager) | (index & 7168) == 2048 | composer2.changed(index4);
                 Object remembered = ComposeStateUtils.remember(composer5, matched3, () -> (Function1) (number -> RouteEditorItemPicker.resolveFocusManager(focusManager, callback, index4, KotlinReflectBridge.unboxInt(number))));
-                remembered = (Function1) remembered;
+                remembered = remembered;
                 matched3 = composer2.changedInstance(focusManager) | (index & 7168) == 2048 | composer2.changed(index4);
                 Object remembered2 = ComposeStateUtils.remember(composer5, matched3, () -> (Function0) (() -> RouteEditorItemPicker.resolveFocusManager(focusManager, callback, index4)));
                 renderPanel(index5, text2, index6, matched, matched2, (Function1) item2, (Function1) remembered, (Function0) remembered2, composer5, 896 & index << 3);
@@ -993,7 +993,7 @@ public final class RouteEditorItemPicker {
             } else {
                 item2 = cachedValue3;
             }
-            item2 = (MutableInteractionSource) item2;
+            item2 = item2;
             Object item3 = null;
             boolean matched4 = false;
             Object item4 = null;

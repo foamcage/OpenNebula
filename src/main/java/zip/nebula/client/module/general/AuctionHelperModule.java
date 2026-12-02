@@ -161,7 +161,7 @@ public final class AuctionHelperModule extends FeatureModule {
 
             Object item;
             try {
-               item = (AuctionHelperModule)obj;
+               item = obj;
                Json json2 = NebulaRuntime.getJSON();
                JsonElement data = (JsonElement)auctionWebSocketMessage2.getData();
                json2.getSerializersModule();
@@ -231,7 +231,7 @@ public final class AuctionHelperModule extends FeatureModule {
 
             Object item2;
             try {
-               item2 = (AuctionHelperModule)obj;
+               item2 = obj;
                Json json3 = NebulaRuntime.getJSON();
                JsonElement data2 = (JsonElement)auctionWebSocketMessage2.getData();
                json3.getSerializersModule();
@@ -704,7 +704,7 @@ public final class AuctionHelperModule extends FeatureModule {
                      break;
                   case 1:
                      boolean flag = false;
-                     item = (CoroutineScope)this.spilledState;
+                     item = this.spilledState;
 
                      try {
                         ResultKt.throwOnFailure(obj);
@@ -804,7 +804,7 @@ public final class AuctionHelperModule extends FeatureModule {
                      break;
                   case 1:
                      boolean flag = false;
-                     item = (CoroutineScope)this.spilledState;
+                     item = this.spilledState;
 
                      try {
                         ResultKt.throwOnFailure(obj);

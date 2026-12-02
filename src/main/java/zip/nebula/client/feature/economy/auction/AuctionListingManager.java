@@ -998,7 +998,7 @@ public final class AuctionListingManager extends SubTaskBase {
                continue;
             }
 
-            obj = (MatchResult)item;
+            obj = item;
             break;
          }
 

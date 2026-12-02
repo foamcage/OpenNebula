@@ -672,7 +672,7 @@ HudPanelEntry[] hudPanelEntrys = new HudPanelEntry[]{
             Object item = it.next();
             MelodyPlayer melodyPlayer = (MelodyPlayer)item;
             if (StringsKt.equals(melodyPlayer.getName(), str, true) && melodyPlayer.getExpiresAt() > longVal) {
-               obj = (MatchResult)item;
+               obj = item;
                break;
             }
          }
@@ -755,7 +755,7 @@ HudPanelEntry[] hudPanelEntrys = new HudPanelEntry[]{
             }
          }
 
-         obj = (MelodyPlayer)obj;
+         obj = obj;
          if ((MelodyPlayer)obj != null) {
             MelodyPlayer melodyPlayer2 = (MelodyPlayer)obj;
             if (!Objects.equals(melodyPlayer2.getProgress(), "100%")) {

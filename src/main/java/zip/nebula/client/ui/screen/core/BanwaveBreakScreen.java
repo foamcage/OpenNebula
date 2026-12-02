@@ -135,7 +135,7 @@ public final class BanwaveBreakScreen extends ComposeScreen {
             item = obj;
          }
 
-         item = (Function0)item;
+         item = item;
          Object remembered = ComposeStateUtils.remember(composer, () -> (Function0) (BanwaveBreakScreen::updateBreakScreenNow));
 
          BreakScreenCardUi.renderScreenCard(

@@ -809,7 +809,7 @@ final class StorageOverlayViewComponents {
                 composer5.startReplaceGroup(85992300);
                 for (StoragePageKey storagePageKey : ((Iterable<StoragePageKey>)(list))) {
                     composer7.startMovableGroup(85992951, storagePageKey);
-                    item4 = (Integer) map.get(storagePageKey);
+                    item4 = map.get(storagePageKey);
                     StorageOverlayView.renderSection(storagePageKey, str, item4 != null ? ((Number)(item4)).intValue() : 0, composer7, StoragePageKey.COMPOSE_STABILITY | 112 & index);
                     composer7.endMovableGroup();
                 }
@@ -1609,7 +1609,7 @@ final class StorageOverlayViewComponents {
             } else {
                 item = obj;
             }
-            item = (Function0) item;
+            item = item;
             CharSequence text2 = (CharSequence) storagePresetStore.getObservableMap().get(storagePageKey);
             String text3 = text2 == null || StringsKt.isBlank(text2) ? null : storagePageKey.getDisplayName();
             short mask = 400;

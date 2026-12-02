@@ -187,7 +187,7 @@ public final class SkyBlockItemApiClient {
                             SkyBlockItemApiClient.AsyncContinuation fallbackState = (SkyBlockItemApiClient.AsyncContinuation) asyncContinuation.fallbackState;
                             String altState = (String) asyncContinuation.altState;
                             HttpClient secondaryState = (HttpClient) asyncContinuation.secondaryState;
-                            obj = (SkyBlockItemApiClient) asyncContinuation.state;
+                            obj = asyncContinuation.state;
                             try {
                                 ResultKt.throwOnFailure(result);
                                 ex = result;
@@ -199,7 +199,7 @@ public final class SkyBlockItemApiClient {
                         case 2:
                             boolean matched5 = false;
                             HttpResponse secondaryState2 = (HttpResponse) asyncContinuation.secondaryState;
-                            obj = (SkyBlockItemApiClient) asyncContinuation.state;
+                            obj = asyncContinuation.state;
                             try {
                                 ResultKt.throwOnFailure(result);
                                 ex = result;
@@ -261,11 +261,11 @@ public final class SkyBlockItemApiClient {
             } catch (Throwable throwable6) {
                 item4 = KotlinResultUtils.of(ResultKt.createFailure(throwable6));
             }
-            obj = (JsonArray) (KotlinResultUtils.isFailure(item4) ? null : item4);
+            obj = (KotlinResultUtils.isFailure(item4) ? null : item4);
             if (obj == null) {
                 return Unit.INSTANCE;
             } else {
-                item4 = (Iterable) obj;
+                item4 = obj;
                 Collection list = new ArrayList();
                 for (Object item : ((Iterable)(item4))) {
                     JsonElement jsonElem2 = (JsonElement) item;

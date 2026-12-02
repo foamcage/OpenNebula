@@ -245,7 +245,7 @@ public final class MineshaftLootStep extends AbstractMineshaftStep {
             }
          }
 
-         obj = (CorpseEntry)obj;
+         obj = obj;
          if ((CorpseEntry)obj == null) {
             obj = this.mineshaftTargetPlanner.resolveEntry(list, mineshaftTourStop);
             if (obj == null) {
@@ -375,7 +375,7 @@ public final class MineshaftLootStep extends AbstractMineshaftStep {
                   break;
                }
 
-            obj = (CorpseEntry)obj;
+            obj = obj;
             if ((CorpseEntry)obj != null) {
                CorpseEntry corpseEntry2 = (CorpseEntry)obj;
                if (corpseEntry2.isLooted()
@@ -520,7 +520,7 @@ public final class MineshaftLootStep extends AbstractMineshaftStep {
                break;
             }
 
-         obj = (ShaftPoint)obj;
+         obj = obj;
          if ((ShaftPoint)obj == null) {
             Iterable iterable2 = candidateSpots;
             Iterator it2 = iterable2.iterator();
@@ -548,7 +548,7 @@ public final class MineshaftLootStep extends AbstractMineshaftStep {
                }
             }
 
-            obj = (ShaftPoint)obj;
+            obj = obj;
             if ((ShaftPoint)obj == null) {
                return null;
             }

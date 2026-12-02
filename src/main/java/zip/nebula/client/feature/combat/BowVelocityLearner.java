@@ -274,7 +274,7 @@ private void handleArrowSpawn(ClientboundAddEntityPacket clientboundAddEntityPac
                   Object item = it.next();
                   BowVelocityLearner.TrackedArrow trackedArrow = (BowVelocityLearner.TrackedArrow)item;
                   if (trackedArrow.getEntityId() == ((ClientboundSetEntityMotionPacket)packet).id() && trackedArrow.getMotion() == null) {
-                     obj = (BowVelocityLearner.TrackedArrow)item;
+                     obj = item;
                      break;
                   }
                }

@@ -313,7 +313,7 @@ public final class TenacityChallengeFeature implements FeatureBase {
          }
       }
 
-      obj = (TenacityChallengeFeature.TimestampHolder)obj;
+      obj = obj;
       if ((TenacityChallengeFeature.TimestampHolder)obj != null) {
          TenacityChallengeFeature.TimestampHolder timestampHolder4 = (TenacityChallengeFeature.TimestampHolder)obj;
          Vec3 vec2 = vec.subtract((Vec3)timestampHolder4.getQueue().last());

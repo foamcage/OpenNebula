@@ -208,7 +208,7 @@ public final class TicTacToeSolverFeature implements FeatureBase {
             } else {
                 Object item5 = it.next();
                 if (!it.hasNext()) {
-                    obj = (Entry) item5;
+                    obj = item5;
                 } else {
                     Entry entry = (Entry) item5;
                     int idx = ((Number) entry.getValue()).intValue();
@@ -221,7 +221,7 @@ public final class TicTacToeSolverFeature implements FeatureBase {
                             idx = index;
                         }
                     } while (it.hasNext());
-                    obj = (Entry) item5;
+                    obj = item5;
                 }
             }
             if (obj != null) {
@@ -701,7 +701,7 @@ int[] idxs = new int[] { 4, 0, 2, 6, 8, 1, 3, 5, 7 };
                 obj = item9;
             }
         }
-        obj = (List) obj;
+        obj = obj;
         if ((List) obj == null) {
             return null;
         } else {

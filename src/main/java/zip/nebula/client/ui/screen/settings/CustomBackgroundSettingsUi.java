@@ -165,7 +165,7 @@ public final class CustomBackgroundSettingsUi {
                 } else {
                     item2 = cachedValue;
                 }
-                item2 = (MutableInteractionSource) item2;
+                item2 = item2;
                 Object item3 = null;
                 boolean matched2 = false;
                 Object item4 = null;
@@ -336,7 +336,7 @@ public final class CustomBackgroundSettingsUi {
             byte sizeDp5 = 1;
             item = ComposeGraphics.border((Modifier) item, ComposeUnits.dp((float) sizeDp5), ThemeColors.INSTANCE.divider(composer2, 6), CORNER_SHAPE);
             item3 = ComposeStateUtils.remember(composer2, () -> InteractionSourceKt.MutableInteractionSource());
-            item3 = (MutableInteractionSource) item3;
+            item3 = item3;
             Object item4 = null;
             boolean matched2 = false;
             Object item5 = null;
@@ -729,7 +729,7 @@ public final class CustomBackgroundSettingsUi {
             } else {
                 item = obj;
             }
-            item = (Function1) item;
+            item = item;
             Object modifier7 = modifier6;
             String text3 = "Image URL or file path";
             String text4 = "image";

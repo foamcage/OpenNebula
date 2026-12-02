@@ -383,7 +383,7 @@ public final class VeinAnchorPlanner {
                     itemsHolderPrimary = (VeinAnchorPlanner.ItemsHolderPrimary) asyncTask.coroutineSlotPrimary;
                     vecHolder = (VeinAnchorPlanner.VecHolder) asyncTask.coroutineSlot;
                     ResultKt.throwOnFailure(result);
-                    item5 = (PathPoint) result;
+                    item5 = result;
                     break label169;
                 case 3:
                     boolean matched3 = false;
@@ -406,7 +406,7 @@ public final class VeinAnchorPlanner {
                 default:
                     throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
             }
-            item5 = (VeinAnchorPlanner.ItemsHolderPrimary) item5;
+            item5 = item5;
             if ((VeinAnchorPlanner.ItemsHolderPrimary) item5 == null) {
                 return new VeinAnchorPlanner.Contract.EnabledHolder(false);
             }
@@ -426,7 +426,7 @@ public final class VeinAnchorPlanner {
             asyncTask.coroutineSlotFallback = SpillingKt.nullOutSpilledVariable(completableDeferred2);
             asyncTask.timestamp = val;
             asyncTask.coroutineLabelPrimary = 2;
-            item5 = (PathPoint) completableDeferred2.await(asyncTask);
+            item5 = completableDeferred2.await(asyncTask);
             if (item5 == obj) {
                 return obj;
             }
@@ -472,14 +472,14 @@ public final class VeinAnchorPlanner {
                 }
                 if (walkPath.isEnabled()) {
                     label112: {
-                        item5 = (PathPoint) CollectionsKt.lastOrNull(walkPath.getNodes());
+                        item5 = CollectionsKt.lastOrNull(walkPath.getNodes());
                         if (item5 != null) {
                             item5 = ((PathPoint)(item5)).getFeet();
                             if (item5 != null) {
                                 break label112;
                             }
                         }
-                        item5 = (PathPoint) CollectionsKt.lastOrNull(walkPath.getRaw());
+                        item5 = CollectionsKt.lastOrNull(walkPath.getRaw());
                         item5 = item5 != null ? ((PathPoint)(item5)).getFeet() : vecHolder.getVecPrimary();
                     }
                     Vec3 vec2 = (Vec3) item5;
@@ -490,7 +490,7 @@ public final class VeinAnchorPlanner {
                     }
                     Object item6 = it.next();
                     if (!it.hasNext()) {
-                        item5 = (PathPoint) item6;
+                        item5 = item6;
                     } else {
                         Pair pair3 = (Pair) item6;
                         double distSq = ((VeinStandSpot) pair3.getSecond()).getVec().distanceToSqr(vec2);
@@ -503,7 +503,7 @@ public final class VeinAnchorPlanner {
                                 distSq = distSq2;
                             }
                         } while (it.hasNext());
-                        item5 = (PathPoint) item6;
+                        item5 = item6;
                     }
                     Pair pair5 = (Pair) item5;
                     VeinAnchorPlanner.DataHolder dataHolder2 = (VeinAnchorPlanner.DataHolder) pair5.component1();
@@ -1146,7 +1146,7 @@ public final class VeinAnchorPlanner {
                             break;
                         case 1:
                             boolean flag = false;
-                            item = (CoroutineScope) this.coroutineSlot;
+                            item = this.coroutineSlot;
                             try {
                                 ResultKt.throwOnFailure(obj);
                                 ex = obj;

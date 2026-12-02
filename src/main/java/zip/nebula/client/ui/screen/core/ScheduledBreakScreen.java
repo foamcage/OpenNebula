@@ -132,7 +132,7 @@ public final class ScheduledBreakScreen extends ComposeScreen {
             item = obj;
          }
 
-         item = (Function0)item;
+         item = item;
          Object remembered = ComposeStateUtils.remember(composer, () -> (Function0) (ScheduledBreakScreen::updateBreakScreenDirect));
 
          ScheduledBreakScreen.BreakScreenContent.renderScreenContent(breakState2, (Function0)item, (Function0)remembered, composer, 432 | SchedulerFeature.BreakState.COMPOSE_STABILITY);

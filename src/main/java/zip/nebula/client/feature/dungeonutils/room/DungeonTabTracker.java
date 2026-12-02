@@ -268,10 +268,10 @@ public final class DungeonTabTracker {
                 if (!str.contains("Puzzles:")) {
                     continue;
                 }
-                obj = (DungeonTabTracker) item2;
+                obj = item2;
                 break;
             }
-        obj = (String) obj;
+        obj = obj;
         if ((String) obj != null) {
             int idx;
             label36: {
@@ -630,7 +630,7 @@ public final class DungeonTabTracker {
                         obj = item;
                         break;
                     }
-                obj = (DungeonPuzzleType) obj;
+                obj = obj;
                 if ((DungeonPuzzleType) obj == null) {
                     obj = DungeonPuzzleType.Companion.computeDungeonPuzzleType(text2);
                     if (obj == null) {

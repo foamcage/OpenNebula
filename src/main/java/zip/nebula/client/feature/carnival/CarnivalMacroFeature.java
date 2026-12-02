@@ -247,7 +247,7 @@ public final class CarnivalMacroFeature extends SkyblockMacroBase implements Fea
                   continue;
                }
 
-               obj = (Component)item;
+               obj = item;
                break;
             }
 
@@ -557,7 +557,7 @@ private void resetToWalkingPhase() {
          }
       }
 
-      obj = (ArmorStand)obj;
+      obj = obj;
       if ((ArmorStand)obj == null) {
          return null;
       } else {

@@ -91,7 +91,7 @@ public final class MetalDetectorTriangulator {
                             if (it.hasNext()) {
                                 Object item5 = it.next();
                                 BlockPos pos3 = (BlockPos) item5;
-                                obj = (Integer) map3.get(pos3);
+                                obj = map3.get(pos3);
                                 int index = obj != null ? ((Number)(obj)).intValue() : resolveMetalDetectorTriangulator(INSTANCE, list, pos3, 0, 4, null);
                                 if (index != 0 && (index != 1 || list.size() < 4)) {
                                     continue;
@@ -122,7 +122,7 @@ public final class MetalDetectorTriangulator {
                                         map6.put(val2, list4);
                                         obj = list4;
                                     } else {
-                                        obj = (Integer) item6;
+                                        obj = item6;
                                     }
                                     ((List) obj).add(key);
                                 }
@@ -145,7 +145,7 @@ public final class MetalDetectorTriangulator {
                                         map8.put(entry2.getKey(), entry2.getValue());
                                     }
                                 }
-                                obj = (java.lang.Integer)(CollectionsKt.minOrNull(((Iterable<Comparable>)(map8.values()))));
+                                obj = (CollectionsKt.minOrNull(((Iterable<Comparable>)(map8.values()))));
                                 int index3 = obj != null ? ((Number)(obj)).intValue() : Integer.MAX_VALUE;
                                 if (index3 >= idx + 2 && idx + 1 <= list2.size() - 1) {
                                     return new MetalDetectorSolver.TriangulationEstimate(MetalDetectorSolver.EstimateConfidence.CONFIRMED, (BlockPos) CollectionsKt.first(list7), list7, 1, idx);
@@ -160,7 +160,7 @@ public final class MetalDetectorTriangulator {
                             Iterator it2 = iterable6.iterator();
                             while (true) {
                                 if (!it2.hasNext()) {
-                                    obj = (Integer) (!matched ? null : item7);
+                                    obj = (!matched ? null : item7);
                                     break;
                                 }
                                 Object item8 = it2.next();

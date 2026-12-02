@@ -393,7 +393,7 @@ public final class VoidgloomSoulcryPlanner {
                 obj = item2;
             }
         }
-        obj = (ArmorStand) obj;
+        obj = obj;
         if ((ArmorStand) obj == null) {
             return null;
         } else {

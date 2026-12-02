@@ -635,7 +635,7 @@ public final class BacteGlobowlStriker {
                 if (minionSlime.getEntity() != activeStrikeAssignment2.getSlime()) {
                     continue;
                 }
-                obj = (String) item;
+                obj = item;
                 break;
             }
         BacteFightTracker.MinionSlime minionSlime2 = (BacteFightTracker.MinionSlime) obj;

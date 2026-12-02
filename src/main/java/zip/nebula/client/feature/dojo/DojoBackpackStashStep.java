@@ -179,7 +179,7 @@ public final class DojoBackpackStashStep extends CrimsonFactionMenuTask {
                   continue;
                }
 
-               obj = (Integer)item;
+               obj = item;
                break;
             }
 

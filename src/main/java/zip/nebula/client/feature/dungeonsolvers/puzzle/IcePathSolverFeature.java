@@ -765,7 +765,7 @@ public final class IcePathSolverFeature implements FeatureBase {
                             if (!this.canItemStack(player.getInventory().getItem(idx))) {
                                 continue;
                             }
-                            obj = (Integer) item;
+                            obj = item;
                             break;
                         }
                     if (obj != null) {

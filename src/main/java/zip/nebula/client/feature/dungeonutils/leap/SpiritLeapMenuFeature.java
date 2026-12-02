@@ -187,7 +187,7 @@ public final class SpiritLeapMenuFeature implements FeatureBase {
                         if (!(Boolean) callback.invoke(((KeybindSetting) entry.getValue()).getValue())) {
                             continue;
                         }
-                        item2 = (Entry) item3;
+                        item2 = item3;
                     } else {
                         item2 = null;
                     }

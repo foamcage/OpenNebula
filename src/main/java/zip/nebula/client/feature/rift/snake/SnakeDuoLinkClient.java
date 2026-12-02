@@ -453,7 +453,7 @@ public final class SnakeDuoLinkClient {
                      break;
                   case 1:
                      boolean flag = false;
-                     item = (CoroutineScope)this.value;
+                     item = this.value;
 
                      try {
                         ResultKt.throwOnFailure(obj);

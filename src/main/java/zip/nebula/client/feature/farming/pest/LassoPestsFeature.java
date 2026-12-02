@@ -186,7 +186,7 @@ public final class LassoPestsFeature implements FeatureBase {
                 obj = item;
                 break;
             }
-        obj = (ArmorStand) obj;
+        obj = obj;
         if ((ArmorStand) obj == null) {
             return false;
         } else {

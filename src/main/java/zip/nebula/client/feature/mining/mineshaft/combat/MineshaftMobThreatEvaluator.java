@@ -203,7 +203,7 @@ public final class MineshaftMobThreatEvaluator {
                     break;
                 }
             }
-            obj = (MineshaftMobFact) obj;
+            obj = obj;
             if ((MineshaftMobFact) obj != null) {
                 MineshaftMobFact mineshaftMobFact2 = (MineshaftMobFact) obj;
                 MineshaftTourContext orCreateMobState = mineshaftRunState.getOrCreateMobState(mineshaftMobFact2.getId());

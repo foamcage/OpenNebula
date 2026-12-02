@@ -60,7 +60,7 @@ public final class AltMainMenuContent {
             item = obj;
          }
 
-         item = (Function0)item;
+         item = item;
          obj = composer.rememberedValue();
          Object item2;
          if (obj == Composer.Companion.getEmpty()) {
@@ -74,7 +74,7 @@ public final class AltMainMenuContent {
             item2 = obj;
          }
 
-         item2 = (Function0)item2;
+         item2 = item2;
          obj = composer.rememberedValue();
          Object item3;
          if (obj == Composer.Companion.getEmpty()) {
@@ -89,7 +89,7 @@ public final class AltMainMenuContent {
             item3 = obj;
          }
 
-         item3 = (Function0)item3;
+         item3 = item3;
          obj = composer.rememberedValue();
          Object item4;
          if (obj == Composer.Companion.getEmpty()) {
@@ -106,7 +106,7 @@ public final class AltMainMenuContent {
             item4 = obj;
          }
 
-         item4 = (Function0)item4;
+         item4 = item4;
          obj = composer.rememberedValue();
          Object item5;
          if (obj == Composer.Companion.getEmpty()) {
@@ -125,7 +125,7 @@ public final class AltMainMenuContent {
             item5 = obj;
          }
 
-         item5 = (Function0)item5;
+         item5 = item5;
          obj = composer.rememberedValue();
          Object item6;
          if (obj == Composer.Companion.getEmpty()) {
@@ -146,13 +146,13 @@ public final class AltMainMenuContent {
             item6 = obj;
          }
 
-         item6 = (Function0)item6;
+         item6 = item6;
          Object remembered = ComposeStateUtils.remember(composer, () -> (Function0) (AltMainMenuContent::onLanguageClick));
 
-         remembered = (Function0)remembered;
+         remembered = remembered;
          Object remembered2 = ComposeStateUtils.remember(composer, () -> (Function0) (AltMainMenuContent::onModsClick));
 
-         remembered2 = (Function0)remembered2;
+         remembered2 = remembered2;
          Object remembered3 = ComposeStateUtils.remember(composer, () -> (Function0) (AltMainMenuContent::onProxyManagerClick));
 
          MainMenuOverlayUi.renderSectionPrimary(

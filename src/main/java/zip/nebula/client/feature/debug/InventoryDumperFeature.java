@@ -107,7 +107,7 @@ public final class InventoryDumperFeature implements FeatureBase {
          }
 
          if (KotlinStdlib.resultIsSuccess(obj)) {
-            obj = (File)obj;
+            obj = obj;
             NebulaChatLogger.processTextAlternate("Inventory Dumper", "Saved " + str3 + " dump to " + ((File)obj).getName() + ".");
          }
 
@@ -161,7 +161,7 @@ public final class InventoryDumperFeature implements FeatureBase {
                   continue;
                }
 
-               obj = (Integer)item;
+               obj = item;
                break;
             }
 
@@ -231,7 +231,7 @@ FeatureBase featureBase = INSTANCE;
          } else {
             stringBuilder.append("  Name: " + NebulaRuntime.parseTextSecondary(stack.getHoverName().getString())).append('\n');
             stringBuilder.append("  Count: " + stack.getCount()).append('\n');
-            Object obj = (Tag)ItemStack.CODEC.encodeStart(registryOps, stack).result().orElse(null);
+            Object obj = ItemStack.CODEC.encodeStart(registryOps, stack).result().orElse(null);
             if (obj == null) {
                obj = "<failed to encode>";
             }

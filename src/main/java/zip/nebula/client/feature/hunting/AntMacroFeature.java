@@ -1085,7 +1085,7 @@ private boolean computePosition(Vec3 vec, Vec3 vec2) {
                                     item4 = item5;
                                 }
                             }
-                            item4 = (Vec3) item4;
+                            item4 = item4;
                             if ((Vec3) item4 == null) {
                                 this.handleBlockPosNow(pos6, "No reachable mining position for the anthill.");
                             } else {

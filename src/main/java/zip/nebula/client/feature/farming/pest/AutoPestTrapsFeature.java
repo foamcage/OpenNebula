@@ -663,7 +663,7 @@ Double[] doubleVals = new Double[]{0.0, -0.3, 0.3};
                continue;
             }
 
-            obj = (Set)item2;
+            obj = item2;
             break;
          }
 

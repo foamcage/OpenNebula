@@ -246,7 +246,7 @@ public final class BeaconTunerSolver {
             Pair pair = (Pair)item;
             int index = ((Number)pair.component1()).intValue();
             if (index == timestampHolder.getCount() || index == idx) {
-               obj = (Pair)item;
+               obj = item;
                break;
             }
          }

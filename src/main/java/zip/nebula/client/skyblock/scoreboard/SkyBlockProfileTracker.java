@@ -297,7 +297,7 @@ public final class SkyBlockProfileTracker {
                   continue;
                }
 
-               obj = (MatchGroup)item2;
+               obj = item2;
                break;
             }
 
@@ -349,7 +349,7 @@ public final class SkyBlockProfileTracker {
                         continue;
                      }
 
-                     obj = (MatchGroup)item3;
+                     obj = item3;
                      break;
                   }
 
@@ -383,7 +383,7 @@ public final class SkyBlockProfileTracker {
                   continue;
                }
 
-               obj = (MatchGroup)item5;
+               obj = item5;
                break;
             }
 
@@ -769,7 +769,7 @@ public final class SkyBlockProfileTracker {
                      continue;
                   }
 
-                  obj = (SkyBlockProfileTracker.Stage)item;
+                  obj = item;
                   break;
                }
 
@@ -832,7 +832,7 @@ public final class SkyBlockProfileTracker {
                   case 1:
                      boolean flag = false;
                      json = (Json)this.secondaryState;
-                     item2 = (CoroutineScope)this.state;
+                     item2 = this.state;
 
                      try {
                         ResultKt.throwOnFailure(obj);

@@ -202,7 +202,7 @@ public final class MeleeBandEvaluator {
          }
       }
 
-      obj = (MeleeBandEvaluator.PositionEntry)obj;
+      obj = obj;
       if ((MeleeBandEvaluator.PositionEntry)obj == null) {
          return null;
       } else {
@@ -223,7 +223,7 @@ public final class MeleeBandEvaluator {
                obj = null;
             }
 
-            obj = (MeleeBandEvaluator.PositionEntry)obj;
+            obj = obj;
             if ((MeleeBandEvaluator.PositionEntry)obj != null) {
                MeleeBandEvaluator.PositionEntry positionEntry7 = (MeleeBandEvaluator.PositionEntry)obj;
                return positionEntry4.getPrimaryDistance() < positionEntry7.getPrimaryDistance() - 1.5 ? positionEntry4 : positionEntry7;

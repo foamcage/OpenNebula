@@ -111,14 +111,14 @@ public final class ItemMetadataCopierFeature implements FeatureBase {
 
       stringBuilder.append("ExtraAttributes: " + obj).append('\n');
       stringBuilder.append('\n');
-      obj = (Tag)DataComponentPatch.CODEC.encodeStart(registryOps, stack.getComponentsPatch()).result().orElse(null);
+      obj = DataComponentPatch.CODEC.encodeStart(registryOps, stack.getComponentsPatch()).result().orElse(null);
       if (obj == null) {
          obj = "<failed to encode>";
       }
 
       stringBuilder.append("Components NBT: " + obj).append('\n');
       stringBuilder.append('\n');
-      obj = (Tag)ItemStack.CODEC.encodeStart(registryOps, stack).result().orElse(null);
+      obj = ItemStack.CODEC.encodeStart(registryOps, stack).result().orElse(null);
       if (obj == null) {
          obj = "<failed to encode>";
       }

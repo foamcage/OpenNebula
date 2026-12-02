@@ -246,7 +246,7 @@ public final class PacketLoggerFeature implements FeatureBase {
             }
             item2 = false;
             if ((Boolean) (KotlinResultUtils.isFailure(item2) ? item2 : item2)) {
-                obj = (String) item;
+                obj = item;
                 break;
             }
             }

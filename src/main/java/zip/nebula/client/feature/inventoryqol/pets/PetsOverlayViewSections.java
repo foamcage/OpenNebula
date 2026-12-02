@@ -383,7 +383,7 @@ final class PetsOverlayViewSections {
                 composer2.updateRememberedValue(mutableInteractionSource);
                 item2 = mutableInteractionSource;
             } else {
-                item2 = (Integer) cachedValue;
+                item2 = cachedValue;
             }
             MutableInteractionSource mutableInteractionSource2 = (MutableInteractionSource) item2;
             androidx.compose.runtime.State state = HoverInteractionKt.collectIsHoveredAsState(mutableInteractionSource2, composer2, 6);

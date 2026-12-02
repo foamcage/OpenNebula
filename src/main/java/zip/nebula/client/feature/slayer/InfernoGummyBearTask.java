@@ -261,7 +261,7 @@ public final class InfernoGummyBearTask extends SubTaskBase {
                 if (!inventory.getItem(idx).isEmpty()) {
                     continue;
                 }
-                obj = (Integer) item;
+                obj = item;
                 break;
             }
         int index;

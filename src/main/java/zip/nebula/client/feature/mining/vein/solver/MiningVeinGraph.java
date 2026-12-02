@@ -152,7 +152,7 @@ public final class MiningVeinGraph {
          }
       }
 
-      obj = (VeinCluster)obj;
+      obj = obj;
       if ((VeinCluster)obj == null) {
          int idx = this.nextVeinId++;
          VeinCluster veinCluster3 = new VeinCluster(idx, family);

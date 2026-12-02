@@ -996,7 +996,7 @@ FeatureBase featureBase = INSTANCE;
                }
             }
 
-            obj = (CreeperBeamSolverFeature.BeamPair)obj;
+            obj = obj;
             if ((CreeperBeamSolverFeature.BeamPair)obj == null) {
                return null;
             }

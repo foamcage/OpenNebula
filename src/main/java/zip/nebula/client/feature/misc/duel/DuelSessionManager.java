@@ -441,7 +441,7 @@ public final class DuelSessionManager {
                      break;
                   case 1:
                      boolean flag = false;
-                     item = (CoroutineScope)this.payload;
+                     item = this.payload;
 
                      try {
                         ResultKt.throwOnFailure(obj);

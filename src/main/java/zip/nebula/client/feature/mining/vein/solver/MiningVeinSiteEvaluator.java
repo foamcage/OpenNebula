@@ -164,7 +164,7 @@ public final class MiningVeinSiteEvaluator {
                 obj = item2;
                 break;
             }
-        obj = (Set) obj;
+        obj = obj;
         if ((Set) obj == null) {
             return CollectionsKt.emptyList();
         } else {
@@ -310,7 +310,7 @@ public final class MiningVeinSiteEvaluator {
                     obj = item2;
                 }
             }
-            obj = (BlockPos) obj;
+            obj = obj;
             if ((BlockPos) obj == null) {
                 return null;
             } else {
@@ -434,7 +434,7 @@ public final class MiningVeinSiteEvaluator {
                             for (Object item5 : iterable5) {
                                 Pair pair = (Pair) item5;
                                 if (((BlockPos) pair.getFirst()).distSqr(standCandidate3.getBlockPos()) <= 36.0) {
-                                    item6 = (Double) item5;
+                                    item6 = item5;
                                     break label133;
                                 }
                             }
@@ -443,12 +443,12 @@ public final class MiningVeinSiteEvaluator {
                         Pair pair2 = (Pair) item6;
                         if (pair2 != null || list7.size() < 12) {
                             if (pair2 != null) {
-                                item6 = (Double) pair2.getSecond();
+                                item6 = pair2.getSecond();
                             } else {
                                 Object item7 = callback.invoke(standCandidate3.getBlockPos());
                                 Double value6 = (Double) item7;
                                 list7.add(TuplesKt.to(standCandidate3.getBlockPos(), value6));
-                                item6 = (Double) item7;
+                                item6 = item7;
                             }
                             if (item6 != null) {
                                 double value7 = ((Number)(item6)).doubleValue();

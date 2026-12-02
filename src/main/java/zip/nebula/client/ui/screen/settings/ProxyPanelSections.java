@@ -530,7 +530,7 @@ final class ProxyPanelSections {
                         } else {
                             item = str;
                         }
-                        item = (String) item;
+                        item = item;
                         if ((String) item != null) {
                             break label123;
                         }

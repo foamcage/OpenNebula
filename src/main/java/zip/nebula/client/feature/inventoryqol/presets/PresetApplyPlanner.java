@@ -131,7 +131,7 @@ public final class PresetApplyPlanner {
             } else {
                 Object item7 = it4.next();
                 if (!it4.hasNext()) {
-                    obj = (Integer) item7;
+                    obj = item7;
                 } else {
                     index8 = ((Number) item7).intValue();
                     index8 = !presetApplySnapshot.getItemSet().contains(index8) && inventoryPreset.getSlotOrAny(index8).getRule() != PresetSlotMatchMode.EMPTY ? (inventoryPreset.getSlotOrAny(index8).getRule() == PresetSlotMatchMode.ANY ? 1 : 2) : 0;
@@ -144,7 +144,7 @@ public final class PresetApplyPlanner {
                             index8 = index10;
                         }
                     } while (it4.hasNext());
-                    obj = (Integer) item7;
+                    obj = item7;
                 }
             }
             if (obj != null) {
@@ -457,7 +457,7 @@ public final class PresetApplyPlanner {
                                 if (resolveItemStackForCacheMap(map, list2, storagePageSpot3).isEmpty()) {
                                     break label64;
                                 }
-                                item = (PresetSlotTarget) map2.get(storagePageSpot3);
+                                item = map2.get(storagePageSpot3);
                                 if ((item != null ? ((PresetSlotTarget) item).getItemKey() : null) == null && map2.containsKey(storagePageSpot3)) {
                                     break label64;
                                 }
@@ -493,7 +493,7 @@ public final class PresetApplyPlanner {
                     list3.add(item);
                 }
             }
-            Object collection = (List) list3;
+            Object collection = list3;
             iterable = list;
             Collection collection2 = ((Collection) collection);
             idx = 0;

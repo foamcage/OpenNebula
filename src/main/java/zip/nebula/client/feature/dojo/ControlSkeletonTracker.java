@@ -89,7 +89,7 @@ public final class ControlSkeletonTracker {
          }
       }
 
-      obj = (WitherSkeleton)obj;
+      obj = obj;
       if ((WitherSkeleton)obj != null) {
          WitherSkeleton witherSkeleton4 = (WitherSkeleton)obj;
          witherSkeleton = witherSkeleton4;
@@ -168,7 +168,7 @@ public final class ControlSkeletonTracker {
                      obj = null;
                   }
 
-                  obj = (Pair)obj;
+                  obj = obj;
                   if ((Pair)obj != null) {
                      Pair pair2 = (Pair)obj;
                      ControlScoreTickTracker.INSTANCE.applyTimestamp(ServerTickTracker.INSTANCE.getTotalServerTicks(), INSTANCE.resolveCountForItemStack((ItemStack)pair2.getSecond()));

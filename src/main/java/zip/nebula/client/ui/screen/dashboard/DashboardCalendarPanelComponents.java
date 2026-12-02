@@ -335,7 +335,7 @@ final class DashboardCalendarPanelComponents {
             if (!flag && obj != Composer.Companion.getEmpty()) {
                 item = obj;
             } else {
-                item = (ProfileChangelog) CollectionsKt.firstOrNull(list);
+                item = CollectionsKt.firstOrNull(list);
                 MutableState state = ComposeStateUtils.mutableStateOf(item != null ? ((ProfileChangelog) item).getId() : null);
                 composer2.updateRememberedValue(state);
                 item = state;
@@ -352,9 +352,9 @@ final class DashboardCalendarPanelComponents {
                     break;
                 }
             }
-            item = (ProfileChangelog) item;
+            item = item;
             if ((ProfileChangelog) item == null) {
-                item = (ProfileChangelog) CollectionsKt.firstOrNull(list);
+                item = CollectionsKt.firstOrNull(list);
             }
             ProfileChangelog profileChangelog2 = (ProfileChangelog) item;
             DashboardCalendarPanel.renderPanelEntry(modifier, ComposableLambdaKt.rememberComposableLambda(-1329301114, true, ((kotlin.jvm.functions.Function3) (boxScope, composer, number) -> DashboardCalendarPanel.renderContent(profileChangelog2, list, state2, (androidx.compose.foundation.layout.BoxScope) boxScope, (androidx.compose.runtime.Composer) composer, ((java.lang.Number) number).intValue())), composer2, 54), composer2, 48 | 14 & index >> 3, 0);

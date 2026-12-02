@@ -181,7 +181,7 @@ public final class RiftDropSellerTask extends SubTaskBase {
                   }
                }
 
-               obj = (IndexedValue)obj;
+               obj = obj;
                if ((IndexedValue)obj == null) {
                   if (SkyBlockMenuHelper.INSTANCE.isMenuReadySecondary()) {
                      String text2 = "Vampire Sell";

@@ -253,12 +253,12 @@ public final class ExperimentTableSolver {
             case FIRST ->
                 {
                     if (list5.isEmpty()) {
-                        item11 = (List) CollectionsKt.firstOrNull(itemsPrimary);
+                        item11 = CollectionsKt.firstOrNull(itemsPrimary);
                         if (item11 != null) {
                             List list15 = (List) item11;
                             yield new ExperimentTableSolver.LabelHolder(((Number) CollectionsKt.first(list15)).intValue(), "claim leftover " + this.resolveContextForCount(((Number) CollectionsKt.first(list15)).intValue()));
                         } else {
-                            item11 = (Integer) CollectionsKt.firstOrNull(list3);
+                            item11 = CollectionsKt.firstOrNull(list3);
                             if (item11 != null) {
                                 int index6 = ((Number) item11).intValue();
                                 yield new ExperimentTableSolver.LabelHolder(index6, "nothing left to pair");
@@ -287,7 +287,7 @@ public final class ExperimentTableSolver {
                         Integer intVal3 = (Integer) item11;
                         if (intVal3 != null) {
                             int index8 = intVal3.intValue();
-                            item11 = (TileKey) this.lookupMap.get(index8);
+                            item11 = this.lookupMap.get(index8);
                             if (item11 != null) {
                                 TileKey tileKey = (TileKey) item11;
                                 Iterable iterable5 = list3;
@@ -302,7 +302,7 @@ public final class ExperimentTableSolver {
                                         item11 = item15;
                                         break;
                                     }
-                                item11 = (Integer) item11;
+                                item11 = item11;
                                 break label282;
                             }
                         }
@@ -313,7 +313,7 @@ public final class ExperimentTableSolver {
                         if (!list5.isEmpty()) {
                             yield new ExperimentTableSolver.LabelHolder(((Number) CollectionsKt.random(list5, Random.Default)).intValue(), "explore second");
                         } else {
-                            item11 = (Integer) CollectionsKt.firstOrNull(list3);
+                            item11 = CollectionsKt.firstOrNull(list3);
                             if (item11 != null) {
                                 int index10 = ((Number) item11).intValue();
                                 yield new ExperimentTableSolver.LabelHolder(index10, "nothing left to pair");
@@ -357,11 +357,11 @@ public final class ExperimentTableSolver {
                                 List list20 = (List) item9;
                                 list19.add(((Number) CollectionsKt.first(list20)).intValue());
                             }
-                            item11 = (List) list19;
+                            item11 = list19;
                         } else {
                             item11 = collection;
                         }
-                        item11 = (List) item11;
+                        item11 = item11;
                     }
                     List list21 = (List) item11;
                     Iterable iterable8 = list21;
@@ -387,17 +387,17 @@ public final class ExperimentTableSolver {
                             item11 = item16;
                         }
                     }
-                    item11 = (Integer) item11;
+                    item11 = item11;
                     if ((Integer) item11 != null) {
                         index11 = ((Number) item11).intValue();
                         yield new ExperimentTableSolver.LabelHolder(index11, "instant find " + this.resolveContextForCount(index11));
                     } else {
-                        item11 = (Integer) CollectionsKt.randomOrNull(list5, Random.Default);
+                        item11 = CollectionsKt.randomOrNull(list5, Random.Default);
                         if (item11 != null) {
                             int index16 = ((Number) item11).intValue();
                             yield new ExperimentTableSolver.LabelHolder(index16, "instant find unknown");
                         } else {
-                            item11 = (Integer) CollectionsKt.firstOrNull(list3);
+                            item11 = CollectionsKt.firstOrNull(list3);
                             if (item11 != null) {
                                 int index17 = ((Number) item11).intValue();
                                 yield new ExperimentTableSolver.LabelHolder(index17, "instant find leftover");

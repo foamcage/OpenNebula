@@ -537,7 +537,7 @@ public final class AutoForgeFeature implements FeatureBase {
                 if (!Objects.equals(SkyblockItemIdResolver.INSTANCE.resolveItemId((ItemStack) entry.getValue()), forgeRecipe2.getLabel())) {
                     continue;
                 }
-                obj = (Entry) item;
+                obj = item;
                 break;
             }
         Integer intVal = (Entry) obj != null ? (Integer) ((Entry) obj).getKey() : null;
@@ -545,7 +545,7 @@ public final class AutoForgeFeature implements FeatureBase {
             this.handleText(intVal, "Confirm Process");
         } else {
             label38: {
-                obj = (ItemStack) namedEntry.getLookupMap().get(53);
+                obj = namedEntry.getLookupMap().get(53);
                 if (obj != null) {
                     Component hoverName = ((ItemStack) obj).getHoverName();
                     if (hoverName != null) {

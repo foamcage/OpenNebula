@@ -442,7 +442,7 @@ public final class VisitorMenuParser {
                   }
                }
 
-               obj = (LivingEntity)obj;
+               obj = obj;
                if ((LivingEntity)obj == null) {
                   continue;
                }
@@ -500,7 +500,7 @@ public final Object computeNativeVisitorRewardModel(VisitorRewardModel visitorRe
                match = ((text2));
             }
 
-            match = (((java.lang.String)(match)));
+            match = (((match)));
          } else {
             match = ((text));
          }
@@ -647,7 +647,7 @@ public final Object computeNativeVisitorRewardModel(VisitorRewardModel visitorRe
                      break;
                   case 1:
                      boolean flag = false;
-                     item = (CoroutineScope)this.coroutineSlot;
+                     item = this.coroutineSlot;
 
                      try {
                         ResultKt.throwOnFailure(obj);

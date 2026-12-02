@@ -710,7 +710,7 @@ final class PestVacuumTasks {
          }
       }
 
-      obj = (Vec3)obj;
+      obj = obj;
       if ((Vec3)obj == null) {
          Iterable iterable3 = list4;
          Iterator it2 = iterable3.iterator();
@@ -726,11 +726,11 @@ final class PestVacuumTasks {
             }
          }
 
-         obj = (Vec3)obj;
+         obj = obj;
          if ((Vec3)obj == null) {
             Object item6 = CollectionsKt.firstOrNull(list4);
             Vec3 vec9 = (Vec3)item6;
-            obj = (Vec3)(!PestVacuumController.INSTANCE.isState() ? item6 : null);
+            obj = (!PestVacuumController.INSTANCE.isState() ? item6 : null);
          }
       }
 

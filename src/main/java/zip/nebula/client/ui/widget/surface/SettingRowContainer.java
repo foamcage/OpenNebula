@@ -66,7 +66,7 @@ public final class SettingRowContainer {
             item = action;
          }
 
-         item = (Function0)item;
+         item = item;
          Modifier Companion = Modifier.Companion;
          byte sizeDp = 6;
          flag = false;

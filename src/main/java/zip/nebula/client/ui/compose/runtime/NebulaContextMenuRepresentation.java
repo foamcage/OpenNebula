@@ -159,7 +159,7 @@ public final class NebulaContextMenuRepresentation implements ContextMenuReprese
          boolean flag = composer2.changed(val);
          Object remembered = ComposeStateUtils.remember(composer2, flag, () -> new NebulaContextMenuRepresentation.ContextMenuPositionProvider(ComposeTextUnitReflectBridge.Rect_getCenter_F1C5BW0(((Open)status).getRect()), null));
 
-         remembered = (PopupPositionProvider)remembered;
+         remembered = remembered;
          boolean matched = (index & 14) == 4 || (index & 8) != 0 && composer2.changedInstance(contextMenuState);
          Object remembered2 = ComposeStateUtils.remember(composer2, matched, () -> ((kotlin.jvm.functions.Function0) () -> NebulaContextMenuRepresentation.handleContextMenuState(contextMenuState)));
 

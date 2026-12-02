@@ -758,9 +758,9 @@ public final class PetsOverlayView {
             } else {
                 obj = text2;
             }
-            obj = (String) obj;
+            obj = obj;
             Object remembered = ComposeStateUtils.remember(composer, () -> ((kotlin.jvm.functions.Function0) () -> { ((PetsFeature) petsFeature).updateStatePrimary(); return kotlin.Unit.INSTANCE; }));
-            remembered = (Function0) remembered;
+            remembered = remembered;
             byte sizeDp = 15;
             NebulaUiPrimitives.renderSectionAlt(text, (String) obj, (Function0) remembered, null, false, false, false, 0.0F, ComposeUnits.dp((float) sizeDp), composer, 100663302, 248);
         } else {
@@ -1179,7 +1179,7 @@ public final class PetsOverlayView {
                 do {
                     PointerEvent pointerEvent = (PointerEvent) item;
                     if (ComposeInteraction.pointerEventTypeEquals(ComposeInteraction.pointerEventType(pointerEvent), ComposeUiReflectBridge.PointerEventType$Companion_getPress_7fucELk(PointerEventType.Companion))) {
-                        item = (PointerInputChange) CollectionsKt.firstOrNull(pointerEvent.getChanges());
+                        item = CollectionsKt.firstOrNull(pointerEvent.getChanges());
                         if (item != null) {
                             PointerInputChange pointerInputChange = (PointerInputChange) item;
                             PointerButton pointerButton = ComposeUiReflectBridge.PointerEvent_getButton_RaE_XpY(pointerEvent);

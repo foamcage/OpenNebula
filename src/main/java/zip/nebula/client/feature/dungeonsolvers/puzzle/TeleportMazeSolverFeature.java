@@ -964,7 +964,7 @@ public final class TeleportMazeSolverFeature implements FeatureBase {
                   }
                }
 
-               Object collection = (List)list4;
+               Object collection = list4;
                if (((Collection) collection).isEmpty()) {
                   list = list3;
                } else {

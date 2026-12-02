@@ -138,13 +138,13 @@ public final class CommandBindsEditorUi {
                     composer.updateRememberedValue(callback);
                     item2 = callback;
                 }
-                item2 = (Function1) item2;
+                item2 = item2;
                 matched = composer.changed(macroCommandListState) | composer.changed(index3) | composer.changedInstance(commandKeybind);
                 Object remembered = ComposeStateUtils.remember(composer, matched, () -> (Function1) (str -> CommandBindsEditorUi.resolveTargetExtra(macroCommandListState, index3, commandKeybind, (java.lang.String) str)));
-                remembered = (Function1) remembered;
+                remembered = remembered;
                 matched = composer.changed(macroCommandListState) | composer.changed(index3) | composer.changedInstance(commandKeybind);
                 Object remembered2 = ComposeStateUtils.remember(composer, matched, () -> (Function1) (keybindContext -> CommandBindsEditorUi.resolveTarget(macroCommandListState, index3, commandKeybind, (KeybindContext) keybindContext)));
-                remembered2 = (Function1) remembered2;
+                remembered2 = remembered2;
                 matched = composer.changed(macroCommandListState) | composer.changed(index3);
                 Object remembered3 = ComposeStateUtils.remember(composer, matched, () -> (Function0) (() -> CommandBindsEditorUi.resolveTarget(macroCommandListState, index3)));
                 renderSection(index4, commandKeybind2, entries, (Function1) item2, (Function1) remembered, (Function1) remembered2, (Function0) remembered3, composer, CommandKeybind.count << 3);
@@ -403,7 +403,7 @@ public final class CommandBindsEditorUi {
             mask2 = 432;
             MeasurePolicy measurePolicy2 = RowKt.rowMeasurePolicy(spaceBetween, centerVertically, composer2, 14 & mask2 >> 3 | 112 & mask2 >> 3);
             ComposeLayoutHelpers.beginLayoutNode(composer2, measurePolicy2, modifier4);
-            item = (String) lookupMap.get(keybindContext);
+            item = lookupMap.get(keybindContext);
             if (item == null) {
                 item = "Unknown";
             }
@@ -656,7 +656,7 @@ public final class CommandBindsEditorUi {
                         CommandKeybind commandKeybind = (CommandKeybind) item;
                         list.add(TuplesKt.to(index2, commandKeybind));
                     }
-                    item4 = (List) list;
+                    item4 = list;
                 } else {
                     Iterable entries3 = macroCommandListState.getEntries();
                     Collection list2 = new ArrayList(CollectionsKt.collectionSizeOrDefault(entries3, 10));
@@ -678,7 +678,7 @@ public final class CommandBindsEditorUi {
                             list2.add(item3);
                         }
                     }
-                    item4 = (List) list2;
+                    item4 = list2;
                 }
                 List list3 = (List) item4;
                 composer2.updateRememberedValue(list3);

@@ -222,7 +222,7 @@ public final class RunningDynamicTask extends SuspendLambda implements Function2
                                 break;
                             case 1:
                                 boolean flag = false;
-                                item = (CoroutineScope) this.payload;
+                                item = this.payload;
                                 try {
                                     ResultKt.throwOnFailure(obj);
                                     ex = obj;
@@ -237,7 +237,7 @@ public final class RunningDynamicTask extends SuspendLambda implements Function2
                                 CompletableDeferred alternatePayload2 = (CompletableDeferred) this.alternatePayload;
                                 RunningDynamicTask secondaryPayload2 = (RunningDynamicTask) this.secondaryPayload;
                                 Pair primaryPayload2 = (Pair) this.primaryPayload;
-                                item = (CoroutineScope) this.payload;
+                                item = this.payload;
                                 try {
                                     ResultKt.throwOnFailure(obj);
                                     break label62;

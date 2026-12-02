@@ -246,7 +246,7 @@ public final class ExtendedAsyncTask extends SuspendLambda implements Function2<
                         case 1:
                             boolean flag = false;
                             state2 = (MutableState) this.secondaryState;
-                            item = (CoroutineScope) this.state;
+                            item = this.state;
                             try {
                                 ResultKt.throwOnFailure(obj);
                                 ex = obj;

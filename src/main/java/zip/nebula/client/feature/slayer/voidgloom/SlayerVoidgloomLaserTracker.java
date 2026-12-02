@@ -557,7 +557,7 @@ public final class SlayerVoidgloomLaserTracker {
                     if (!(Boolean) stateSnapshot.getSecondaryItems().get(idx)) {
                         continue;
                     }
-                    obj = (Integer) item;
+                    obj = item;
                     break;
                 }
             if (obj != null) {

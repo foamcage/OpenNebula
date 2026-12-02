@@ -116,7 +116,7 @@ public final class VoidgloomGlyphCloakPlanner {
          }
       }
 
-      obj = (VoidgloomBossTracker.BlockPosHolder)obj;
+      obj = obj;
       if ((VoidgloomBossTracker.BlockPosHolder)obj == null) {
          return null;
       } else {

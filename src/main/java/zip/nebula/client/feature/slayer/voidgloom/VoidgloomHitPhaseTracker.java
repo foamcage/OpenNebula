@@ -54,7 +54,7 @@ public final class VoidgloomHitPhaseTracker {
          }
       }
 
-      obj = (Pair)obj;
+      obj = obj;
       if ((Pair)obj == null) {
          return null;
       } else {
