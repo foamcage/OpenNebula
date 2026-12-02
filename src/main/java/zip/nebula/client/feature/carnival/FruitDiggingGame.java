@@ -32,7 +32,9 @@ import kotlin.time.DurationUnit;
 import kotlin.time.TimeMark;
 import kotlin.time.TimeSource.Monotonic;
 import kotlinx.coroutines.CoroutineScope;
+import kotlinx.coroutines.Dispatchers;
 import kotlinx.coroutines.Job;
+import zip.nebula.client.util.kotlin.CoroutineUtils;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -870,6 +872,64 @@ private void logBombDetonation() {
     }
 
     private final void launchSolverAsync() {
+        FruitDiggingGame.BoardCell[] cellsSnapshot = boardCells;
+        ArrayList<FruitDiggingSolver.FruitDiggingCell> observations = new ArrayList<>(cellsSnapshot.length);
+        for (int i = 0; i < cellsSnapshot.length; i++) {
+            FruitDiggingGame.BoardCell cell = cellsSnapshot[i];
+            observations.add(
+                new FruitDiggingSolver.FruitDiggingCell(
+                    cell.getKnownFruit(),
+                    this.isCellUndug(i),
+                    cell.getRevealedFruit() != null,
+                    cell.getNearbyBombCount(),
+                    cell.getHighestNearbyFruit(),
+                    cell.getLowestNearbyFruit(),
+                    cell.isNoNearbyFruits(),
+                    cell.getClueNeighborIndices(),
+                    this.countRevealedBeforeClue(cell, CarnivalFruitType.APPLE),
+                    this.countRevealedBeforeClue(cell, CarnivalFruitType.CHERRY),
+                    cell.isTntPending()
+                )
+            );
+        }
+        List lastFruits = this.getFruitsRevealedOnLastDig();
+        DoubleRef scoreMultiplier = new DoubleRef();
+        scoreMultiplier.element = 1.0;
+        for (Object item : lastFruits) {
+            CarnivalFruitType fruitType = (CarnivalFruitType) item;
+            if (fruitType == CarnivalFruitType.POMEGRANATE) {
+                scoreMultiplier.element *= 1.5;
+            }
+            if (fruitType == CarnivalFruitType.DURIAN) {
+                scoreMultiplier.element *= 0.5;
+            }
+        }
+        boolean hasCoconutShield = lastFruits.contains(CarnivalFruitType.COCONUT);
+        boolean dowsingActive = !lastFruits.contains(CarnivalFruitType.RUM);
+        int completedDigs = digCount;
+        int snapshotGeneration = ++gameGeneration;
+        int snapshotVersion = boardVersion;
+        FruitDiggingRecommendation currentRec = recommendedMove;
+        Integer preferredCell = currentRec != null ? Integer.valueOf(currentRec.getRow() * 7 + currentRec.getCol()) : null;
+        String summary = this.formatBoardSummary();
+        long startedAtMark = KotlinStdlib.monotonicMarkNow();
+        solverJob = CoroutineUtils.launch(
+            NebulaRuntime.getCLIENT_SCOPE(),
+            Dispatchers.getDefault(),
+            new FruitDiggingGame.SolverTask(
+                startedAtMark,
+                observations,
+                completedDigs,
+                scoreMultiplier,
+                hasCoconutShield,
+                preferredCell,
+                snapshotGeneration,
+                snapshotVersion,
+                dowsingActive,
+                summary,
+                null
+            )
+        );
     }
 
     private boolean ensureShovelMode(FruitDiggingTileType fruitDiggingTileType) {

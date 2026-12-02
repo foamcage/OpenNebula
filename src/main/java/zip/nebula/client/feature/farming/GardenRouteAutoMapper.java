@@ -21,6 +21,7 @@ import java.util.Objects;
 import java.util.Set;
 import kotlin.NoWhenBranchMatchedException;
 import kotlin.Pair;
+import kotlin.TuplesKt;
 import kotlin.collections.CollectionsKt;
 import kotlin.enums.EnumEntries;
 import kotlin.enums.EnumEntriesKt;
@@ -41,7 +42,104 @@ public final class GardenRouteAutoMapper {
    public static final GardenRouteAutoMapper INSTANCE = new GardenRouteAutoMapper();
 
    public final GardenRouteAutoMapper.ItemsHolder computeNativeFarmSetup(FarmSetup farmSetup) {
-      return null;
+      List nodes = farmSetup.getNodes();
+      FarmingNode lastNode = (FarmingNode)CollectionsKt.lastOrNull(nodes);
+      if (lastNode == null) {
+         return new GardenRouteAutoMapper.ItemsHolder(CollectionsKt.emptyList(), null, null);
+      }
+
+      GardenRouteAutoMapper.GardenPlotScanner scanner = new GardenRouteAutoMapper.GardenPlotScanner();
+      FarmGridSpot currentSpot = scanner.computeFarmGridSpot(lastNode.getPos());
+      if (currentSpot == null) {
+         return new GardenRouteAutoMapper.ItemsHolder(CollectionsKt.emptyList(), null, lastNode.getPos().getBlockPos());
+      }
+
+      FarmingRotation baseRotation = farmSetup.isSameRotation()
+         ? ((FarmingNode)CollectionsKt.first(nodes)).getRotation()
+         : lastNode.getRotation();
+      GardenRouteAutoMapper.FarmingRotationHolder rotHolder = new GardenRouteAutoMapper.FarmingRotationHolder(
+         baseRotation, lastNode.getInput()
+      );
+      GardenRouteAutoMapper.GardenPlotScannerHolder scannerHolder = new GardenRouteAutoMapper.GardenPlotScannerHolder(
+         scanner, rotHolder.isEnabled(), this.resolveItemSetForFarmSetup(farmSetup)
+      );
+
+      List matchingDirs = new ArrayList();
+      Vec3 inputVec = rotHolder.resolveVecForFarmingInput(lastNode.getInput());
+      for (Direction dir : Direction.Plane.HORIZONTAL) {
+         if (inputVec.dot(this.resolveVecForDirection(dir)) > 0.3) {
+            matchingDirs.add(dir);
+         }
+      }
+
+      Iterator dirIt = matchingDirs.iterator();
+      if (!dirIt.hasNext()) {
+         return new GardenRouteAutoMapper.ItemsHolder(CollectionsKt.emptyList(), null, currentSpot.getBlockPos());
+      }
+
+      Direction laneDir = (Direction)dirIt.next();
+      if (dirIt.hasNext()) {
+         int bestDist = this.resolveCountForFarmGridSpot(scannerHolder.transformFarmGridSpot(currentSpot, laneDir, false), currentSpot);
+         do {
+            Direction candidate = (Direction)dirIt.next();
+            int candDist = this.resolveCountForFarmGridSpot(scannerHolder.transformFarmGridSpot(currentSpot, candidate, false), currentSpot);
+            if (bestDist < candDist) {
+               laneDir = candidate;
+               bestDist = candDist;
+            }
+         } while (dirIt.hasNext());
+      }
+
+      Direction turnDir = (Direction)CollectionsKt.singleOrNull(CollectionsKt.minus(matchingDirs, laneDir));
+      List generatedNodes = new ArrayList();
+
+      while (generatedNodes.size() < 300) {
+         FarmGridSpot laneEnd = GardenRouteAutoMapper.GardenPlotScannerHolder.computeFarmGridSpot(
+            scannerHolder, currentSpot, laneDir, false, 4, null
+         );
+         if (Objects.equals(laneEnd, currentSpot)) {
+            return new GardenRouteAutoMapper.ItemsHolder(generatedNodes, null, currentSpot.getBlockPos());
+         }
+
+         Direction oppositeDir = laneDir.getOpposite();
+         if (laneEnd.getYValue() - currentSpot.getYValue() < -0.6 && scannerHolder.canHandleFarmGridSpot(laneEnd, oppositeDir, 1)) {
+            generatedNodes.add(rotHolder.computeFarmingNode(laneEnd, oppositeDir, turnDir));
+            currentSpot = laneEnd;
+            laneDir = oppositeDir;
+            continue;
+         }
+
+         List candidateTurns = turnDir != null
+            ? CollectionsKt.listOf(turnDir)
+            : CollectionsKt.listOf(new Direction[]{laneDir.getClockWise(), laneDir.getCounterClockWise()});
+         List validTurns = new ArrayList();
+         for (Object obj : candidateTurns) {
+            Direction candTurn = (Direction)obj;
+            FarmGridSpot nextLaneStart = scannerHolder.transformFarmGridSpotAlt(laneEnd, candTurn, oppositeDir);
+            if (nextLaneStart != null) {
+               validTurns.add(TuplesKt.to(candTurn, nextLaneStart));
+            }
+         }
+
+         if (validTurns.isEmpty()) {
+            return new GardenRouteAutoMapper.ItemsHolder(generatedNodes, FarmRouteUtils.toRoutePos(laneEnd.getBlockPos()), null);
+         }
+
+         Pair chosen = (Pair)CollectionsKt.singleOrNull(validTurns);
+         if (chosen == null) {
+            return new GardenRouteAutoMapper.ItemsHolder(generatedNodes, null, laneEnd.getBlockPos());
+         }
+
+         Direction chosenTurn = (Direction)chosen.component1();
+         FarmGridSpot nextSpot = (FarmGridSpot)chosen.component2();
+         generatedNodes.add(rotHolder.computeFarmingNode(laneEnd, chosenTurn, laneDir));
+         generatedNodes.add(rotHolder.computeFarmingNode(nextSpot, oppositeDir, chosenTurn));
+         currentSpot = nextSpot;
+         laneDir = oppositeDir;
+         turnDir = chosenTurn;
+      }
+
+      return new GardenRouteAutoMapper.ItemsHolder(generatedNodes, null, currentSpot.getBlockPos());
    }
 
    private Set resolveItemSetForFarmSetup(FarmSetup farmSetup) {

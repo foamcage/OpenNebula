@@ -138,7 +138,7 @@ public final class FetchNovaTask extends SuspendLambda implements Function2<Obje
                }
             }
 
-            Exception ex7 = ((CancellationException) cancellationException);
+            Exception ex7 = (Exception) cancellationException;
             NebulaRuntime.processCompletionCallbackSecondary(((Runnable) () -> FetchNovaTask.updateCount(this.count, ex7)));
             return Unit.INSTANCE;
          }

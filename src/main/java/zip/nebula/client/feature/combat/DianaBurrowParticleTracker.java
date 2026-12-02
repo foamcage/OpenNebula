@@ -1,11 +1,15 @@
 package zip.nebula.client.feature.combat;
 
 import androidx.compose.runtime.internal.StabilityInferred;
+import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import zip.nebula.client.util.text.NebulaChatLogger;
 import kotlin.Pair;
 import kotlin.TuplesKt;
 import kotlin.collections.CollectionsKt;
@@ -110,6 +114,50 @@ public final class DianaBurrowParticleTracker {
    }
 
    private final void executeBurrowParticleNative(List list, IntRange intRange) {
+      Vec3 origin = ((Vec3) CollectionsKt.first(list)).add(0.0, -1.5, 0.0);
+      Vec3 dir = ((Vec3) CollectionsKt.last(list)).subtract(origin.add(0.0, 1.5, 0.0)).normalize();
+      if (!Objects.equals(BlockPos.containing(origin), targetPos)) {
+         return;
+      }
+      int minStep = Math.max(4, intRange.getFirst() * 4);
+      int maxStep = intRange.getLast() * 4;
+      Sequence<BlockPos> candidates = SequencesKt.filter(
+         SequencesKt.distinct(
+            SequencesKt.map(
+               CollectionsKt.asSequence(new IntRange(minStep, maxStep)),
+               step -> collectBlockPos(origin, dir, ((Number) step).intValue())
+            )
+         ),
+         DianaBurrowParticleTracker::canBlockPos
+      );
+      Sequence<Pair<BlockPos, Double>> scored = SequencesKt.map(
+         candidates,
+         pos -> resolvePairValue(origin, dir, pos)
+      );
+      Map<Long, List<Pair<BlockPos, Double>>> buckets = new LinkedHashMap<>();
+      Iterator<Pair<BlockPos, Double>> it = scored.iterator();
+      while (it.hasNext()) {
+         Pair<BlockPos, Double> entry = it.next();
+         long key = (long) Math.rint(entry.getSecond() * 100.0);
+         buckets.computeIfAbsent(key, k -> new ArrayList<>()).add(entry);
+      }
+      Map.Entry<Long, List<Pair<BlockPos, Double>>> bestBucket = null;
+      for (Map.Entry<Long, List<Pair<BlockPos, Double>>> e : buckets.entrySet()) {
+         if (bestBucket == null || e.getKey() < bestBucket.getKey()) {
+            bestBucket = e;
+         }
+      }
+      if (bestBucket == null) {
+         return;
+      }
+      Pair<BlockPos, Double> single = (Pair<BlockPos, Double>) CollectionsKt.singleOrNull(bestBucket.getValue());
+      if (single == null) {
+         return;
+      }
+      activeTargetPos = single.getFirst();
+      NebulaChatLogger.logText(DianaMacroFeature.INSTANCE.getMacroName(), "Found arrow burrow guess at " + activeTargetPos);
+      TRACKED_SET.clear();
+      lastTriggeredAt = Instant.Companion.getDISTANT_PAST();
    }
 
    private List collectItems() {

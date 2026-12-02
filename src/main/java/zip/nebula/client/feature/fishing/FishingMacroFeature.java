@@ -467,6 +467,7 @@ public final class FishingMacroFeature extends SkyblockMacroBase implements Feat
     }
 
     final void executeFishingMacroNative(PredictedHotspotOverlay.RadarSignalPacket radarSignalPacket) {
+        FishingMacroHelpers.executeFishingMacroNative(this, radarSignalPacket);
     }
 
     public final void setFallDownPosY(Number number) { fallDownPosYSetting.setValueDelegate(this, DELEGATED_PROPERTIES[88], number); }
@@ -497,14 +498,16 @@ public final class FishingMacroFeature extends SkyblockMacroBase implements Feat
 
     @Override
     public boolean onFailsafeResume() {
-       return false;
+        return FishingMacroHelpers.onFailsafeResume(this);
     }
 
     @Override
     public void resetTransientState() {
+        FishingMacroHelpers.resetTransientState(this);
     }
 
     final void executeFishingMacroNative(FishingHotspotPredictor.PredictionResult.Found found, PredictedHotspotOverlay.RadarSignalPacket radarSignalPacket) {
+        FishingMacroHelpers.executeFishingMacroNative(this, found, radarSignalPacket);
     }
 
     @Override
@@ -512,7 +515,7 @@ public final class FishingMacroFeature extends SkyblockMacroBase implements Feat
 
     @Override
     public boolean isBusy() {
-       return false;
+        return FishingMacroHelpers.isBusy(this);
     }
 
     public final void setCounter(int idx) {
@@ -654,6 +657,7 @@ public final class FishingMacroFeature extends SkyblockMacroBase implements Feat
 
     @Override
     public void onDisable() {
+        FishingMacroHelpers.onDisable(this);
     }
 
 
@@ -770,6 +774,7 @@ public final class FishingMacroFeature extends SkyblockMacroBase implements Feat
 
     @Override
     public void onReturned() {
+        FishingMacroHelpers.onReturned(this);
     }
 
     public final void setFishingMacroAlt(long longVal) {
@@ -809,7 +814,7 @@ public final class FishingMacroFeature extends SkyblockMacroBase implements Feat
 
     @Override
     public boolean onEnable() {
-       return false;
+        return FishingMacroHelpers.onEnable(this);
     }
 
     public final boolean getIgnoreTargetsInLava() {
@@ -836,6 +841,7 @@ public final class FishingMacroFeature extends SkyblockMacroBase implements Feat
 
     @Subscribe
     public final void onReceiveMessageEvent(ReceiveMessageEvent receiveMessageEvent) {
+        FishingMacroHelpers.onReceiveMessageEvent(this, receiveMessageEvent);
     }
 
     public final Number getPondEdgeThreshold() {
@@ -874,6 +880,7 @@ public final class FishingMacroFeature extends SkyblockMacroBase implements Feat
     }
 
     final void executeFishingMacroNative() {
+        FishingMacroHelpers.executeFishingMacroNative(this);
     }
 
     public final Number getWardrobeSlotThunder() {
@@ -890,6 +897,7 @@ public final class FishingMacroFeature extends SkyblockMacroBase implements Feat
 
     @Override
     public void onSchedulerBreakStart() {
+        this.onDisable();
     }
 
     public static final boolean shouldFishingMacroOnce() {
@@ -934,10 +942,12 @@ public final class FishingMacroFeature extends SkyblockMacroBase implements Feat
 
     @Subscribe(priority = 100)
     public final void onPlayerDeathFailsafeEvent(PlayerDeathFailsafeEvent playerDeathFailsafeEvent) {
+        FishingMacroHelpers.onPlayerDeathFailsafeEvent(this, playerDeathFailsafeEvent);
     }
 
 
     public final void executeFishingMacroNativeAlt(FishingMacroFeature.MacroState macroState, Long longVal) {
+        FishingMacroHelpers.executeFishingMacroNativeAlt(this, macroState, longVal);
     }
 
 
@@ -1367,6 +1377,7 @@ public static final boolean shouldFishingMacroCurrent() {
     }
 
     final void executeFishingMacroNativeNow() {
+        FishingMacroHelpers.executeFishingMacroNativeNow(this);
     }
 
     public static final boolean shouldFishingMacroPi() {
@@ -1374,10 +1385,11 @@ public static final boolean shouldFishingMacroCurrent() {
     }
 
     public final void executeFishingMacroNativeSafe() {
+        FishingMacroHelpers.executeFishingMacroNativeSafe(this);
     }
 
     public final boolean checkFishingMacroNative(Vec3 vec, boolean flag) {
-       return false;
+        return FishingMacroHelpers.checkFishingMacroNative(this, vec, flag);
     }
 
     public final int getWeaponType() {
@@ -1675,7 +1687,7 @@ public static final boolean shouldFishingMacroCurrent() {
       public static final FishingMacroFeature.GoldenFishTracker INSTANCE = new FishingMacroFeature.GoldenFishTracker();
       public static final List ITEMS;
 
-      private Rotation resolveRotation(Rotation baseRotation) {
+      Rotation resolveRotation(Rotation baseRotation) {
          return new Rotation(
             baseRotation.getYaw() + Random.Default.nextFloat() * (float)4 - (float)2,
             RangesKt.coerceIn(baseRotation.getPitch() + Random.Default.nextFloat() * (float)4 - (float)2, -90.0F, 90.0F)
@@ -1683,7 +1695,7 @@ public static final boolean shouldFishingMacroCurrent() {
       }
 
       public final Rotation computeRotationNative() {
-         return null;
+         return FishingMacroHelpers.computeGoldenFishRotation(this);
       }
 
       public final Rotation getRotation() {
@@ -1705,7 +1717,7 @@ public static final boolean shouldFishingMacroCurrent() {
          }
       }
 
-      private boolean shouldGoldenFish() {
+      boolean shouldGoldenFish() {
          if (!FishingMacroFeature.INSTANCE.getRandomizeAim()) {
             return false;
          } else {

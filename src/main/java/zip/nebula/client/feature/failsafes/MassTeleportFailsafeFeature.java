@@ -13,7 +13,9 @@ import java.util.Map.Entry;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import kotlin.Pair;
+import kotlin.TuplesKt;
 import kotlin.Unit;
+import kotlin.collections.MapsKt;
 import kotlin.jvm.functions.Function0;
 import kotlin.jvm.functions.Function1;
 import kotlin.jvm.internal.PropertyReference1Impl;
@@ -147,7 +149,44 @@ public final class MassTeleportFailsafeFeature implements FailsafeDetector, Feat
    }
 
    public final boolean evaluateMassTeleport(int idx, Rotation rotation, Pair pair, Set set) {
-      return false;
+      if (TELEPORT_CLUSTER_CACHE.estimatedSize() < 3L) {
+         return false;
+      }
+
+      int clusterCount = 0;
+      double totalDelta = 0.0;
+      for (Object item : TELEPORT_CLUSTER_CACHE.asMap().values()) {
+         Pair entry = (Pair)item;
+         double delta = ((Number)entry.getSecond()).doubleValue();
+         totalDelta += Math.abs(delta);
+         clusterCount++;
+      }
+
+      if (clusterCount < 3) {
+         return false;
+      }
+
+      if (TRIGGER_COOLDOWN.hasElapsed(true)) {
+         Pair[] pairs = new Pair[]{
+            TuplesKt.to("type", "mass_teleport"),
+            TuplesKt.to("count", Integer.valueOf(clusterCount)),
+            TuplesKt.to("totalDistance", Double.valueOf(totalDelta)),
+            TuplesKt.to("rotation", rotation.toString()),
+            TuplesKt.to("teleportCheck", String.valueOf(pair)),
+            TuplesKt.to("flags", set.toString())
+         };
+         Map map = MapsKt.mapOf(pairs);
+         FailsafeTriggerDelay.scheduleDefault(
+            DETECTION_TRACKER,
+            idx,
+            0L,
+            () -> MassTeleportFailsafeFeature.triggerMassTeleportFailsafe(map),
+            2,
+            null
+         );
+      }
+
+      return true;
    }
 
 

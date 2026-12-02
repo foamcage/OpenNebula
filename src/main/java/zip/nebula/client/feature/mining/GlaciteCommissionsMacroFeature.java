@@ -622,6 +622,9 @@ public final class GlaciteCommissionsMacroFeature extends SkyblockMacroBase impl
 
     @Override
     public void onDisable() {
+        AutoHotmUpgrader.INSTANCE.stopTask();
+        HotbarSlotStack.INSTANCE.resetState();
+        this.resetTransientState();
     }
 
 
@@ -731,7 +734,13 @@ public final class GlaciteCommissionsMacroFeature extends SkyblockMacroBase impl
 
     @Override
     public boolean onEnable() {
-       return false;
+        this.resetTransientState();
+        AutoHotmUpgrader.INSTANCE.processTargetSecondary();
+        if (!this.isHoldingValidMiningTool()) {
+            return false;
+        }
+        internalEnabled = true;
+        return true;
     }
 
     Pair resolvePair(String str) {
@@ -834,6 +843,7 @@ public final class GlaciteCommissionsMacroFeature extends SkyblockMacroBase impl
 
     @Override
     public void onSchedulerBreakStart() {
+        this.resetTransientState();
     }
 
     public static final boolean isBlockState(BlockState blockState) {

@@ -157,6 +157,7 @@ import zip.nebula.client.feature.rift.crux.RiftCruxMobType;
 import zip.nebula.client.feature.rift.crux.ScribeCruxHandler;
 import zip.nebula.client.feature.rift.navigation.RiftReturnAction;
 import zip.nebula.client.feature.rift.navigation.RiftWarpDestination;
+import zip.nebula.client.feature.rift.navigation.RiftWeaponSelector;
 import zip.nebula.client.feature.rift.navigation.RiftZone;
 public final class CruxMacroFeature extends SkyblockMacroBase implements FeatureBase {
    public static final CruxMacroFeature INSTANCE = new CruxMacroFeature();
@@ -508,7 +509,11 @@ public final class CruxMacroFeature extends SkyblockMacroBase implements Feature
 
    @Override
    public boolean isBusy() {
-      return false;
+      if (this.getTrackedSet().isEmpty()) {
+         NebulaChatLogger.processTextSecondary(this.getMacroName(), "Check at least one mob in Crux Mobs in the " + this.getMacroName() + " settings.");
+         return false;
+      }
+      return true;
    }
 
    void updateCruxMacroCached() {
@@ -735,6 +740,7 @@ public final class CruxMacroFeature extends SkyblockMacroBase implements Feature
 
    @Override
    public void onDisable() {
+      this.resetTransientState();
    }
 
 
@@ -866,7 +872,42 @@ public final class CruxMacroFeature extends SkyblockMacroBase implements Feature
 
    @Override
    public boolean onEnable() {
-      return false;
+      CruxTalismanState parsedState = CruxTalismanParser.INSTANCE.getCruxTalismanState();
+      if (parsedState == null && this.isCruxMacroDirect()) {
+         NebulaChatLogger.processTextSecondary(this.getMacroName(), "Put your Crux Talisman in your Rift inventory, or set Target Mode to Checked Mobs.");
+         return false;
+      }
+      Integer blowgunSlot = SkyBlockMenuHelper.INSTANCE.resolveCount(new String[] { "BERBERIS_BLOWGUN" });
+      boolean huntsPuff = this.getTrackedSet().contains(RiftCruxMobType.PUFF);
+      if (huntsPuff && blowgunSlot == null && this.getTrackedSet().size() == 1) {
+         NebulaChatLogger.processTextSecondary(this.getMacroName(), "Put a Berberis Blowgun in your hotbar to hunt Puffs.");
+         return false;
+      }
+      Integer weaponSlot = RiftWeaponSelector.resolveWeaponSelector();
+      int selectedSlot = MinecraftAccessor.getPlayer().getInventory().getSelectedSlot();
+      if (weaponSlot == null && blowgunSlot != null && selectedSlot == blowgunSlot.intValue()) {
+         boolean hasNonPuffMob = false;
+         for (Object item : this.getTrackedSet()) {
+            if ((RiftCruxMobType) item != RiftCruxMobType.PUFF) {
+               hasNonPuffMob = true;
+               break;
+            }
+         }
+         if (hasNonPuffMob) {
+            NebulaChatLogger.processTextSecondary(this.getMacroName(), "No Rift weapon in the inventory. Hold the item to fight with when starting, the Berberis Blowgun is only for Puffs.");
+            return false;
+         }
+      }
+      this.resetTransientState();
+      cruxTalismanState = parsedState;
+      count = blowgunSlot;
+      counter = RiftWeaponSelector.resolveText(this.getMacroName(), weaponSlot, selectedSlot, CollectionsKt.listOfNotNull(blowgunSlot));
+      pendingCounter = this.resolveCruxMacro();
+      if (huntsPuff && blowgunSlot == null) {
+         NebulaChatLogger.processTextPrimary(this.getMacroName(), "No Berberis Blowgun in the hotbar, Puffs are skipped.");
+         ACTIVE_TRACKED_SET.add(RiftCruxMobType.PUFF);
+      }
+      return true;
    }
 
    void handleMacroState(CruxMacroFeature.MacroState macroState2) {
@@ -947,6 +988,7 @@ public final class CruxMacroFeature extends SkyblockMacroBase implements Feature
 
    @Override
    public void onSchedulerBreakStart() {
+      this.resetTransientState();
    }
 
    @Override

@@ -271,6 +271,14 @@ public final class AntMacroFeature extends MacroBase implements FeatureBase {
 
     @Override
     public void onDisable() {
+        this.clearRuntimeState();
+        activeArmorStand = null;
+        targetPos = null;
+        cooldownTimer = null;
+        waitingForAnts = -1;
+        ENTRIES_BY_KEY.clear();
+        ACTIVE_ENTRIES_BY_KEY.clear();
+        AutoDrillRefuelTask.INSTANCE.stopTask();
     }
 
 
@@ -466,7 +474,30 @@ public final class AntMacroFeature extends MacroBase implements FeatureBase {
 
     @Override
     public boolean onEnable() {
-       return false;
+        if (MinecraftAccessor.getPlayer() == null) {
+            return false;
+        }
+        if (!Objects.equals(SkyBlockProfileTracker.INSTANCE.getDEFERRED_TEXT(), "Ant's Cave")) {
+            NebulaChatLogger.processTextSecondary(this.getMacroName(), "You must be in the Ant's Cave to use this macro!");
+            return false;
+        }
+        if (PestVacuumController.INSTANCE.getINFINIVACUUM() == null) {
+            NebulaChatLogger.processTextSecondary(this.getMacroName(), "You don't have any vacuum in the hotbar!");
+            return false;
+        }
+        Integer toolSlot = this.resolveAntMacro();
+        waitingForAnts = toolSlot != null ? toolSlot.intValue() : -1;
+        if (waitingForAnts == -1) {
+            NebulaChatLogger.processText(this.getMacroName(), "No mining tool with Breaking Power 6 or higher in the hotbar, so the anthill won't be mined.");
+        }
+        this.clearRuntimeState();
+        activeArmorStand = null;
+        targetPos = null;
+        cooldownTimer = null;
+        ENTRIES_BY_KEY.clear();
+        ACTIVE_ENTRIES_BY_KEY.clear();
+        AutoDrillRefuelTask.INSTANCE.stopTask();
+        return true;
     }
 
     public static final boolean shouldAntMacro() {

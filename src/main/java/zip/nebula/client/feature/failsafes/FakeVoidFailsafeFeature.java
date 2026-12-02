@@ -12,9 +12,11 @@ import kotlin.collections.SetsKt;
 import kotlin.jvm.functions.Function0;
 import kotlin.jvm.functions.Function1;
 import kotlin.reflect.KClass;
+import kotlin.time.Clock.System;
 import kotlin.time.DurationKt;
 import kotlin.time.DurationUnit;
 import me.kbrewster.eventbus.Subscribe;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
 import zip.nebula.client.config.ConfigManager;
 import zip.nebula.client.config.setting.ActionSetting;
@@ -33,6 +35,8 @@ import zip.nebula.client.config.setting.SliderSetting;
 import zip.nebula.client.config.setting.StringListSetting;
 import zip.nebula.client.config.setting.TextSetting;
 import zip.nebula.client.config.setting.ToggleSetting;
+import zip.nebula.client.core.MacroBase;
+import zip.nebula.client.core.MacroLifecycleManager;
 import zip.nebula.client.core.NebulaRuntime;
 import zip.nebula.client.event.WorldEvents.WorldChangeEvent;
 import zip.nebula.client.feature.FeatureBase;
@@ -42,7 +46,9 @@ import zip.nebula.client.feature.mining.MiningMacroFeature;
 import zip.nebula.client.model.Role;
 import zip.nebula.client.module.misc.FailsafesModule;
 import zip.nebula.client.skyblock.tab.TabListStateTracker;
+import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 import zip.nebula.client.util.math.CooldownTimer;
+import zip.nebula.client.util.player.MinecraftAccessor;
 
 import zip.nebula.client.feature.failsafes.detector.FailsafeDetector;
 public final class FakeVoidFailsafeFeature implements FailsafeDetector, FeatureBase {
@@ -119,6 +125,47 @@ public final class FakeVoidFailsafeFeature implements FailsafeDetector, FeatureB
    }
 
    public final boolean isFakeVoidPosition(Vec3 vec) {
+      MacroBase activeMacro = MacroLifecycleManager.INSTANCE.getActiveMacro();
+      if (activeMacro == null) {
+         return false;
+      }
+
+      LocalPlayer player = MinecraftAccessor.getPlayer();
+      if (player == null) {
+         return false;
+      }
+
+      if (player.getMaxHealth() <= 20.0F) {
+         return false;
+      }
+
+      if (!entries.contains(activeMacro) || !this.getEnabled()) {
+         return false;
+      }
+
+      if (!CooldownTimer.hasElapsedWithDefaults(ALT_TIMEOUT_DURATION, false, 1, null)) {
+         return false;
+      }
+
+      if (this.shouldItems()) {
+         return true;
+      }
+
+      if (KotlinStdlib.durationCompare(
+            KotlinStdlib.instantMinus(System.INSTANCE.now(), DeathFailsafe.instant),
+            DurationKt.toDuration(5, DurationUnit.SECONDS)
+         )
+         < 0) {
+         return true;
+      }
+
+      if (player.getY() < 0.0 || vec.y - player.getY() > 20.0) {
+         if (TIMEOUT_DURATION.hasElapsed(true)) {
+            this.triggerFailsafe(vec);
+         }
+         return true;
+      }
+
       return false;
    }
 

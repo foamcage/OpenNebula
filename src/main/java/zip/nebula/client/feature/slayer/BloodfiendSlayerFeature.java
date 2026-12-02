@@ -44,6 +44,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import zip.nebula.client.api.MacroTravelTask;
 import zip.nebula.client.config.setting.BannerSetting;
 import zip.nebula.client.config.setting.SettingCategory;
+import zip.nebula.client.core.MacroBase;
 import zip.nebula.client.core.MacroLifecycleManager;
 import zip.nebula.client.core.NebulaRuntime;
 import zip.nebula.client.event.WorldEvents.ClientWorldEvent;
@@ -571,7 +572,15 @@ public final class BloodfiendSlayerFeature extends AbstractSlayerMacro {
 
    @Override
    public boolean shouldTriggerSlayerFailsafe() {
-      return false;
+      int tier = SlayerQuestTracker.INSTANCE.getCount();
+      if (SlayerQuestTracker.INSTANCE.getRevenantHorror() == SlayerBossType.RiftstalkerBloodfiend && tier >= 1 && tier <= 5) {
+         BloodEffigyTracker.INSTANCE.clearState();
+         this.clearStateSecondary();
+         return this.shouldSlayerReadyPending();
+      } else {
+         NebulaChatLogger.processTextSecondary(this.getMacroName(), "Start a Riftstalker Bloodfiend quest of tier I-V first.");
+         return false;
+      }
    }
 
    @Override
@@ -786,6 +795,13 @@ public final class BloodfiendSlayerFeature extends AbstractSlayerMacro {
 
    @Override
    public void onReturned() {
+      if (!this.shouldSlayerReadyAuxiliary()) {
+         MacroBase.returnBackAndContinueWithDefaults(this, null, null, null, 7, null);
+      } else if (!this.shouldSlayerReadyPending()) {
+         MacroLifecycleManager.INSTANCE.scheduleMacroTransition(this, MacroLifecycleManager.Mode.ERROR);
+      } else {
+         super.onReturned();
+      }
    }
 
    private void updateAltEntry(ArmorStand armorStand, boolean flag, boolean flag2) {

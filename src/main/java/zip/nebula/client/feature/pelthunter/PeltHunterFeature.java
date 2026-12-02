@@ -62,6 +62,7 @@ import me.kbrewster.eventbus.Subscribe;
 import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Entity.RemovalReason;
 import net.minecraft.world.entity.LivingEntity;
@@ -98,6 +99,7 @@ import zip.nebula.client.event.ClientLifecycleEvents.ClientTickEvent;
 import zip.nebula.client.event.FailsafeEvents.WarpOutFailsafeEvent;
 import zip.nebula.client.event.WorldEvents.WorldChangeEvent;
 import zip.nebula.client.feature.FeatureBase;
+import zip.nebula.client.feature.combat.core.StrafeCombatStrategy;
 import zip.nebula.client.feature.combat.weapons.BowWeaponHandler;
 import zip.nebula.client.feature.combat.core.CombatStrategy;
 import zip.nebula.client.feature.combat.weapons.CombatTarget;
@@ -115,6 +117,8 @@ import zip.nebula.client.skyblock.area.AreaRequirement;
 import zip.nebula.client.skyblock.item.SkyBlockItemUtils;
 import zip.nebula.client.skyblock.menu.SkyBlockMenuHelper;
 import zip.nebula.client.skyblock.scoreboard.SkyBlockProfileTracker;
+import zip.nebula.client.skyblock.tab.TabListManager;
+import zip.nebula.client.skyblock.tab.TabListStateTracker;
 import zip.nebula.client.ui.hud.core.HudComposeLocals;
 import zip.nebula.client.util.entity.MobHeadTextureUtil;
 import zip.nebula.client.util.inventory.HotbarSlotStack;
@@ -328,6 +332,37 @@ public final class PeltHunterFeature extends SkyblockMacroBase implements Featur
    }
 
    private final void executePeltHunterNative(String str, String str2) {
+      active = false;
+      PathfindingEngine.INSTANCE.updatePathfindingEngineNow();
+      FireVeilController.INSTANCE.stopTask();
+      entityFollowGoal = null;
+      targetPos = null;
+      secondaryCounter = 0;
+      currentActive = false;
+      currentCounter = 0;
+      counter = 0;
+      activeCounter = 0;
+      primaryCounter = 0;
+      if (this.getSwapLobbyOnTimeout()) {
+         lastTimestamp = System.currentTimeMillis();
+      }
+      for (Object regObj : PeltHunterFeature.TrapperRegionWaypoints.TrapperRegion.getEntries()) {
+         PeltHunterFeature.TrapperRegionWaypoints.TrapperRegion region = (PeltHunterFeature.TrapperRegionWaypoints.TrapperRegion) regObj;
+         if (str.contains(region.getLabel())) {
+            this.handleTrapperRegion(region);
+            NebulaChatLogger.logText(this.getMacroName(), "Found location: " + region.getLabel());
+            break;
+         }
+      }
+      for (Object rarObj : PeltRarity.getEntries()) {
+         PeltRarity rarity = (PeltRarity) rarObj;
+         if (str2.contains(rarity.getLabel() + "\u00a7l" + rarity.name())) {
+            PeltEspFeature.peltRarity = rarity;
+            NebulaChatLogger.logText(this.getMacroName(), "Found " + rarity.name() + " animal");
+            break;
+         }
+      }
+      this.executePeltHunterNative();
    }
 
    private boolean isPeltHunter() {
@@ -649,6 +684,8 @@ public final class PeltHunterFeature extends SkyblockMacroBase implements Featur
 
    @Override
    public void onDisable() {
+      this.executePeltHunterNativeSafe();
+      HotbarSlotStack.INSTANCE.resetState();
    }
 
 
@@ -735,9 +772,70 @@ public final class PeltHunterFeature extends SkyblockMacroBase implements Featur
    }
 
    private final void executePeltHunterNative() {
+      if (playerFilter == PeltHunterFeature.TrapperRegionWaypoints.TrapperRegion.DESERT_SETTLEMENT
+         && activePlayerFilter != PeltHunterFeature.TrapperRegionWaypoints.TrapperRegion.DESERT_SETTLEMENT
+         && this.getDesertWarpUnlocked()) {
+         this.updatePeltHunter();
+      } else if (playerFilter == PeltHunterFeature.TrapperRegionWaypoints.TrapperRegion.GLOWING_MUSHROOM_CAVE
+         && activePlayerFilter != PeltHunterFeature.TrapperRegionWaypoints.TrapperRegion.GLOWING_MUSHROOM_CAVE) {
+         this.updatePeltHunterSafe();
+      } else if (playerFilter == PeltHunterFeature.TrapperRegionWaypoints.TrapperRegion.OASIS
+         && activePlayerFilter != PeltHunterFeature.TrapperRegionWaypoints.TrapperRegion.DESERT_SETTLEMENT
+         && activePlayerFilter != PeltHunterFeature.TrapperRegionWaypoints.TrapperRegion.OASIS) {
+         this.updatePeltHunter();
+      } else if (PeltEspFeature.INSTANCE.getAnimal() != null) {
+         this.handleMacroState(PeltHunterFeature.MacroState.TRAVEL_TO_TARGET);
+      } else if (playerFilter != null) {
+         this.handleMacroState(PeltHunterFeature.MacroState.TRAVEL_TO_LOCATION);
+      }
    }
 
    private final void executePeltHunterNativeNow() {
+      List sidebarLines = TabListStateTracker.INSTANCE.getItems();
+      if (items != sidebarLines) {
+         items = sidebarLines;
+         currentPlayerFilter = null;
+         for (Object lineObj : sidebarLines) {
+            String line = this.formatText((String) lineObj);
+            if (line.contains("\u23e3")) {
+               for (Object regObj : PeltHunterFeature.TrapperRegionWaypoints.TrapperRegion.getEntries()) {
+                  PeltHunterFeature.TrapperRegionWaypoints.TrapperRegion region = (PeltHunterFeature.TrapperRegionWaypoints.TrapperRegion) regObj;
+                  if (line.contains(region.getLabel())) {
+                     currentPlayerFilter = region;
+                     break;
+                  }
+               }
+            }
+         }
+         activePlayerFilter = currentPlayerFilter;
+      }
+      List tabLines = TabListManager.INSTANCE.getStrippedLines();
+      if (activeItems != tabLines) {
+         activeItems = tabLines;
+         primaryPlayerFilter = null;
+         secondaryActive = false;
+         List trapperLines = new ArrayList();
+         for (Object lineObj : tabLines) {
+            String line = this.formatText((String) lineObj);
+            if (line.contains("Trapper:")) {
+               secondaryActive = true;
+            }
+            if (secondaryActive) {
+               trapperLines.add(line);
+               for (Object regObj : PeltHunterFeature.TrapperRegionWaypoints.TrapperRegion.getEntries()) {
+                  PeltHunterFeature.TrapperRegionWaypoints.TrapperRegion region = (PeltHunterFeature.TrapperRegionWaypoints.TrapperRegion) regObj;
+                  if (line.contains(region.getLabel())) {
+                     primaryPlayerFilter = region;
+                     break;
+                  }
+               }
+            }
+         }
+         currentItems = trapperLines;
+         if (primaryPlayerFilter != null) {
+            this.handleTrapperRegion(primaryPlayerFilter);
+         }
+      }
    }
 
    private Number getWeaponSlot() {
@@ -859,7 +957,27 @@ public final class PeltHunterFeature extends SkyblockMacroBase implements Featur
 
    @Override
    public boolean onEnable() {
-      return false;
+      this.executePeltHunterNativeSafe();
+      HotbarSlotStack.invokeWithDefaults(HotbarSlotStack.INSTANCE, this.getWeaponSlot().intValue() - 1, "pelthunter-weapon", null, 4, null);
+      switch (this.getWeaponType()) {
+         case 0 -> combatNavigator = new MeleeCombatStrategy(null, 1, null);
+         case 1 -> combatNavigator = new BowWeaponHandler(
+            new BowWeaponHandler.BowWeaponSettings(
+               0.0, 0.0, PeltHunterFeature::shouldPeltHunter, false, null, null, false, false, false, false, null, false, 4091, null
+            )
+         );
+         case 2 -> combatNavigator = new PeltHunterFeature.PeltCombatBehavior(
+            new StraightLineWeaponHandler.StraightLineWeaponSettings(
+               70.0, 1.3, false, false, null, false, 0.25, entity -> PeltHunterFeature.computePosition((LivingEntity) entity), false, 316, null
+            )
+         );
+         case 3 -> combatNavigator = new StrafeCombatStrategy(null, 1, null);
+         default -> combatNavigator = new MeleeCombatStrategy(null, 1, null);
+      }
+      if (!MinecraftAccessor.getPlayer().hasEffect(MobEffects.JUMP_BOOST)) {
+         NebulaChatLogger.processTextPrimary(this.getMacroName(), "You don't have Jump Boost effect! The macro may struggle with reaching some pelts.");
+      }
+      return true;
    }
 
    private void updatePeltHunterPass() {
@@ -921,6 +1039,7 @@ public final class PeltHunterFeature extends SkyblockMacroBase implements Featur
 
    @Override
    public void onSchedulerBreakStart() {
+      this.executePeltHunterNativeSafe();
    }
 
    public static void handlePeltHunterFeature(PeltHunterFeature peltHunterFeature, SpatialTarget spatialTarget, Function1 callback, Function0 action, int idx, Object obj) {
@@ -1098,6 +1217,28 @@ FeatureBase featureBase = INSTANCE;
    }
 
    public final void executePeltHunterNativeSafe() {
+      this.handleTrapperRegion(null);
+      entityFollowGoal = null;
+      targetPos = null;
+      counter = 0;
+      activeCounter = 0;
+      currentCounter = 0;
+      primaryCounter = 0;
+      lastTimestamp = 0L;
+      secondaryCounter = 0;
+      FireVeilController.INSTANCE.stopTask();
+      PathfindingEngine.INSTANCE.updatePathfindingEngineNow();
+      RotationController.INSTANCE.stopTask();
+      PeltEspFeature.INSTANCE.updatePeltEsp();
+      currentActive = false;
+      if (!SetsKt.setOf(new PeltHunterFeature.MacroState[]{
+            PeltHunterFeature.MacroState.GO_TO_TRAPPER,
+            PeltHunterFeature.MacroState.GET_QUEST,
+            PeltHunterFeature.MacroState.GOING_BACK,
+            PeltHunterFeature.MacroState.CALL_TRAPPER
+         }).contains(macroState)) {
+         macroState = PeltHunterFeature.MacroState.GOING_BACK;
+      }
    }
 
    public final void setLastTimestamp(long longVal) {

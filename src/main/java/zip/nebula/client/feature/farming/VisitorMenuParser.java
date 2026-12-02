@@ -226,7 +226,16 @@ public final class VisitorMenuParser {
    }
 
    private final Object computeNativeItems(List list, List list2, Continuation continuation) {
-      return null;
+      kotlinx.coroutines.CancellableContinuationImpl cancellable = new kotlinx.coroutines.CancellableContinuationImpl(IntrinsicsKt.intercepted(continuation), 1);
+      cancellable.initCancellability();
+      byte[] payload = new zip.nebula.client.network.packet.TelemetryPackets.StringListsPayload(list, list2).getFlagByte();
+      zip.nebula.client.network.ws.BackendRpcClient.INSTANCE.sendRpcRequest((short)10, payload, new VisitorMenuParser.ComposeBlock(cancellable));
+      Object result = cancellable.getResult();
+      if (result == IntrinsicsKt.getCOROUTINE_SUSPENDED()) {
+         kotlin.coroutines.jvm.internal.DebugProbesKt.probeCoroutineSuspended(continuation);
+      }
+
+      return result;
    }
 
    private void updateState() {
@@ -462,9 +471,120 @@ public final class VisitorMenuParser {
       setLabel(null);
    }
 
-public final Object computeNativeVisitorRewardModel(VisitorRewardModel visitorRewardModel2, Continuation continuation) {
-   return null;
-}
+   public final Object computeNativeVisitorRewardModel(VisitorRewardModel visitorRewardModel2, Continuation continuation) {
+      VisitorMenuParser.DistanceTask task;
+      if (continuation instanceof VisitorMenuParser.DistanceTask distanceTask
+         && (distanceTask.coroutineLabel & Integer.MIN_VALUE) != 0) {
+         distanceTask.coroutineLabel -= Integer.MIN_VALUE;
+         task = distanceTask;
+      } else {
+         task = new VisitorMenuParser.DistanceTask(this, continuation);
+      }
+
+      Object result = task.result;
+      Object coroutineSuspended = IntrinsicsKt.getCOROUTINE_SUSPENDED();
+      Map lookupMapAlt;
+      List requiredItems;
+      List rewardLookupKeys;
+      double copperAmount;
+      switch (task.coroutineLabel) {
+         case 0:
+            ResultKt.throwOnFailure(result);
+            visitorRewardModel2.setDistance(Double.NaN);
+            visitorRewardModel2.setLookupMap(MapsKt.emptyMap());
+            lookupMapAlt = visitorRewardModel2.getLookupMapAlt();
+            Float copper = (Float)visitorRewardModel2.getAmount().get("Copper");
+            copperAmount = copper != null ? (double)copper.floatValue() : 0.0;
+            if (visitorRewardModel2.getPrice().isEmpty() && lookupMapAlt.isEmpty() && !(copperAmount > 0.0)) {
+               Float coinsOnly = (Float)visitorRewardModel2.getAmount().get("Coins");
+               visitorRewardModel2.setDistance(coinsOnly != null ? (double)coinsOnly.floatValue() : 0.0);
+               return kotlin.coroutines.jvm.internal.Boxing.boxBoolean(true);
+            }
+
+            requiredItems = CollectionsKt.toList(visitorRewardModel2.getPrice().values());
+            List baseRewardKeys = CollectionsKt.toList(lookupMapAlt.keySet());
+            rewardLookupKeys = copperAmount > 0.0 ? CollectionsKt.plus(baseRewardKeys, "Copper") : baseRewardKeys;
+            List requiredNames = new ArrayList(CollectionsKt.collectionSizeOrDefault(requiredItems, 10));
+            for (Object itemObj : requiredItems) {
+               requiredNames.add(((VisitorRewardModel.Item)itemObj).getName());
+            }
+
+            task.coroutineSlot = visitorRewardModel2;
+            task.coroutineSlotPrimary = lookupMapAlt;
+            task.coroutineSlotSecondary = requiredItems;
+            task.coroutineSlotFallback = rewardLookupKeys;
+            task.distance = copperAmount;
+            task.coroutineLabel = 1;
+            result = this.computeNativeItems(requiredNames, rewardLookupKeys, task);
+            if (result == coroutineSuspended) {
+               return coroutineSuspended;
+            }
+            break;
+         case 1:
+            copperAmount = task.distance;
+            rewardLookupKeys = (List)task.coroutineSlotFallback;
+            requiredItems = (List)task.coroutineSlotSecondary;
+            lookupMapAlt = (Map)task.coroutineSlotPrimary;
+            visitorRewardModel2 = (VisitorRewardModel)task.coroutineSlot;
+            ResultKt.throwOnFailure(result);
+            break;
+         default:
+            throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
+      }
+
+      VisitorOfferRequirements offerReqs = (VisitorOfferRequirements)result;
+      if (offerReqs == null) {
+         return kotlin.coroutines.jvm.internal.Boxing.boxBoolean(requiredItems.isEmpty());
+      }
+
+      for (Object pairObj : CollectionsKt.zip(requiredItems, offerReqs.getItems())) {
+         Pair pair = (Pair)pairObj;
+         VisitorRewardModel.Item item = (VisitorRewardModel.Item)pair.component1();
+         VisitorOfferRequirements.VisitorRequiredItem reqItem = (VisitorOfferRequirements.VisitorRequiredItem)pair.component2();
+         if (reqItem.getLabel().length() > 0) {
+            item.setPrice(reqItem.getDistance());
+            item.setHypixelId(reqItem.getLabel());
+         }
+      }
+
+      Map rewardPrices = MapsKt.toMap(CollectionsKt.zip(rewardLookupKeys, offerReqs.getItemsPrimary()));
+      Set rewardKeySet = lookupMapAlt.keySet();
+      Map resolvedLookup = new LinkedHashMap(kotlin.ranges.RangesKt.coerceAtLeast(MapsKt.mapCapacity(CollectionsKt.collectionSizeOrDefault(rewardKeySet, 10)), 16));
+      for (Object keyObj : rewardKeySet) {
+         String key = (String)keyObj;
+         Double p = (Double)rewardPrices.get(key);
+         double validPrice = p != null && Double.isFinite(p) && p >= 0.0 ? p : Double.NaN;
+         resolvedLookup.put(key, kotlin.coroutines.jvm.internal.Boxing.boxDouble(validPrice));
+      }
+
+      visitorRewardModel2.setLookupMap(resolvedLookup);
+      Float coins = (Float)visitorRewardModel2.getAmount().get("Coins");
+      double totalReward = coins != null ? (double)coins.floatValue() : 0.0;
+      for (Object entryObj : lookupMapAlt.entrySet()) {
+         Entry entry = (Entry)entryObj;
+         String key = (String)entry.getKey();
+         float qty = ((Number)entry.getValue()).floatValue();
+         double unitPrice = ((Number)MapsKt.getValue(visitorRewardModel2.getLookupMap(), key)).doubleValue();
+         if (!Double.isFinite(unitPrice)) {
+            totalReward = Double.NaN;
+            break;
+         }
+
+         totalReward += (double)qty * unitPrice;
+      }
+
+      if (Double.isFinite(totalReward) && copperAmount > 0.0) {
+         Double copperPrice = (Double)rewardPrices.get("Copper");
+         if (copperPrice != null && Double.isFinite(copperPrice) && copperPrice >= 0.0) {
+            totalReward += copperAmount * copperPrice;
+         } else {
+            totalReward = Double.NaN;
+         }
+      }
+
+      visitorRewardModel2.setDistance(totalReward);
+      return kotlin.coroutines.jvm.internal.Boxing.boxBoolean(true);
+   }
 
    @Subscribe
    public final void onEnd(ClientTickEvent.End end) {

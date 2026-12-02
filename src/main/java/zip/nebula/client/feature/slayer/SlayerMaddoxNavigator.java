@@ -155,6 +155,7 @@ public final class SlayerMaddoxNavigator extends SubTaskBase {
 
     @Override
     public void startTask(Object obj, Object obj2) {
+        this.startMaddoxNavigation((MaddoxTarget) obj, (MaddoxSettings) obj2);
     }
 
     @Override
@@ -358,6 +359,48 @@ public final class SlayerMaddoxNavigator extends SubTaskBase {
     }
 
     public void startMaddoxNavigation(MaddoxTarget maddoxTarget2, MaddoxSettings maddoxSettings2) {
+        this.stopTask();
+        SlayerQuestTracker.INSTANCE.updateAltInstant();
+        maddoxSettings = maddoxSettings2;
+        maddoxTarget = maddoxTarget2;
+        this.setRunning(true);
+        NebulaChatLogger.processText("Maddox", "Starting " + maddoxTarget2.getSlayerType().getLabel() + " " + maddoxTarget2.getTier());
+        if (maddoxTarget2.getSlayerType() == SlayerBossType.RiftstalkerBloodfiend) {
+            if (SkyBlockProfileTracker.INSTANCE.getEntry() != SkyBlockProfileTracker.Stage.THE_RIFT) {
+                this.setMaddox("Vampire Slayer quests must be started in the Rift.");
+                return;
+            }
+            Integer badphoneSlot = SkyBlockMenuHelper.INSTANCE.resolveCount(new String[] { "AATROX_BADPHONE" });
+            if (maddoxSettings2.isForceManual() || applyWithDefaults(this, null, 1, null)) {
+                this.updateMaddox();
+            } else if (badphoneSlot != null) {
+                this.updateAltActive(badphoneSlot.intValue());
+            } else {
+                this.updateText("AATROX_BADPHONE");
+            }
+            return;
+        }
+        if (maddoxSettings2.isForceManual() || applyWithDefaults(this, null, 1, null)) {
+            this.updateEntry();
+            return;
+        }
+        Integer batphoneSlot = SkyBlockMenuHelper.INSTANCE.resolveCount(new String[] { "Batphone" });
+        Integer abiphoneSlot = SkyBlockMenuHelper.INSTANCE.resolveCount(new String[] { "Abiphone" });
+        if (batphoneSlot != null) {
+            fallbackActive = true;
+            this.updateAltActive(batphoneSlot.intValue());
+        } else if (SkyBlockProfileTracker.INSTANCE.isExtendedActive() && this.matchesText("Abiphone")) {
+            NebulaChatLogger.valueWithDefaults("/call maddox", false, 2, null);
+            altActive = true;
+            TIMEOUT_DURATION.reset();
+        } else if (abiphoneSlot != null) {
+            this.updateAltActive(abiphoneSlot.intValue());
+        } else if (this.matchesText("Batphone")) {
+            fallbackActive = true;
+            this.updateText("Batphone");
+        } else {
+            this.updateText("Abiphone");
+        }
     }
 
     private void updateMaddoxTargetSecondary() {

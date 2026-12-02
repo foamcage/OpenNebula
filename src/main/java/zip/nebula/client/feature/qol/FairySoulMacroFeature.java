@@ -30,6 +30,7 @@ import kotlin.collections.CollectionsKt;
 import kotlin.collections.IntIterator;
 import kotlin.collections.MapsKt;
 import kotlin.collections.SetsKt;
+import kotlin.comparisons.ComparisonsKt;
 import kotlin.enums.EnumEntries;
 import kotlin.enums.EnumEntriesKt;
 import kotlin.io.FilesKt;
@@ -46,6 +47,7 @@ import kotlin.reflect.KClass;
 import kotlin.reflect.KProperty;
 import kotlin.sequences.Sequence;
 import kotlin.sequences.SequencesKt;
+import kotlin.text.MatchResult;
 import kotlin.text.Regex;
 import kotlin.text.StringsKt;
 import kotlin.time.DurationKt;
@@ -100,6 +102,7 @@ import zip.nebula.client.feature.routes.engine.RunRouteAction;
 import zip.nebula.client.model.MacroInterruptType;
 import zip.nebula.client.model.Role;
 import zip.nebula.client.module.general.QolModule;
+import zip.nebula.client.network.http.NativeHttpCacheClient;
 import zip.nebula.client.skyblock.area.AreaRequirement;
 import zip.nebula.client.skyblock.item.SkyBlockItemUtils;
 import zip.nebula.client.skyblock.menu.ScreenSyncTracker;
@@ -117,6 +120,7 @@ import zip.nebula.client.util.pathfinding.engine.PathTravelModes;
 import zip.nebula.client.util.pathfinding.engine.PathfindingEngine;
 import zip.nebula.client.util.pathfinding.engine.SpatialTarget;
 import zip.nebula.client.util.pathfinding.engine.VecPathTarget;
+import zip.nebula.client.util.pathfinding.settings.WalkSettings;
 import zip.nebula.client.util.player.InputController;
 import zip.nebula.client.util.player.MinecraftAccessor;
 import zip.nebula.client.util.player.MovementController;
@@ -254,15 +258,97 @@ public final class FairySoulMacroFeature extends SkyblockMacroBase implements Fe
    }
 
    private final void selectIslandSouls(SkyBlockProfileTracker.Stage stage) {
+      secondaryEntry = stage;
+      entriesMap.clear();
+      secondaryEntriesMap.clear();
+      secondaryCount = null;
+      NebulaChatLogger.processText(this.getMacroName(), "Going to " + stage.getSecondaryText());
+      this.updateEntry(invokeWithDefaults(this, stage, null, 2, null), ((Function1) str -> FairySoulMacroFeature.resolveSkipping(stage, (String) str)));
    }
 
    private final void markSoulCollectedById(int idx) {
+      FairySoulWaypoint wp = fairySoulWaypoint;
+      FairySoulNodeCatalog stage = (FairySoulNodeCatalog) wp.getStages().get(idx);
+      count = idx;
+      fallbackEntry = FairySoulStep.COMPANION.createFromConfig(wp, stage);
+      if (fallbackEntry == null) {
+         NebulaChatLogger.logText(this.getMacroName(), "Soul " + wp.getId() + " has an unknown stage \"" + stage.getName() + "\" or arguments " + stage.getArgs());
+         this.equipTravelTool(FairySoulSkipReason.UNREACHABLE);
+      } else {
+         NebulaChatLogger.logText(this.getMacroName(), "Stage " + (idx + 1) + "/" + wp.getStages().size() + " " + stage.getName() + " started");
+         this.updateEntry(FairySoulMacroFeature.Phase.STAGE);
+         timestamp = KotlinStdlib.monotonicMarkNow();
+      }
    }
 
    private final void advanceToNextSoul() {
+      String island = SkyBlockProfileTracker.INSTANCE.getEntry().getText();
+      int speed = ActionBarStatsParser.INSTANCE.getCount();
+      int maxMana = ActionBarStatsParser.INSTANCE.getExtendedCount();
+      int aotvCost = this.resolveCount(this.shouldTravelMode(), true);
+      int etherwarpCost = this.resolveCount(this.shouldTravelModeSecondary(), false);
+      boolean hasSuperboom = this.shouldMacroReady();
+      int breakingPower = this.resolveCount();
+      List completedIslands = CollectionsKt.toList(secondaryTrackedSet);
+      Map foundEntries = FairySoulMacroFeature.FoundSoulsStore.INSTANCE.getEntries();
+      Map collectedMap = new LinkedHashMap(MapsKt.mapCapacity(foundEntries.size()));
+      for (Object item : foundEntries.entrySet()) {
+         Entry e = (Entry) item;
+         collectedMap.put(e.getKey(), CollectionsKt.toList((Iterable) e.getValue()));
+      }
+      NativeHttpCacheClient.FairySoulRouteRequest req = new NativeHttpCacheClient.FairySoulRouteRequest(
+         island, speed, maxMana, aotvCost, etherwarpCost, hasSuperboom, breakingPower, completedIslands, collectedMap
+      );
+      if (valueTimeMark == null) {
+         valueTimeMark = KotlinStdlib.valueTimeMarkBox(KotlinStdlib.monotonicMarkNow());
+      }
+      this.updateEntry(FairySoulMacroFeature.Phase.WAITING);
+      NativeHttpCacheClient.INSTANCE.executeRequestAsync(
+         req,
+         ((Function2) (status, dataset) -> {
+            FairySoulMacroFeature.updateFairySoul(this, ((Number) status).byteValue(), (FairySoulDataset) dataset);
+            return Unit.INSTANCE;
+         })
+      );
    }
 
    private final void handleNavigationResult(ScreenSyncTracker.NamedEntry namedEntry) {
+      List skippedIslands = new ArrayList();
+      boolean anyFound = false;
+      for (Object item : namedEntry.getLookupMap().values()) {
+         ItemStack stack = (ItemStack) item;
+         MatchResult matched = null;
+         for (Object loreObj : SkyBlockItemUtils.resolveItems(stack)) {
+            String line = StringsKt.trim(NebulaRuntime.parseTextSecondary((String) loreObj)).toString();
+            MatchResult mr = FAIRY_SOULS_PATTERN.matchEntire(line);
+            if (mr != null) {
+               matched = mr;
+               break;
+            }
+         }
+         if (matched != null) {
+            String displayName = StringsKt.trim(NebulaRuntime.parseTextSecondary(stack.getHoverName().getString())).toString();
+            String islandId = (String) secondaryEntries.get(displayName);
+            if (islandId != null) {
+               anyFound = true;
+               if (Objects.equals(matched.getGroupValues().get(1), matched.getGroupValues().get(2))) {
+                  secondaryTrackedSet.add(islandId);
+                  skippedIslands.add(displayName);
+               }
+            }
+         }
+      }
+      if (!anyFound) {
+         this.updateTextSecondary("no island in the guide");
+      } else {
+         SkyBlockMenuHelper.INSTANCE.updateBlockMenu();
+         secondaryActive = true;
+         if (!skippedIslands.isEmpty()) {
+            String joined = CollectionsKt.joinToString(skippedIslands, ", ", "", "", -1, "...", null);
+            NebulaChatLogger.processText(this.getMacroName(), "Skipping " + joined + ", all their fairy souls are found.");
+         }
+         this.updateEntry(FairySoulMacroFeature.Phase.REQUEST);
+      }
    }
 
    private static final Comparable resolveSecondaryCount(FairySoulWaypoint fairySoulWaypoint2) {
@@ -317,7 +403,14 @@ public final class FairySoulMacroFeature extends SkyblockMacroBase implements Fe
    }
 
    private final boolean canReachSoulWaypoint(FairySoulWaypoint fairySoulWaypoint2) {
-      return false;
+      String req = fairySoulWaypoint2.getRequires();
+      if (Objects.equals(req, "aotv")) {
+         return this.shouldTravelMode();
+      } else if (Objects.equals(req, "etherwarp")) {
+         return this.shouldTravelModeSecondary();
+      } else {
+         return true;
+      }
    }
 
    private boolean canHandleFairySoul(FairySoulWaypoint fairySoulWaypoint2) {
@@ -325,6 +418,14 @@ public final class FairySoulMacroFeature extends SkyblockMacroBase implements Fe
    }
 
    private final void tickSoulTravel() {
+      FairySoulWaypoint next = (FairySoulWaypoint) pendingQueue.removeFirstOrNull();
+      if (next == null) {
+         this.updateEntry(FairySoulMacroFeature.Phase.REQUEST);
+      } else {
+         fairySoulWaypoint = next;
+         altEntry = FairySoulMacroFeature.ApproachKind.APPROACH;
+         this.resetSoulNavigation();
+      }
    }
 
    private boolean shouldParkour(FairySoulWaypoint fairySoulWaypoint2) {
@@ -334,6 +435,42 @@ public final class FairySoulMacroFeature extends SkyblockMacroBase implements Fe
 
    @Override
    public void onFullPause() {
+      if (fallbackEntry != null) {
+         fallbackEntry.cancelStep();
+      }
+      fallbackEntry = null;
+      if (extraEntry != null) {
+         extraEntry.processTarget();
+      }
+      extraEntry = null;
+      PathfindingEngine.INSTANCE.updatePathfindingEngineNow();
+      if (entry == FairySoulMacroFeature.Phase.GUIDE) {
+         SkyBlockMenuHelper.INSTANCE.updateBlockMenu();
+      }
+      valueTimeMark = null;
+      FairySoulMacroFeature.Phase nextPhase;
+      switch (FairySoulMacroFeature.EntryAlt.stateIndices[entry.ordinal()]) {
+         case 1:
+         case 2:
+         case 3:
+            nextPhase = FairySoulMacroFeature.Phase.REQUEST;
+            break;
+         case 4:
+            nextPhase = FairySoulMacroFeature.Phase.GO;
+            break;
+         case 5:
+         case 6:
+            if (altEntry == FairySoulMacroFeature.ApproachKind.APPROACH && fairySoulWaypoint != null && !fairySoulWaypoint.getStages().isEmpty()) {
+               nextPhase = FairySoulMacroFeature.Phase.STAGE;
+            } else {
+               nextPhase = FairySoulMacroFeature.Phase.ARRIVED;
+            }
+            break;
+         default:
+            nextPhase = entry;
+            break;
+      }
+      this.updateEntry(nextPhase);
    }
 
    private void updateSoulMacro() {
@@ -362,7 +499,8 @@ public final class FairySoulMacroFeature extends SkyblockMacroBase implements Fe
 
    @Override
    public boolean onFailsafeResume() {
-      return false;
+      this.resetTransientState();
+      return true;
    }
 
    @Override
@@ -414,9 +552,81 @@ public final class FairySoulMacroFeature extends SkyblockMacroBase implements Fe
    }
 
    private final void tickSoulInteraction() {
+      List missing = CollectionsKt.listOfNotNull(new String[]{
+         this.shouldTravelMode() ? null : "an AOTV",
+         this.shouldTravelModeSecondary() ? null : "an etherwarp item",
+         this.shouldMacroReady() ? null : "Superboom TNT",
+         this.resolveCount() >= 9 ? null : "a Breaking Power 9 tool"
+      });
+      if (!missing.isEmpty()) {
+         String joined = CollectionsKt.joinToString(missing, ", ", "", "", -1, "...", null);
+         NebulaChatLogger.processTextPrimary(this.getMacroName(), "Some fairy souls need " + joined + ", and are skipped without them.");
+      }
    }
 
    private final void resetSoulNavigation() {
+      FairySoulWaypoint wp = fairySoulWaypoint;
+      if (wp.isSneak()) {
+         MovementController.OverrideClientInput.setOverridesDefault(MovementController.OverrideClientInput.INSTANCE, null, null, null, null, null, null, null, 95, null);
+      }
+      List approach = altEntry == FairySoulMacroFeature.ApproachKind.APPROACH ? wp.getApproach() : null;
+      Vec3 targetVec;
+      double radius;
+      if (approach != null) {
+         BlockPos bp = new BlockPos(
+            ((Number) approach.get(0)).intValue(),
+            ((Number) approach.get(1)).intValue(),
+            ((Number) approach.get(2)).intValue()
+         );
+         targetVec = (Vec3) PathGeometryHelper.INSTANCE.snapToWalkableSurface(Vec3.atBottomCenterOf(bp)).getFirst();
+         radius = 0.5;
+      } else {
+         targetVec = wp.getPosition().add(0.0, 0.99, 0.0);
+         radius = 2.5;
+      }
+      this.updateEntry(FairySoulMacroFeature.Phase.TRAVEL);
+      SpatialTarget target = new VecPathTarget(targetVec);
+      PathTravelModes travelModes = this.resolveEntry(wp);
+      PathfindingEngine.FallbackAction fallbackAction;
+      if (!this.canHandleFairySoul(wp)) {
+         Integer manaRetries = (Integer) secondaryEntriesMap.get(wp.getId());
+         fallbackAction = (manaRetries != null && manaRetries >= 2)
+            ? PathfindingEngine.FallbackAction.WALK
+            : PathfindingEngine.FallbackAction.FAIL;
+      } else {
+         fallbackAction = PathfindingEngine.FallbackAction.FAIL;
+      }
+      WalkSettings walkSettings = new WalkSettings(null, false, null, false, false, false, null, null, false, 0.0, this.shouldParkour(wp), 1023, null);
+      PathfindingEngine.Settings settings = new PathfindingEngine.Settings(
+         () -> FairySoulMacroFeature.updateFairySoul(wp),
+         ((Function1) reason -> FairySoulMacroFeature.resolveFairySoul(wp, (String) reason)),
+         null,
+         radius,
+         wp.getSecondaryPosition(),
+         null,
+         0.0,
+         false,
+         TIMEOUT_DURATION,
+         walkSettings,
+         null,
+         null,
+         null,
+         null,
+         fallbackAction,
+         null,
+         false,
+         48356,
+         null
+      );
+      PathfindingEngine.handlePathfindingEngineAlt(
+         PathfindingEngine.INSTANCE,
+         target,
+         travelModes,
+         travelMode.resolveTarget(settings),
+         null,
+         8,
+         null
+      );
    }
 
    @Subscribe
@@ -434,9 +644,36 @@ public final class FairySoulMacroFeature extends SkyblockMacroBase implements Fe
    }
 
    private final void startTravelToSoul(FairySoulWaypoint fairySoulWaypoint2) {
+      Integer prev = (Integer) secondaryEntriesMap.get(fairySoulWaypoint2.getId());
+      int next = (prev != null ? prev : 0) + 1;
+      secondaryEntriesMap.put(fairySoulWaypoint2.getId(), next);
+      if (this.canHandleFairySoul(fairySoulWaypoint2)) {
+         if (next >= 3) {
+            this.equipTravelTool(FairySoulSkipReason.MANA);
+         } else {
+            this.updateEntry(FairySoulMacroFeature.Phase.MANA);
+         }
+      } else if (this.getManaAction() == 1) {
+         active = true;
+         this.updateEntry(FairySoulMacroFeature.Phase.GO);
+      } else {
+         this.updateEntry(FairySoulMacroFeature.Phase.MANA);
+      }
    }
 
    private final void skipSoulWithReason(FairySoulWaypoint fairySoulWaypoint2, String str) {
+      if (Objects.equals(str, "Not enough mana")) {
+         this.startTravelToSoul(fairySoulWaypoint2);
+      } else if (StringsKt.startsWith(str, "No plan", false)) {
+         if (secondaryCount == null || secondaryCount != fairySoulWaypoint2.getId()) {
+            secondaryCount = fairySoulWaypoint2.getId();
+            this.updateEntry(FairySoulMacroFeature.Phase.SPAWN);
+         } else {
+            this.equipTravelTool(FairySoulSkipReason.UNREACHABLE);
+         }
+      } else if (applyWithDefaults(this, "travel failed: " + str, null, 2, null)) {
+         this.updateEntry(FairySoulMacroFeature.Phase.GO);
+      }
    }
 
    public final ArmorStand resolveArmorStand(FairySoulWaypoint fairySoulWaypoint2) {
@@ -505,10 +742,47 @@ public final class FairySoulMacroFeature extends SkyblockMacroBase implements Fe
    }
 
    private final void applyIslandDataset(byte byteVal, FairySoulDataset fairySoulDataset2) {
+      if (Objects.equals(MacroLifecycleManager.INSTANCE.getActiveMacro(), this) && entry == FairySoulMacroFeature.Phase.WAITING && !this.isPaused()) {
+         if (byteVal == 2) {
+            TIMESTAMP = DEFERRED_TIMEOUT_DURATION;
+            valueTimeMark = null;
+            this.updateEntry(FairySoulMacroFeature.Phase.LIMITED);
+         } else if (byteVal == 5 && valueTimeMark != null && KotlinStdlib.durationCompare(KotlinStdlib.valueTimeMarkElapsedNow(KotlinStdlib.valueTimeMarkUnbox(valueTimeMark)), CACHED_TIMEOUT_DURATION) < 0) {
+            TIMESTAMP = PENDING_TIMEOUT_DURATION;
+            this.updateEntry(FairySoulMacroFeature.Phase.LIMITED);
+         } else {
+            valueTimeMark = null;
+            if (fairySoulDataset2 == null) {
+               this.updateText("The fairy soul routes are unavailable right now.");
+            } else if (!Objects.equals(fairySoulDataset2.getIsland(), SkyBlockProfileTracker.INSTANCE.getEntry().getText())) {
+               this.updateEntry(FairySoulMacroFeature.Phase.REQUEST);
+            } else {
+               fairySoulDataset = fairySoulDataset2;
+               this.loadSoulDataset(fairySoulDataset2);
+            }
+         }
+      }
    }
 
    private final boolean hasRequiredTravelItem(String str, FairySoulSkipReason fairySoulSkipReason) {
-      return false;
+      FairySoulWaypoint wp = fairySoulWaypoint;
+      Integer prev = (Integer) entriesMap.get(wp.getId());
+      int tries = (prev != null ? prev : 0) + 1;
+      entriesMap.put(wp.getId(), tries);
+      List oneTry = fairySoulDataset != null ? fairySoulDataset.getOneTry() : CollectionsKt.emptyList();
+      int maxTries = oneTry.contains(wp.getId()) ? 1 : 3;
+      NebulaChatLogger.logText(this.getMacroName(), "Soul " + wp.getId() + ": " + str + " (" + tries + "/" + maxTries + ")");
+      if (extraEntry != null) {
+         extraEntry.processTarget();
+      }
+      extraEntry = null;
+      altEntry = FairySoulMacroFeature.ApproachKind.APPROACH;
+      if (tries >= maxTries) {
+         this.equipTravelTool(fairySoulSkipReason);
+         return false;
+      } else {
+         return true;
+      }
    }
 
    private static final void updateFairySoul(FairySoulWaypoint fairySoulWaypoint2) {
@@ -576,6 +850,46 @@ public final class FairySoulMacroFeature extends SkyblockMacroBase implements Fe
    }
 
    private final void loadSoulDataset(FairySoulDataset fairySoulDataset2) {
+      pendingQueue.clear();
+      if (!trackedSet.contains(fairySoulDataset2.getIsland())) {
+         Set found = (Set) FairySoulMacroFeature.FoundSoulsStore.INSTANCE.getEntries().get(fairySoulDataset2.getIsland());
+         if (found == null) {
+            found = SetsKt.emptySet();
+         }
+         List filtered = new ArrayList();
+         for (Object item : fairySoulDataset2.getSouls()) {
+            FairySoulWaypoint wp = (FairySoulWaypoint) item;
+            if (!found.contains(wp.getId()) && !altEntriesMap.containsKey(new FairySoulMacroFeature.SoulKey(fairySoulDataset2.getIsland(), wp.getId()))) {
+               filtered.add(wp);
+            }
+         }
+         pendingQueue.addAll(CollectionsKt.sortedWith(
+            filtered,
+            ComparisonsKt.compareBy(new Function1[]{
+               ((Function1) wp -> FairySoulMacroFeature.resolveSecondaryCount((FairySoulWaypoint) wp)),
+               ((Function1) wp -> FairySoulMacroFeature.resolveSecondaryEntries((FairySoulWaypoint) wp))
+            })
+         ));
+      }
+      if (!pendingQueue.isEmpty()) {
+         secondaryEntry = SkyBlockProfileTracker.INSTANCE.getEntry();
+         this.updateEntry(FairySoulMacroFeature.Phase.NEXT);
+      } else {
+         trackedSet.add(fairySoulDataset2.getIsland());
+         SkyBlockProfileTracker.Stage nextStage = null;
+         for (Object item : fairySoulDataset2.getIslands()) {
+            SkyBlockProfileTracker.Stage st = SkyBlockProfileTracker.Stage.Companion.findEntry((String) item);
+            if (st != null && !trackedSet.contains(st.getText()) && st.getAltText().length() > 0) {
+               nextStage = st;
+               break;
+            }
+         }
+         if (nextStage != null) {
+            this.selectIslandSouls(nextStage);
+         } else {
+            this.verifyCurrentIsland();
+         }
+      }
    }
 
    private boolean shouldTravelMode() {
@@ -647,6 +961,48 @@ public final class FairySoulMacroFeature extends SkyblockMacroBase implements Fe
 
 
    private final void verifyCurrentIsland() {
+      List unreachable = fairySoulDataset != null ? fairySoulDataset.getUnreachable() : CollectionsKt.emptyList();
+      Map unreachableMap = new LinkedHashMap(RangesKt.coerceAtLeast(MapsKt.mapCapacity(CollectionsKt.collectionSizeOrDefault(unreachable, 10)), 16));
+      for (Object item : unreachable) {
+         FairySoulDataset.IslandSoulGroup group = (FairySoulDataset.IslandSoulGroup) item;
+         FairySoulMacroFeature.SoulKey key = new FairySoulMacroFeature.SoulKey(group.getIsland(), group.getId());
+         FairySoulSkipReason matchedReason = null;
+         for (Object rObj : FairySoulSkipReason.getEntries()) {
+            FairySoulSkipReason r = (FairySoulSkipReason) rObj;
+            if (Objects.equals(r.name(), group.getReason())) {
+               matchedReason = r;
+               break;
+            }
+         }
+         unreachableMap.put(key, matchedReason != null ? matchedReason : FairySoulSkipReason.UNREACHABLE);
+      }
+      Map combined = MapsKt.plus(unreachableMap, altEntriesMap);
+      Map byReason = new LinkedHashMap();
+      for (Object item : combined.entrySet()) {
+         Entry e = (Entry) item;
+         FairySoulSkipReason reason = (FairySoulSkipReason) e.getValue();
+         List list = (List) byReason.get(reason);
+         if (list == null) {
+            list = new ArrayList();
+            byReason.put(reason, list);
+         }
+         list.add((FairySoulMacroFeature.SoulKey) e.getKey());
+      }
+      String summary = "Found " + fallbackCount + " fairy souls this run, " + this.getCount() + " of " + this.getFairySoulSecondary() + " in all.";
+      if (!combined.isEmpty()) {
+         String skipped = CollectionsKt.joinToString(
+            byReason.entrySet(),
+            ", ",
+            "",
+            "",
+            -1,
+            "...",
+            ((Function1) e -> FairySoulMacroFeature.resolveText((Entry) e))
+         );
+         summary = summary + " Skipped " + combined.size() + ": " + skipped + ".";
+      }
+      NebulaChatLogger.processTextAlternate(this.getMacroName(), summary);
+      MacroLifecycleManager.INSTANCE.scheduleMacroTransition(this, MacroLifecycleManager.Mode.AUTOMATION);
    }
 
    private void updateAltEntry() {
@@ -697,6 +1053,8 @@ public final class FairySoulMacroFeature extends SkyblockMacroBase implements Fe
 
    @Override
    public void onDisable() {
+      this.resetTransientState();
+      secondaryEntry = null;
    }
 
    public static RunRouteAction invokeWithDefaults(FairySoulMacroFeature fairySoulMacroFeature, SkyBlockProfileTracker.Stage stage, String str, int idx, Object obj) {
@@ -792,6 +1150,7 @@ public final class FairySoulMacroFeature extends SkyblockMacroBase implements Fe
 
    @Override
    public void onReturned() {
+      this.updateEntry(FairySoulMacroFeature.Phase.REQUEST);
    }
 
    public final String getSecondaryEntry() {
@@ -809,6 +1168,9 @@ public final class FairySoulMacroFeature extends SkyblockMacroBase implements Fe
    }
 
    private final void clickTargetSoul() {
+      SkyBlockProfileTracker.Stage stage = secondaryEntry;
+      NebulaChatLogger.processText(this.getMacroName(), "No way on from here, warping to the " + stage.getSecondaryText() + " spawn");
+      this.updateEntry(this.resolveFailedTo(stage, stage.getAltText()), ((Function1) str -> FairySoulMacroFeature.resolveTextAlt((String) str)));
    }
 
    @Subscribe
@@ -869,7 +1231,18 @@ public final class FairySoulMacroFeature extends SkyblockMacroBase implements Fe
 
    @Override
    public boolean onEnable() {
-      return false;
+      secondaryEntry = null;
+      entriesMap.clear();
+      secondaryEntriesMap.clear();
+      secondaryCount = null;
+      altEntriesMap.clear();
+      fairySoulDataset = null;
+      trackedSet.clear();
+      fallbackCount = 0;
+      altActive = false;
+      this.resetTransientState();
+      this.tickSoulInteraction();
+      return true;
    }
 
    public static final boolean canHandleFairySoul(FairySoulWaypoint fairySoulWaypoint2, ArmorStand armorStand) {
@@ -885,6 +1258,11 @@ public final class FairySoulMacroFeature extends SkyblockMacroBase implements Fe
    }
 
    private final void equipTravelTool(FairySoulSkipReason fairySoulSkipReason) {
+      FairySoulWaypoint wp = fairySoulWaypoint;
+      altEntriesMap.put(new FairySoulMacroFeature.SoulKey(secondaryEntry.getText(), wp.getId()), fairySoulSkipReason);
+      NebulaChatLogger.logText(this.getMacroName(), "Skipping soul " + wp.getId() + " at " + wp.getPos() + ": " + fairySoulSkipReason.getLabel());
+      this.updateActive();
+      this.updateEntry(FairySoulMacroFeature.Phase.NEXT);
    }
 
    private boolean canHandleFairySoulSecondary(FairySoulWaypoint fairySoulWaypoint2) {
@@ -952,6 +1330,7 @@ public final class FairySoulMacroFeature extends SkyblockMacroBase implements Fe
 
    @Override
    public void onSchedulerBreakStart() {
+      this.resetTransientState();
    }
 
    public final RunRouteAction resolveFailedTo(SkyBlockProfileTracker.Stage stage, String str) {

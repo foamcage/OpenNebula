@@ -109,6 +109,12 @@ public final class GalateaUnlockerFeature extends MacroBase implements FeatureBa
 
    @Override
    public void onDisable() {
+      if (activeJob != null) {
+         activeJob.cancel(null);
+      }
+      activeJob = null;
+      ypakoc.clear();
+      PathfindingEngine.INSTANCE.updatePathfindingEngineNow();
    }
 
 
@@ -120,7 +126,9 @@ public final class GalateaUnlockerFeature extends MacroBase implements FeatureBa
 
    @Override
    public boolean onEnable() {
-      return false;
+      ypakoc.put("clickHandler", new InputController.CpsClicker(4, 6));
+      this.updateLogicalTree();
+      return true;
    }
 
    @Override

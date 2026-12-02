@@ -158,6 +158,18 @@ public final class AutoLotusEaterTask extends SubTaskBase {
     }
 
     private final void executeLotusEaterNative() {
+        LocalPlayer player = MinecraftAccessor.getPlayer();
+        if (player == null) {
+            return;
+        }
+        this.handleAutoEater("Detected player in pond box at " + player.position() + ", escaping to " + ANCHOR_POS);
+        SkyBlockMenuHelper.INSTANCE.updateBlockMenu();
+        PathfindingEngine.INSTANCE.updatePathfindingEngineNow();
+        RotationController.INSTANCE.stopTask();
+        InputController.INSTANCE.releaseAllInputs();
+        MovementController.OverrideClientInput.INSTANCE.clearAllOverrides();
+        this.handleEaterState(AutoLotusEaterTask.EaterState.ETHERWARP_OUT_OF_POND, "fell into pond");
+        handleAutoLotusEaterTask(this, 0L, 1, null);
     }
 
     private boolean isLotusEater() {

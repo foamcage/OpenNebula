@@ -28,6 +28,7 @@ import androidx.compose.ui.text.TextStyle;
 import androidx.compose.ui.text.style.TextOverflow;
 import androidx.compose.ui.unit.TextUnitKt;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
@@ -41,14 +42,19 @@ import kotlin.collections.CollectionsKt;
 import kotlin.comparisons.ComparisonsKt;
 import kotlin.jvm.functions.Function0;
 import kotlin.jvm.functions.Function1;
+import kotlin.text.StringsKt;
+import kotlinx.serialization.builtins.BuiltinSerializersKt;
 import zip.nebula.client.config.setting.NamedSettingOption;
 import zip.nebula.client.config.sharing.SharingEntry;
+import zip.nebula.client.core.NebulaRuntime;
 import zip.nebula.client.ui.font.NebulaTypography;
 import zip.nebula.client.ui.screen.settings.ConfigShareDialog;
 import zip.nebula.client.ui.theme.ThemeColors;
 import zip.nebula.client.ui.widget.core.NebulaUiPrimitives;
 import zip.nebula.client.ui.compose.runtime.ComposeLayoutHelpers;
 import zip.nebula.client.util.kotlin.ComposeStateUtils;
+import zip.nebula.client.util.player.MinecraftAccessor;
+import zip.nebula.client.util.text.NebulaChatLogger;
 import zip.nebula.client.ui.compose.facade.ComposeGraphics;
 import zip.nebula.client.ui.compose.facade.ComposeLayout;
 import zip.nebula.client.ui.compose.facade.ComposeUnits;
@@ -455,13 +461,97 @@ public final class RouteSharingCodec {
     }
 
     private static final void exportRoutesToClipboard(List list) {
+        String encodedShareString;
+        try {
+            byte[] cborBytes = NebulaRuntime.getCBOR().encodeToByteArray(
+                    BuiltinSerializersKt.ListSerializer(RouteBase.COMPANION.createSerializerSecondary()),
+                    list);
+            byte[] compressed = ConfigShareDialog.saveData(cborBytes);
+            encodedShareString = "nbroutes:" + Base64.getUrlEncoder().withoutPadding().encodeToString(compressed);
+        } catch (Throwable ex) {
+            NebulaChatLogger.processTextSecondary("Routes", "Failed to export: " + ex.getMessage());
+            return;
+        }
+        MinecraftAccessor.getInstance().keyboardHandler.setClipboard(encodedShareString);
+        int totalWaypoints = 0;
+        for (Object item : list) {
+            RouteBase route = (RouteBase) item;
+            totalWaypoints += route.getWaypoints().size();
+        }
+        NebulaChatLogger.processTextAlternate(
+                "Routes",
+                "Exported " + list.size() + " route(s) to clipboard (" + totalWaypoints + " waypoints)");
     }
 
     private static final void importDecodedRoutes(List list) {
+        for (Object item : list) {
+            RouteBase route = (RouteBase) item;
+            RouteRegistry.INSTANCE.saveRouteDefinition(route);
+        }
+        RouteRegistry.INSTANCE.initializeDefaultRoutes();
+        int totalWaypoints = 0;
+        for (Object item : list) {
+            RouteBase route = (RouteBase) item;
+            totalWaypoints += route.getWaypoints().size();
+        }
+        NebulaChatLogger.processTextAlternate(
+                "Routes",
+                "Imported " + list.size() + " route(s) (" + totalWaypoints + " waypoints)");
     }
 
     public static final List decodeRouteShareString(String str) {
-       return java.util.Collections.emptyList();
+        String trimmed = StringsKt.trim(str).toString();
+        boolean isMulti;
+        String payloadPart;
+        if (trimmed.startsWith("nbroutes:")) {
+            isMulti = true;
+            payloadPart = StringsKt.removePrefix(trimmed, "nbroutes:");
+        } else if (trimmed.startsWith("nbroute:")) {
+            isMulti = false;
+            payloadPart = StringsKt.removePrefix(trimmed, "nbroute:");
+        } else {
+            NebulaChatLogger.processTextSecondary("Routes", "Invalid route data. Expected string starting with 'nbroutes:' or 'nbroute:'");
+            return null;
+        }
+
+        byte[] decodedBase64;
+        try {
+            decodedBase64 = Base64.getUrlDecoder().decode(payloadPart);
+        } catch (Throwable ex) {
+            NebulaChatLogger.processTextSecondary("Routes", "Failed to decode: invalid Base64");
+            return null;
+        }
+
+        byte[] decompressed;
+        try {
+            decompressed = ConfigShareDialog.applyWithDefaults(decodedBase64, 0, 2, null);
+        } catch (Throwable ex) {
+            NebulaChatLogger.processTextSecondary("Routes", "Failed to decompress: " + ex.getMessage());
+            return null;
+        }
+
+        List decodedRoutes;
+        try {
+            if (isMulti) {
+                decodedRoutes = (List) NebulaRuntime.getCBOR().decodeFromByteArray(
+                        BuiltinSerializersKt.ListSerializer(RouteBase.COMPANION.createSerializerSecondary()),
+                        decompressed);
+            } else {
+                RouteBase single = (RouteBase) NebulaRuntime.getCBOR().decodeFromByteArray(
+                        RouteBase.COMPANION.createSerializerSecondary(),
+                        decompressed);
+                decodedRoutes = CollectionsKt.listOf(single);
+            }
+        } catch (Throwable ex) {
+            NebulaChatLogger.processTextSecondary("Routes", "Failed to parse route data: " + ex.getMessage());
+            return null;
+        }
+
+        if (decodedRoutes == null || decodedRoutes.isEmpty()) {
+            NebulaChatLogger.processTextSecondary("Routes", "No routes found in share data");
+            return null;
+        }
+        return decodedRoutes;
     }
 
     public static final int resolveCount(SnapshotStateMap snapshotStateMap) {

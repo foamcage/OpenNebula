@@ -5,6 +5,7 @@ import java.awt.Color;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import kotlin.Pair;
 import kotlin.ResultKt;
@@ -21,6 +22,7 @@ import kotlin.jvm.functions.Function0;
 import kotlin.jvm.functions.Function1;
 import kotlin.jvm.functions.Function2;
 import kotlin.jvm.internal.PropertyReference1Impl;
+import kotlin.ranges.RangesKt;
 import kotlin.reflect.KClass;
 import kotlin.reflect.KProperty;
 import kotlin.time.Clock.System;
@@ -30,7 +32,11 @@ import kotlin.time.DurationUnit;
 import kotlin.time.Instant;
 import kotlinx.coroutines.CoroutineScope;
 import kotlinx.coroutines.Job;
+import kotlinx.serialization.json.JsonElementBuildersKt;
+import kotlinx.serialization.json.JsonObjectBuilder;
 import me.kbrewster.eventbus.Subscribe;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.phys.Vec3;
 import zip.nebula.client.config.ConfigManager;
 import zip.nebula.client.config.setting.ActionSetting;
 import zip.nebula.client.config.setting.BannerSetting;
@@ -48,14 +54,25 @@ import zip.nebula.client.config.setting.SliderSetting;
 import zip.nebula.client.config.setting.StringListSetting;
 import zip.nebula.client.config.setting.TextSetting;
 import zip.nebula.client.config.setting.ToggleSetting;
+import zip.nebula.client.core.MacroBase;
+import zip.nebula.client.core.MacroLifecycleManager;
+import zip.nebula.client.core.NebulaRuntime;
 import zip.nebula.client.event.ClientEventBus;
 import zip.nebula.client.event.DungeonAndMacroEvents.MacroLifecycleEvent;
+import zip.nebula.client.event.FailsafeEvents.FailsafeAlertEvent;
+import zip.nebula.client.event.FailsafeEvents.FailsafeTriggerEvent;
 import zip.nebula.client.feature.FeatureBase;
 import zip.nebula.client.feature.mining.commissions.ForgeSetup;
 import zip.nebula.client.model.Role;
 import zip.nebula.client.module.misc.FailsafesModule;
+import zip.nebula.client.network.packet.ModerationPackets.FailsafeTriggeredPacket;
 import zip.nebula.client.network.telemetry.NebulaTelemetryClient;
+import zip.nebula.client.network.ws.BackendConnectionManager;
+import zip.nebula.client.util.kotlin.CoroutineUtils;
 import zip.nebula.client.util.math.CooldownTimer;
+import zip.nebula.client.util.player.MinecraftAccessor;
+import zip.nebula.client.util.rotation.core.Rotation;
+import zip.nebula.client.util.text.NebulaChatLogger;
 
 import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 import zip.nebula.client.feature.failsafes.detector.ChatMentionFailsafeFeature;
@@ -65,6 +82,7 @@ import zip.nebula.client.feature.failsafes.detector.EnvironmentChangeFailsafeFea
 import zip.nebula.client.feature.failsafes.detector.FailedEtherwarpFailsafeFeature;
 import zip.nebula.client.feature.failsafes.detector.FailedRodCastFailsafe;
 import zip.nebula.client.feature.failsafes.detector.FailsafeDetector;
+import zip.nebula.client.feature.failsafes.detector.FailsafeTriggerState;
 import zip.nebula.client.feature.failsafes.detector.GuiOpenFailsafeFeature;
 import zip.nebula.client.feature.failsafes.detector.LowBpsFailsafe;
 import zip.nebula.client.feature.failsafes.detector.PlayerGriefingFailsafeFeature;
@@ -213,8 +231,132 @@ FeatureBase featureBase = INSTANCE;
       secondaryEntries = SetsKt.setOf(failsafeDetectors);
    }
 
-public final void triggerFailsafeAction(FailsafeDetector failsafeDetector, int idx, Object obj) {
-}
+   public final void triggerFailsafeAction(FailsafeDetector failsafeDetector, int idx, Object obj) {
+      FailsafeTriggerEvent triggerEvent = new FailsafeTriggerEvent(failsafeDetector, obj);
+      if (triggerEvent.postEvent()) {
+         return;
+      }
+
+      if (this.shouldEntries(failsafeDetector)) {
+         this.resetFailsafeState();
+         return;
+      }
+
+      int previousHeat = FailsafeTriggerState.INSTANCE.getCount();
+      int updatedHeat = RangesKt.coerceIn(previousHeat + idx, 0, 100);
+      FailsafeTriggerState.INSTANCE.setCount(updatedHeat);
+
+      String failsafeName = failsafeDetector.getFailsafeName();
+      int currentHeat = FailsafeTriggerState.INSTANCE.getCount();
+      NebulaChatLogger.processDisplayComponent(
+         NebulaChatLogger.resolveLabelComponent(
+            "&4Failsafe triggered: &6" + failsafeName + ("  &4Heat: &6" + currentHeat + " \ud83d\udd25 (+" + idx + " \ud83d\udd25)")
+         )
+      );
+
+      StringBuilder sb = new StringBuilder();
+      sb.append(failsafeDetector.getFailsafeName() + " - ");
+      sb.append("heat: " + FailsafeTriggerState.INSTANCE.getCount() + ", ");
+      if (obj != null) {
+         sb.append("additional data: " + obj + ", ");
+      }
+
+      LocalPlayer player = MinecraftAccessor.getPlayer();
+      if (player != null) {
+         Vec3 pos = player.position();
+         if (pos != null) {
+            sb.append("player position: " + pos + ", ");
+         }
+      }
+
+      LocalPlayer player2 = MinecraftAccessor.getPlayer();
+      if (player2 != null) {
+         Rotation rot = Rotation.COMPANION.resolveRotationAlt(player2);
+         if (rot != null) {
+            sb.append("player rotation: " + rot);
+         }
+      }
+
+      String summary = sb.toString();
+      BackendConnectionManager.INSTANCE.dispatchIncomingPacket(
+         new FailsafeTriggeredPacket(failsafeDetector.getFailsafeName(), System.INSTANCE.now(), summary)
+      );
+      NebulaTelemetryClient.INSTANCE.getCache().put(Long.valueOf(java.lang.System.currentTimeMillis()), summary);
+
+      JsonObjectBuilder jsonBuilder = new JsonObjectBuilder();
+      JsonElementBuildersKt.put(jsonBuilder, "failsafe", failsafeDetector.getFailsafeName());
+      JsonElementBuildersKt.put(jsonBuilder, "heat", Integer.valueOf(FailsafeTriggerState.INSTANCE.getCount()));
+      if (obj != null) {
+         JsonElementBuildersKt.put(jsonBuilder, "extraData", obj.toString());
+      }
+
+      LocalPlayer player3 = MinecraftAccessor.getPlayer();
+      if (player3 != null) {
+         Vec3 pos2 = player3.position();
+         if (pos2 != null) {
+            JsonElementBuildersKt.put(jsonBuilder, "playerPosition", pos2.toString());
+         }
+      }
+
+      LocalPlayer player4 = MinecraftAccessor.getPlayer();
+      if (player4 != null) {
+         Rotation rot2 = Rotation.COMPANION.resolveRotationAlt(player4);
+         if (rot2 != null) {
+            JsonElementBuildersKt.put(jsonBuilder, "playerRotation", rot2.toString());
+         }
+      }
+
+      NebulaTelemetryClient.INSTANCE.sendTelemetryPayload("FAILSAFE_TRIGERRED", jsonBuilder.build());
+
+      if (TIMEOUT_DURATION.hasElapsed(true)) {
+         FailsafeAlertsFeature.INSTANCE.setText(
+            failsafeDetector.getFailsafeName() + " triggered! Heat: " + FailsafeTriggerState.INSTANCE.getCount()
+         );
+      }
+
+      if (!Objects.equals(failsafeDetector, PlayerGriefingFailsafeFeature.INSTANCE)
+         && RecordingFeature.INSTANCE.getEnabled()
+         && RecordingFeature.INSTANCE.getClipOnFailsafe()
+         && ALT_TIMEOUT_DURATION.hasElapsed(true)) {
+         this.updateActiveJob();
+         activeJob = CoroutineUtils.launch(
+            NebulaRuntime.getCLIENT_SCOPE(),
+            new FailsafeGeneralFeature.HeatTask(failsafeDetector, FailsafeTriggerState.INSTANCE.getCount(), obj, null)
+         );
+      }
+
+      FailsafeAlertEvent.Severity severity;
+      if (Objects.equals(failsafeDetector, PlayerGriefingFailsafeFeature.INSTANCE)) {
+         severity = FailsafeAlertEvent.Severity.Griefing;
+      } else if (FailsafeTriggerState.INSTANCE.getCount() >= 100) {
+         severity = FailsafeAlertEvent.Severity.Major;
+      } else if (FailsafeTriggerState.INSTANCE.getCount() >= 50) {
+         severity = FailsafeAlertEvent.Severity.Minor;
+      } else {
+         return;
+      }
+
+      if (this.getFailsafeTriggerAction() != 0) {
+         return;
+      }
+
+      String reactionType;
+      if (Objects.equals(failsafeDetector, RotationFailsafeFeature.INSTANCE)) {
+         Object distanceObj = obj instanceof Map ? ((Map)obj).get("distance") : null;
+         double distance = distanceObj instanceof Number ? ((Number)distanceObj).doubleValue() : 0.0;
+         reactionType = distance > 45.0 ? "universal" : "rotation";
+      } else if (Objects.equals(failsafeDetector, TeleportFailsafeFeature.INSTANCE)) {
+         reactionType = "tp";
+      } else {
+         reactionType = "universal";
+      }
+
+      for (Object item : secondaryEntries) {
+         ((FailsafeDetector)item).resetDetector();
+      }
+
+      ClientEventBus.postEvent(new FailsafeAlertEvent(reactionType, severity, obj));
+   }
 
    // $VF: Could not create synchronized statement, marking monitor enters and exits
    // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
@@ -244,6 +386,11 @@ public final void triggerFailsafeAction(FailsafeDetector failsafeDetector, int i
 
 
    public final void resetFailsafeState() {
+      NebulaChatLogger.processText("Something went terribly wrong. Disabling the macro for safety reasons. Please stay attended next time.");
+      MacroBase activeMacro = MacroLifecycleManager.INSTANCE.getActiveMacro();
+      if (activeMacro != null) {
+         MacroLifecycleManager.INSTANCE.scheduleMacroTransition(activeMacro, MacroLifecycleManager.Mode.ERROR);
+      }
    }
 
    public static final class HeatTask extends SuspendLambda implements Function2<Object, Object, Object> {

@@ -112,7 +112,10 @@ public final boolean isAllowWaterAvoidance() {
    }
 
    public final double evaluateNativeThreshold(int idx, double doubleVal) {
-      return 0.0D;
+      if (idx < 1 || idx > this.tierThresholds.length) {
+         return 0.0D;
+      }
+      return doubleVal * this.tierThresholds[idx - 1];
    }
 
    public final boolean isAllowJumpAttack() {

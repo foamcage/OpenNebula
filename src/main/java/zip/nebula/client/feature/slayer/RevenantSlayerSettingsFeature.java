@@ -6,6 +6,7 @@ import java.util.Objects;
 import kotlin.collections.CollectionsKt;
 import kotlin.jvm.internal.PropertyReference1Impl;
 import kotlin.reflect.KProperty;
+import kotlin.text.StringsKt;
 import me.kbrewster.eventbus.Subscribe;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleType;
@@ -31,6 +32,7 @@ import zip.nebula.client.feature.combat.weapons.MeleeCombatStrategy;
 import zip.nebula.client.feature.combat.core.WitherImpactController;
 import zip.nebula.client.module.combat.SlayerModule;
 import zip.nebula.client.skyblock.item.SkyBlockItemUtils;
+import zip.nebula.client.skyblock.scoreboard.SkyBlockProfileTracker;
 import zip.nebula.client.util.entity.MobHeadTextureUtil;
 import zip.nebula.client.util.math.SpatialRegion;
 import zip.nebula.client.util.pathfinding.walk.JumpTrajectorySimulator;
@@ -185,7 +187,13 @@ public final class RevenantSlayerSettingsFeature extends AbstractSlayerMacro imp
 
    @Override
    public boolean shouldTriggerSlayerFailsafe() {
-      return false;
+      this.resetSlayerBossState();
+      witherImpactController = new WitherImpactController(
+         null, SlayerMainFeature.INSTANCE.getKillingBossOutOfManaWeaponSlot().intValue() - 1, 1, null
+      );
+      active = StringsKt.contains(SkyBlockProfileTracker.INSTANCE.getDEFERRED_TEXT(), "Crypts", false);
+      NebulaChatLogger.logText(this.getMacroName(), "Starting in crypt: " + active);
+      return true;
    }
 
    private int getReturnRouteSelector() {

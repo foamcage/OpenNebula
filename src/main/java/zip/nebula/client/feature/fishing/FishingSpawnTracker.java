@@ -45,6 +45,7 @@ import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.monster.Silverfish;
 import net.minecraft.world.entity.monster.cubemob.AbstractCubeMob;
+import net.minecraft.world.entity.monster.cubemob.MagmaCube;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.phys.Vec3;
@@ -64,6 +65,7 @@ import zip.nebula.client.util.player.MinecraftAccessor;
 import zip.nebula.client.util.world.WorldUtils;
 import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 import zip.nebula.client.feature.fishing.mechanics.SeaCreatureNameParser;
+import zip.nebula.client.feature.fishing.tasks.BlackHoleTracker;
 import zip.nebula.client.feature.fishing.tasks.FishingFlarePlacerTask;
 public final class FishingSpawnTracker {
    public static final FishingSpawnTracker INSTANCE = new FishingSpawnTracker();
@@ -612,7 +614,89 @@ private void updateFishingSpawnFast() {
    }
 
    private final boolean checkFishingSpawnNative(FishingSpawnTracker.PendingSpawn pendingSpawn, List list, String str) {
-      return false;
+      LivingEntity entity = pendingSpawn.getEntity();
+      if (!MobHeadTextureUtil.matchesEntity(entity)) {
+         return false;
+      }
+      double minHp = FishingMacroFeature.INSTANCE.getDontAttackMobsWithLowerHP().doubleValue();
+      List readyStands;
+      if (SeaCreatureNameParser.canLivingEntity(entity)) {
+         List nearbyNonStands = new ArrayList();
+         for (Object item : list) {
+            FishingSpawnTracker.PendingSpawn p = (FishingSpawnTracker.PendingSpawn) item;
+            if (!(p.getEntity() instanceof ArmorStand)
+               && !(MobHeadTextureUtil.resolveDistanceForEntityPrimary(p.getEntity()) >= 3.4028234663852886E38)
+               && WorldUtils.horizontalDistance(p.getPosition(), pendingSpawn.getPosition()) <= 0.1) {
+               nearbyNonStands.add(p);
+            }
+         }
+         readyStands = new ArrayList();
+         for (Object item : nearbyNonStands) {
+            FishingSpawnTracker.PendingSpawn p = (FishingSpawnTracker.PendingSpawn) item;
+            if (p.getAttributePackets() >= 2) {
+               readyStands.add(p);
+            }
+         }
+         if (pendingSpawn.getAttributePackets() == 0) {
+            return false;
+         }
+         double selfHp = MobHeadTextureUtil.resolveDistanceForEntityPrimary(entity);
+         if (minHp > selfHp) {
+            if (readyStands.isEmpty()) {
+               return false;
+            }
+            for (Object item : nearbyNonStands) {
+               if (((FishingSpawnTracker.PendingSpawn) item).getAttributePackets() < 2) {
+                  return false;
+               }
+            }
+         }
+      } else {
+         if (entity instanceof ArmorStand
+            || pendingSpawn.getAttributePackets() < 2
+            || MobHeadTextureUtil.resolveDistanceForEntityPrimary(entity) > 3.4028234663852886E38) {
+            return false;
+         }
+         readyStands = CollectionsKt.emptyList();
+      }
+      double effectiveHp;
+      if (readyStands.isEmpty()) {
+         effectiveHp = MobHeadTextureUtil.resolveDistanceForEntityPrimary(entity);
+      } else {
+         Iterator it = readyStands.iterator();
+         effectiveHp = MobHeadTextureUtil.resolveDistanceForEntityPrimary(((FishingSpawnTracker.PendingSpawn) it.next()).getEntity());
+         while (it.hasNext()) {
+            effectiveHp = Math.max(effectiveHp, MobHeadTextureUtil.resolveDistanceForEntityPrimary(((FishingSpawnTracker.PendingSpawn) it.next()).getEntity()));
+         }
+      }
+      boolean hasNametagStand = false;
+      for (Object item : list) {
+         FishingSpawnTracker.PendingSpawn p = (FishingSpawnTracker.PendingSpawn) item;
+         if (p.getEntity() instanceof ArmorStand
+            && ((ArmorStand) p.getEntity()).getId() - 1 == entity.getId()
+            && WorldUtils.horizontalDistance(p.getPosition(), pendingSpawn.getPosition()) <= 0.01
+            && Math.abs(pendingSpawn.getPosition().y - p.getPosition().y - 1.0) <= 0.01) {
+            hasNametagStand = true;
+            break;
+         }
+      }
+      if (MinecraftAccessor.getPlayer().getY() - entity.getY() > 7.0) {
+         return false;
+      }
+      if (effectiveHp < minHp) {
+         return false;
+      }
+      if (str == null && BlackHoleTracker.INSTANCE.hasActiveBlackHoleNear(entity.position(), 5.0)) {
+         return false;
+      }
+      if (SeaCreatureCombatManager.INSTANCE.isLivingEntity(entity)
+         && (!(entity instanceof MagmaCube)
+            || !((MagmaCube) entity).isInvisible()
+            || ((MagmaCube) entity).isBaby()
+            || MobHeadTextureUtil.resolveDistanceForEntityPrimary(entity) > 3500.0)) {
+         return false;
+      }
+      return SeaCreatureCombatManager.INSTANCE.canLivingEntity(entity, str, hasNametagStand);
    }
 
    @Subscribe

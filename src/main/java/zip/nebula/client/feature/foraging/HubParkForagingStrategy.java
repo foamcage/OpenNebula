@@ -477,7 +477,42 @@ public final class HubParkForagingStrategy implements ForagingTreeStrategy {
    }
 
    private final boolean checkNativeContext(ForagingTreeCluster foragingTreeCluster, BlockPos pos) {
-      return false;
+      double currentScore = ForagingMacroFeature.INSTANCE.resolveDistanceForBlockPos(pos);
+      Pair pair = ForagingMacroFeature.INSTANCE.getPair();
+      if (pair == null) {
+         return false;
+      }
+
+      BlockPos candidatePos = (BlockPos)pair.component1();
+      Set candidateSet = (Set)pair.component2();
+      if (this.canHandleItemSet(candidateSet) || foragingTreeCluster.getItemSet().contains(candidatePos)) {
+         return false;
+      }
+
+      double candidateScore = ForagingMacroFeature.INSTANCE.resolveDistanceForBlockPos(candidatePos);
+      double candidateDist = MinecraftAccessor.getPlayer().position().distanceTo(WorldUtils.centerOf(candidatePos));
+      double currentDist = MinecraftAccessor.getPlayer().position().distanceTo(WorldUtils.centerOf(pos));
+      if (!(candidateScore < currentScore * 0.4) && (!(candidateDist < 8.0) || !(currentDist > 20.0))) {
+         return false;
+      }
+
+      ForagingMacroFeature.INSTANCE.applyLabel(
+         "Switching target: currentCost="
+            + String.format("%.1f", currentScore)
+            + " currentDist="
+            + String.format("%.1f", currentDist)
+            + ", newCost="
+            + String.format("%.1f", candidateScore)
+            + " newDist="
+            + String.format("%.1f", candidateDist)
+      );
+      ForagingMacroFeature.INSTANCE.applyIterable(foragingTreeCluster.getItemSet());
+      PathfindingEngine.INSTANCE.updatePathfindingEngineNow();
+      this.context = new ForagingTreeCluster(candidatePos, candidateSet);
+      this.enabled = false;
+      this.tickCounter = 0;
+      this.applyPhase(HubParkForagingStrategy.Phase.FINDING);
+      return true;
    }
 
    private boolean canHandleItemSet(Set set) {

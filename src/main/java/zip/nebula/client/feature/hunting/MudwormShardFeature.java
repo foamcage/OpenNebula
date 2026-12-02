@@ -370,6 +370,7 @@ public final class MudwormShardFeature extends SkyblockMacroBase implements Feat
 
    @Override
    public void onDisable() {
+      this.resetTransientState();
    }
 
 
@@ -421,7 +422,7 @@ public final class MudwormShardFeature extends SkyblockMacroBase implements Feat
 
    @Override
    public boolean onEnable() {
-      return false;
+      return true;
    }
 
    @Override
@@ -442,6 +443,7 @@ public final class MudwormShardFeature extends SkyblockMacroBase implements Feat
 
    @Override
    public void onSchedulerBreakStart() {
+      this.resetTransientState();
    }
 
    public static final void handleBlockPos(BlockPos pos) {

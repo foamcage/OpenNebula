@@ -480,6 +480,9 @@ public final class ShinyPigMacroFeature extends SkyblockMacroBase implements Fea
 
     @Override
     public void onDisable() {
+        ShinyOrbBuyer.INSTANCE.stop();
+        MovementController.OverrideClientInput.setOverridesDefault(MovementController.OverrideClientInput.INSTANCE, null, null, null, null, null, null, null, 95, null);
+        this.resetTransientState();
     }
 
 
@@ -765,7 +768,22 @@ public final class ShinyPigMacroFeature extends SkyblockMacroBase implements Fea
 
     @Override
     public boolean onEnable() {
-       return false;
+        IGNORED_PIG_IDS.clear();
+        this.resetTransientState();
+        if (this.acquireNextPigTarget()) {
+            return true;
+        } else {
+            Integer orbSlot = this.findShinyOrbSlot();
+            if (orbSlot != null) {
+                HotbarSwapManager.invokeWithDefaults(HotbarSwapManager.INSTANCE, orbSlot.intValue(), false, null, 6, null);
+                return true;
+            } else if (ShinyOrbBuyer.INSTANCE.startRestock()) {
+                return true;
+            } else {
+                NebulaChatLogger.processTextSecondary(this.getMacroName(), "You need a Shiny Orb in your hotbar.");
+                return false;
+            }
+        }
     }
 
     @Override

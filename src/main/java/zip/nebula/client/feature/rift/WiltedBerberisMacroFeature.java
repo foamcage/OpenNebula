@@ -855,6 +855,8 @@ public final class WiltedBerberisMacroFeature extends SkyblockMacroBase implemen
 
     @Override
     public void onDisable() {
+        this.resetTransientState();
+        HotbarSlotStack.INSTANCE.resetState();
     }
 
 
@@ -905,7 +907,8 @@ public final class WiltedBerberisMacroFeature extends SkyblockMacroBase implemen
 
     @Override
     public boolean onEnable() {
-       return false;
+        this.resetTransientState();
+        return true;
     }
 
     private void updateBerberisMacroInternal() {
@@ -1022,6 +1025,7 @@ public final class WiltedBerberisMacroFeature extends SkyblockMacroBase implemen
 
     @Override
     public void onSchedulerBreakStart() {
+        this.resetTransientState();
     }
 
     private void updateBerberisMacroLocal() {

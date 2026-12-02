@@ -21,7 +21,9 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
+import zip.nebula.client.core.MacroLifecycleManager;
 import zip.nebula.client.core.NebulaRuntime;
+import zip.nebula.client.util.text.NebulaChatLogger;
 import zip.nebula.client.event.InputEvents.ClickInteractionEvent;
 import zip.nebula.client.event.ClientLifecycleEvents.ClientTickEvent;
 import zip.nebula.client.event.PacketEvents.PacketEvent;
@@ -144,6 +146,39 @@ public static final void handlePosition(Vec3 vec, Instant instant) {
    }
 
    private final void executeEchoPredictorNative(Vec3 vec, Instant instant) {
+      if (!Objects.equals(MacroLifecycleManager.INSTANCE.getActiveMacro(), DianaMacroFeature.INSTANCE)) {
+         return;
+      }
+      activeLastTriggeredAt = instant;
+      if (instant.compareTo(lastTriggeredAt) < 0) {
+         return;
+      }
+      if (KotlinStdlib.durationCompare(KotlinStdlib.instantMinus(instant, lastTriggeredAt), DianaMacroFeature.INSTANCE.getDianaMacroNow()) > 0) {
+         return;
+      }
+      Vec3 lastPos = burrowChainEstimator.getPosition();
+      if (lastPos != null && lastPos.distanceTo(vec) > 3.0) {
+         return;
+      }
+      ITEMS.add(vec);
+      burrowChainEstimator.setPosition(vec);
+      Vec3 predicted = burrowChainEstimator.computePositionNative();
+      if (predicted == null) {
+         return;
+      }
+      BlockPos snapped = this.resolveBlockPos(WorldUtils.toBlockPos(predicted));
+      if (snapped == null) {
+         return;
+      }
+      if (DianaMacroFeature.INSTANCE.canBlockPos(snapped)) {
+         NebulaChatLogger.logText(
+            DianaMacroFeature.INSTANCE.getMacroName(),
+            "Burrow guess at " + snapped + " is a burrow already dug out, ignoring it"
+         );
+         return;
+      }
+      NebulaChatLogger.logText(DianaMacroFeature.INSTANCE.getMacroName(), "Found burrow guess at " + snapped);
+      DianaMacroFeature.INSTANCE.setTargetPos(snapped);
    }
 
    public final Instant getActiveLastTriggeredAt() {
@@ -165,7 +200,26 @@ public static final void handlePosition(Vec3 vec, Instant instant) {
       }
 
       public final Vec3 computePositionNative() {
-         return null;
+         if (this.particleFilter.items.size() < 4) {
+            return null;
+         }
+         Vec3 landing = this.particleFilter.predictLandingPosition();
+         if (landing == null) {
+            return null;
+         }
+         Vec3 shifted = new Vec3(landing.x, landing.y - 0.5, landing.z);
+         BlockPos base = WorldUtils.toBlockPos(shifted);
+         for (int dx = -1; dx <= 1; dx++) {
+            for (int dy = -1; dy <= 1; dy++) {
+               for (int dz = -1; dz <= 1; dz++) {
+                  BlockPos check = base.offset(dx, dy, dz);
+                  if (!MinecraftAccessor.getLevel().getBlockState(check).getCollisionShape(MinecraftAccessor.getLevel(), check).isEmpty()) {
+                     return shifted;
+                  }
+               }
+            }
+         }
+         return shifted;
       }
 
       public final Vec3 getPosition() {

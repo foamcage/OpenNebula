@@ -22,6 +22,8 @@ import kotlin.jvm.internal.DefaultConstructorMarker;
 import kotlin.ranges.IntRange;
 import kotlin.ranges.RangesKt;
 import kotlin.text.StringsKt;
+import kotlin.time.DurationKt;
+import kotlin.time.DurationUnit;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.ItemStack;
@@ -34,6 +36,8 @@ import net.minecraft.world.phys.Vec3;
 import zip.nebula.client.config.setting.NamedSettingOption;
 import zip.nebula.client.core.NebulaRuntime;
 import zip.nebula.client.feature.routes.engine.SimpleRoute;
+import zip.nebula.client.feature.routes.waypoint.RouteWaypoint;
+import zip.nebula.client.feature.routes.waypoint.WaitForPositionWaypoint;
 import zip.nebula.client.feature.routes.waypoint.WalkWaypoint;
 import zip.nebula.client.feature.routes.engine.WarpRoute;
 import zip.nebula.client.skyblock.item.SkyBlockItemUtils;
@@ -617,7 +621,93 @@ private boolean isPosition(Vec3 vec, Vec3 vec2, BlockPos pos, double doubleVal) 
    }
 
    private final NamedSettingOption resolveForagingTravelRoute(String str, String str2) {
-      return null;
+      if (Objects.equals(str2, "Jungle Island") && ForagingMacroFeature.INSTANCE.getJungleWarpUnlocked()) {
+         WaitForPositionWaypoint arrivalWaypoint = new WaitForPositionWaypoint(
+            new BlockPos(-467, 121, -34), 2.0, DurationKt.toDuration(10, DurationUnit.SECONDS), null, false, 24, null
+         );
+         return new WarpRoute(
+            "Foraging_To_Jungle_Island", "jungle", SkyBlockProfileTracker.Stage.THE_PARK, CollectionsKt.listOf(arrivalWaypoint)
+         );
+      }
+
+      Pair[] islandEntries = new Pair[]{
+         TuplesKt.to(
+            "Birch Park",
+            new ForagingAxeManager.ForagingIslandData(new BlockPos(-315, 80, -10), null, new BlockPos(-349, 90, -5), null)
+         ),
+         TuplesKt.to(
+            "Spruce Woods",
+            new ForagingAxeManager.ForagingIslandData(
+               new BlockPos(-365, 89, -19), new BlockPos(-343, 89, -5), new BlockPos(-381, 98, -39), new BlockPos(-308, 81, -6)
+            )
+         ),
+         TuplesKt.to(
+            "Dark Thicket",
+            new ForagingAxeManager.ForagingIslandData(
+               new BlockPos(-401, 97, -34), new BlockPos(-377, 96, -33), new BlockPos(-419, 110, -13), new BlockPos(-361, 90, -14)
+            )
+         ),
+         TuplesKt.to(
+            "Savanna Woodland",
+            new ForagingAxeManager.ForagingIslandData(
+               new BlockPos(-440, 110, -18), new BlockPos(-416, 108, -17), new BlockPos(-463, 121, -33), new BlockPos(-398, 98, -38)
+            )
+         ),
+         TuplesKt.to(
+            "Jungle Island",
+            new ForagingAxeManager.ForagingIslandData(null, new BlockPos(-462, 120, -29), null, new BlockPos(-436, 110, -14))
+         )
+      };
+      List<Pair> islands = CollectionsKt.listOf(islandEntries);
+
+      int fromIndex = -1;
+      for (int i = 0; i < islands.size(); i++) {
+         String islandName = (String)islands.get(i).getFirst();
+         if (str != null && StringsKt.contains(str, islandName, true)) {
+            fromIndex = i;
+            break;
+         }
+      }
+
+      int toIndex = -1;
+      for (int i = 0; i < islands.size(); i++) {
+         String islandName = (String)islands.get(i).getFirst();
+         if (str2 != null && StringsKt.contains(str2, islandName, true)) {
+            toIndex = i;
+            break;
+         }
+      }
+
+      if (fromIndex == -1 || toIndex == -1 || fromIndex == toIndex) {
+         return null;
+      }
+
+      List<RouteWaypoint> waypoints = new ArrayList<>();
+      if (fromIndex < toIndex) {
+         for (int i = fromIndex; i < toIndex; i++) {
+            ForagingAxeManager.ForagingIslandData data = (ForagingAxeManager.ForagingIslandData)islands.get(i).getSecond();
+            BlockPos pad = data.getForwardPad();
+            BlockPos destination = data.getForwardDestination();
+            if (pad == null || destination == null) {
+               return null;
+            }
+            waypoints.add(new WalkWaypoint(pad, null, null, null, 0.0, 30, null));
+            waypoints.add(new WaitForPositionWaypoint(destination, 2.0, DurationKt.toDuration(10, DurationUnit.SECONDS), null, false, 24, null));
+         }
+      } else {
+         for (int i = fromIndex; i > toIndex; i--) {
+            ForagingAxeManager.ForagingIslandData data = (ForagingAxeManager.ForagingIslandData)islands.get(i).getSecond();
+            BlockPos pad = data.getBackwardPad();
+            BlockPos destination = data.getBackwardDestination();
+            if (pad == null || destination == null) {
+               return null;
+            }
+            waypoints.add(new WalkWaypoint(pad, null, null, null, 0.0, 30, null));
+            waypoints.add(new WaitForPositionWaypoint(destination, 2.0, DurationKt.toDuration(10, DurationUnit.SECONDS), null, false, 24, null));
+         }
+      }
+
+      return new SimpleRoute("Foraging_Park_" + str + "_to_" + str2, waypoints);
    }
 
    public static final double resolveDistanceAlt(BlockPos pos) {

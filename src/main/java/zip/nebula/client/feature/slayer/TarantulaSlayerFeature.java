@@ -116,6 +116,7 @@ import zip.nebula.client.feature.slayer.core.SlayerAreaRegistry;
 import zip.nebula.client.feature.slayer.core.SlayerBossType;
 import zip.nebula.client.feature.slayer.core.SlayerMainFeature;
 import zip.nebula.client.feature.slayer.core.TarantulaBoss;
+import zip.nebula.client.feature.slayer.hud.SlayerBossEntityTracker;
 import zip.nebula.client.feature.slayer.hud.SlayerMinibossTracker;
 public final class TarantulaSlayerFeature extends AbstractSlayerMacro implements FeatureBase {
 
@@ -590,11 +591,42 @@ public final class TarantulaSlayerFeature extends AbstractSlayerMacro implements
 
     @Override
     public boolean shouldTriggerSlayerFailsafe() {
-       return false;
+       if (SlayerQuestTracker.INSTANCE.getCount() >= 3 && this.findCount() == null) {
+          NebulaChatLogger.processTextSecondary(this.getMacroName(), "You need a bow in your hotbar for T3+ Tarantula!");
+          return false;
+       }
+       if (this.getUseFlamingFlay() && this.findCountSecondary() == null) {
+          NebulaChatLogger.processTextSecondary(this.getMacroName(), "You need a Flaming Flay or Soul Whip in your hotbar for Use Flaming Flay!");
+          return false;
+       }
+       witherImpactController = new WitherImpactController(
+          null, SlayerMainFeature.INSTANCE.getKillingBossOutOfManaWeaponSlot().intValue() - 1, 1, null
+       );
+       altActive = this.shouldSlayerReadyAuxiliary();
+       secondaryEntry = TarantulaSlayerFeature.NoneKind.None;
+       secondaryCount = null;
+       altCount = null;
+       this.resetSlayerBossState();
+       return true;
     }
 
     @Subscribe
     public final void onSecondaryEntityAttack(PlayerInteractionEvent.SecondaryEntityAttack secondaryEntityAttack) {
+       if (SlayerQuestTracker.INSTANCE.getCount() != 5) {
+          return;
+       }
+       LivingEntity target = secondaryEntityAttack.getTargetEntity();
+       if (target == null || TarantulaBoss.INSTANCE.canHandleLivingEntity(target)) {
+          return;
+       }
+       if (secondaryCount != null && secondaryCount.intValue() == target.getId()) {
+          return;
+       }
+       NebulaChatLogger.logText(this.getMacroName(), "T5 boss first form killed, entering second stage");
+       secondaryEntityAttack.cancel();
+       SlayerBossEntityTracker.INSTANCE.updateLivingEntity();
+       secondaryCount = target.getId();
+       secondaryEntry = TarantulaSlayerFeature.NoneKind.SecondStage;
     }
 
     private boolean shouldSlayerReadyAuxiliary() {

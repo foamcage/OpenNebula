@@ -1,7 +1,9 @@
 package zip.nebula.client.feature.failsafes;
 
 import androidx.compose.runtime.internal.StabilityInferred;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
@@ -22,12 +24,15 @@ import kotlinx.serialization.json.JsonElement;
 import kotlinx.serialization.json.JsonObject;
 import kotlinx.serialization.json.JsonPrimitive;
 import me.kbrewster.eventbus.Subscribe;
+import zip.nebula.client.NebulaClient;
 import zip.nebula.client.config.EventBinding;
 import zip.nebula.client.core.MacroBase;
 import zip.nebula.client.core.MacroLifecycleManager;
 import zip.nebula.client.event.ChatEvents.ChatEvent;
 import zip.nebula.client.event.FailsafeEvents.PlayerDeathFailsafeEvent;
+import zip.nebula.client.network.http.WebhookRateLimitClient;
 import zip.nebula.client.network.telemetry.RemoteEventRegistry;
+import zip.nebula.client.network.telemetry.RemoteEventStore;
 import zip.nebula.client.network.telemetry.RemoteEventType;
 import zip.nebula.client.skyblock.scoreboard.SkyBlockProfileTracker;
 import zip.nebula.client.util.kotlin.KotlinResultUtils;
@@ -255,9 +260,40 @@ public final class DeathFailsafe implements FailsafeDetector {
       }
 
       public final void dispatchNamedEvent(String str, Map map) {
+         List rules = RemoteEventStore.INSTANCE.getRules();
+         List<EventBinding> matching = new ArrayList<>();
+         if (rules != null) {
+            for (Object item : rules) {
+               if (item instanceof EventBinding) {
+                  EventBinding binding = (EventBinding)item;
+                  if (binding.isEnabled() && Objects.equals(binding.getEventType(), str)) {
+                     matching.add(binding);
+                  }
+               }
+            }
+         }
+
+         if (!matching.isEmpty()) {
+            Map payload = this.resolveAccountName(str, map);
+            for (EventBinding binding : matching) {
+               Object result;
+               try {
+                  WebhookRateLimitClient.invokeWithDefaults(WebhookRateLimitClient.INSTANCE, binding, payload, false, 4, null);
+                  result = KotlinResultUtils.of(Unit.INSTANCE);
+               } catch (Throwable throwable) {
+                  result = KotlinResultUtils.failure(throwable);
+               }
+
+               Throwable ex = KotlinResultUtils.exceptionOrNull(result);
+               if (ex != null) {
+                  NebulaClient.INSTANCE.getLOGGER().warn("Failed to dispatch webhook for " + str, ex);
+               }
+            }
+         }
       }
 
       public final void dispatchJsonEvent(String str, JsonObject jsonObj) {
+         this.dispatchNamedEvent(str, this.resolveEntries(jsonObj));
       }
 
       private Map resolveAccountName(String str, Map map) {

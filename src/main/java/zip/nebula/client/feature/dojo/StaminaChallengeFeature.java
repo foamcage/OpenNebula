@@ -209,7 +209,46 @@ public final class StaminaChallengeFeature implements FeatureBase {
     }
 
     final boolean checkNativePlayer(LocalPlayer player) {
-       return false;
+        if (!player.onGround()) {
+            return false;
+        }
+        net.minecraft.client.multiplayer.ClientLevel level = MinecraftAccessor.getLevel();
+        if (level == null) {
+            return false;
+        }
+        BlockPos playerPos = player.blockPosition();
+        BlockPos bestCenter = null;
+        double bestDistSq = Double.MAX_VALUE;
+        for (int dx = -10; dx <= 10; dx++) {
+            for (int dy = -5; dy <= 5; dy++) {
+                for (int dz = -10; dz <= 10; dz++) {
+                    mutableBlockPos.set(playerPos.getX() + dx, playerPos.getY() + dy, playerPos.getZ() + dz);
+                    if (level.getBlockState(mutableBlockPos).is(net.minecraft.world.level.block.Blocks.CHISELED_STONE_BRICKS)) {
+                        double dSq = mutableBlockPos.distSqr(playerPos);
+                        if (bestCenter == null || dSq < bestDistSq) {
+                            bestCenter = mutableBlockPos.immutable();
+                            bestDistSq = dSq;
+                        }
+                    }
+                }
+            }
+        }
+        if (bestCenter == null) {
+            return false;
+        }
+        blockPos = bestCenter;
+        count = bestCenter.getY() + 1;
+        int minX = bestCenter.getX();
+        int maxX = bestCenter.getX();
+        int minZ = bestCenter.getZ();
+        int maxZ = bestCenter.getZ();
+        while (minX > bestCenter.getX() - 20 && this.canHandleCount(minX - 1, bestCenter.getY(), bestCenter.getZ())) minX--;
+        while (maxX < bestCenter.getX() + 20 && this.canHandleCount(maxX + 1, bestCenter.getY(), bestCenter.getZ())) maxX++;
+        while (minZ > bestCenter.getZ() - 20 && this.canHandleCount(bestCenter.getX(), bestCenter.getY(), minZ - 1)) minZ--;
+        while (maxZ < bestCenter.getZ() + 20 && this.canHandleCount(bestCenter.getX(), bestCenter.getY(), maxZ + 1)) maxZ++;
+        intRange = new IntRange(minX, maxX);
+        intRangePrimary = new IntRange(minZ, maxZ);
+        return true;
     }
 
     double computeDistance(DataHolderFallback dataHolderFallback, int idx, double doubleVal, double doubleVal2) {
@@ -709,7 +748,30 @@ public static final CharSequence resolveTextForIntRange(IntRange intRange2, Data
     }
 
     final StaminaChallengeFeature.Pass computeNativePlayer(LocalPlayer player, DataHolderFallback dataHolderFallback, StaminaChallengeFeature.Window window, DataHolderFallback dataHolderFallback2) {
-       return null;
+        double playerAlong = this.resolveDistanceForPlayerSecondary(player, dataHolderFallback.getOption());
+        double ticksUntilWall = Math.max(0.0, (double) window.getEnter() - (double) timestamp - this.getDistancePrimary());
+        List holes = this.resolveItemsForPlayer(player, dataHolderFallback);
+        if (holes.isEmpty()) {
+            return null;
+        }
+        List nextCenters = new ArrayList();
+        if (dataHolderFallback2 != null) {
+            for (Object hObj : this.resolveItemsForPlayer(player, dataHolderFallback2)) {
+                StaminaChallengeFeature.Hole nextHole = (StaminaChallengeFeature.Hole) hObj;
+                if (nextHole.getOpening() != null) {
+                    nextCenters.add(nextHole.getDistance());
+                }
+            }
+        }
+        Comparator cmp = ComparisonsKt.compareBy(new Function1[] {
+            hole -> resolveComparableForPlayer(player, dataHolderFallback, ticksUntilWall, (StaminaChallengeFeature.Hole) hole),
+            hole -> resolveComparableForHole((StaminaChallengeFeature.Hole) hole),
+            hole -> resolveComparableForHoleSecondary((StaminaChallengeFeature.Hole) hole),
+            hole -> resolveComparableForHolePrimary((StaminaChallengeFeature.Hole) hole),
+            hole -> resolveComparableForItems(nextCenters, playerAlong, (StaminaChallengeFeature.Hole) hole)
+        });
+        StaminaChallengeFeature.Hole bestHole = (StaminaChallengeFeature.Hole) CollectionsKt.minWithOrThrow(holes, cmp);
+        return new StaminaChallengeFeature.Pass(dataHolderFallback, bestHole, window);
     }
 
     void applyDataHolderFallbackSecondary(DataHolderFallback dataHolderFallback) {

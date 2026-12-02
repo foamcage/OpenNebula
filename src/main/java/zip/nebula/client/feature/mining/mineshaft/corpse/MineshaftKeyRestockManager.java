@@ -917,7 +917,7 @@ public final class MineshaftKeyRestockManager {
                         cancellationException = ((ex6));
                     }
                 }
-                Exception ex7 = ((CancellationException) cancellationException);
+                Exception ex7 = (Exception) cancellationException;
                 MineshaftKeyRestockManager.StateSnapshot stateSnapshot = null;
                 String message = ex7.getMessage();
                 if (message == null) {

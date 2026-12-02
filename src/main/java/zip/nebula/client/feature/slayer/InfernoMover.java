@@ -820,7 +820,57 @@ public final class InfernoMover {
    }
 
    final InfernoMover.SpotGoal computeNativeSpotGoal(boolean flag) {
-      return null;
+      if (BlazeSlayerInfernoSkipper.INSTANCE.hasVecHolder()) {
+         return this.computeSkipGrappleGoal();
+      } else {
+         Map preds = InfernoBossController.INSTANCE.getSecondaryEntries();
+         InfernoBossController.QuaziiKind targetKind = InfernoBossController.INSTANCE.getSecondaryCount();
+         Vec3 targetPos = (Vec3) preds.get(targetKind);
+         if (targetPos == null) {
+            return null;
+         } else {
+            Vec3 quaziiPos = (Vec3) preds.get(InfernoBossController.QuaziiKind.QUAZII);
+            if (quaziiPos == null) {
+               return null;
+            } else {
+               Vec3 typhoeusPos = (Vec3) preds.get(InfernoBossController.QuaziiKind.TYPHOEUS);
+               if (typhoeusPos == null) {
+                  return null;
+               } else if (flag && (spotReadyTick < 0L || InfernoBossController.INSTANCE.getTimestamp() < spotReadyTick)) {
+                  return null;
+               } else {
+                  Double floorY = this.findDemonFloorY(targetKind, targetPos);
+                  if (floorY == null) {
+                     return null;
+                  } else {
+                     AABB hitbox = this.buildDemonHitbox(targetPos, floorY.doubleValue(), targetKind);
+                     if (targetKind != InfernoBossController.QuaziiKind.QUAZII && !InfernoBossController.INSTANCE.getAltEntries().contains(targetKind)) {
+                        Vec3 splitSpot = InfernoBossController.INSTANCE.getSecondaryPosition();
+                        if (splitSpot == null) {
+                           return null;
+                        } else {
+                           Vec3 dir = new Vec3(typhoeusPos.x - splitSpot.x, 0.0, typhoeusPos.z - splitSpot.z).normalize();
+                           return new InfernoMover.SpotGoal(
+                              ((Function1) vec -> InfernoMover.distanceOutsideForwardBand(splitSpot, dir, (Vec3) vec)),
+                              ((Function1) vec -> InfernoMover.isSafeDemonPosition(hitbox, quaziiPos, (Vec3) vec)),
+                              "split 2 axis"
+                           );
+                        }
+                     } else {
+                        String label = InfernoBossController.INSTANCE.getAltEntries().contains(targetKind)
+                           ? "around the split spot, " + targetKind + " in a wall"
+                           : "split 1";
+                        return new InfernoMover.SpotGoal(
+                           ((Function1) vec -> InfernoMover.distanceOutsideDemonRing(targetPos, (Vec3) vec)),
+                           ((Function1) vec -> InfernoMover.isSafeDemonPosition(hitbox, quaziiPos, (Vec3) vec)),
+                           label
+                        );
+                     }
+                  }
+               }
+            }
+         }
+      }
    }
 
    public static final boolean isCloserReachCandidate(Function1 callback, Function1 callback2, double doubleVal, InfernoMover.TapCandidate tapCandidate) {

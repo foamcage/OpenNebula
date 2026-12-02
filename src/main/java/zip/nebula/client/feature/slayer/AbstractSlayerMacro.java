@@ -314,6 +314,20 @@ public abstract class AbstractSlayerMacro extends SkyblockMacroBase implements F
 
     @Subscribe
     public final void onSlayerBaseEntityAttack(PlayerInteractionEvent.EntityAttack entityAttack) {
+        this.applyTimestampPrimary(System.nanoTime());
+        this.updateStateNext();
+        this.bosses.applyDistance(1.0);
+        double xp = this.resolveSlayerXp(SlayerQuestTracker.INSTANCE.getCount());
+        this.slayerXP.applyDistance(xp);
+        if (this.xPLeft.getDistance() > 0.0) {
+            this.xPLeft.applyDistancePrimary(RangesKt.coerceAtLeast(this.xPLeft.getDistance() - xp, 0.0));
+        }
+        this.clearRuntimeState();
+        this.updateStateSecondary();
+        PowerOrbAreaTracker.INSTANCE.resetState();
+        AbstractSlayerMacro.SlayerMacroHelpers.getMOVEMENT_CONTROLLER().releaseMovementKeys(true);
+        this.applyNoneOption(AbstractSlayerMacro.NoneOption.Maddox);
+        this.transitionSlayerPhase(AbstractSlayerMacro.Phase.PostKill);
     }
 
     public static final boolean matchesCombatPreset(CombatPreset combatPreset) {
@@ -340,6 +354,17 @@ public abstract class AbstractSlayerMacro extends SkyblockMacroBase implements F
 
     @Subscribe
     public final void onVariant(PlayerInteractionEvent.Variant variant) {
+        if (!SlayerMainFeature.INSTANCE.getTargetInstantlyMiniBosses() || this.phase != AbstractSlayerMacro.Phase.SpawnBoss) {
+            return;
+        }
+        NebulaChatLogger.logText(this.getMacroName(), "Mini boss spawning detected, transitioning to WaitForMiniBossSpawn at " + variant.getPosition());
+        this.vecFallback = variant.getPosition();
+        this.updateStateCurrent();
+        FireVeilController.INSTANCE.stopTask();
+        PathfindingEngine.INSTANCE.updatePathfindingEngineNow();
+        InputController.INSTANCE.releaseMovementKeys();
+        AbstractSlayerMacro.SlayerMacroHelpers.getMOVEMENT_CONTROLLER().releaseMovementKeys(this.count == 0);
+        this.transitionSlayerPhase(AbstractSlayerMacro.Phase.WaitForMiniBossSpawn);
     }
 
     public boolean canEngageSlayerCombat() { return AbstractSlayerMacroHelpers.canEngageSlayerCombat(this); }
@@ -361,10 +386,41 @@ public abstract class AbstractSlayerMacro extends SkyblockMacroBase implements F
     }
 
     public final void transitionSlayerPhase(AbstractSlayerMacro.Phase phase2) {
+        AbstractSlayerMacro.Phase prev = this.phase;
+        if (prev != AbstractSlayerMacro.Phase.FightBoss && phase2 == AbstractSlayerMacro.Phase.FightBoss) {
+            HotbarSlotStack.INSTANCE.applyText("slayer-");
+            int bossSlot = this.getSoulflowSlotIndex();
+            NebulaChatLogger.logText(this.getMacroName(), "Equipping boss weapon in slot " + bossSlot);
+            HotbarSlotStack.invokeWithDefaults(HotbarSlotStack.INSTANCE, bossSlot, "slayer-killingbossweapon", null, 4, null);
+        }
+        if (prev != AbstractSlayerMacro.Phase.SpawnBoss && phase2 == AbstractSlayerMacro.Phase.SpawnBoss) {
+            HotbarSlotStack.INSTANCE.applyText("slayer-");
+            int mobSlot = SlayerMainFeature.INSTANCE.getKillingMobsWeaponSlot().intValue() - 1;
+            NebulaChatLogger.logText(this.getMacroName(), "Equipping mob weapon in slot " + mobSlot);
+            HotbarSlotStack.invokeWithDefaults(HotbarSlotStack.INSTANCE, mobSlot, "slayer-killingmobsweapon", null, 4, null);
+        }
+        NebulaRuntime.processCompletionCallbackSecondary(() -> AbstractSlayerMacro.processAbstractSlayerMacro(this, prev, phase2));
     }
 
     @Subscribe
     public final void onAlternateEntityAttack(PlayerInteractionEvent.AlternateEntityAttack alternateEntityAttack) {
+        long now = System.nanoTime();
+        if (this.timestamp > 0L) {
+            this.applyTimestamp(now - this.timestamp);
+        }
+        this.timestamp = now;
+        this.clearRuntimeState();
+        AbstractSlayerMacro.SlayerMacroHelpers.getMOVEMENT_CONTROLLER().releaseMovementKeys(true);
+        InputController.INSTANCE.releaseMovementKeys();
+        Entity spawned = alternateEntityAttack.getEntity();
+        this.entity = spawned instanceof LivingEntity ? (LivingEntity) spawned : null;
+        if (this.phase == AbstractSlayerMacro.Phase.FightBoss
+            || this.phase == AbstractSlayerMacro.Phase.PreKill
+            || (this.enabledAux && this.phase == AbstractSlayerMacro.Phase.PostKill)) {
+            return;
+        }
+        this.applyMode(AbstractSlayerMacro.Mode.UseItems);
+        this.transitionSlayerPhase(AbstractSlayerMacro.Phase.PreKill);
     }
 
     public static final boolean matchesAbstractSlayerMacro(AbstractSlayerMacro abstractSlayerMacro) {
@@ -428,11 +484,39 @@ public abstract class AbstractSlayerMacro extends SkyblockMacroBase implements F
 
     @Override
     public boolean onFailsafeResume() {
-       return false;
+        if (SlayerQuestTracker.INSTANCE.getRevenantHorror() == null || SlayerQuestTracker.INSTANCE.getCount() <= 0) {
+            SlayerQuestTracker.INSTANCE.updateEnabled();
+            return false;
+        }
+        this.clearRuntimeState();
+        SlayerQuestTracker.INSTANCE.updateExtraActive();
+        this.transitionSlayerPhase(AbstractSlayerMacro.Phase.None);
+        return true;
     }
 
     @Override
     public void resetTransientState() {
+        this.transitionSlayerPhase(AbstractSlayerMacro.Phase.None);
+        this.applyMode(AbstractSlayerMacro.Mode.None);
+        this.lookupMap.clear();
+        this.enabledPrimary = false;
+        this.lookupMapPrimary.clear();
+        this.tickCounter = 0;
+        this.applyNoneOption(AbstractSlayerMacro.NoneOption.None);
+        this.enabledFallback = false;
+        this.enabledAux = false;
+        this.enabledNext = false;
+        this.vecFallback = null;
+        this.vecSecondary = null;
+        this.entitySecondary = null;
+        this.countPrimary = -1;
+        this.count = 0;
+        this.updateStateNext();
+        this.cache.invalidateAll();
+        this.cachePrimary.invalidateAll();
+        WardrobeSwapperTask.INSTANCE.stopTask();
+        LoadoutSwapperTask.INSTANCE.stopTask();
+        this.clearRuntimeState();
     }
 
     static final double resolveDistanceForCacheMap(HashMap map, AbstractSlayerMacro abstractSlayerMacro, List list, LivingEntity livingEntity) {
@@ -454,7 +538,21 @@ public abstract class AbstractSlayerMacro extends SkyblockMacroBase implements F
 
     @Override
     public boolean isBusy() {
-       return false;
+        if (!this.prefersMeleeCombat()) {
+            NebulaChatLogger.processTextSecondary(SlayerModule.INSTANCE.getModuleName(), "This macro is not yet accessible. It's still in testing.");
+            return false;
+        }
+        if (this.getContext().isAllowStrafe() && SlayerMainFeature.INSTANCE.getChangeSetup() != 0) {
+            int spawnSlot = SlayerMainFeature.INSTANCE.getSetupSlotForSpawning().intValue();
+            int bossSlot = SlayerMainFeature.INSTANCE.getSetupSlotForKillingBoss().intValue();
+            int hpThreshold = SlayerMainFeature.INSTANCE.getSwapSetupIfHealthUnder().intValue();
+            int hpSlot = SlayerMainFeature.INSTANCE.getSetupSlotIfHealthUnder().intValue();
+            if (spawnSlot <= 0 || bossSlot <= 0 || (hpThreshold > 0 && hpSlot <= 0)) {
+                NebulaChatLogger.processTextSecondary(SlayerModule.INSTANCE.getModuleName(), "Setup swapping is enabled, but one or more setup slots are invalid.");
+                return false;
+            }
+        }
+        return true;
     }
 
     public final boolean refreshSlayerTargets() {
@@ -542,6 +640,27 @@ public abstract class AbstractSlayerMacro extends SkyblockMacroBase implements F
 
     @Subscribe
     public final void onSlayerBaseSecondaryVariant(PlayerInteractionEvent.SecondaryVariant secondaryVariant) {
+        if (this.isTravelling() && !this.getContext().isAllowHealing()) {
+            return;
+        }
+        this.enabledExtra = this.getContext().isAllowStrafe() && SlayerMainFeature.INSTANCE.getChangeSetup() != 0;
+        this.resetTransientState();
+        if (this.isTravelling()) {
+            if (SlayerMaddoxNavigator.applyWithDefaults(SlayerMaddoxNavigator.INSTANCE, null, 1, null)) {
+                PathfindingEngine.INSTANCE.updatePathfindingEngineNow();
+                this.completeTravel();
+            }
+            return;
+        }
+        if (RouteExecutor.INSTANCE.isRunning()) {
+            if (SlayerMaddoxNavigator.applyWithDefaults(SlayerMaddoxNavigator.INSTANCE, null, 1, null)) {
+                RouteExecutor.INSTANCE.stopTask();
+                PathfindingEngine.INSTANCE.updatePathfindingEngineNow();
+                this.onReturned();
+            }
+            return;
+        }
+        this.onReturned();
     }
 
     public void scanSlayerEntities() {
@@ -771,6 +890,9 @@ public abstract class AbstractSlayerMacro extends SkyblockMacroBase implements F
 
     @Override
     public void onDisable() {
+        this.updateStateSecondary();
+        PowerOrbAreaTracker.INSTANCE.resetState();
+        this.phase = AbstractSlayerMacro.Phase.None;
     }
 
 
@@ -856,6 +978,27 @@ public abstract class AbstractSlayerMacro extends SkyblockMacroBase implements F
 
     @Override
     public void onReturned() {
+        if (this.enabledExtra) {
+            this.updateState();
+            return;
+        }
+        if (SlayerQuestTracker.INSTANCE.getUiState() != SlayerQuestStage.None) {
+            this.transitionSlayerPhase(AbstractSlayerMacro.Phase.LookingForMobs);
+            return;
+        }
+        SlayerBossType bossType = SlayerQuestTracker.INSTANCE.getRevenantHorror();
+        int tier = SlayerQuestTracker.INSTANCE.getCount();
+        if (bossType == null || tier <= 0) {
+            String msg = "Couldn't fetch previous Slayer Boss information. Can't call Maddox.";
+            NebulaChatLogger.processTextSecondary(this.getMacroName(), msg);
+            ToastNotificationManager.showToastWithDefaults(ToastNotificationManager.INSTANCE, this.getMacroName(), msg, null, 0L, null, 28, null);
+            MacroLifecycleManager.INSTANCE.scheduleMacroTransition(this, MacroLifecycleManager.Mode.ERROR);
+            return;
+        }
+        SlayerMaddoxNavigator.INSTANCE.updateMaddoxTarget(
+            new MaddoxTarget(bossType, tier),
+            new MaddoxSettings(() -> AbstractSlayerMacro.processAbstractSlayerMacroAlt(this), str -> AbstractSlayerMacro.onAbstractSlayerMacroFallback(this, (String) str), false, 4, null)
+        );
     }
 
     @Override
@@ -869,7 +1012,37 @@ public abstract class AbstractSlayerMacro extends SkyblockMacroBase implements F
 
     @Override
     public boolean onEnable() {
-       return false;
+        SkyblockRealm realm = this.getSlayerDimension();
+        SlayerQuestStage stage = SlayerQuestTracker.INSTANCE.resolveNone(realm);
+        SlayerBossType bossType = SlayerQuestTracker.INSTANCE.resolveSnapshotStateSecondary(realm);
+        int tier = SlayerQuestTracker.INSTANCE.resolveSnapshotState(realm);
+        boolean needsQuest = stage == SlayerQuestStage.None || stage == SlayerQuestStage.BossSlain;
+        if (needsQuest && (bossType == null || tier <= 0)) {
+            NebulaChatLogger.processTextSecondary(SlayerModule.INSTANCE.getModuleName(), "You don't have an active Slayer quest. Please start a Slayer quest to use the macro.");
+            return false;
+        }
+        this.enabledExtra = false;
+        this.resetTransientState();
+        this.updateStatePending();
+        if (!this.shouldTriggerSlayerFailsafe()) {
+            return false;
+        }
+        String bossLabel = bossType != null ? bossType.getLabel() : null;
+        if (SlayerMainFeature.INSTANCE.getUseShuriken()) {
+            SlayerShurikenHandler.INSTANCE.applyLabel(this.getMacroName(), this.getContext().isAllowWaterAvoidance(), bossLabel);
+        }
+        if (SlayerMainFeature.INSTANCE.getAutoTap()) {
+            SlayerTapHandler.INSTANCE.applyLabel(this.getMacroName(), this.getContext().isAllowKiting(), bossLabel);
+        }
+        this.transitionSlayerPhase(SlayerBossEntityTracker.INSTANCE.getLivingEntity() != null ? AbstractSlayerMacro.Phase.FightBoss : AbstractSlayerMacro.Phase.LookingForMobs);
+        if (needsQuest) {
+            this.transitionSlayerPhase(AbstractSlayerMacro.Phase.None);
+            SlayerMaddoxNavigator.INSTANCE.updateMaddoxTarget(
+                new MaddoxTarget(bossType, tier),
+                new MaddoxSettings(() -> AbstractSlayerMacro.processAbstractSlayerMacroPrimary(this), str -> AbstractSlayerMacro.onAbstractSlayerMacro(this, (String) str), false, 4, null)
+            );
+        }
+        return true;
     }
 
     void applyTimestampPrimary(long longVal) { AbstractSlayerMacroHelpers.applyTimestampPrimary(this, longVal); }
@@ -924,6 +1097,18 @@ public abstract class AbstractSlayerMacro extends SkyblockMacroBase implements F
 
     @Subscribe
     public final void onDirectVariant(PlayerInteractionEvent.DirectVariant directVariant) {
+        this.updateStateCurrent();
+        this.clearRuntimeState();
+        NebulaChatLogger.logText("Boss spawning on event");
+        if (this.enabledAux) {
+            return;
+        }
+        if (directVariant.isEnabled() || directVariant.isPrimaryEnabled()) {
+            this.applyMode(AbstractSlayerMacro.Mode.UseItems);
+            this.transitionSlayerPhase(AbstractSlayerMacro.Phase.PreKill);
+        } else {
+            this.transitionSlayerPhase(AbstractSlayerMacro.Phase.WaitingForBossSpawn);
+        }
     }
 
     @Subscribe
@@ -1103,6 +1288,8 @@ public abstract class AbstractSlayerMacro extends SkyblockMacroBase implements F
 
     @Override
     public void onSchedulerBreakStart() {
+        this.resetTransientState();
+        this.resetSlayerBossState();
     }
 
     public boolean requiresSpecialBossPrep() {
@@ -1234,7 +1421,9 @@ public static final Unit onAbstractSlayerMacroExtra(AbstractSlayerMacro abstract
 
     @Override
     public boolean onDeath() {
-       return false;
+        this.enabledExtra = this.getContext().isAllowStrafe() && SlayerMainFeature.INSTANCE.getChangeSetup() != 0;
+        this.resetTransientState();
+        return true;
     }
 
     boolean canHandleCombatPreset(CombatPreset combatPreset) {
@@ -1342,6 +1531,20 @@ public static final Unit onAbstractSlayerMacroExtra(AbstractSlayerMacro abstract
 
     @Subscribe
     public final void onPrimaryEntityAttack(PlayerInteractionEvent.PrimaryEntityAttack primaryEntityAttack) {
+        if (!SlayerMainFeature.INSTANCE.getTargetInstantlyMiniBosses()) {
+            return;
+        }
+        if (this.phase != AbstractSlayerMacro.Phase.SpawnBoss && this.phase != AbstractSlayerMacro.Phase.WaitForMiniBossSpawn) {
+            return;
+        }
+        LivingEntity target = primaryEntityAttack.getTargetEntity();
+        NebulaChatLogger.logText(this.getMacroName(), "Mini boss spawned, switching target to " + target.getName().getString());
+        this.vecFallback = null;
+        this.clearRuntimeState();
+        PathfindingEngine.INSTANCE.updatePathfindingEngineNow();
+        InputController.INSTANCE.releaseMovementKeys();
+        AbstractSlayerMacro.SlayerMacroHelpers.getMOVEMENT_CONTROLLER().releaseMovementKeys(true);
+        this.entity = target;
     }
 
     void applyMode(AbstractSlayerMacro.Mode mode2) { AbstractSlayerMacroHelpers.applyMode(this, mode2); }

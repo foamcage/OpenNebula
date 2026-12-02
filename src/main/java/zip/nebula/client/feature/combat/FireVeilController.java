@@ -145,6 +145,7 @@ public final class FireVeilController extends SubTaskBase {
 
    @Override
    public void startTask(Object obj, Object obj2) {
+      this.executeFireVeilCycle((CombatTarget) obj, (FireVeilController.CombatSettings) obj2);
    }
 
    public static final void updateFireVeil() {
@@ -559,6 +560,11 @@ public static RotationHandle invokeWithDefaults(FireVeilController fireVeilContr
    }
 
    public void executeFireVeilCycle(CombatTarget combatTarget, FireVeilController.CombatSettings combatSettings) {
+      this.stopTask();
+      invokeWithDefaults(this, null, 1, null);
+      fB = combatTarget;
+      entry = this.resolveEntry(combatSettings);
+      this.setRunning(true);
    }
 
    @Subscribe

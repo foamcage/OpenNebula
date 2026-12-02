@@ -248,7 +248,8 @@ public final class InvisibugShardFeature extends SkyblockMacroBase implements Fe
 
     @Override
     public boolean onWarp() {
-       return false;
+        this.resetTransientState();
+        return true;
     }
 
     private void handleArmorStand(ArmorStand armorStand, Player player) {
@@ -383,6 +384,7 @@ public final class InvisibugShardFeature extends SkyblockMacroBase implements Fe
 
     @Override
     public void onDisable() {
+        this.resetTransientState();
     }
 
 
@@ -833,7 +835,8 @@ public final class InvisibugShardFeature extends SkyblockMacroBase implements Fe
 
     @Override
     public boolean onDisconnect() {
-       return false;
+        this.resetTransientState();
+        return true;
     }
 
     @Subscribe
@@ -853,7 +856,12 @@ public final class InvisibugShardFeature extends SkyblockMacroBase implements Fe
 
     @Override
     public boolean onEnable() {
-       return false;
+        if (!this.shouldInvisibugShard()) {
+            return false;
+        }
+        currentTimeoutTimer.rewindByDuration(DurationKt.toDuration(0, DurationUnit.SECONDS));
+        approaching = InvisibugShardFeature.MacroState.SEARCHING;
+        return true;
     }
 
     public static final Unit handleInvisibugShard(boolean flag) {
@@ -882,6 +890,7 @@ public final class InvisibugShardFeature extends SkyblockMacroBase implements Fe
 
     @Override
     public void onSchedulerBreakStart() {
+        this.resetTransientState();
     }
 
     @Override

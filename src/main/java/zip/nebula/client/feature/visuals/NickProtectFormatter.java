@@ -59,6 +59,8 @@ import zip.nebula.client.NebulaClient;
 import zip.nebula.client.config.ClientGeneralSettings;
 import zip.nebula.client.core.NebulaRuntime;
 import zip.nebula.client.duck.ChatComponentAccess;
+import zip.nebula.client.event.ClientEventBus;
+import zip.nebula.client.util.kotlin.CoroutineUtils;
 import zip.nebula.client.mixins.render.MixinDisplay_TextDisplay;
 import zip.nebula.client.network.dto.feature.CosmeticDTO;
 import zip.nebula.client.network.dto.feature.CosmeticDataDTO;
@@ -388,6 +390,10 @@ public final class NickProtectFormatter {
    }
 
    public final void runNativeAction() {
+      ClientEventBus.processPayloadPrimary(this);
+      if (NebulaClient.INSTANCE.isDevUser()) {
+         CoroutineUtils.launch(NebulaRuntime.getCLIENT_SCOPE(), new NickProtectFormatter.AsyncTask(null));
+      }
    }
 
    private NickProtectFormatter.NickHolder resolveNickHolderForLabel(String str, Function1 callback) {

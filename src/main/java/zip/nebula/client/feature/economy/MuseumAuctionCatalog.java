@@ -5,11 +5,15 @@ import java.util.Objects;
 import java.util.Set;
 import kotlin.ResultKt;
 import kotlin.Unit;
+import kotlin.collections.CollectionsKt;
 import kotlin.jvm.functions.Function1;
+import kotlin.jvm.functions.Function2;
 import kotlin.jvm.internal.DefaultConstructorMarker;
 import zip.nebula.client.util.kotlin.KotlinResultUtils;
 import zip.nebula.client.feature.economy.auction.AuctionListingSummary;
 import zip.nebula.client.feature.economy.tracker.MuseumProgressSnapshot;
+import zip.nebula.client.network.dto.telemetry.SessionMetricsPayload;
+import zip.nebula.client.network.ws.BackendRpcClient;
 public final class MuseumAuctionCatalog {
    public static final MuseumAuctionCatalog INSTANCE = new MuseumAuctionCatalog();
    public static boolean ENABLED;
@@ -19,6 +23,13 @@ public final class MuseumAuctionCatalog {
    }
 
    public final void executeNativeItemSet(Set set, long longVal, long longVal2, long longVal3, Function1 callback) {
+      ENABLED = true;
+      byte[] encoded = new SessionMetricsPayload(CollectionsKt.toList(set), longVal, longVal2, longVal3).encodeToBytes();
+      BackendRpcClient.INSTANCE.sendRpcRequest(
+         (short)9,
+         encoded,
+         (Function2)((statusCode, payload) -> MuseumAuctionCatalog.onFunction(callback, ((Number)statusCode).byteValue(), (byte[])payload))
+      );
    }
 
    public final MuseumAuctionCatalog.SkyblockItem computeSkyblockItem(AuctionListingSummary auctionListingSummary) {

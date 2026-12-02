@@ -5,7 +5,9 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import kotlin.TuplesKt;
 import kotlin.collections.CollectionsKt;
+import kotlin.collections.MapsKt;
 import kotlin.jvm.functions.Function1;
 import kotlin.jvm.internal.FunctionReferenceImpl;
 import kotlin.jvm.internal.PropertyReference1Impl;
@@ -28,6 +30,40 @@ public final class HotmUpgradeExecutor {
    public final boolean executeHotmUpgradeBatch(
       HotmPlan hotmPlan, HotmSnapshot hotmSnapshot, HotmPowderBalances hotmPowderBalances, int idx
    ) {
+      if (!this.isUnknown(hotmPlan, hotmSnapshot)) {
+         return true;
+      }
+      int remainingLevels = this.resolveCount(hotmPlan, hotmSnapshot);
+      int requiredLevels = RangesKt.coerceAtLeast(Math.min(RangesKt.coerceAtLeast(idx, 1), remainingLevels), 1);
+      HotmSnapshot simSnapshot = hotmSnapshot;
+      HotmPowderBalances simBalances = hotmPowderBalances;
+      int totalLevels = 0;
+
+      for (int step = 0; step < 512; step++) {
+         HotmPerkAction action = this.selectNextHotmUpgrade(hotmPlan, simSnapshot, simBalances);
+         if (action == null) {
+            return false;
+         }
+         if (action instanceof HotmPerkAction.Unlock) {
+            return true;
+         }
+         if (action instanceof HotmPerkAction.Upgrade upgrade) {
+            if (upgrade.getStatType() == HotmPerkId.CORE_OF_THE_MOUNTAIN) {
+               return true;
+            }
+            totalLevels += upgrade.getLevelsToBuy();
+            if (totalLevels >= requiredLevels) {
+               return true;
+            }
+            simBalances = simBalances.computeHotmPowderBalances(upgrade.getPowder(), upgrade.getCost());
+            Map updatedLevels = MapsKt.plus(
+               simSnapshot.getLevels(),
+               TuplesKt.to(upgrade.getStatType().getLabel(), upgrade.getOldLevel() + upgrade.getLevelsToBuy())
+            );
+            simSnapshot = HotmSnapshot.copyWithDefaults(simSnapshot, 0, 0, null, null, updatedLevels, null, false, false, null, 495, null);
+         }
+      }
+
       return false;
    }
 
@@ -130,6 +166,72 @@ public final class HotmUpgradeExecutor {
    public final HotmPerkAction selectNextHotmUpgrade(
       HotmPlan hotmPlan, HotmSnapshot hotmSnapshot, HotmPowderBalances hotmPowderBalances
    ) {
+      Sequence unlockPerks = SequencesKt.mapNotNull(
+         CollectionsKt.asSequence(hotmPlan.getUnlocks()),
+         id -> HotmPerkId.Companion.resolveHotmPerkIdForLabelPrimary((String)id)
+      );
+      Iterator unlockIt = unlockPerks.iterator();
+      while (unlockIt.hasNext()) {
+         HotmPerkId perk = (HotmPerkId)unlockIt.next();
+         if (!hotmSnapshot.isPerkUnlocked(perk)
+            && hotmSnapshot.getAvailableTokens() >= perk.getCountFallback()
+            && hotmSnapshot.getUnlockable().contains(perk.getLabel())
+            && this.isMININGSPEEDEnum(perk, hotmSnapshot)) {
+            return new HotmPerkAction.Unlock(perk, hotmSnapshot.getAvailableTokens());
+         }
+      }
+
+      if (hotmPlan.getUnlocks().contains(HotmPerkId.CORE_OF_THE_MOUNTAIN.getLabel())
+         && !hotmSnapshot.isPerkUnlocked(HotmPerkId.CORE_OF_THE_MOUNTAIN)
+         && hotmSnapshot.getUnlockable().contains(HotmPerkId.CORE_OF_THE_MOUNTAIN.getLabel())) {
+         return new HotmPerkAction.Unlock(HotmPerkId.CORE_OF_THE_MOUNTAIN, hotmSnapshot.getAvailableTokens());
+      }
+
+      for (Object powderEntry : HotmPowderType.getEntries()) {
+         HotmPowderType powderType = (HotmPowderType)powderEntry;
+         long availablePowder = hotmPowderBalances.computeTimestamp(powderType);
+         for (HotmMilestone milestone : (Iterable<HotmMilestone>)hotmPlan.resolveItems(powderType)) {
+            HotmPerkId perk = HotmPerkId.Companion.resolveHotmPerkIdForLabelPrimary(milestone.getPerkId());
+            if (perk == null || !hotmSnapshot.isPerkUnlocked(perk)) {
+               continue;
+            }
+            int currentLevel = hotmSnapshot.getPerkLevel(perk);
+            int targetLevel = milestone.getTargetLevel();
+            if (currentLevel >= targetLevel) {
+               continue;
+            }
+            if (perk == HotmPerkId.CORE_OF_THE_MOUNTAIN) {
+               HotmPowderCost coreUpgrade = hotmSnapshot.getCoreUpgrade();
+               if (coreUpgrade != null && coreUpgrade.getPowder() == powderType) {
+                  if (availablePowder >= coreUpgrade.getAmount()) {
+                     return new HotmPerkAction.Upgrade(HotmPerkId.CORE_OF_THE_MOUNTAIN, currentLevel, 1, coreUpgrade.getAmount(), powderType);
+                  }
+                  break;
+               }
+               continue;
+            }
+            int effectiveLevel = RangesKt.coerceAtLeast(currentLevel, 1);
+            Integer maxLevel = perk.getIndex();
+            if (maxLevel != null) {
+               targetLevel = Math.min(targetLevel, maxLevel);
+            }
+            if (effectiveLevel >= targetLevel) {
+               continue;
+            }
+            if (targetLevel - effectiveLevel >= 10) {
+               long tenCost = perk.resolveTimestampForCount(effectiveLevel, effectiveLevel + 10);
+               if (availablePowder >= tenCost) {
+                  return new HotmPerkAction.Upgrade(perk, effectiveLevel, 10, tenCost, powderType);
+               }
+            }
+            long singleCost = perk.resolveTimestampForCount(effectiveLevel);
+            if (availablePowder >= singleCost) {
+               return new HotmPerkAction.Upgrade(perk, effectiveLevel, 1, singleCost, powderType);
+            }
+            break;
+         }
+      }
+
       return null;
    }
 

@@ -293,6 +293,53 @@ public final class ControlScoreTickTracker {
     }
 
     private final void runNativeAction() {
+        ControlScoreTickTracker.DistanceHolder oldestAim = (ControlScoreTickTracker.DistanceHolder) queue.firstOrNull();
+        if (oldestAim == null) {
+            return;
+        }
+        ControlAimPredictor.TimestampHolder oldestSkeleton = (ControlAimPredictor.TimestampHolder) CollectionsKt.firstOrNull(ControlSkeletonTracker.INSTANCE.getQueue());
+        if (oldestSkeleton == null) {
+            return;
+        }
+        List recentGrades = CollectionsKt.takeLast(queueSecondary, 80);
+        List validGrades = new ArrayList();
+        for (Object obj : recentGrades) {
+            ControlScoreTickTracker.TimestampHolder grade = (ControlScoreTickTracker.TimestampHolder) obj;
+            if ((double) grade.getTimestamp() >= oldestAim.getDistance() && (double) grade.getTimestamp() >= (double) oldestSkeleton.getTimestamp()) {
+                validGrades.add(grade);
+            }
+        }
+        if (validGrades.size() < 5) {
+            return;
+        }
+        double bestErr = Double.MAX_VALUE;
+        int bestLead = count;
+        for (int lead = 1; lead <= 12; lead++) {
+            double totalErr = 0.0;
+            for (Object obj : validGrades) {
+                ControlScoreTickTracker.TimestampHolder grade = (ControlScoreTickTracker.TimestampHolder) obj;
+                double evalTime = (double) grade.getTimestamp() - (double) lead;
+                ControlScoreTickTracker.DistanceHolder aim = (ControlScoreTickTracker.DistanceHolder) this.resolvePayloadForItems(
+                    queue, evalTime, holder -> ((ControlScoreTickTracker.DistanceHolder) holder).getDistance()
+                );
+                ControlAimPredictor.TimestampHolder skel = (ControlAimPredictor.TimestampHolder) this.resolvePayloadForItems(
+                    ControlSkeletonTracker.INSTANCE.getQueue(), evalTime, holder -> (double) ((ControlAimPredictor.TimestampHolder) holder).getTimestamp()
+                );
+                if (aim != null && skel != null) {
+                    double angle = this.computeDistance(aim, skel.getVec());
+                    int expected = angle <= distanceArray[0] ? 3 : (angle <= distanceArray[1] ? 2 : (angle <= distanceArray[2] ? 1 : 0));
+                    totalErr += Math.abs(expected - grade.getCount());
+                }
+            }
+            if (totalErr < bestErr) {
+                bestErr = totalErr;
+                bestLead = lead;
+            }
+        }
+        if (bestLead != count) {
+            NebulaChatLogger.logText("Control", "Lead " + count + " -> " + bestLead + " (" + validGrades.size() + " grades)");
+            count = bestLead;
+        }
     }
 
     public final void setEnabled(boolean flag) {

@@ -79,7 +79,7 @@ public final class ExampleMacroFeature extends MacroBase implements FeatureBase 
 
    @Override
    public boolean onEnable() {
-      return false;
+      return true;
    }
 
    @Override

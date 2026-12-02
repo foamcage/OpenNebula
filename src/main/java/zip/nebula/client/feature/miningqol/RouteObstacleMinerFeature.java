@@ -39,9 +39,11 @@ import zip.nebula.client.config.setting.TextSetting;
 import zip.nebula.client.config.setting.ToggleSetting;
 import zip.nebula.client.core.MacroBase;
 import zip.nebula.client.core.MacroLifecycleManager;
+import zip.nebula.client.event.ClientEventBus;
 import zip.nebula.client.event.ClientLifecycleEvents.ClientTickEvent;
 import zip.nebula.client.event.WorldEvents.WorldChangeEvent;
 import zip.nebula.client.feature.FeatureBase;
+import zip.nebula.client.feature.failsafes.reaction.BlocksNotBreakingFailsafeFeature;
 import zip.nebula.client.feature.mining.BlockMiningController;
 import zip.nebula.client.feature.mining.commissions.ForgeSetup;
 import zip.nebula.client.feature.routes.engine.MiningRoute;
@@ -52,6 +54,7 @@ import zip.nebula.client.module.mining.MiningQolModule;
 import zip.nebula.client.skyblock.scoreboard.SkyBlockProfileTracker;
 import zip.nebula.client.util.player.MinecraftAccessor;
 import zip.nebula.client.util.rotation.core.Rotation;
+import zip.nebula.client.util.text.NebulaChatLogger;
 import zip.nebula.client.util.world.WorldUtils;
 
 public final class RouteObstacleMinerFeature extends MacroBase implements FeatureBase {
@@ -119,6 +122,10 @@ public final class RouteObstacleMinerFeature extends MacroBase implements Featur
 
    @Override
    public void onDisable() {
+      ClientEventBus.processPayload(BlocksNotBreakingFailsafeFeature.INSTANCE);
+      BlocksNotBreakingFailsafeFeature.INSTANCE.onMacroStop();
+      BlockMiningController.INSTANCE.updateState();
+      BlockMiningController.INSTANCE.stopIfRunning();
    }
 
 
@@ -139,7 +146,17 @@ public final class RouteObstacleMinerFeature extends MacroBase implements Featur
 
    @Override
    public boolean onEnable() {
-      return false;
+      if (SkyBlockProfileTracker.INSTANCE.getEntry() != SkyBlockProfileTracker.Stage.CRYSTAL_HOLLOWS) {
+         NebulaChatLogger.processTextSecondary(this.getMacroName(), "You need to be in Crystal Hollows");
+         return false;
+      }
+      if (!(RouteRenderingFeature.INSTANCE.getRouteData() instanceof MiningRoute)) {
+         NebulaChatLogger.processTextSecondary(this.getMacroName(), "You need to render a MiningRoute first");
+         return false;
+      }
+      BlocksNotBreakingFailsafeFeature.INSTANCE.onMacroStart();
+      ClientEventBus.processPayloadPrimary(BlocksNotBreakingFailsafeFeature.INSTANCE);
+      return true;
    }
 
 

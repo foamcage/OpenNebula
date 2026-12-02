@@ -28,6 +28,7 @@ import kotlin.collections.SetsKt;
 import kotlin.comparisons.ComparisonsKt;
 import kotlin.jvm.JvmStatic;
 import kotlin.jvm.functions.Function1;
+import kotlin.jvm.functions.Function2;
 import kotlin.jvm.internal.DefaultConstructorMarker;
 import kotlin.jvm.internal.Intrinsics;
 import kotlin.sequences.Sequence;
@@ -70,8 +71,11 @@ import zip.nebula.client.core.MacroLifecycleManager;
 import zip.nebula.client.event.ChatEvents.ChatEvent;
 import zip.nebula.client.event.ClientLifecycleEvents.MinecraftTickEvent;
 import zip.nebula.client.event.RenderEvents.Render3DEvent;
+import zip.nebula.client.network.dto.telemetry.StringPacketPayload;
 import zip.nebula.client.network.packet.BinaryPacketCodec;
+import zip.nebula.client.network.ws.BackendRpcClient;
 import zip.nebula.client.skyblock.scoreboard.SkyBlockProfileTracker;
+import zip.nebula.client.util.text.NebulaChatLogger;
 import zip.nebula.client.skyblock.tab.TabListStateTracker;
 import zip.nebula.client.util.entity.MobHeadTextureUtil;
 import zip.nebula.client.util.io.BinaryCodec;
@@ -155,6 +159,13 @@ public final class FarmingRouteStore {
    }
 
    private final void executeNativeLabel(String str, byte byteVal, byte[] byteVals) {
+      if (byteVal == 0) {
+         if (this.canHandleFarmTimestampedId(FarmingRouteStore.FarmTimestampedId.COMPANION.computeFarmTimestampedId(byteVals))) {
+            label = str;
+         }
+      } else if (byteVal == 1) {
+         label = str;
+      }
    }
 
    public final boolean isReady() {
@@ -522,6 +533,14 @@ public final class FarmingRouteStore {
    }
 
    private final void executeNativeLabel(String str) {
+      timeMarkPrimary = KotlinStdlib.valueTimeMarkBox(
+         KotlinReflectBridge.TimeSource$Monotonic$ValueTimeMark_plus_LRDsOJo(KotlinStdlib.monotonicMarkNow(), TIMESTAMP_SECONDARY)
+      );
+      BackendRpcClient.INSTANCE.sendRpcRequest(
+         (short)4,
+         new StringPacketPayload(str).encodeToBytes(),
+         ((Function2)(code, payload) -> FarmingRouteStore.onLabel(str, ((Number)code).byteValue(), (byte[])payload))
+      );
    }
 
    public static final String transformLabel(String str, int idx) {
@@ -693,6 +712,21 @@ private static final void processRenderDEvent(Render3DEvent render3DEvent, Farmi
    }
 
    private final void runNativeAction() {
+      String currentLabel = label;
+      if (currentLabel != null) {
+         ENABLED = true;
+         timeMark = null;
+         Json json2 = json;
+         FarmingRouteStore.FarmingSetupsData data = farmingSetupsData;
+         json2.getSerializersModule();
+         String encoded = json2.encodeToString(FarmingRouteStore.FarmingSetupsData.COMPANION.getKSerializer(), data);
+         byte[] payloadBytes = new StringPacketPayload.SessionAuthPayload(currentLabel, timestamp, encoded).toByteArray();
+         BackendRpcClient.INSTANCE.sendRpcRequest(
+            (short)5,
+            payloadBytes,
+            ((Function2)(code, payload) -> FarmingRouteStore.onCode(((Number)code).byteValue(), (byte[])payload))
+         );
+      }
    }
 
    private void applyTimestamp(long longVal) {
@@ -958,6 +992,18 @@ private static final void processRenderDEvent(Render3DEvent render3DEvent, Farmi
    }
 
    private final void executeNativeCode(byte byteVal, byte[] byteVals) {
+      if (byteVal == 0) {
+         timestamp = FarmingRouteStore.FarmTimestampedId.COMPANION.computeFarmTimestampedId(byteVals).getTimestamp();
+      } else if (byteVal == 2 || byteVal == 5) {
+         this.applyTimestamp(TIMESTAMP_PRIMARY);
+      } else if (byteVal == 6) {
+         NebulaChatLogger.processTextPrimary("Farming", "Your farms changed on another account, loaded the newer ones.");
+         if (this.canHandleFarmTimestampedId(FarmingRouteStore.FarmTimestampedId.COMPANION.computeFarmTimestampedId(byteVals))) {
+            timeMark = null;
+         }
+      } else {
+         NebulaChatLogger.processTextPrimary("Failed to sync your farms.");
+      }
    }
 
    @Serializable

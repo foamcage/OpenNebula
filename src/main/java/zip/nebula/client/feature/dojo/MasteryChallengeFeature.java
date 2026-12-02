@@ -540,7 +540,17 @@ FeatureBase featureBase = INSTANCE;
    }
 
 private final boolean checkNativeMasteryTarget(MasteryChallengeFeature.MasteryTarget masteryTarget2) {
-   return false;
+   long aimTime = this.computeTimestamp(masteryTarget2);
+   double advanceMs = this.getShootInAdvance().doubleValue();
+   int selection = this.getTargetSelection();
+   StatusColorTier color = masteryTarget2.getColor();
+   if (color == StatusColorTier.Red) {
+      return (double) masteryTarget2.getTimeLeft() <= advanceMs + (double) aimTime || selection >= 0;
+   }
+   if (color == StatusColorTier.Yellow) {
+      return selection >= 1 || (double) masteryTarget2.getCount() <= advanceMs + (double) aimTime;
+   }
+   return selection >= 2 || (double) masteryTarget2.getCount() <= advanceMs + (double) aimTime;
 }
 
    private Number getRotSpeed() {

@@ -3,12 +3,14 @@ package zip.nebula.client.feature.mining;
 import androidx.compose.runtime.internal.StabilityInferred;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
 import java.util.Set;
 import kotlin.NoWhenBranchMatchedException;
+import kotlin.TuplesKt;
 import kotlin.collections.CollectionsKt;
 import kotlin.collections.IndexedValue;
 import kotlin.collections.SetsKt;
@@ -23,11 +25,13 @@ import kotlin.time.DurationUnit;
 import me.kbrewster.eventbus.Subscribe;
 import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.item.ItemStack;
 import zip.nebula.client.core.NebulaRuntime;
 import zip.nebula.client.core.SubTaskBase;
 import zip.nebula.client.event.ChatEvents.ChatEvent;
 import zip.nebula.client.event.ClientLifecycleEvents.ClientTickEvent;
 import zip.nebula.client.event.InventoryEvents.InventoryEvent;
+import zip.nebula.client.skyblock.item.SkyBlockItemUtils;
 import zip.nebula.client.skyblock.menu.ScreenSyncTracker;
 import zip.nebula.client.skyblock.menu.SkyBlockMenuHelper;
 import zip.nebula.client.skyblock.scoreboard.SkyBlockProfileTracker;
@@ -40,6 +44,7 @@ import zip.nebula.client.feature.mining.hotm.HotmPerkAction;
 import zip.nebula.client.feature.mining.hotm.HotmPerkId;
 import zip.nebula.client.feature.mining.hotm.HotmPlan;
 import zip.nebula.client.feature.mining.hotm.HotmPowderBalances;
+import zip.nebula.client.feature.mining.hotm.HotmPowderCost;
 import zip.nebula.client.feature.mining.hotm.HotmPowderType;
 import zip.nebula.client.feature.mining.hotm.HotmSnapshot;
 import zip.nebula.client.feature.mining.powder.PowderSessionTracker;
@@ -126,6 +131,63 @@ public final class AutoHotmUpgrader extends SubTaskBase {
    }
 
    private final void advanceHotmUpgradeState(boolean flag) {
+      if (primaryNestedState == null) {
+         this.stopTask();
+         return;
+      }
+      AutoHotmUpgrader.ActionEntry actionEntry = primaryNestedState;
+      HotmPerkAction pendingAction = actionEntry.getClientInterface();
+      if (pendingAction == null) {
+         this.processAutoHOTM("Lost the pending HOTM action.");
+         return;
+      }
+      if (secondaryNestedState == null) {
+         return;
+      }
+      IndexedValue indexedNode = (IndexedValue)secondaryNestedState.getNodes().get(pendingAction.getStatType());
+      if (indexedNode == null) {
+         if (flag) {
+            this.processAutoHOTM("Could not verify " + pendingAction.getStatType().getLabelPrimary() + " after refreshing the HOTM page.");
+         }
+         return;
+      }
+      HotmMenuNode node = (HotmMenuNode)indexedNode.getValue();
+      if (pendingAction instanceof HotmPerkAction.Unlock unlock) {
+         if (node.isUnlocked()) {
+            if (itemSet.contains(unlock.getStatType())) {
+               actionEntry.setEnabled(true);
+            }
+            this.processTargetExtended();
+         } else if (flag) {
+            if (clientClass.getAvailableTokens() == unlock.getOldTokens()) {
+               this.processTargetExtended();
+            } else {
+               this.processAutoHOTM("Unexpected HOTM state after throttling while unlocking " + unlock.getStatType().getLabelPrimary() + ".");
+            }
+         }
+      } else if (pendingAction instanceof HotmPerkAction.Upgrade upgrade) {
+         int expectedLevel = upgrade.getOldLevel() + upgrade.getLevelsToBuy();
+         if (node.getLevel() >= expectedLevel) {
+            actionEntry.setClientClass(actionEntry.getClientClass().computeHotmPowderBalances(upgrade.getPowder(), upgrade.getCost()));
+            if (itemSet.contains(upgrade.getStatType())) {
+               actionEntry.setEnabled(true);
+            }
+            this.processTargetExtended();
+         } else if (node.getLevel() > upgrade.getOldLevel()) {
+            long spent = upgrade.getStatType() == HotmPerkId.CORE_OF_THE_MOUNTAIN
+               ? upgrade.getCost()
+               : upgrade.getStatType().resolveTimestampForCount(upgrade.getOldLevel(), node.getLevel());
+            actionEntry.setClientClass(actionEntry.getClientClass().computeHotmPowderBalances(upgrade.getPowder(), spent));
+            if (itemSet.contains(upgrade.getStatType())) {
+               actionEntry.setEnabled(true);
+            }
+            this.processTargetExtended();
+         } else if (flag) {
+            this.processTargetExtended();
+         }
+      } else {
+         throw new NoWhenBranchMatchedException();
+      }
    }
 
    @Override
@@ -144,6 +206,7 @@ public final class AutoHotmUpgrader extends SubTaskBase {
 
    @Override
    public void startTask(Object obj, Object obj2) {
+      this.beginHotmUpgradeSession((HotmPlan)obj, (Function0)obj2);
    }
 
    public final void processTargetSecondary() {
@@ -288,6 +351,96 @@ public final class AutoHotmUpgrader extends SubTaskBase {
    }
 
    private final void resetHotmUpgraderState() {
+      if (primaryNestedState == null) {
+         this.stopTask();
+         return;
+      }
+      AutoHotmUpgrader.ActionEntry actionEntry = primaryNestedState;
+      if (secondaryNestedState == null) {
+         return;
+      }
+      AutoHotmUpgrader.PageView pageView = secondaryNestedState;
+      if (actionEntry.getClientInterface() != null) {
+         this.processAutoHOTM("Lost the pending HOTM verification state.");
+         return;
+      }
+
+      HotmPlan plan = actionEntry.getUnknown();
+      if (!HotmUpgradeExecutor.INSTANCE.isUnknown(plan, clientClass)) {
+         if (!clientClass.isTokensKnown()) {
+            this.processAutoHOTM("The HOTM menu does not contain an unambiguous Token of the Mountain total.");
+            return;
+         }
+         Integer unscannedTier = HotmUpgradeExecutor.INSTANCE.resolveIndex(plan, clientClass);
+         if (unscannedTier == null) {
+            return;
+         }
+         int targetTier = unscannedTier;
+         IntRange pageTiers = pageView.getTiers();
+         if (pageTiers.getFirst() <= targetTier && targetTier <= pageTiers.getLast()) {
+            this.processAutoHOTM("HOTM tier " + targetTier + " could not be scanned completely.");
+            return;
+         }
+         this.processCount(targetTier, AutoHotmUpgrader.Mode.WAITING_FOR_PAGE, pageView);
+         return;
+      }
+
+      HotmPerkAction nextAction = HotmUpgradeExecutor.INSTANCE.selectNextHotmUpgrade(plan, clientClass, actionEntry.getClientClass());
+      if (nextAction == null) {
+         alternateTimeoutDuration.reset();
+         this.processTargetAlternate();
+         return;
+      }
+
+      int perkTier = nextAction.getStatType().getCount();
+      IntRange pageTiers = pageView.getTiers();
+      if (perkTier < pageTiers.getFirst() || perkTier > pageTiers.getLast()) {
+         this.processCount(perkTier, AutoHotmUpgrader.Mode.WAITING_FOR_PAGE, pageView);
+         return;
+      }
+
+      IndexedValue indexedNode = (IndexedValue)pageView.getNodes().get(nextAction.getStatType());
+      if (indexedNode == null) {
+         this.processAutoHOTM("Could not find " + nextAction.getStatType().getLabelPrimary() + " on the current HOTM page.");
+         return;
+      }
+      HotmMenuNode node = (HotmMenuNode)indexedNode.getValue();
+      int slotIndex = indexedNode.getIndex();
+
+      if (nextAction instanceof HotmPerkAction.Unlock unlock) {
+         if (node.isUnlocked()) {
+            this.processAutoHOTM(unlock.getStatType().getLabelPrimary() + " changed before its unlock click.");
+            return;
+         }
+         if (!node.isUnlockAvailable() || !HotmUpgradeExecutor.INSTANCE.isMININGSPEEDEnum(unlock.getStatType(), clientClass)) {
+            this.processAutoHOTM(unlock.getStatType().getLabelPrimary() + " is not currently connected and available to unlock.");
+            return;
+         }
+         if (clientClass.getAvailableTokens() < unlock.getStatType().getCountFallback()) {
+            this.processAutoHOTM("Not enough Tokens of the Mountain to unlock " + unlock.getStatType().getLabelPrimary() + ".");
+            return;
+         }
+         SkyBlockMenuHelper.INSTANCE.updateCountAlt(slotIndex, ClickAction.PRIMARY, ContainerInput.PICKUP);
+      } else if (nextAction instanceof HotmPerkAction.Upgrade upgrade) {
+         if (!node.isUnlocked() || node.getLevel() != upgrade.getOldLevel()) {
+            this.processAutoHOTM(upgrade.getStatType().getLabelPrimary() + " changed before its upgrade click.");
+            return;
+         }
+         if (upgrade.getStatType() == HotmPerkId.CORE_OF_THE_MOUNTAIN
+            && !Objects.equals(node.getNextUpgrade(), new HotmPowderCost(upgrade.getPowder(), upgrade.getCost()))) {
+            this.processAutoHOTM(upgrade.getStatType().getLabelPrimary() + " changed before its upgrade click.");
+            return;
+         }
+         ClickAction clickAction = upgrade.getLevelsToBuy() > 1 ? ClickAction.SECONDARY : ClickAction.PRIMARY;
+         SkyBlockMenuHelper.INSTANCE.updateCountAlt(slotIndex, clickAction, ContainerInput.PICKUP);
+      } else {
+         throw new NoWhenBranchMatchedException();
+      }
+
+      actionEntry.setClientInterface(nextAction);
+      secondaryNestedState = null;
+      nestedState = AutoHotmUpgrader.Mode.WAITING_FOR_UPDATE;
+      secondaryTimeoutDuration.reset();
    }
 
    @Subscribe
@@ -386,7 +539,64 @@ public final class AutoHotmUpgrader extends SubTaskBase {
    }
 
    private final AutoHotmUpgrader.PageView parseHotmContainerSlots(Iterable iterable) {
-      return null;
+      List slotList = CollectionsKt.toList(iterable);
+      Map<HotmPerkId, IndexedValue> nodes = new LinkedHashMap<>();
+
+      for (Object item : slotList) {
+         IndexedValue indexed = (IndexedValue)item;
+         ItemStack stack = (ItemStack)indexed.getValue();
+         if (stack != null && !stack.isEmpty()) {
+            String hoverName = stack.getHoverName().getString();
+            List lore = SkyBlockItemUtils.resolveItems(stack);
+            HotmMenuNode parsedNode = HotmMenuParser.INSTANCE.computeNativeLabel(hoverName, lore);
+            if (parsedNode != null) {
+               nodes.put(parsedNode.getPerk(), new IndexedValue(indexed.getIndex(), parsedNode));
+            }
+         }
+      }
+
+      List<Integer> tierNumbers = new ArrayList<>(CollectionsKt.collectionSizeOrDefault(nodes.keySet(), 10));
+      for (HotmPerkId perkId : nodes.keySet()) {
+         tierNumbers.add(perkId.getCount());
+      }
+      Integer minTier = (Integer)CollectionsKt.minOrNull(tierNumbers);
+      Integer maxTier = (Integer)CollectionsKt.maxOrNull(tierNumbers);
+      if (minTier == null || maxTier == null || minTier > maxTier) {
+         return null;
+      }
+
+      List<String> parsedTitles = new ArrayList<>(CollectionsKt.collectionSizeOrDefault(slotList, 10));
+      List<String> allLines = new ArrayList<>();
+      List< kotlin.Pair > nameLorePairs = new ArrayList<>(CollectionsKt.collectionSizeOrDefault(slotList, 10));
+      for (Object item : slotList) {
+         IndexedValue indexed = (IndexedValue)item;
+         ItemStack stack = (ItemStack)indexed.getValue();
+         if (stack != null && !stack.isEmpty()) {
+            String rawHover = stack.getHoverName().getString();
+            parsedTitles.add(StringsKt.trim(NebulaRuntime.parseTextSecondary(rawHover)).toString());
+            List lore = SkyBlockItemUtils.resolveItems(stack);
+            CollectionsKt.addAll(allLines, CollectionsKt.plus(CollectionsKt.listOf(rawHover), lore));
+            nameLorePairs.add(TuplesKt.to(rawHover, lore));
+         }
+      }
+
+      boolean canScrollUp = false;
+      boolean canScrollDown = false;
+      for (String title : parsedTitles) {
+         if (StringsKt.equals(title, "Scroll Up", true)) {
+            canScrollUp = true;
+         } else if (StringsKt.equals(title, "Scroll Down", true)) {
+            canScrollDown = true;
+         }
+      }
+
+      IntRange tiers = new IntRange(minTier, maxTier);
+      Integer tier = HotmMenuParser.INSTANCE.computeNativeIterable(nameLorePairs, !canScrollUp);
+      if (tier == null) {
+         tier = HotmMenuParser.INSTANCE.resolveIndexForIterable(allLines);
+      }
+      Integer tokens = HotmMenuParser.INSTANCE.resolveIndexForIterablePrimary(allLines);
+      return new AutoHotmUpgrader.PageView(tiers, nodes, tier, tokens, canScrollUp, canScrollDown);
    }
 
    private void processHeartOf(ScreenSyncTracker.NamedEntry namedEntry) {
@@ -486,6 +696,24 @@ public final boolean isUnknown(HotmPlan hotmPlan, int idx) {
    }
 
    public void beginHotmUpgradeSession(HotmPlan hotmPlan, Function0 action) {
+      if (this.isRunning() || enabled || !CooldownTimer.hasElapsedWithDefaults(alternateTimeoutDuration, false, 1, null)) {
+         action.invoke();
+      } else {
+         HotmPlan normalizedPlan = hotmPlan.getHotmPlan();
+         HotmPowderBalances balances = this.resolveUnknown(normalizedPlan);
+         if (balances == null) {
+            this.processAutoHOTM("Powder balances are unknown. Enable the Powder widget in Player List Info.", action);
+         } else if (!HotmUpgradeExecutor.invokeWithDefaults(HotmUpgradeExecutor.INSTANCE, normalizedPlan, clientClass, balances, 0, 8, null)) {
+            action.invoke();
+         } else {
+            primaryNestedState = new AutoHotmUpgrader.ActionEntry(normalizedPlan, action, balances, null, null, null, false, 120, null);
+            this.setRunning(true);
+            nestedState = AutoHotmUpgrader.Mode.OPEN_MENU;
+            secondaryNestedState = null;
+            timeoutDuration.reset();
+            secondaryTimeoutDuration.reset();
+         }
+      }
    }
 
    private AutoHotmUpgrader.PageView resolveTargetPrimary() {

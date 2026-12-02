@@ -87,6 +87,7 @@ import zip.nebula.client.feature.mining.commissions.ForgeSetup;
 import zip.nebula.client.model.Role;
 import zip.nebula.client.module.skills.RiftModule;
 import zip.nebula.client.network.telemetry.MacroStatsTracker;
+import zip.nebula.client.network.ws.BackendConnectionManager;
 import zip.nebula.client.skyblock.area.AreaRequirement;
 import zip.nebula.client.skyblock.item.SkyBlockItemUtils;
 import zip.nebula.client.skyblock.scoreboard.SkyBlockProfileTracker;
@@ -399,6 +400,9 @@ public final class LivingMetalSnakeMacroFeature extends SkyblockMacroBase implem
 
     @Override
     public void onDisable() {
+        this.resetTransientState();
+        SnakeDuoLinkClient.INSTANCE.updateBye();
+        SnakePartnerWarpManager.INSTANCE.updatePartnerWarp();
     }
 
 
@@ -439,7 +443,30 @@ public final class LivingMetalSnakeMacroFeature extends SkyblockMacroBase implem
 
     @Override
     public boolean onEnable() {
-       return false;
+        String pickaxeId = LivingSnakeTools.INSTANCE.getText();
+        boolean hasPungi = LivingSnakeTools.INSTANCE.shouldSnakeTools();
+        if ((!this.isSnakeMacro() || this.getSnakeDuoRole() == SnakeDuoRole.MINER) && pickaxeId == null) {
+            NebulaChatLogger.processTextSecondary(this.getMacroName(), "You need a Rift pickaxe in your inventory.");
+            return false;
+        }
+        if ((!this.isSnakeMacro() || this.getSnakeDuoRole() == SnakeDuoRole.SLEEPER) && !hasPungi) {
+            NebulaChatLogger.processTextSecondary(this.getMacroName(), "You need a Frozen Water Pungi in your inventory.");
+            return false;
+        }
+        if (!this.isSnakeMacro() && !LivingSnakeTools.INSTANCE.hasText(pickaxeId)) {
+            NebulaChatLogger.processTextSecondary(this.getMacroName(), "The Anti-Sentient Pickaxe breaks heads too slowly to play alone. Use a Self-Recursive Pickaxe, or play Duo.");
+            return false;
+        }
+        active = hasPungi && LivingSnakeTools.INSTANCE.hasText(pickaxeId);
+        this.resetTransientState();
+        SnakePartnerWarpManager.INSTANCE.updatePartnerWarp();
+        if (this.isSnakeMacro()) {
+            SnakeDuoLinkClient.INSTANCE.setText(StringsKt.trim(this.getPartnerSetting()).toString());
+            if (!BackendConnectionManager.INSTANCE.isBackendConnected()) {
+                NebulaChatLogger.processTextPrimary(this.getMacroName(), "Not connected to the Nebula backend, so your partner can't be reached.");
+            }
+        }
+        return true;
     }
 
     private int getModeSetting() {
@@ -481,6 +508,7 @@ public final class LivingMetalSnakeMacroFeature extends SkyblockMacroBase implem
 
     @Override
     public void onSchedulerBreakStart() {
+        this.resetTransientState();
     }
 
     private boolean hasSnakeMacro() {

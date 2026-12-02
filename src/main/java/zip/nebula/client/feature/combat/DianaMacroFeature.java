@@ -96,6 +96,7 @@ import zip.nebula.client.config.setting.ToggleSetting;
 import zip.nebula.client.core.ActionLockRegistry;
 import zip.nebula.client.core.MacroLifecycleManager;
 import zip.nebula.client.core.NebulaRuntime;
+import zip.nebula.client.core.ServerTickTracker;
 import zip.nebula.client.core.SkyblockMacroBase;
 import zip.nebula.client.event.ClientLifecycleEvents.ClientTickEvent;
 import zip.nebula.client.event.SkyBlockEvents.HypixelMobSpawnEvent;
@@ -424,7 +425,14 @@ public final class DianaMacroFeature extends SkyblockMacroBase implements Featur
 
     @Override
     public boolean isBusy() {
-       return false;
+        int[] slots = new int[] { this.getAttackWardrobeSlot().intValue(), this.getRestoreWardrobeSlot().intValue() };
+        int[] swaps = this.getLoadoutSwaps();
+        for (int i = 0; i < slots.length; i++) {
+            if (slots[i] > 0 && !ArraysKt.contains(swaps, i)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     boolean isLivingEntity(LivingEntity livingEntity2) {
@@ -499,6 +507,11 @@ public final class DianaMacroFeature extends SkyblockMacroBase implements Featur
     }
 
     final void executeDianaMacroNative(BlockPos pos) {
+        currentLookupCache.put(pos, Unit.INSTANCE);
+        DianaBurrowParticleTracker.INSTANCE.resetBlockPos(pos);
+        if (this.getPrefire() != 0) {
+            this.handleBlockPos(pos);
+        }
     }
 
     public final boolean shouldDianaMacroNow() {
@@ -513,6 +526,8 @@ public final class DianaMacroFeature extends SkyblockMacroBase implements Featur
 
     @Override
     public void onDisable() {
+        this.clearRuntimeState();
+        MinosHunterCaptureHandler.INSTANCE.resetHunterCapture();
     }
 
 
@@ -577,7 +592,18 @@ public final class DianaMacroFeature extends SkyblockMacroBase implements Featur
 
     @Override
     public boolean onEnable() {
-       return false;
+        if (!this.shouldDianaMacro()) {
+            NebulaChatLogger.processTextSecondary(this.getMacroName(), "You don't have Ancestral Spade in the hotbar!");
+            return false;
+        }
+        if (this.getBlackHoleOnMinos() && !MinosHunterCaptureHandler.INSTANCE.isHunterCapture()) {
+            return false;
+        }
+        float avgTps = ServerTickTracker.INSTANCE.getAverageTps();
+        if (avgTps < 18.0F) {
+            NebulaChatLogger.processText("This server has low TPS (" + NebulaRuntime.formatText(avgTps) + ") and may cause issues with detecting burrow particles");
+        }
+        return true;
     }
 
     public static final Unit updateDianaMacroActive() {
@@ -664,10 +690,78 @@ public final class DianaMacroFeature extends SkyblockMacroBase implements Featur
 
     @Override
     public void onSchedulerBreakStart() {
+        this.clearRuntimeState();
+        MinosHunterCaptureHandler.INSTANCE.resetHunterCapture();
     }
 
     @Subscribe
     public final void onHypixelMobSpawnEvent(HypixelMobSpawnEvent hypixelMobSpawnEvent) {
+        BlockPos matchedBurrow = null;
+        for (Object posObj : currentLookupCache.asMap().keySet()) {
+            BlockPos pos = (BlockPos) posObj;
+            if (canHypixelMobSpawnEvent(hypixelMobSpawnEvent, pos)) {
+                matchedBurrow = pos;
+                break;
+            }
+        }
+        if (matchedBurrow == null) {
+            return;
+        }
+        String mobName = hypixelMobSpawnEvent.getMobName();
+        int mobIdx = -1;
+        if (mobName.contains("Bagheera") || mobName.contains("Azrael")) {
+            mobIdx = ArraysKt.indexOf(TEXT_ARRAY, "Siamese Lynxes");
+        } else {
+            for (int i = 0; i < TEXT_ARRAY.length; i++) {
+                String label = TEXT_ARRAY[i];
+                if (mobName.contains(label) || label.contains(mobName)) {
+                    mobIdx = i;
+                    break;
+                }
+            }
+        }
+        LivingEntity entity = hypixelMobSpawnEvent.getEntity();
+        if (!this.canLivingEntity(entity) || entries.contains(entity)) {
+            return;
+        }
+        targetPos = matchedBurrow;
+        primaryLookupCache.put(matchedBurrow, Unit.INSTANCE);
+        livingEntity = entity;
+        entries.add(entity);
+        if (mobIdx == ArraysKt.indexOf(TEXT_ARRAY, "Siamese Lynxes")) {
+            Vec3 center = WorldUtils.centerOf(matchedBurrow);
+            AABB searchBox = new AABB(center.x - 3.0, center.y - 3.0, center.z - 3.0, center.x + 3.0, center.y + 3.0, center.z + 3.0);
+            BlockPos finalBurrow = matchedBurrow;
+            Sequence pairedCats = SequencesKt.filter(
+                SequencesKt.filter(
+                    SequencesKt.filter(MobHeadTextureUtil.resolveSequenceForBounds(searchBox), DianaMacroFeature.CatFilter.INSTANCE),
+                    new DianaMacroFeature.ConditionPredicate(center, 2.0)
+                ),
+                cat -> computeBlockPos(finalBurrow, (net.minecraft.world.entity.animal.feline.Cat) cat)
+            );
+            Iterator it = pairedCats.iterator();
+            while (it.hasNext()) {
+                Object catObj = it.next();
+                if (entries.addIfAbsent(catObj)) {
+                    NebulaChatLogger.logText(INSTANCE.getMacroName(), "Added paired " + catObj + " to dug mobs list");
+                }
+            }
+        }
+        if (!active) {
+            active = true;
+            primaryTargetPos = matchedBurrow;
+        }
+        this.matchesHypixelMobSpawnEvent(mobIdx, hypixelMobSpawnEvent);
+        NebulaChatLogger.logText(this.getMacroName(), "Added " + entity + " to dug mobs list");
+        InputController.INSTANCE.releaseAllInputs();
+        if (this.getBlackHoleOnMinos() && mobIdx == ArraysKt.indexOf(TEXT_ARRAY, "Minos Hunter")) {
+            MinosHunterCaptureHandler.INSTANCE.setLivingEntity(entity);
+        }
+        DianaUtilityItemManager.INSTANCE.handleLivingEntity(entity, mobIdx);
+        this.updateDianaMacroStep();
+        this.setMacroState(DianaMacroFeature.MacroState.COMBAT);
+        PathfindingEngine.INSTANCE.updatePathfindingEngineNow();
+        cooldownTimer.rewindByDuration(KotlinStdlib.durationZero());
     }
 
     public final void updateDianaMacroHelper() {

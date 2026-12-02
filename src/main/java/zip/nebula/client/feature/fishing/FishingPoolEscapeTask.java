@@ -32,13 +32,18 @@ import zip.nebula.client.feature.combat.FireVeilController;
 import zip.nebula.client.feature.failsafes.detector.LavaReplacedFailsafe;
 import zip.nebula.client.feature.routes.engine.RouteExecutor;
 import zip.nebula.client.skyblock.item.SkyBlockItemUtils;
+import zip.nebula.client.skyblock.menu.SkyBlockMenuHelper;
 import zip.nebula.client.skyblock.scoreboard.ActionBarStatsParser;
 import zip.nebula.client.util.entity.MobHeadTextureUtil;
 import zip.nebula.client.util.inventory.HotbarSwapManager;
+import zip.nebula.client.util.pathfinding.engine.PathfindingEngine;
 import zip.nebula.client.util.pathfinding.etherwarp.EtherwarpExecutorTask;
+import zip.nebula.client.util.player.InputController;
 import zip.nebula.client.util.player.MinecraftAccessor;
+import zip.nebula.client.util.player.MovementController;
 import zip.nebula.client.util.rotation.core.Rotation;
 import zip.nebula.client.util.rotation.core.RotationController;
+import zip.nebula.client.util.rotation.core.RotationSettings;
 import zip.nebula.client.util.world.WorldUtils;
 import net.minecraft.core.BlockPos;
 import zip.nebula.client.ui.compose.facade.KotlinStdlib;
@@ -121,6 +126,7 @@ public final class FishingPoolEscapeTask extends SubTaskBase {
 
    @Override
    public void startTask(Object obj, Object obj2) {
+      this.executePoolEscapeNative((LivingEntity)obj, (Unit)obj2);
    }
 
    private static final void updatePoolEscape() {
@@ -254,6 +260,56 @@ public final class FishingPoolEscapeTask extends SubTaskBase {
    }
 
    public void executePoolEscapeNative(LivingEntity livingEntity2, Unit unit) {
+      if (this.isRunning() || System.INSTANCE.now().compareTo(activeLastTriggeredAt) < 0) {
+         return;
+      }
+      activeLastTriggeredAt = KotlinStdlib.instantPlus(System.INSTANCE.now(), DurationKt.toDuration(5, DurationUnit.SECONDS));
+      Integer slot = SkyBlockMenuHelper.INSTANCE.resolveCount(new String[] { "ASPECT_OF_THE_VOID", "ASPECT_OF_THE_END" });
+      if (slot == null || !this.canPoolEscape(slot.intValue())) {
+         FishingMacroFeature.INSTANCE.setText("Cannot escape the lava pool: no AOTV with Etherwarp Conduit and enough mana");
+         return;
+      }
+      selectedIndex = slot.intValue();
+      BlockPos targetPos = this.resolveBlockPos();
+      if (targetPos == null) {
+         return;
+      }
+      LocalPlayer player = MinecraftAccessor.getPlayer();
+      if (player == null) {
+         return;
+      }
+      activeSelectedIndex = player.getInventory().getSelectedSlot();
+      FireVeilController.INSTANCE.stopTask();
+      PathfindingEngine.INSTANCE.updatePathfindingEngineNow();
+      RotationController.INSTANCE.stopIfRunning();
+      InputController.INSTANCE.releaseAllInputs();
+      MovementController.OverrideClientInput.INSTANCE.clearAllOverrides();
+      livingEntity = livingEntity2;
+      escapeState = FishingPoolEscapeTask.EscapeState.WARPING;
+      lastTriggeredAt = System.INSTANCE.now();
+      this.setRunning(true);
+      FishingMacroFeature.INSTANCE.setText("Teleporting out of the lava pool to " + targetPos);
+      RotationSettings rotSettings = new RotationSettings(0.4, false, false, null, null, null, null, 126, null);
+      EtherwarpExecutorTask.EtherwarpSettings ewSettings = new EtherwarpExecutorTask.EtherwarpSettings(
+         rotSettings,
+         false,
+         false,
+         false,
+         false,
+         null,
+         false,
+         FishingPoolEscapeTask::updatePoolEscapeDirect,
+         FishingPoolEscapeTask::updatePoolEscape,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         32366,
+         null
+      );
+      EtherwarpExecutorTask.INSTANCE.handleBlockPos(targetPos, ewSettings);
    }
 
    private boolean hasPoolEscape() {

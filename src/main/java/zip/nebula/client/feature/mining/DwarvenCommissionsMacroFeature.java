@@ -613,7 +613,15 @@ public final class DwarvenCommissionsMacroFeature extends SkyblockMacroBase impl
 
     @Override
     public boolean isBusy() {
-       return false;
+        for (Object areaKey : DwarvenMineLocations.getAREA_WAYPOINTS().keySet()) {
+            String areaName = (String) areaKey;
+            String error = this.getText(areaName);
+            if (error != null) {
+                NebulaChatLogger.processTextSecondary(this.getMacroName(), error);
+                return false;
+            }
+        }
+        return true;
     }
 
     void processTargetEntity(LivingEntity livingEntity) {
@@ -748,6 +756,9 @@ public final class DwarvenCommissionsMacroFeature extends SkyblockMacroBase impl
 
     @Override
     public void onDisable() {
+        AutoHotmUpgrader.INSTANCE.stopTask();
+        HotbarSlotStack.INSTANCE.resetState();
+        this.resetTransientState();
     }
 
     public static final List resolveItems(DwarvenCommissionsMacroFeature dwarvenCommissionsMacroFeature, String str) {
@@ -889,7 +900,13 @@ public final class DwarvenCommissionsMacroFeature extends SkyblockMacroBase impl
 
     @Override
     public boolean onEnable() {
-       return false;
+        this.resetTransientState();
+        AutoHotmUpgrader.INSTANCE.processTargetSecondary();
+        if (!this.hasPendingCommissionTarget()) {
+            return false;
+        }
+        fallbackEnabled = true;
+        return true;
     }
 
     boolean isParentScreen(Screen screen) {
@@ -999,6 +1016,7 @@ public final class DwarvenCommissionsMacroFeature extends SkyblockMacroBase impl
 
     @Override
     public void onSchedulerBreakStart() {
+        this.resetTransientState();
     }
 
     public static final Unit resolveDwarvencommissionsPigeonPrimary() {

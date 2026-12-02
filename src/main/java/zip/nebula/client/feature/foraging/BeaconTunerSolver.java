@@ -23,6 +23,7 @@ import kotlin.jvm.functions.Function0;
 import kotlin.jvm.functions.Function1;
 import kotlin.math.MathKt;
 import kotlin.random.Random;
+import kotlin.ranges.LongRange;
 import kotlin.ranges.RangesKt;
 import kotlin.text.MatchResult;
 import kotlin.text.Regex;
@@ -264,6 +265,89 @@ public final class BeaconTunerSolver {
    }
 
    private final void executeNativeEnchantedEntryHolder(BeaconTunerSolver.EnchantedEntryHolder enchantedEntryHolder) {
+      LongRange window = new LongRange(enchantedEntryHolder.getTimestamp() - 1L, enchantedEntryHolder.getTimestamp() + 1L);
+      List<Integer> candidatePitches = new ArrayList<>();
+      for (Object item : queuePrimary) {
+         BeaconTunerSolver.TimestampHolderPrimary note = (BeaconTunerSolver.TimestampHolderPrimary)item;
+         long noteTick = note.getTimestamp();
+         if (window.getFirst() <= noteTick && noteTick <= window.getLast()) {
+            candidatePitches.add(note.getCount());
+         }
+      }
+
+      List<BeaconTunerSolver.EnchantedEntryHolder> simultaneousRefSteps = new ArrayList<>();
+      for (Object item : queue) {
+         BeaconTunerSolver.EnchantedEntryHolder step = (BeaconTunerSolver.EnchantedEntryHolder)item;
+         long stepTick = step.getTimestamp();
+         if (window.getFirst() <= stepTick && stepTick <= window.getLast()) {
+            if (step == enchantedEntryHolder) {
+               simultaneousRefSteps.add(step);
+            } else if (step.isEnabled()) {
+               Integer knownPitch = step.getEnchantedEntry().getIndex();
+               if (knownPitch != null) {
+                  candidatePitches.remove(knownPitch);
+               } else {
+                  simultaneousRefSteps.add(step);
+               }
+            } else {
+               Integer ownPitch = step.getEnchantedEntry().resolveIndexForColorOptionPrimary(BeaconTunerSolver.ColorOption.PITCH);
+               if (ownPitch == null) {
+                  return;
+               }
+               candidatePitches.remove(ownPitch);
+            }
+         }
+      }
+
+      BeaconTunerSolver.EnchantedEntry entry = enchantedEntryHolder.getEnchantedEntry();
+      Integer unambiguous = (Integer)CollectionsKt.singleOrNull(CollectionsKt.distinct(candidatePitches));
+      Integer resolved = unambiguous;
+      if (resolved == null && candidatePitches.size() == simultaneousRefSteps.size()) {
+         int orderIndex = simultaneousRefSteps.indexOf(enchantedEntryHolder);
+         if (orderIndex >= 0 && orderIndex < candidatePitches.size()) {
+            resolved = candidatePitches.get(orderIndex);
+         }
+      }
+
+      if (resolved == null) {
+         String leftNotes = KotlinStringUtils.joinToString(
+            candidatePitches,
+            ", ",
+            ((kotlin.jvm.functions.Function1) idx -> BeaconTunerSolver.resolveTextForCount(((Number)idx).intValue()))
+         );
+         NebulaChatLogger.logText(
+            "Beacon Tuner",
+            entry.getEnchanted()
+               + " reference step at tick "
+               + enchantedEntryHolder.getTimestamp()
+               + " left notes "
+               + leftNotes
+               + " to "
+               + simultaneousRefSteps.size()
+               + " steps"
+         );
+         return;
+      }
+
+      entry.getQueue().addLast(resolved);
+      if (entry.getQueue().size() > 3) {
+         entry.getQueue().removeFirst();
+      }
+
+      String heardNotes = KotlinStringUtils.joinToString(
+         candidatePitches,
+         ", ",
+         ((kotlin.jvm.functions.Function1) idx -> BeaconTunerSolver.resolveTextForCountPrimary(((Number)idx).intValue()))
+      );
+      NebulaChatLogger.logText(
+         "Beacon Tuner",
+         entry.getEnchanted()
+            + " reference played "
+            + itemsPrimary.get(resolved)
+            + (unambiguous == null ? " (told apart by order)" : "")
+            + ", heard "
+            + heardNotes
+      );
    }
 
    public static final List getItems() {

@@ -241,6 +241,11 @@ public final class LobbySwapperFeature extends MacroBase implements FeatureBase 
 
    @Override
    public boolean onEnable() {
+      if (MinecraftAccessor.getPlayer() != null && SkyBlockProfileTracker.INSTANCE.isSecondaryActive()) {
+         this.updateLobbySwapperSafe();
+         return true;
+      }
+      NebulaChatLogger.processTextSecondary(this.getMacroName(), "You must be on Hypixel SkyBlock.");
       return false;
    }
 

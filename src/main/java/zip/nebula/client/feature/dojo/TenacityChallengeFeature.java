@@ -251,7 +251,64 @@ public final class TenacityChallengeFeature implements FeatureBase {
    }
 
    final boolean checkNativePlayer(LocalPlayer player) {
-      return false;
+      if (!player.onGround()) {
+         return false;
+      }
+      BlockPos pos = player.blockPosition();
+      int floorY = pos.getY() - 1;
+      int startX = pos.getX();
+      int startZ = pos.getZ();
+      if (!this.canHandleCount(startX, floorY, startZ)) {
+         return false;
+      }
+      HashSet visited = new HashSet();
+      ArrayDeque frontier = new ArrayDeque();
+      long startKey = this.resolveTimestampForCount(startX, startZ);
+      visited.add(startKey);
+      frontier.add(startKey);
+      while (!frontier.isEmpty() && visited.size() < 400) {
+         long cur = ((Number) frontier.removeFirst()).longValue();
+         int cx = this.resolveCountForTimestampPrimary(cur);
+         int cz = this.resolveCountForTimestamp(cur);
+         for (Object offsetObj : itemsExtra) {
+            Pair offset = (Pair) offsetObj;
+            int nx = cx + ((Number) offset.component1()).intValue();
+            int nz = cz + ((Number) offset.component2()).intValue();
+            long nKey = this.resolveTimestampForCount(nx, nz);
+            if (!visited.contains(nKey) && this.canHandleCount(nx, floorY, nz)) {
+               visited.add(nKey);
+               frontier.add(nKey);
+            }
+         }
+      }
+      if (visited.size() < 25) {
+         NebulaChatLogger.logText("Dojo Tenacity", "Only " + visited.size() + " blocks under the player at " + pos + ", not an arena");
+         this.applyLabelPrimary("no platform under the player");
+         return false;
+      }
+      count = floorY;
+      CollectionsKt.addAll(seenSet, visited);
+      CollectionsKt.addAll(seenSetPrimary, visited);
+      List<Integer> xs = new ArrayList<>(visited.size());
+      List<Integer> zs = new ArrayList<>(visited.size());
+      for (Object kObj : visited) {
+         long k = ((Number) kObj).longValue();
+         xs.add(this.resolveCountForTimestampPrimary(k));
+         zs.add(this.resolveCountForTimestamp(k));
+      }
+      int minX = CollectionsKt.minOrThrow(xs);
+      int maxX = CollectionsKt.maxOrThrow(xs);
+      int minZ = CollectionsKt.minOrThrow(zs);
+      int maxZ = CollectionsKt.maxOrThrow(zs);
+      blockPos = new BlockPos((minX + maxX) / 2, floorY + 1, (minZ + maxZ) / 2);
+      String blockName = BuiltInRegistries.BLOCK.getKey(
+         MinecraftAccessor.getLevel().getBlockState(mutableBlockPos.set(startX, floorY, startZ)).getBlock()
+      ).getPath();
+      NebulaChatLogger.logText(
+         "Dojo Tenacity",
+         "Platform of " + visited.size() + " " + blockName + " blocks at y " + floorY + ", x " + minX + ".." + maxX + ", z " + minZ + ".." + maxZ + ", middle " + blockPos
+      );
+      return true;
    }
 
    public static final String resolveLabelForVec(Vec3 vec, Vec3 vec2) {

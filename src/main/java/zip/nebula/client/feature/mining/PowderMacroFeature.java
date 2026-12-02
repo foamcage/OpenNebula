@@ -664,6 +664,7 @@ public final class PowderMacroFeature extends SkyblockMacroBase implements Featu
 
     @Override
     public void onDisable() {
+        this.resetTransientState();
     }
 
 
@@ -765,7 +766,9 @@ public final class PowderMacroFeature extends SkyblockMacroBase implements Featu
 
     @Override
     public boolean onEnable() {
-       return false;
+        this.resetTransientState();
+        AutoHotmUpgrader.INSTANCE.processTargetSecondary();
+        return true;
     }
 
     void updateHeadingAnchor(Vec3 vec) {
@@ -812,6 +815,7 @@ public final class PowderMacroFeature extends SkyblockMacroBase implements Featu
 
     @Override
     public void onSchedulerBreakStart() {
+        this.resetTransientState();
     }
 
     void resetMovementController() { KeyMovementController.applyKeyStatesDefault(MOVEMENT_CONTROLLER, null, null, null, null, null, this.getShouldCrouch(), null, 95, null); }

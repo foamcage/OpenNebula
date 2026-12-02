@@ -46,6 +46,7 @@ import zip.nebula.client.feature.mining.commissions.ForgeSetup;
 import zip.nebula.client.model.Role;
 import zip.nebula.client.module.skills.AlchemyModule;
 import zip.nebula.client.skyblock.menu.SkyBlockMenuHelper;
+import zip.nebula.client.skyblock.scoreboard.SkyBlockProfileTracker;
 import zip.nebula.client.util.inventory.HotbarSwapManager;
 import zip.nebula.client.util.math.CooldownTimer;
 import zip.nebula.client.util.player.InputController;
@@ -214,6 +215,7 @@ public final class BottleFillerFeature extends MacroBase implements FeatureBase 
 
    @Override
    public void onDisable() {
+      this.clearRuntimeState();
    }
 
 
@@ -237,7 +239,19 @@ public final class BottleFillerFeature extends MacroBase implements FeatureBase 
 
    @Override
    public boolean onEnable() {
-      return false;
+      if (SkyBlockProfileTracker.INSTANCE.getEntry() != SkyBlockProfileTracker.Stage.PRIVATE_ISLAND) {
+         NebulaChatLogger.processTextSecondary(this.getMacroName(), "You must be on your Private Island!");
+         return false;
+      }
+      if (SkyBlockMenuHelper.INSTANCE.resolveCountExtra(new String[]{"Glass Bottle"}) == null) {
+         NebulaChatLogger.processTextSecondary(this.getMacroName(), "You need Glass Bottle in your hotbar!");
+         return false;
+      }
+      if (!MinecraftAccessor.getPlayer().isInWater()) {
+         NebulaChatLogger.processTextSecondary(this.getMacroName(), "You need to stand in the water!");
+         return false;
+      }
+      return true;
    }
 
 

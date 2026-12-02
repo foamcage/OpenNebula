@@ -16,11 +16,15 @@ import kotlin.random.Random;
 import kotlin.time.DurationKt;
 import kotlin.time.DurationUnit;
 import kotlinx.coroutines.CompletableDeferred;
+import kotlinx.coroutines.CompletableDeferredKt;
 import kotlinx.coroutines.CoroutineScope;
+import kotlinx.coroutines.CoroutineStart;
 import kotlinx.coroutines.Deferred;
 import kotlinx.coroutines.DelayKt;
 import kotlinx.coroutines.ExecutorsKt;
 import kotlinx.coroutines.Job;
+import kotlinx.coroutines.JobKt;
+import kotlinx.coroutines.TimeoutKt;
 import me.kbrewster.eventbus.Subscribe;
 import net.minecraft.world.phys.Vec3;
 import zip.nebula.client.core.MacroBase;
@@ -33,14 +37,20 @@ import zip.nebula.client.event.WorldEvents.WorldChangeEvent;
 import zip.nebula.client.feature.combat.FireVeilController;
 import zip.nebula.client.feature.routes.engine.RouteExecutor;
 import zip.nebula.client.model.MacroInterruptType;
+import zip.nebula.client.network.packet.TelemetryPackets.SessionTelemetryPayload;
+import zip.nebula.client.network.ws.BackendRpcClient;
+import zip.nebula.client.skyblock.scoreboard.SkyBlockProfileTracker;
 import zip.nebula.client.util.inventory.HotbarSlotStack;
+import zip.nebula.client.util.inventory.HotbarSwapManager;
 import zip.nebula.client.util.kotlin.CoroutineUtils;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 import zip.nebula.client.util.kotlin.KotlinResultUtils;
 import zip.nebula.client.util.pathfinding.engine.PathfindingEngine;
 import zip.nebula.client.util.player.InputController;
 import zip.nebula.client.util.player.MinecraftAccessor;
 import zip.nebula.client.util.rotation.core.Rotation;
 import zip.nebula.client.util.rotation.core.RotationController;
+import zip.nebula.client.util.rotation.core.RotationSettings;
 import zip.nebula.client.util.text.NebulaChatLogger;
 import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 import zip.nebula.client.feature.failsafes.detector.FailsafeRotationGuard;
@@ -86,6 +96,7 @@ public final class FailsafeReactionEngine {
 
    @Subscribe
    public final void onFailsafeAlertEvent(FailsafeAlertEvent failsafeAlertEvent) {
+      NebulaRuntime.processCompletionCallbackSecondary(() -> FailsafeReactionEngine.updateActive(failsafeAlertEvent));
    }
 
    public static final void setCount(int idx) {
@@ -173,6 +184,36 @@ public final class FailsafeReactionEngine {
    }
 
    private final void startReactionPlayback(FailsafeAlertEvent.Severity severity, Rotation rotation) {
+      if (MacroLifecycleManager.INSTANCE.getActiveMacro() == null || secondaryActive) {
+         return;
+      }
+
+      if (secondaryActiveJob != null) {
+         KotlinStdlib.cancelJob(secondaryActiveJob, null, 1);
+      }
+
+      if (rotation != null) {
+         NebulaChatLogger.processTextSecondary("Restoring rotation: Yaw: " + rotation.getYaw() + ", Pitch: " + rotation.getPitch());
+         RotationController.INSTANCE.processTargetPrimary(
+            rotation, new RotationSettings(0.0, false, false, null, null, null, null, 127, null)
+         );
+      }
+
+      if (0 <= secondaryCount && secondaryCount < 9) {
+         NebulaChatLogger.processTextSecondary("Restoring item slot: " + secondaryCount);
+         HotbarSwapManager.invokeWithDefaults(HotbarSwapManager.INSTANCE, secondaryCount, false, null, 6, null);
+         secondaryCount = -1;
+      }
+
+      secondaryActiveJob = CoroutineUtils.launch(
+         NebulaRuntime.getCLIENT_SCOPE(),
+         ExecutorsKt.from(MinecraftAccessor.getInstance()),
+         CoroutineStart.LAZY,
+         new FailsafeReactionEngine.ResumingMacroTask(severity, null)
+      );
+      if (secondaryActiveJob != null) {
+         secondaryActiveJob.start();
+      }
    }
 
    public static final void updateFailsafeReactionSecondary(FailsafeReactionEngine failsafeReactionEngine) {
@@ -197,11 +238,131 @@ public final class FailsafeReactionEngine {
    }
 
    public final boolean isReactionPathSafe(Rotation rotation, Vec3 vec) {
-      return false;
+      if (this.isActive()) {
+         return true;
+      }
+
+      if (!FailsafeReactionPlayer.INSTANCE.isActive() && secondaryActiveJob == null && !secondaryActive) {
+         return false;
+      }
+
+      Rotation currentRot = Rotation.COMPANION.getRotationSecondary();
+      Rotation diff = rotation.resolveRotationSecondary(currentRot);
+      NebulaChatLogger.processTextSecondary(
+         "Received rotation packet: Yaw: "
+            + rotation.getYaw()
+            + ", Pitch: "
+            + rotation.getPitch()
+            + ", Diff: "
+            + diff.getYaw()
+            + ", "
+            + diff.getPitch()
+      );
+      float distance = currentRot.computeDistance(rotation);
+      if (distance < 7.0F) {
+         NebulaChatLogger.processTextSecondary(
+            "Ignoring insignificant rotation packet, Pos: "
+               + NebulaRuntime.resolveTextEntry(vec)
+               + ", Yaw: "
+               + rotation.getYaw()
+               + ", Pitch: "
+               + rotation.getPitch()
+               + ", Distance: "
+               + distance
+         );
+         return false;
+      }
+
+      if (MinecraftAccessor.getPlayer() != null && MinecraftAccessor.getPlayer().position().distanceTo(vec) > 4.0) {
+         return false;
+      }
+
+      if (FailsafeReactionPlayer.INSTANCE.isActive()) {
+         FailsafeReactionPlayer.INSTANCE.setFactor(FailsafeReactionPlayer.INSTANCE.getFactor() - diff.getYaw());
+         FailsafeReactionPlayer.INSTANCE.setSecondaryFactor(FailsafeReactionPlayer.INSTANCE.getSecondaryFactor() - diff.getPitch());
+         FailsafeReactionPlayer.INSTANCE.getCooldownTimer().reset();
+      }
+
+      if (count < 2 && !secondaryActive && java.lang.System.currentTimeMillis() - secondaryTimestamp >= 500L) {
+         secondaryTimestamp = java.lang.System.currentTimeMillis();
+         secondaryActive = true;
+         if (secondaryActiveJob != null) {
+            KotlinStdlib.cancelJob(secondaryActiveJob, null, 1);
+            secondaryActiveJob = null;
+         }
+
+         CoroutineUtils.launch(
+            NebulaRuntime.getCLIENT_SCOPE(),
+            ExecutorsKt.from(MinecraftAccessor.getInstance()),
+            new FailsafeReactionEngine.VineflowerDecompilationTask(currentRot, null)
+         );
+      }
+
+      return true;
    }
 
    private final Object awaitReactionCompletion(Deferred deferred, Continuation continuation) {
-      return null;
+      FailsafeReactionEngine.AsyncContinuation cont;
+      if (continuation instanceof FailsafeReactionEngine.AsyncContinuation) {
+         cont = (FailsafeReactionEngine.AsyncContinuation)continuation;
+         if ((cont.count & Integer.MIN_VALUE) != 0) {
+            cont.count -= Integer.MIN_VALUE;
+         } else {
+            cont = new FailsafeReactionEngine.AsyncContinuation(this, continuation);
+         }
+      } else {
+         cont = new FailsafeReactionEngine.AsyncContinuation(this, continuation);
+      }
+
+      Object result = cont.result;
+      Object coroutineSuspended = IntrinsicsKt.getCOROUTINE_SUSPENDED();
+      switch (cont.count) {
+         case 0:
+            ResultKt.throwOnFailure(result);
+            FailsafeReactionEngine.AsyncTask task = new FailsafeReactionEngine.AsyncTask(deferred, null);
+            cont.state = SpillingKt.nullOutSpilledVariable(deferred);
+            cont.count = 1;
+            result = TimeoutKt.withTimeoutOrNull(NebulaRuntime.resolveTimestamp(timestamp), task, cont);
+            if (result == coroutineSuspended) {
+               return coroutineSuspended;
+            }
+            break;
+         case 1:
+            ResultKt.throwOnFailure(result);
+            break;
+         default:
+            throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
+      }
+
+      try {
+         if (result instanceof kotlin.Result) {
+            Object unboxed = KotlinReflectBridge.Result_unbox_impl((kotlin.Result)result);
+            Throwable ex = KotlinReflectBridge.Result_exceptionOrNull_impl(unboxed);
+            if (ex == null) {
+               FailsafeReactionDecoder.Recording recording = (FailsafeReactionDecoder.Recording)unboxed;
+               RotationController.INSTANCE.processTargetFallback();
+               if (FailsafeReactionPlayer.INSTANCE.playReactionFrames(recording, callback)) {
+                  return Boolean.TRUE;
+               }
+            } else {
+               String msg = ex.getMessage();
+               if (msg == null) {
+                  msg = "An unknown error occurred! Restart the client and try again.";
+               }
+               NebulaChatLogger.processTextPrimary(msg);
+            }
+         } else {
+            NebulaChatLogger.processTextPrimary("An unknown error occurred! Restart the client and try again.");
+         }
+      } finally {
+         if (JobKt.isActive(cont.getContext())) {
+            active = false;
+         }
+      }
+
+      JobKt.ensureActive(cont.getContext());
+      this.updateCriticalReactions();
+      return Boolean.FALSE;
    }
 
 
@@ -221,7 +382,19 @@ public static final Deferred resolvePendingTask(FailsafeReactionEngine failsafeR
 
 
    private final Deferred launchReactionAsync(String str, FailsafeAlertEvent.Severity severity, boolean flag) {
-      return null;
+      CompletableDeferred deferred = CompletableDeferredKt.CompletableDeferred(null);
+      Vec3 pos = MinecraftAccessor.getPlayer().position();
+      boolean isMajor = severity == FailsafeAlertEvent.Severity.Major;
+      String island = SkyBlockProfileTracker.INSTANCE.getEntry().getSecondaryText();
+      SessionTelemetryPayload payload = new SessionTelemetryPayload(str, isMajor, flag, island, pos.x, pos.y, pos.z);
+      BackendRpcClient.INSTANCE.sendRpcRequest(
+         (short)7,
+         payload.getFlagByte(),
+         (statusCode, responseBytes) -> FailsafeReactionEngine.resolveDeferredResult(
+            deferred, ((Number)statusCode).byteValue(), (byte[])responseBytes
+         )
+      );
+      return deferred;
    }
 
    public static final void setCallback(Function0 action) {

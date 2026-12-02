@@ -48,6 +48,7 @@ import zip.nebula.client.feature.routes.waypoint.WaitForPositionWaypoint;
 import zip.nebula.client.feature.routes.engine.WarpRoute;
 import zip.nebula.client.model.MacroInterruptType;
 import zip.nebula.client.module.combat.SlayerModule;
+import zip.nebula.client.skyblock.menu.SkyBlockMenuHelper;
 import zip.nebula.client.skyblock.scoreboard.SkyBlockProfileTracker;
 import zip.nebula.client.util.inventory.HotbarSlotStack;
 import zip.nebula.client.util.inventory.InventoryTaskManager;
@@ -180,6 +181,8 @@ public final class InfernoSlayerFeature extends AbstractSlayerMacro implements F
 
    @Override
    public void onFullPause() {
+      super.onFullPause();
+      InfernoDodgeController.INSTANCE.resetState();
    }
 
    @Override
@@ -229,6 +232,8 @@ public final class InfernoSlayerFeature extends AbstractSlayerMacro implements F
 
    @Override
    public void onDisable() {
+      super.onDisable();
+      InfernoDodgeController.INSTANCE.resetState();
    }
 
    public static final boolean shouldSlayerReadyAlt() {
@@ -253,7 +258,14 @@ public final class InfernoSlayerFeature extends AbstractSlayerMacro implements F
 
    @Override
    public boolean shouldTriggerSlayerFailsafe() {
-      return false;
+      active = SlayerMainFeature.INSTANCE.getChangeSetup() == 0 && SlayerQuestTracker.INSTANCE.getCount() > 0;
+      if (active && !this.shouldUseInfernoGrappleshot()) {
+         return false;
+      } else {
+         moodygrappleshot.resetState();
+         slayerHazardDistance.clearState();
+         return true;
+      }
    }
 
    public final boolean getUseRagnarock() {
@@ -722,7 +734,26 @@ private boolean getBreakPillars() {
    }
 
    private final boolean shouldUseInfernoGrappleshot() {
-      return false;
+      if (this.getUseRagnarock() && InfernoRagnarockHandler.INSTANCE.getRagnarockAxe() == null) {
+         NebulaChatLogger.processTextPrimary(this.getMacroName(), "Use Ragnarock is on, but there's no Ragnarock Axe in your hotbar. Fighting without it.");
+      }
+      if (this.getDemonSkip() && SkyBlockMenuHelper.INSTANCE.resolveCount(new String[]{"ICE_SPRAY_WAND"}) == null) {
+         NebulaChatLogger.processTextPrimary(this.getMacroName(), "Demon Skip is on, but there's no Ice Spray Wand in your hotbar. Fighting without it.");
+      }
+      if (this.getDemonSkip() && moodygrappleshot.getMOODYGRAPPLESHOT() == null) {
+         NebulaChatLogger.processTextPrimary(this.getMacroName(), "Demon Skip is on, but there's no Moody Grappleshot in your inventory. Fighting without it.");
+      }
+      if (SlayerQuestTracker.INSTANCE.getCount() >= 2
+         && (HellionShieldManager.INSTANCE.resolveIndex(HellionShieldManager.Mode.FIRE) == null
+            || HellionShieldManager.INSTANCE.resolveIndex(HellionShieldManager.Mode.DARK) == null)) {
+         NebulaChatLogger.processTextSecondary(
+            this.getMacroName(),
+            "Tier 2 and up needs a fire dagger (Firedust, Kindlebane or Pyrochaos) and a dark dagger (Twilight, Mawdredge or Deathripper) in your hotbar."
+         );
+         return false;
+      } else {
+         return true;
+      }
    }
 
 

@@ -184,6 +184,7 @@ public final class CarnivalMacroFeature extends SkyblockMacroBase implements Fea
 
    @Override
    public void onDisable() {
+      this.resetTransientState();
    }
 
 
@@ -298,7 +299,15 @@ public final class CarnivalMacroFeature extends SkyblockMacroBase implements Fea
 
    @Override
    public boolean onEnable() {
-      return false;
+      CarnivalMinigame selected = (CarnivalMinigame)MINIGAMES.get(this.getMinigame());
+      if (SkyBlockMenuHelper.INSTANCE.resolveCount(new String[]{selected.getStartChatTrigger()}) == null && this.getCarnivalTicketCount() < 5) {
+         NebulaChatLogger.processTextSecondary(this.getMacroName(), "You need at least 5 Carnival Tickets.");
+         return false;
+      } else {
+         activeMinigame = selected;
+         this.resetTransientState();
+         return true;
+      }
    }
 
    public final boolean getPreFire() {

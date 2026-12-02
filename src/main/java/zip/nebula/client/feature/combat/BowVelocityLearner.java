@@ -3,6 +3,7 @@ package zip.nebula.client.feature.combat;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
@@ -10,7 +11,9 @@ import kotlin.Pair;
 import kotlin.Triple;
 import kotlin.TuplesKt;
 import kotlin.collections.ArrayDeque;
+import kotlin.collections.CollectionsKt;
 import kotlin.collections.IntIterator;
+import kotlin.math.MathKt;
 import kotlin.ranges.IntRange;
 import me.kbrewster.eventbus.Subscribe;
 import net.minecraft.client.player.LocalPlayer;
@@ -288,11 +291,116 @@ private void handleArrowSpawn(ClientboundAddEntityPacket clientboundAddEntityPac
       }
    }
 
-   private final Vec3 estimateInitialArrowVelocity(Vec3 vec, Vec3 vec2, Vec3 vec3) {
-      return null;
+   private final Vec3 estimateInitialArrowVelocity(Vec3 eyePos, Vec3 spawnPos, Vec3 observedVel) {
+      Vec3 prevTickVel = observedVel.add(0.0, 0.05, 0.0).scale(1.0 / 0.99);
+      double distAtEye = spawnPos.distanceTo(eyePos);
+      double distAfterStep = spawnPos.distanceTo(eyePos.add(prevTickVel));
+      if (Math.min(distAtEye, distAfterStep) > 1.5) {
+         return null;
+      }
+      return distAfterStep < distAtEye ? prevTickVel : observedVel;
    }
 
    private final void finalizeVolleySample(BowVelocityLearner.ActiveVolley activeVolley) {
+      String weaponId = activeVolley.getShotAttempt().getWeaponId();
+      if (BowStats.COMPANION.canHandleLabel(weaponId)) {
+         return;
+      }
+      Rotation aimRotation = activeVolley.getShotAttempt().getAimRotation();
+      List<Pair<BowVelocityLearner.TrackedArrow, Float>> arrowYaws = new ArrayList<>();
+      for (Object obj : activeVolley.getArrows()) {
+         BowVelocityLearner.TrackedArrow arrow = (BowVelocityLearner.TrackedArrow) obj;
+         Vec3 motion = arrow.getMotion();
+         if (motion == null) {
+            continue;
+         }
+         float arrowYaw = (float) Math.toDegrees(Math.atan2(-motion.x, motion.z));
+         float relYaw = Rotation.COMPANION.resolveFactorAlt(arrowYaw - aimRotation.getYaw());
+         arrowYaws.add(TuplesKt.to(arrow, relYaw));
+      }
+      if (arrowYaws.isEmpty()) {
+         return;
+      }
+      Pair<BowVelocityLearner.TrackedArrow, Float> centerPair = null;
+      float bestAbsYaw = Float.MAX_VALUE;
+      for (Pair<BowVelocityLearner.TrackedArrow, Float> pair : arrowYaws) {
+         float absYaw = Math.abs(pair.getSecond());
+         if (absYaw < bestAbsYaw) {
+            bestAbsYaw = absYaw;
+            centerPair = pair;
+         }
+      }
+      if (centerPair == null) {
+         return;
+      }
+      BowVelocityLearner.TrackedArrow centerArrow = centerPair.component1();
+      float centerYaw = centerPair.component2();
+      Vec3 centerMotion = centerArrow.getMotion();
+      if (centerMotion == null) {
+         return;
+      }
+      List<Triple<Float, Integer, Double>> sideSamples = new ArrayList<>();
+      for (Pair<BowVelocityLearner.TrackedArrow, Float> pair : arrowYaws) {
+         BowVelocityLearner.TrackedArrow arrow = pair.component1();
+         float relYaw = pair.component2();
+         if (arrow == centerArrow) {
+            continue;
+         }
+         float spreadYaw = relYaw - centerYaw;
+         if (Math.abs(spreadYaw) < 1.0F) {
+            continue;
+         }
+         int bestTick = 0;
+         double bestHoriz = Double.MAX_VALUE;
+         double bestDy = 0.0;
+         for (int t = 0; t <= 4; t++) {
+            Vec3 simPos = BowTrajectorySolver.INSTANCE.simulatePosition(
+               activeVolley.getShotAttempt().getEyePosition(), centerMotion, t
+            );
+            double horiz = this.horizontalDistance(simPos, arrow.getSpawnPosition());
+            if (horiz < bestHoriz) {
+               bestHoriz = horiz;
+               bestTick = t;
+               bestDy = arrow.getSpawnPosition().y - simPos.y;
+            }
+         }
+         sideSamples.add(new Triple<>(spreadYaw, bestTick, bestDy));
+      }
+      HashSet<Integer> seenAngles = new HashSet<>();
+      List<Triple<Float, Integer, Double>> uniqueSamples = new ArrayList<>();
+      for (Triple<Float, Integer, Double> sample : sideSamples) {
+         if (seenAngles.add(MathKt.roundToInt(sample.getFirst()))) {
+            uniqueSamples.add(sample);
+         }
+      }
+      List<Triple<Float, Integer, Double>> sorted = CollectionsKt.sortedWith(uniqueSamples, java.util.Comparator.comparing(Triple::getFirst));
+      List<Integer> roundedAngles = new ArrayList<>(sorted.size());
+      for (Triple<Float, Integer, Double> sample : sorted) {
+         roundedAngles.add(MathKt.roundToInt(sample.getFirst()));
+      }
+      BowVelocityLearner.LearnedWeaponProfile existing = (BowVelocityLearner.LearnedWeaponProfile) learnedProfiles.get(weaponId);
+      if (existing != null && Objects.equals(existing.getObservedAngles(), roundedAngles)) {
+         existing.setSampleCount(existing.getSampleCount() + 1);
+         return;
+      }
+      List<Float> yawOffsets = new ArrayList<>(sorted.size());
+      List<Integer> tickOffsets = new ArrayList<>(sorted.size());
+      List<Double> yOffsets = new ArrayList<>(sorted.size());
+      for (Triple<Float, Integer, Double> sample : sorted) {
+         yawOffsets.add(sample.getFirst());
+         tickOffsets.add(sample.getSecond());
+         yOffsets.add(sample.getThird());
+      }
+      double avgTicks = tickOffsets.isEmpty() ? 0.0 : CollectionsKt.averageOfInt(tickOffsets);
+      int tickLead = Math.abs(avgTicks) < 0.25 ? 0 : MathKt.roundToInt(avgTicks);
+      double avgDy = yOffsets.isEmpty() ? 0.0 : CollectionsKt.averageOfDouble(yOffsets);
+      double yOffset = Math.abs(avgDy) < 0.05 ? 0.0 : avgDy;
+      BowStats.SideArrows sideArrows = new BowStats.SideArrows(yawOffsets, tickLead, yOffset, 0.0, 8, null);
+      learnedProfiles.put(weaponId, new BowVelocityLearner.LearnedWeaponProfile(roundedAngles, sideArrows, 1));
+      if (!sorted.isEmpty()) {
+         String desc = CollectionsKt.joinToString(sorted, ", ", "", "", -1, "...", BowVelocityLearner::formatSpreadAngle);
+         NebulaChatLogger.logText("BowLearner", "Learned " + weaponId + " spread angles: " + desc);
+      }
    }
 
    public static final class ShotAttempt {

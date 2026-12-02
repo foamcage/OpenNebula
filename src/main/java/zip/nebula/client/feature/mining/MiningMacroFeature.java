@@ -763,6 +763,13 @@ public final class MiningMacroFeature extends SkyblockMacroBase implements Featu
 
     @Override
     public void onDisable() {
+        AutoHotmUpgrader.INSTANCE.stopTask();
+        RouteRenderingFeature.INSTANCE.setRouteData(contextPrimary);
+        contextPrimary = null;
+        miningRoute = null;
+        HotbarSlotStack.INSTANCE.resetState();
+        this.resetTransientState();
+        siteMiningSession.updateStateCurrent();
     }
 
     @Subscribe
@@ -970,7 +977,24 @@ public final class MiningMacroFeature extends SkyblockMacroBase implements Featu
 
     @Override
     public boolean onEnable() {
-       return false;
+        count = this.getMiningTarget();
+        this.resetTransientState();
+        AutoHotmUpgrader.INSTANCE.processTargetSecondary();
+        if (!this.evaluateNativeState()) {
+            return false;
+        }
+        ENABLED = false;
+        enabledFallback = false;
+        enabled = true;
+        scorePrimary = null;
+        if (this.getRouteMode()) {
+            contextPrimary = RouteRenderingFeature.INSTANCE.getRouteData();
+            RouteRenderingFeature.INSTANCE.setRouteData(this.getRenderRoute() ? miningRoute : null);
+        }
+        if (this.getMiningTarget() == 6) {
+            PristineDropTracker.INSTANCE.updateState();
+        }
+        return true;
     }
 
     public static final boolean isReadyLocal() {
@@ -1095,6 +1119,7 @@ public final class MiningMacroFeature extends SkyblockMacroBase implements Featu
 
     @Override
     public void onSchedulerBreakStart() {
+        this.resetTransientState();
     }
 
     public static final Unit onEnabled(boolean flag) {

@@ -97,6 +97,7 @@ import zip.nebula.client.network.telemetry.MacroStatsTracker;
 import zip.nebula.client.skyblock.item.ItemRarity;
 import zip.nebula.client.skyblock.item.SkyBlockItemUtils;
 import zip.nebula.client.skyblock.menu.SkyBlockMenuHelper;
+import zip.nebula.client.skyblock.scoreboard.SkyBlockProfileTracker;
 import zip.nebula.client.skyblock.menu.TradeFailureReason;
 import zip.nebula.client.skyblock.menu.TradesMenuHelper;
 import zip.nebula.client.skyblock.tab.TabListManager;
@@ -878,6 +879,7 @@ public final class AlchemyMacroFeature extends MacroBase implements FeatureBase 
 
    @Override
    public void onDisable() {
+      this.clearRuntimeState();
    }
 
    private boolean shouldAlchemyMacro() {
@@ -1196,7 +1198,29 @@ public final class AlchemyMacroFeature extends MacroBase implements FeatureBase 
 
    @Override
    public boolean onEnable() {
-      return false;
+      if (SkyBlockProfileTracker.INSTANCE.getEntry() != SkyBlockProfileTracker.Stage.PRIVATE_ISLAND) {
+         NebulaChatLogger.processTextSecondary(this.getMacroName(), "You must be on your Private Island!");
+         return false;
+      }
+      Vec3 playerPos = MinecraftAccessor.getPlayer().position();
+      BlockPos center = BlockPos.containing(playerPos);
+      boolean foundStand = false;
+      for (int dx = -5; dx <= 5 && !foundStand; dx++) {
+         for (int dy = -5; dy <= 5 && !foundStand; dy++) {
+            for (int dz = -5; dz <= 5; dz++) {
+               BlockPos check = center.offset(dx, dy, dz);
+               if (MinecraftAccessor.getLevel().getBlockState(check).is(Blocks.BREWING_STAND)) {
+                  foundStand = true;
+                  break;
+               }
+            }
+         }
+      }
+      if (!foundStand) {
+         NebulaChatLogger.processTextSecondary(this.getMacroName(), "No brewing stands found nearby!");
+         return false;
+      }
+      return true;
    }
 
    private boolean getAutoPutIngredients() {

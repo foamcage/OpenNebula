@@ -363,6 +363,10 @@ public final class FossilExcavatorFeature extends SkyblockMacroBase implements F
 
     @Override
     public void onDisable() {
+        armorStand = null;
+        primaryActive = false;
+        secondaryActive = false;
+        this.updateFossilExcavator();
     }
 
 
@@ -521,7 +525,21 @@ public final class FossilExcavatorFeature extends SkyblockMacroBase implements F
 
     @Override
     public boolean onEnable() {
-       return false;
+        if (SkyBlockMenuHelper.INSTANCE.resolveCount("SUSPICIOUS_SCRAP", true) == 0) {
+            NebulaChatLogger.processTextSecondary(this.getMacroName(), "You need Suspicious Scrap in your inventory!");
+            return false;
+        }
+        if (SkyBlockMenuHelper.INSTANCE.resolveCount("CHISEL", true) == 0) {
+            NebulaChatLogger.processTextSecondary(this.getMacroName(), "You need any kind of Chisel in your inventory!");
+            return false;
+        }
+        this.updateFossilExcavator();
+        armorStand = this.resolveArmorStand();
+        if (armorStand == null) {
+            NebulaChatLogger.processTextSecondary(this.getMacroName(), "The Excavator machine is out of reach!");
+            return false;
+        }
+        return true;
     }
 
     private boolean matchesFossilTile(FossilTile fossilTile, Set set) {

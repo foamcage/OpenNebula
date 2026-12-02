@@ -168,6 +168,18 @@ public final class ItemChangeFailsafeFeature implements FailsafeDetector, Featur
    }
 
    private final void onServerHeldSlotPacket(ClientboundSetHeldSlotPacket clientboundSetHeldSlotPacket) {
+      int serverSlot = clientboundSetHeldSlotPacket.slot();
+      int originalSlot = count;
+      if (serverSlot != originalSlot && !HeatManagementTask.INSTANCE.isRunning()) {
+         NebulaChatLogger.processTextPrimary(this.getFailsafeName(), "Server changed held slot: " + originalSlot + " -> " + serverSlot);
+         this.updateActiveJob();
+         HotbarSlotStack.INSTANCE.setENABLED(true);
+         active = true;
+         activeJob = CoroutineUtils.launch(
+            NebulaRuntime.getCLIENT_SCOPE(),
+            new ItemChangeFailsafeFeature.TypeTask(originalSlot, serverSlot, null)
+         );
+      }
    }
 
    public static final void setActiveJob(Job job) {

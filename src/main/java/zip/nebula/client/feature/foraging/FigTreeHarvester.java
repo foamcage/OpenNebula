@@ -570,7 +570,7 @@ public final class FigTreeHarvester extends AbstractTreeChopper {
     }
 
     final BlockPos findNextReachableLog() {
-       return null;
+       return FigTreeHarvesterTasks.findNextReachableLog(this);
     }
 
     void processTargetSecondary() {
@@ -713,7 +713,7 @@ public final class FigTreeHarvester extends AbstractTreeChopper {
     }
 
     final FigTreeHarvester.PrimaryPositionEntry selectFigStandPosition() {
-       return null;
+       return FigTreeHarvesterTasks.selectFigStandPosition(this);
     }
 
     void processTargetFallback() {
@@ -990,7 +990,7 @@ public final class FigTreeHarvester extends AbstractTreeChopper {
     }
 
     final BlockPos findBestRootBreakPos() {
-       return null;
+       return FigTreeHarvesterTasks.findBestRootBreakPos(this);
     }
 
     BlockPos resolveBlockPosSecondary() {
@@ -1352,7 +1352,7 @@ public final class FigTreeHarvester extends AbstractTreeChopper {
     }
 
     final boolean hasRemainingFigTargets() {
-       return false;
+       return FigTreeHarvesterTasks.hasRemainingFigTargets(this);
     }
 
     static final List resolveItems(List list, double doubleVal, Vec3 vec) {

@@ -20,35 +20,53 @@ import io.ktor.http.HttpStatusCode;
 import io.ktor.http.HttpStatusCodeKt;
 import io.ktor.http.content.OutgoingContent;
 import io.ktor.util.reflect.TypeInfo;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.RandomAccessFile;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
+import kotlin.Pair;
 import kotlin.ResultKt;
+import kotlin.TuplesKt;
 import kotlin.Unit;
 import kotlin.collections.ArraysKt;
 import kotlin.collections.CollectionsKt;
 import kotlin.collections.IntIterator;
+import kotlin.collections.MapsKt;
 import kotlin.coroutines.Continuation;
 import kotlin.coroutines.intrinsics.IntrinsicsKt;
 import kotlin.coroutines.jvm.internal.ContinuationImpl;
 import kotlin.coroutines.jvm.internal.SpillingKt;
 import kotlin.coroutines.jvm.internal.SuspendLambda;
+import kotlin.io.CloseableKt;
+import kotlin.io.FilesKt;
 import kotlin.jvm.functions.Function1;
 import kotlin.jvm.functions.Function2;
 import kotlin.jvm.internal.Ref.BooleanRef;
+import kotlin.jvm.internal.Ref.IntRef;
 import kotlin.jvm.internal.Reflection;
 import kotlin.ranges.IntRange;
 import kotlin.ranges.RangesKt;
 import kotlin.reflect.KType;
 import kotlin.reflect.KTypeProjection;
+import kotlin.sequences.Sequence;
+import kotlin.sequences.SequencesKt;
 import kotlin.text.MatchResult;
 import kotlin.text.Regex;
 import kotlin.text.StringsKt;
@@ -56,6 +74,7 @@ import kotlin.time.Clock;
 import kotlin.time.DurationKt;
 import kotlin.time.DurationUnit;
 import kotlinx.coroutines.CompletableDeferred;
+import kotlinx.coroutines.CompletableDeferredKt;
 import kotlinx.coroutines.CoroutineScope;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
@@ -69,14 +88,17 @@ import zip.nebula.client.core.MacroBase;
 import zip.nebula.client.core.MacroLifecycleManager;
 import zip.nebula.client.core.NebulaRuntime;
 import zip.nebula.client.feature.combat.core.CombatDebugCommand;
+import zip.nebula.client.feature.failsafes.FailsafeGeneralFeature;
 import zip.nebula.client.feature.failsafes.RecordingFeature;
 import zip.nebula.client.network.telemetry.NebulaTelemetryClient;
 import zip.nebula.client.skyblock.scoreboard.ActionBarStatsParser;
 import zip.nebula.client.skyblock.tab.TabListManager;
 import zip.nebula.client.skyblock.tab.TabListStateTracker;
+import zip.nebula.client.util.kotlin.CoroutineUtils;
 import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 import zip.nebula.client.util.kotlin.KotlinResultUtils;
 import zip.nebula.client.util.kotlin.KotlinStringUtils;
+import zip.nebula.client.util.pathfinding.engine.PathfinderSessionLogger;
 import zip.nebula.client.util.player.MinecraftAccessor;
 import zip.nebula.client.util.text.NebulaChatLogger;
 import zip.nebula.client.util.world.CachedBlockAccessor;
@@ -95,14 +117,39 @@ public final class BugReportCollector {
     public static final Regex LOG_TIMESTAMP_REGEX = new Regex("^\\[(\\d{2}:\\d{2}:\\d{2})]");
 
     public final void submitBugReport() {
+        if (!RecordingFeature.INSTANCE.getEnabled()
+                || !RecordingFeature.INSTANCE.getClipOnFailsafe()
+                || !RecordingFeature.INSTANCE.isActive()) {
+            NebulaChatLogger.processTextPrimary("Bug reports require failsafe clipping to be enabled and recording.");
+            return;
+        }
+        String sessionToken = NebulaClient.INSTANCE.getSessionStatus();
+        if (sessionToken == null) {
+            NebulaChatLogger.processTextPrimary("You are not connected to Nebula.");
+            return;
+        }
+        if (!uploading.compareAndSet(false, true)) {
+            NebulaChatLogger.processTextPrimary("A bug report is already being uploaded.");
+            return;
+        }
+        FailsafeGeneralFeature.INSTANCE.updateActiveJob();
+        NebulaChatLogger.processTextInternal("Collecting and uploading logs, configs, and the last 30 seconds. The clip will also remain in Nebula/recordings.");
+        CoroutineUtils.launch(NebulaRuntime.getCLIENT_SCOPE(), new BugReportCollector.UploadBugReportCoroutine(null));
     }
 
     private final String redactSensitiveText(String str) {
-       return "";
+        if (str == null) {
+            return "";
+        }
+        String sessionToken = NebulaClient.INSTANCE.getSessionStatus();
+        if (sessionToken == null || sessionToken.isEmpty()) {
+            return str;
+        }
+        return str.replace(sessionToken, "[REDACTED]");
     }
 
     public final byte[] collectRecentLogBytes() {
-       return new byte[0];
+        return this.encodeSanitizedTail(PacketDumpFormatter.INSTANCE.getLabel(), 33554432);
     }
 
     private byte[] encodeSanitizedTail(String str, int idx) {
@@ -115,19 +162,214 @@ public final class BugReportCollector {
     }
 
     private final Object collectNearbyBlocksDump(Continuation continuation) {
-       return null;
+        CompletableDeferred deferred = CompletableDeferredKt.CompletableDeferred(null);
+        NebulaRuntime.processCompletionCallbackPrimary(new BugReportCollector.NearbyBlocksDumper(deferred));
+        return deferred.await(continuation);
     }
 
     private final Object collectPlayerStateDump(Continuation continuation) {
-       return null;
+        CompletableDeferred deferred = CompletableDeferredKt.CompletableDeferred(null);
+        NebulaRuntime.processCompletionCallbackPrimary(new BugReportCollector.PlayerStateDumper(deferred));
+        return deferred.await(continuation);
     }
 
     public final Object buildBugReportZip(Continuation continuation) {
-       return null;
+        BugReportCollector.BuildBugReportZipContinuation cont;
+        if (continuation instanceof BugReportCollector.BuildBugReportZipContinuation existing
+                && (existing.label & Integer.MIN_VALUE) != 0) {
+            existing.label -= Integer.MIN_VALUE;
+            cont = existing;
+        } else {
+            cont = new BugReportCollector.BuildBugReportZipContinuation(this, continuation);
+        }
+
+        Object result = cont.result;
+        Object coroutineSuspended = IntrinsicsKt.getCOROUTINE_SUSPENDED();
+        ByteArrayOutputStream baos;
+        IntRef totalConfigBytes;
+        ZipOutputStream zipOut;
+        Pair[] logPairs;
+        List<File> sortedConfigs;
+
+        try {
+            switch (cont.label) {
+                case 0: {
+                    ResultKt.throwOnFailure(result);
+                    baos = new ByteArrayOutputStream();
+                    File configDir = NebulaClient.INSTANCE.getConfigDir();
+                    List<File> candidateDirs = new ArrayList<>();
+                    candidateDirs.add(configDir);
+                    File[] children = configDir.listFiles();
+                    if (children != null) {
+                        for (File child : children) {
+                            if (Files.isDirectory(child.toPath(), LinkOption.NOFOLLOW_LINKS)) {
+                                candidateDirs.add(child);
+                            }
+                        }
+                    }
+                    List<File> regularConfigFiles = new ArrayList<>();
+                    for (File dir : candidateDirs) {
+                        File cfg = FilesKt.resolve(dir, "config.json");
+                        if (Files.isRegularFile(cfg.toPath(), LinkOption.NOFOLLOW_LINKS)) {
+                            regularConfigFiles.add(cfg);
+                        }
+                    }
+                    regularConfigFiles.sort(Comparator.comparing(File::getPath));
+                    sortedConfigs = regularConfigFiles;
+                    totalConfigBytes = new IntRef();
+                    zipOut = new ZipOutputStream(baos);
+
+                    String version = NebulaClient.INSTANCE.getVERSION();
+                    String branch = NebulaClient.INSTANCE.getBRANCH();
+                    String commit = StringsKt.take(NebulaClient.INSTANCE.getCOMMIT_HASH(), 7);
+                    String debugText = DebugLogStore.INSTANCE.resolveText(DurationKt.toDuration(30, DurationUnit.SECONDS));
+
+                    logPairs = new Pair[6];
+                    logPairs[0] = TuplesKt.to(
+                            "logs/debug.log",
+                            TuplesKt.to("# NebulaClient " + version + " (" + branch + "@" + commit + ") debug log\n" + debugText, 4194304));
+                    logPairs[1] = TuplesKt.to("logs/packets.log", TuplesKt.to(PacketDumpFormatter.INSTANCE.getLabel(), 33554432));
+                    logPairs[2] = TuplesKt.to("logs/pathfinding.log", TuplesKt.to(PathfinderSessionLogger.INSTANCE.getText(), 4194304));
+                    logPairs[3] = TuplesKt.to("logs/latest.log", TuplesKt.to(this.readLatestLogSummary(), 4194304));
+
+                    cont.spilledBuilder = baos;
+                    cont.spilledBlocks = totalConfigBytes;
+                    cont.spilledPlayerState = zipOut;
+                    cont.spilledConfig = logPairs;
+                    cont.spilledExtra = sortedConfigs;
+                    cont.label = 1;
+                    Object stateObj = this.collectPlayerStateDump(cont);
+                    if (stateObj == coroutineSuspended) {
+                        return coroutineSuspended;
+                    }
+                    result = stateObj;
+                    // fall through
+                }
+                case 1: {
+                    if (cont.label == 1) {
+                        baos = (ByteArrayOutputStream) cont.spilledBuilder;
+                        totalConfigBytes = (IntRef) cont.spilledBlocks;
+                        zipOut = (ZipOutputStream) cont.spilledPlayerState;
+                        logPairs = (Pair[]) cont.spilledConfig;
+                        sortedConfigs = (List<File>) cont.spilledExtra;
+                        ResultKt.throwOnFailure(result);
+                    } else {
+                        throw new IllegalStateException("Unreachable");
+                    }
+                    logPairs[4] = TuplesKt.to("logs/state.log", TuplesKt.to((String) result, 1048576));
+
+                    cont.spilledBuilder = baos;
+                    cont.spilledBlocks = totalConfigBytes;
+                    cont.spilledPlayerState = zipOut;
+                    cont.spilledConfig = logPairs;
+                    cont.spilledExtra = sortedConfigs;
+                    cont.label = 2;
+                    Object blocksObj = this.collectNearbyBlocksDump(cont);
+                    if (blocksObj == coroutineSuspended) {
+                        return coroutineSuspended;
+                    }
+                    result = blocksObj;
+                    // fall through
+                }
+                case 2: {
+                    if (cont.label == 2) {
+                        baos = (ByteArrayOutputStream) cont.spilledBuilder;
+                        totalConfigBytes = (IntRef) cont.spilledBlocks;
+                        zipOut = (ZipOutputStream) cont.spilledPlayerState;
+                        logPairs = (Pair[]) cont.spilledConfig;
+                        sortedConfigs = (List<File>) cont.spilledExtra;
+                        ResultKt.throwOnFailure(result);
+                    } else {
+                        throw new IllegalStateException("Unreachable");
+                    }
+                    logPairs[5] = TuplesKt.to("logs/blocks.log", TuplesKt.to((String) result, 1048576));
+                    break;
+                }
+                default:
+                    throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
+            }
+
+            Throwable zipEx = null;
+            try {
+                Map<String, Pair<String, Integer>> logMap = MapsKt.mapOf(logPairs);
+                for (Map.Entry<String, Pair<String, Integer>> entry : logMap.entrySet()) {
+                    Pair<String, Integer> spec = entry.getValue();
+                    byte[] entryBytes = this.encodeSanitizedTail(spec.component1(), spec.component2().intValue());
+                    zipOut.putNextEntry(new ZipEntry(entry.getKey()));
+                    zipOut.write(entryBytes);
+                    zipOut.closeEntry();
+                }
+
+                File configRoot = NebulaClient.INSTANCE.getConfigDir();
+                for (File cfgFile : sortedConfigs) {
+                    String rawJson = FilesKt.readText(cfgFile, StandardCharsets.UTF_8);
+                    byte[] cfgBytes = StringsKt.encodeToByteArray(this.redactSensitiveText(rawJson));
+                    if (totalConfigBytes.element + cfgBytes.length > 4194304) {
+                        break;
+                    }
+                    totalConfigBytes.element += cfgBytes.length;
+                    String relPath = FilesKt.getInvariantSeparatorsPath(FilesKt.relativeTo(cfgFile, configRoot));
+                    zipOut.putNextEntry(new ZipEntry("configs/" + relPath));
+                    zipOut.write(cfgBytes);
+                    zipOut.closeEntry();
+                }
+            } catch (Throwable t) {
+                zipEx = t;
+                throw t;
+            } finally {
+                CloseableKt.closeFinally(zipOut, zipEx);
+            }
+
+            Throwable baosEx = null;
+            try {
+                return baos.toByteArray();
+            } catch (Throwable t) {
+                baosEx = t;
+                throw t;
+            } finally {
+                CloseableKt.closeFinally(baos, baosEx);
+            }
+        } catch (Throwable ex) {
+            throw KotlinResultUtils.sneakyThrow(ex);
+        }
     }
 
     private final String readLatestLogSummary() {
-       return "";
+        Object outcome;
+        try {
+            File latestLog = FilesKt.resolve(MinecraftAccessor.getInstance().gameDirectory, "logs/latest.log");
+            RandomAccessFile raf = new RandomAccessFile(latestLog, "r");
+            Throwable rafEx = null;
+            String filtered;
+            try {
+                long length = raf.length();
+                long startOffset = RangesKt.coerceAtLeast(length - 8388608L, 0L);
+                raf.seek(startOffset);
+                long remaining = RangesKt.coerceAtLeast(raf.length() - startOffset, 0L);
+                byte[] bytes = new byte[(int) remaining];
+                raf.readFully(bytes);
+                String text = new String(bytes, StandardCharsets.UTF_8);
+                LocalDateTime now = LocalDateTime.now();
+                BooleanRef withinWindow = new BooleanRef();
+                Sequence lines = StringsKt.lineSequence(text);
+                if (startOffset > 0L) {
+                    lines = SequencesKt.drop(lines, 1);
+                }
+                Sequence matched = SequencesKt.filter(
+                        lines,
+                        (Function1) line -> BugReportCollector.isWithinRecentLogWindow(withinWindow, now, (String) line));
+                filtered = KotlinReflectBridge.SequencesKt_joinToString$default(matched, "\n", null, null, 0, null, null, 62, null);
+            } catch (Throwable t) {
+                rafEx = t;
+                throw t;
+            } finally {
+                CloseableKt.closeFinally(raf, rafEx);
+            }
+            outcome = KotlinResultUtils.of(filtered);
+        } catch (Throwable t) {
+            outcome = KotlinResultUtils.of(ResultKt.createFailure(t));
+        }
+        return KotlinResultUtils.isFailure(outcome) ? "" : (String) outcome;
     }
 
     private static final boolean isWithinRecentLogWindow(BooleanRef booleanRef, LocalDateTime localDateTime, String str) {

@@ -8,6 +8,7 @@ import kotlin.Unit;
 import kotlin.collections.ArraysKt;
 import kotlin.collections.CollectionsKt;
 import kotlin.collections.IndexedValue;
+import kotlin.jvm.functions.Function1;
 import kotlin.jvm.internal.DefaultConstructorMarker;
 import kotlin.text.Regex;
 import kotlin.time.DurationKt;
@@ -34,6 +35,9 @@ import zip.nebula.client.event.InventoryEvents.InventoryEvent;
 import zip.nebula.client.event.PacketEvents.PacketEvent;
 import zip.nebula.client.feature.economy.bazaar.BazaarAutomationManager;
 import zip.nebula.client.feature.economy.bazaar.BazaarFailureReason;
+import zip.nebula.client.feature.economy.bazaar.BazaarOrderSide;
+import zip.nebula.client.feature.economy.bazaar.BazaarSettings;
+import zip.nebula.client.feature.economy.bazaar.BazaarTarget;
 import zip.nebula.client.skyblock.item.SkyBlockItemUtils;
 import zip.nebula.client.skyblock.menu.SkyBlockMenuHelper;
 import zip.nebula.client.skyblock.scoreboard.ActionBarStatsParser;
@@ -134,6 +138,7 @@ public final class AutoDrillRefuelTask extends SubTaskBase {
 
    @Override
    public void startTask(Object obj, Object obj2) {
+      this.executeNativeUnit((Unit)obj, (AutoDrillRefuelTask.Settings)obj2);
    }
 
    private void handleAutoRefuel() {
@@ -335,6 +340,55 @@ public final class AutoDrillRefuelTask extends SubTaskBase {
    }
 
    public void executeNativeUnit(Unit unit, AutoDrillRefuelTask.Settings settings2) {
+      String fuelId = settings2.getFuelId();
+      int fuelCount = 0;
+      if (fuelId.length() == 0) {
+         for (String candidateFuel : labelArray) {
+            fuelCount += SkyBlockMenuHelper.INSTANCE.resolveCount(candidateFuel, true);
+         }
+      } else {
+         fuelCount = SkyBlockMenuHelper.INSTANCE.resolveCount(fuelId, true);
+      }
+
+      if (fuelCount <= 0 && !settings2.isAutoBuy()) {
+         this.handleAutoRefuel("No fuel in inventory!");
+         return;
+      }
+
+      LocalPlayer player = MinecraftAccessor.getPlayer();
+      ItemStack drillStack = player != null ? player.getInventory().getItem(settings2.getDrillSlot()) : ItemStack.EMPTY;
+      String drillId = SkyBlockItemUtils.resolveText(drillStack);
+      if (drillId.length() == 0) {
+         this.handleAutoRefuel("Drill not found in inventory!");
+         return;
+      }
+
+      settings = settings2;
+      count = settings2.getDrillSlot();
+      label = drillId;
+      this.setRunning(true);
+      NebulaChatLogger.processText("Auto Refuel", "Starting refuel...");
+      if (fuelCount <= 0) {
+         String bazaarFuelName = switch (fuelId) {
+            case "VOLTA" -> "Volta";
+            case "GOBLIN_EGG" -> "Goblin Egg";
+            case "BIOFUEL" -> "Biofuel";
+            default -> "Oil Barrel";
+         };
+         enabled = true;
+         BazaarAutomationManager.INSTANCE.start(
+            new BazaarTarget(bazaarFuelName, BazaarOrderSide.BUY, 1),
+            new BazaarSettings(
+               (Runnable)AutoDrillRefuelTask::updateStateSecondary,
+               (Function1)(reason -> AutoDrillRefuelTask.onBazaarFailureReason((BazaarFailureReason)reason))
+            )
+         );
+      } else {
+         this.handleAbiphone();
+         enabled = false;
+         enabledPrimary = true;
+         contextPrimary.reset();
+      }
    }
 
    public final boolean canHandleCount(int idx) {

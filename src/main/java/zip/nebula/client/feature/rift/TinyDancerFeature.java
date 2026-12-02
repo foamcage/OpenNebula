@@ -160,6 +160,7 @@ public final class TinyDancerFeature extends MacroBase implements FeatureBase {
 
    @Override
    public void onDisable() {
+      this.resetTransientState();
    }
 
 
@@ -176,7 +177,13 @@ public final class TinyDancerFeature extends MacroBase implements FeatureBase {
 
    @Override
    public boolean onEnable() {
-      return false;
+      if (!this.shouldTinyDancer()) {
+         NebulaChatLogger.processTextSecondary(this.getMacroName(), "Enable this macro in the Tiny Dancer room!");
+         return false;
+      }
+      MovementController.OverrideClientInput.INSTANCE.stopAllMovement();
+      this.resetTransientState();
+      return true;
    }
 
    public static final Number resolveAmountNow(TinyDancerFeature tinyDancerFeature) {

@@ -113,6 +113,7 @@ public final class VisitorServiceTask extends SubTaskBase {
 
    @Override
    public void startTask(Object obj, Object obj2) {
+      this.executeNativeUnit((Unit)obj, (VisitorServiceTask.VisitorSettings)obj2);
    }
 
    @Override
@@ -886,6 +887,16 @@ private void updateStateFallback() {
    }
 
    public void executeNativeUnit(Unit unit, VisitorServiceTask.VisitorSettings visitorSettings2) {
+      this.stopIfRunning();
+      visitorSettings = visitorSettings2;
+      this.setRunning(true);
+      contextFallback.reset();
+      visitorRewardModel = null;
+      contextPrimary = null;
+      ENABLED = false;
+      ENABLED_PRIMARY = false;
+      enabled = false;
+      this.applyStatus(this.getItemSet().isEmpty() ? this.getStatusPrimary() : VisitorServiceTask.Status.SELL);
    }
 
    public static final Unit onEnabled(boolean flag, Function0 action) {
@@ -1211,7 +1222,44 @@ private void updateStateFallback() {
       }
 
       private final VisitorServiceTask.VisitorProfitEvaluator.AcceptOption computeNativeVisitorRewardModel(VisitorRewardModel visitorRewardModel2, int idx) {
-         return null;
+         return switch (idx) {
+            case 0 -> VisitorServiceTask.VisitorProfitEvaluator.AcceptOption.ACCEPT;
+            case 1 -> {
+               double cost = visitorRewardModel2.getDistanceAlt();
+               double maxPayment = VisitorsMacroFeature.INSTANCE.getMaxPaymentPerVisitor().doubleValue() * 1000.0;
+               if (!Double.isNaN(cost) && cost > maxPayment) {
+                  NebulaChatLogger.processText("Auto Visitor", "Visitor " + visitorRewardModel2.getName() + " has too high cost, refusing");
+                  yield VisitorServiceTask.VisitorProfitEvaluator.AcceptOption.REFUSE;
+               }
+               yield VisitorServiceTask.VisitorProfitEvaluator.AcceptOption.ACCEPT;
+            }
+            case 2 -> {
+               double rewardValue = visitorRewardModel2.getDistance();
+               double itemCost = visitorRewardModel2.getDistanceAlt();
+               boolean pricesValid = Double.isFinite(rewardValue) && Double.isFinite(itemCost);
+               if (pricesValid) {
+                  for (Object val : visitorRewardModel2.getLookupMap().values()) {
+                     double price = ((Number)val).doubleValue();
+                     if (!Double.isFinite(price)) {
+                        pricesValid = false;
+                        break;
+                     }
+                  }
+               }
+               if (!pricesValid) {
+                  NebulaChatLogger.processText("Auto Visitor", "Profit calculation is unavailable, ignoring visitor " + visitorRewardModel2.getName());
+                  yield VisitorServiceTask.VisitorProfitEvaluator.AcceptOption.IGNORE;
+               } else if (rewardValue < itemCost) {
+                  NebulaChatLogger.processText("Auto Visitor", "Visitor " + visitorRewardModel2.getName() + " is not profitable, refusing");
+                  yield VisitorServiceTask.VisitorProfitEvaluator.AcceptOption.REFUSE;
+               } else {
+                  yield VisitorServiceTask.VisitorProfitEvaluator.AcceptOption.ACCEPT;
+               }
+            }
+            case 3 -> VisitorServiceTask.VisitorProfitEvaluator.AcceptOption.IGNORE;
+            case 4 -> VisitorServiceTask.VisitorProfitEvaluator.AcceptOption.REFUSE;
+            default -> VisitorServiceTask.VisitorProfitEvaluator.AcceptOption.IGNORE;
+         };
       }
 
 public static enum AcceptOption {

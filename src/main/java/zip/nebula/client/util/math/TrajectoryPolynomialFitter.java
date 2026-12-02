@@ -18,7 +18,17 @@ public final class TrajectoryPolynomialFitter {
 
 
    public final Vec3 predictLandingPosition() {
-      return null;
+      TrajectoryPolynomialFitter.PolynomialCurve curve = this.resolveTarget();
+      if (curve == null) {
+         return null;
+      }
+      Vec3 derivative = curve.createPosition(0.0);
+      if (derivative.length() == 0.0) {
+         return null;
+      }
+      double pitchWeight = this.computeTrajectoryError(derivative);
+      double endT = 3.0 * pitchWeight / derivative.length();
+      return curve.createPositionPrimary(endT);
    }
 
    public final void resetState() {
@@ -66,7 +76,28 @@ public final void applyPosition(Vec3 vec) {
    }
 
    private final double computeTrajectoryError(Vec3 vec) {
-      return 0.0D;
+      double horizontalSpeed = Math.sqrt(Math.pow(vec.x, 2.0) + Math.pow(vec.z, 2.0));
+      double targetPitch = -Math.atan2(vec.y, horizontalSpeed);
+      double low = -Math.PI / 2.0;
+      double high = Math.PI / 2.0;
+      double mid = targetPitch;
+      for (int iter = 0; iter < 64; iter++) {
+         double sinVal = Math.sin(mid);
+         double cosVal = Math.cos(mid);
+         double estimatedPitch = Math.atan2(sinVal - 0.75, cosVal);
+         if (Math.abs(estimatedPitch - targetPitch) < 1.0E-5) {
+            break;
+         }
+         if (estimatedPitch > targetPitch) {
+            high = mid;
+         } else {
+            low = mid;
+         }
+         mid = (low + high) / 2.0;
+      }
+      double finalSin = Math.sin(mid);
+      double finalCos = Math.cos(mid);
+      return 8.0 * Math.sqrt(Math.pow(finalCos, 2.0) + Math.pow(finalSin - 0.75, 2.0));
    }
 
    private TrajectoryPolynomialFitter.PolynomialCurve resolveTarget() {

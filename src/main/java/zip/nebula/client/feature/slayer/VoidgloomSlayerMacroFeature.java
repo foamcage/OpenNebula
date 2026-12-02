@@ -59,6 +59,7 @@ import zip.nebula.client.util.world.WorldUtils;
 
 import zip.nebula.client.feature.slayer.core.SlayerAreaRegistry;
 import zip.nebula.client.feature.slayer.core.SlayerBossType;
+import zip.nebula.client.feature.slayer.core.SlayerMainFeature;
 import zip.nebula.client.feature.slayer.voidgloom.SlayerVoidgloomLaserTracker;
 import zip.nebula.client.feature.slayer.voidgloom.VoidgloomBoss;
 import zip.nebula.client.feature.slayer.voidgloom.VoidgloomGlyphCloakPlanner;
@@ -253,7 +254,14 @@ public final class VoidgloomSlayerMacroFeature extends AbstractSlayerMacro imple
 
    @Override
    public boolean isBusy() {
-      return false;
+      if (!super.isBusy()) {
+         return false;
+      }
+      if (this.getHitPhaseMode() == 3 && !this.getUseSummons()) {
+         NebulaChatLogger.processTextSecondary(this.getMacroName(), "The Keep distance hit phase mode needs Use Summons.");
+         return false;
+      }
+      return true;
    }
 
    @Override
@@ -375,7 +383,11 @@ public final class VoidgloomSlayerMacroFeature extends AbstractSlayerMacro imple
 
    @Override
    public boolean shouldTriggerSlayerFailsafe() {
-      return false;
+      VoidgloomGlyphController.INSTANCE.updateWitherImpact();
+      TEXT = SkyBlockProfileTracker.INSTANCE.getDEFERRED_TEXT();
+      NebulaChatLogger.logText(this.getMacroName(), "Starting in " + TEXT);
+      active = SlayerMainFeature.INSTANCE.getChangeSetup() == 0;
+      return !active || this.shouldMacroReadyPrevious();
    }
 
    public final boolean getUseRagnarock() {

@@ -796,6 +796,28 @@ public final class InfernoHazardTracker {
    }
 
    private final void recordIgnitedPitCell(BlockPos pos, long longVal) {
+      secondaryEntries.add(new InfernoHazardTracker.PrimaryPositionEntry(pos, longVal));
+      for (Object outer : secondaryItems) {
+         Pair p1 = (Pair) outer;
+         int dx = ((Number) p1.component1()).intValue();
+         int dz = ((Number) p1.component2()).intValue();
+         for (Object inner : primaryItems) {
+            Pair p2 = (Pair) inner;
+            int ox = ((Number) p2.component1()).intValue();
+            int oz = ((Number) p2.component2()).intValue();
+            int x = pos.getX() + dx + ox;
+            int z = pos.getZ() + dz + oz;
+            long key = this.resolveTimestamp(x, z);
+            InfernoHazardTracker.PositionEntry existing = (InfernoHazardTracker.PositionEntry) entryMap.get(key);
+            if (existing == null || existing.isPrimaryEnabled()) {
+               entryMap.put(
+                  key,
+                  new InfernoHazardTracker.PositionEntry(new BlockPos(x, pos.getY(), z), (double) (longVal + 23L), (double) (longVal + 105L), false, true)
+               );
+            }
+         }
+      }
+      NebulaChatLogger.logText("Inferno Hazards", "Wave at " + pos.toShortString() + ": " + (secondaryItems.size() * primaryItems.size()) + " corner cells predicted");
    }
 
    private boolean isState(InfernoHazardTracker.PrimaryPositionEntry primaryPositionEntry, BlockPos pos) {

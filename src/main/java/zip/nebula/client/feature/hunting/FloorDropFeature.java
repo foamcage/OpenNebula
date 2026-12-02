@@ -82,6 +82,7 @@ import zip.nebula.client.feature.mining.commissions.ForgeSetup;
 import zip.nebula.client.model.Role;
 import zip.nebula.client.module.skills.HuntingModule;
 import zip.nebula.client.network.telemetry.MacroStatsTracker;
+import zip.nebula.client.skyblock.scoreboard.SkyBlockProfileTracker;
 import zip.nebula.client.ui.hud.core.HudComposeLocals;
 import zip.nebula.client.util.pathfinding.grid.KeyNode;
 import zip.nebula.client.util.pathfinding.grid.PathGeometryHelper;
@@ -94,6 +95,7 @@ import zip.nebula.client.util.rotation.core.BlockAim;
 import zip.nebula.client.util.rotation.core.Rotation;
 import zip.nebula.client.util.rotation.core.RotationController;
 import zip.nebula.client.util.rotation.human.RotationHandle;
+import zip.nebula.client.util.text.NebulaChatLogger;
 import zip.nebula.client.util.world.RaycastUtil;
 import zip.nebula.client.util.world.WorldUtils;
 public final class FloorDropFeature extends MacroBase implements FeatureBase {
@@ -142,6 +144,7 @@ public final class FloorDropFeature extends MacroBase implements FeatureBase {
 
    @Override
    public void onDisable() {
+      this.resetTransientState();
    }
 
 
@@ -167,7 +170,13 @@ public final class FloorDropFeature extends MacroBase implements FeatureBase {
 
    @Override
    public boolean onEnable() {
-      return false;
+      if (SkyBlockProfileTracker.INSTANCE.getEntry() != SkyBlockProfileTracker.Stage.SAFARI) {
+         NebulaChatLogger.processTextSecondary(this.getMacroName(), "You must be on Safari Island.");
+         return false;
+      }
+      NebulaChatLogger.processTextPrimary(this.getMacroName(), "This is a very basic macro. It\u2019s not meant to do the whole job for you. Keep an eye on it, especially in the Icy Biome.");
+      this.resetTransientState();
+      return true;
    }
 
    private boolean canBlockPos(BlockPos pos) {

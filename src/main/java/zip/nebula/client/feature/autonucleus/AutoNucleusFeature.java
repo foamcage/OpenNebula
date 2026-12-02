@@ -396,6 +396,9 @@ public final class AutoNucleusFeature extends SkyblockMacroBase implements Featu
 
     @Override
     public void onDisable() {
+        NebulaChatLogger.logText(this.getMacroName(), "Disabled at " + idle.getIdle());
+        idle.processTargetPrimary();
+        fallbackTimestamp = 0L;
     }
 
 
@@ -447,7 +450,23 @@ public final class AutoNucleusFeature extends SkyblockMacroBase implements Featu
 
     @Override
     public boolean onEnable() {
-       return false;
+        NucleusRouteValidator uiState = LobbySetupFeature.INSTANCE.getUiState();
+        if (uiState != null && uiState.isReadyPrimary()) {
+            String validationError = this.resolveText(uiState);
+            if (validationError != null) {
+                NebulaChatLogger.processTextSecondary(INSTANCE.getMacroName(), validationError);
+                return false;
+            }
+            fallbackEntry = AutoNucleusFeature.Stage.START;
+            altActive = false;
+            count = 0;
+            secondaryCount = 0;
+            TempleSkipController.INSTANCE.setActive(false);
+            return true;
+        }
+        LobbySetupFeature.INSTANCE.updateLobbySetupAlt();
+        NebulaChatLogger.processText(this.getMacroName(), "Set up this lobby first, then press Start in the setup panel.");
+        return false;
     }
 
     private Number getMaxSupplyPrice() {

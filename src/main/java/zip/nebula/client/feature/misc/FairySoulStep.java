@@ -15,8 +15,16 @@ import kotlinx.serialization.json.JsonElementKt;
 import kotlinx.serialization.json.JsonObject;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec3;
+import zip.nebula.client.feature.qol.FairySoulMacroFeature;
+import zip.nebula.client.feature.qol.fairysoul.FairySoulClickStep;
+import zip.nebula.client.feature.qol.fairysoul.FairySoulDigStep;
 import zip.nebula.client.feature.qol.fairysoul.FairySoulNodeCatalog;
+import zip.nebula.client.feature.qol.fairysoul.FairySoulRotateStep;
+import zip.nebula.client.feature.qol.fairysoul.FairySoulRouteStep;
 import zip.nebula.client.feature.qol.fairysoul.FairySoulSkipReason;
+import zip.nebula.client.feature.qol.fairysoul.FairySoulTollStep;
+import zip.nebula.client.feature.qol.fairysoul.FairySoulWalkStep;
+import zip.nebula.client.feature.qol.fairysoul.FairySoulWarpStep;
 import zip.nebula.client.feature.qol.fairysoul.FairySoulWaypoint;
 
 import net.minecraft.core.BlockPos;
@@ -73,7 +81,54 @@ public abstract class FairySoulStep {
       }
 
       public final FairySoulStep createFromConfig(FairySoulWaypoint fairySoulWaypoint, FairySoulNodeCatalog fairySoulNodeCatalog) {
-         return null;
+         try {
+            JsonObject args = fairySoulNodeCatalog.getArgs();
+            return switch (fairySoulNodeCatalog.getName()) {
+               case "aura_click" -> {
+                  JsonElement sneakEl = args.get("sneak");
+                  boolean sneak = sneakEl != null && JsonElementKt.getBoolean(JsonElementKt.getJsonPrimitive(sneakEl));
+                  JsonElement leftEl = args.get("left");
+                  boolean left = leftEl != null && JsonElementKt.getBoolean(JsonElementKt.getJsonPrimitive(leftEl));
+                  yield new FairySoulWarpStep(fairySoulWaypoint, sneak, left);
+               }
+               case "jump_click" -> new FairySoulClickStep(fairySoulWaypoint);
+               case "jump_forward" -> new FairySoulRotateStep(
+                  JsonElementKt.getFloat(JsonElementKt.getJsonPrimitive((JsonElement) MapsKt.getValue(args, "yaw")))
+               );
+               case "mine_blocks" -> {
+                  BlockPos from = this.readBlockPos(args, "from");
+                  BlockPos to = this.readBlockPos(args, "to");
+                  List blocks = args.containsKey("blocks") ? this.readStringList(args, "blocks") : CollectionsKt.emptyList();
+                  JsonElement powerEl = args.get("power");
+                  int power = powerEl != null ? JsonElementKt.getInt(JsonElementKt.getJsonPrimitive(powerEl)) : 0;
+                  yield new FairySoulDigStep(from, to, blocks, fairySoulWaypoint, power);
+               }
+               case "pay_toll" -> new FairySoulTollStep(
+                  JsonElementKt.getJsonPrimitive((JsonElement) MapsKt.getValue(args, "npc")).getContent(),
+                  this.readBlockPos(args, "pos"),
+                  JsonElementKt.getInt(JsonElementKt.getJsonPrimitive((JsonElement) MapsKt.getValue(args, "coins")))
+               );
+               case "superboom_wall" -> new FairySoulMacroFeature.SuperboomTntAction(this.readBlockPos(args, "block"));
+               case "travel_to" -> {
+                  BlockPos pos = this.readBlockPos(args, "pos");
+                  JsonElement radiusEl = args.get("radius");
+                  double radius = radiusEl != null ? JsonElementKt.getDouble(JsonElementKt.getJsonPrimitive(radiusEl)) : 1.0;
+                  yield new FairySoulWalkStep(pos, radius);
+               }
+               case "walk_to" -> {
+                  Vec3 target = this.readVec3(args, "target");
+                  JsonElement sneakEl = args.get("sneak");
+                  boolean sneak = sneakEl != null && JsonElementKt.getBoolean(JsonElementKt.getJsonPrimitive(sneakEl));
+                  yield new FairySoulWarpStep.FairySoulApproachStep(target, sneak, fairySoulWaypoint);
+               }
+               case "warp" -> new FairySoulRouteStep(
+                  JsonElementKt.getJsonPrimitive((JsonElement) MapsKt.getValue(args, "command")).getContent()
+               );
+               default -> null;
+            };
+         } catch (Throwable ignored) {
+            return null;
+         }
       }
 
       private Vec3 readVec3(JsonObject jsonObj, String str) {

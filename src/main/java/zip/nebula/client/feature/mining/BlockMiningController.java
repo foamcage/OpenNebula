@@ -149,9 +149,24 @@ public final class BlockMiningController extends SubTaskBase {
 
    @Override
    public void startTask(Object obj, Object obj2) {
+      this.executeNativeBlockPos((BlockPos)obj, (BlockMiningController.MiningSettings)obj2);
    }
 
    public void executeNativeBlockPos(BlockPos pos, BlockMiningController.MiningSettings miningSettings2) {
+      this.stopIfRunning();
+      if (Objects.equals(pos, blockPosSecondary)) {
+         InputController.INSTANCE.resetKey(MinecraftAccessor.getInstance().options.keyAttack);
+         count = 1;
+      }
+
+      blockPosSecondary = null;
+      blockPos = pos;
+      ratio = -1.0F;
+      startedAtPrimary = System.INSTANCE.now();
+      block = WorldUtils.getBlockStateOrCached(pos).getBlock();
+      miningSettings = miningSettings2;
+      enabled = false;
+      this.setRunning(true);
    }
 
    @Subscribe

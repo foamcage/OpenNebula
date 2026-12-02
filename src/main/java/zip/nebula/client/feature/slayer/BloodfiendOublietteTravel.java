@@ -59,6 +59,13 @@ public final class BloodfiendOublietteTravel implements MacroTravelTask {
 
    @Override
    public void start(Function0 action, Function1 callback2) {
+      this.updateOublietteTravel();
+      this.riftReturnEnded.cancel();
+      ClientEventBus.processPayload(this);
+      this.secondaryCallback = action;
+      this.handler = callback2;
+      ClientEventBus.processPayloadPrimary(this);
+      this.updateSecondaryCallback();
    }
 
    @Subscribe

@@ -16,8 +16,12 @@ import kotlin.time.DurationUnit;
 import kotlin.time.Instant;
 import kotlinx.coroutines.CoroutineScope;
 import kotlinx.coroutines.CoroutineScopeKt;
+import kotlinx.coroutines.ExecutorsKt;
 import kotlinx.coroutines.Job;
 import zip.nebula.client.core.MacroLifecycleManager;
+import zip.nebula.client.core.NebulaRuntime;
+import zip.nebula.client.util.kotlin.CoroutineUtils;
+import zip.nebula.client.util.player.MinecraftAccessor;
 
 import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 import zip.nebula.client.feature.failsafes.detector.FailsafeWarpDetector;
@@ -88,6 +92,22 @@ public final boolean isPending() {
    }
 
    public final void schedule(int idx, long longVal, Function0 action) {
+      if (this.isPending()) {
+         if (idx >= this.priority) {
+            this.priority = idx;
+            this.onTriggered = action;
+         }
+         return;
+      }
+
+      this.priority = idx;
+      this.onTriggered = action;
+      this.scheduledAt = System.INSTANCE.now();
+      this.pendingJob = CoroutineUtils.launch(
+         NebulaRuntime.getCLIENT_SCOPE(),
+         ExecutorsKt.from(MinecraftAccessor.getInstance()),
+         new FailsafeTriggerDelay.DelayCoroutine(longVal, this, null)
+      );
    }
 
    public static final Unit noopOnTriggered() {

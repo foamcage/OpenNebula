@@ -662,7 +662,7 @@ public final class ItemPricesFeature implements FeatureBase {
                             cancellationException = ((ex6));
                         }
                     }
-                    Exception ex7 = ((CancellationException) cancellationException);
+                    Exception ex7 = (Exception) cancellationException;
                     NebulaClient.INSTANCE.getLOGGER().warn("Item value lookup failed: " + ex7.getMessage());
                     list = null;
                     break label45;

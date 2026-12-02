@@ -25,6 +25,20 @@ public final class PeltWarpController {
    }
 
    public final void executePeltWarpNative() {
+      PeltHunterFeature.INSTANCE.executePeltHunterNativeSafe();
+      PeltEspFeature.INSTANCE.updatePeltEsp();
+      active = true;
+      PeltHunterFeature.INSTANCE.setPrimaryActive(true);
+      NebulaChatLogger.processText(PeltHunterFeature.INSTANCE.getMacroName(), "Swapping lobby...");
+      PeltHunterFeature.INSTANCE.pause(MacroInterruptType.LOBBY_SWAP);
+      NebulaChatLogger.valueWithDefaults("/is", false, 2, null);
+      TickSchedulerUtils.waitUntil(
+         TickScheduler.COMPANION.getPreTickScheduler(),
+         PeltWarpController::isPeltWarp,
+         DurationKt.toDuration(10, DurationUnit.SECONDS),
+         PeltWarpController::updatePeltWarpCached,
+         PeltWarpController::updatePeltWarpActive
+      );
    }
 
    private void sendCommandPeltWarp(int idx) {

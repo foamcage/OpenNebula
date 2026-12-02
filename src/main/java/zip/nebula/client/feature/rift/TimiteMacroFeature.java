@@ -500,6 +500,7 @@ public final class TimiteMacroFeature extends SkyblockMacroBase implements Featu
 
    @Override
    public void onDisable() {
+      this.resetTransientState();
    }
 
    private boolean canVein(TimiteMacroFeature.Vein vein2) {
@@ -718,7 +719,18 @@ public final class TimiteMacroFeature extends SkyblockMacroBase implements Featu
 
    @Override
    public boolean onEnable() {
-      return false;
+      this.resetTransientState();
+      ENTRIES_BY_KEY.clear();
+      int capacity = RangesKt.coerceAtLeast(MapsKt.mapCapacity(CollectionsKt.collectionSizeOrDefault(PRIMARY_ITEMS, 10)), 16);
+      Map<String, Integer> initialCounts = new LinkedHashMap<>(capacity);
+      for (Object item : PRIMARY_ITEMS) {
+         Pair pair = (Pair) item;
+         String itemId = (String) pair.getFirst();
+         Pair entry = TuplesKt.to(itemId, SkyBlockMenuHelper.invokeWithDefaults(SkyBlockMenuHelper.INSTANCE, itemId, false, 2, null));
+         initialCounts.put((String) entry.getFirst(), (Integer) entry.getSecond());
+      }
+      ENTRIES_BY_KEY.putAll(initialCounts);
+      return true;
    }
 
    private void recordBlockPosNow(BlockPos pos) {
@@ -944,6 +956,7 @@ public final class TimiteMacroFeature extends SkyblockMacroBase implements Featu
 
    @Override
    public void onSchedulerBreakStart() {
+      this.resetTransientState();
    }
 
    private DyeColor resolveDyeColor() {

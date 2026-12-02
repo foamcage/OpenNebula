@@ -80,6 +80,32 @@ public final class VeinTargetSelector {
    public final void populateVeinCandidates(
       BlockPos pos, MiningBlock miningBlock, Function1 callback, List list
    ) {
+      if (!this.isState()) {
+         return;
+      }
+      int spread = RangesKt.coerceAtLeast(((Number)this.primaryActionCallback.invoke()).intValue(), 0);
+      int guaranteedBlocks = spread / 100;
+      if (guaranteedBlocks <= 0) {
+         return;
+      }
+      List matchingNeighbors = SequencesKt.toList(
+         SequencesKt.filter(
+            this.resolveSequence(pos),
+            neighbor -> VeinTargetSelector.isTransformCallback(callback, miningBlock, this, (BlockPos)neighbor)
+         )
+      );
+      if (matchingNeighbors.isEmpty()) {
+         return;
+      }
+      List selected = matchingNeighbors.size() <= guaranteedBlocks
+         ? matchingNeighbors
+         : CollectionsKt.take(CollectionsKt.minus(matchingNeighbors, (Iterable)list), guaranteedBlocks);
+      long expiresAt = System.currentTimeMillis() + 450L;
+      for (Object item : selected) {
+         BlockPos neighborPos = ((BlockPos)item).immutable();
+         this.concurrentMap.put(neighborPos, new VeinTargetSelector.Pending(miningBlock, expiresAt));
+      }
+      this.timestamp = Long.MIN_VALUE;
    }
 
    public final List resolveItems(boolean flag, Function0 action, Function1 callback) {

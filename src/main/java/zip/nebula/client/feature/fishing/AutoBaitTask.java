@@ -9,10 +9,12 @@ import kotlin.NoWhenBranchMatchedException;
 import kotlin.Unit;
 import kotlin.collections.ArraysKt;
 import kotlin.collections.CollectionsKt;
+import kotlin.collections.IndexedValue;
 import kotlin.enums.EnumEntries;
 import kotlin.enums.EnumEntriesKt;
 import kotlin.random.Random;
 import kotlin.ranges.RangesKt;
+import kotlin.text.MatchResult;
 import kotlin.text.Regex;
 import kotlin.text.StringsKt;
 import kotlin.time.DurationKt;
@@ -21,6 +23,7 @@ import me.kbrewster.eventbus.Subscribe;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.item.ItemStack;
 import zip.nebula.client.core.MacroBase;
 import zip.nebula.client.core.MacroLifecycleManager;
@@ -201,6 +204,54 @@ public final class AutoBaitTask extends SubTaskBase {
    }
 
    private final void executeAutoBaitNative(List list) {
+      String targetName = this.formatText();
+      ItemStack matchedStack = null;
+      for (Object item : list) {
+         ItemStack stack = (ItemStack)item;
+         if (Objects.equals(NebulaRuntime.parseTextSecondary(stack.getHoverName().getString()), targetName)) {
+            matchedStack = stack;
+            break;
+         }
+      }
+      Integer stored = null;
+      if (matchedStack != null) {
+         for (Object lineObj : SkyBlockItemUtils.resolveItems(matchedStack)) {
+            String plain = NebulaRuntime.parseTextSecondary((String)lineObj);
+            MatchResult match = SACK_STORED_REGEX.find(plain, 0);
+            if (match != null) {
+               stored = this.parseText((String)match.getGroupValues().get(1));
+               break;
+            }
+         }
+      }
+      if (stored == null) {
+         handleAutoBaitTask(this, "Couldn't read how many " + this.formatText() + " the Bait Sack holds.", false, 2, null);
+         return;
+      }
+      int storedCount = stored.intValue();
+      int missing = primaryCounter - storedCount;
+      if (missing > 0 && currentCounter <= 2 && SkyBlockProfileTracker.INSTANCE.getAmount() >= 1000000.0) {
+         int emptySlots = 0;
+         for (Object item : SkyBlockMenuHelper.INSTANCE.getItemsFallback()) {
+            ItemStack stack = (ItemStack)item;
+            if (stack.isEmpty()) {
+               if (++emptySlots < 0) {
+                  CollectionsKt.throwCountOverflow();
+               }
+            }
+         }
+         secondaryCounter = Math.min(missing, 64 * emptySlots);
+         if (secondaryCounter == 0) {
+            handleAutoBaitTask(this, "No inventory space to buy baits.", false, 2, null);
+            return;
+         }
+         currentCounter++;
+         SkyBlockMenuHelper.INSTANCE.updateBlockMenu();
+         refillState = AutoBaitTask.RefillState.BUYING_BAITS;
+      } else {
+         this.stopTask();
+         NebulaChatLogger.processTextAlternate("Auto Bait", "Bait Sack holds " + storedCount + "/" + primaryCounter + " " + this.formatText() + ".");
+      }
    }
 
    private String formatText() {
@@ -338,6 +389,54 @@ public final class AutoBaitTask extends SubTaskBase {
    }
 
    private final void executeAutoBaitNative() {
+      List items = SkyBlockMenuHelper.INSTANCE.getItems();
+      if (items == null) {
+         return;
+      }
+      int toggleIdx = -1;
+      for (int i = 0; i < items.size(); i++) {
+         ItemStack stack = (ItemStack)items.get(i);
+         if (Objects.equals(NebulaRuntime.parseTextSecondary(stack.getHoverName().getString()), "Use Baits From Sacks")) {
+            toggleIdx = i;
+            break;
+         }
+      }
+      if (toggleIdx != -1) {
+         for (Object lineObj : SkyBlockItemUtils.resolveItems((ItemStack)items.get(toggleIdx))) {
+            if (NebulaRuntime.parseTextSecondary((String)lineObj).contains("Click to enable!")) {
+               SkyBlockMenuHelper.applyWithDefaults(SkyBlockMenuHelper.INSTANCE, toggleIdx, ClickAction.PRIMARY, null, 4, null);
+               return;
+            }
+         }
+      }
+      int invBaitCount = 0;
+      for (Object item : SkyBlockMenuHelper.INSTANCE.getItemsFallback()) {
+         ItemStack stack = (ItemStack)item;
+         if (this.matchesItemStack(stack)) {
+            invBaitCount += stack.getCount();
+         }
+      }
+      activeCounter = invBaitCount;
+      if (activeCounter != 0) {
+         int insertIdx = -1;
+         for (int i = 0; i < items.size(); i++) {
+            ItemStack stack = (ItemStack)items.get(i);
+            if (Objects.equals(NebulaRuntime.parseTextSecondary(stack.getHoverName().getString()), "Insert inventory")) {
+               insertIdx = i;
+               break;
+            }
+         }
+         if (insertIdx == -1) {
+            handleAutoBaitTask(this, "No Insert inventory button in the Bait Sack.", false, 2, null);
+            return;
+         }
+         SkyBlockMenuHelper.applyWithDefaults(SkyBlockMenuHelper.INSTANCE, insertIdx, ClickAction.PRIMARY, null, 4, null);
+         refillState = AutoBaitTask.RefillState.VERIFYING_MOVE;
+         timeoutTimer.setBaseDuration(DurationKt.toDuration(1337, DurationUnit.MILLISECONDS));
+         timeoutTimer.reset();
+      } else {
+         this.executeAutoBaitNative(items);
+      }
    }
 
    public static final void updateAutoBaitDirect() {
@@ -359,6 +458,45 @@ private void handleAutoBait(String str, boolean flag) {
    }
 
    private final void executeAutoBaitNativeNow() {
+      List items = SkyBlockMenuHelper.INSTANCE.getItems();
+      if (items == null) {
+         return;
+      }
+      List<IndexedValue<ItemStack>> baitSacks = new ArrayList<>();
+      for (int idx = 0; idx < items.size(); idx++) {
+         ItemStack stack = (ItemStack)items.get(idx);
+         String sbId = SkyBlockItemUtils.resolveText(stack);
+         if (sbId != null && StringsKt.endsWith(sbId, "_BAIT_SACK", false)) {
+            baitSacks.add(new IndexedValue<>(idx, stack));
+         }
+      }
+      if (baitSacks.isEmpty()) {
+         this.handleAutoBait("No Bait Sack found in your Sack of Sacks.", true);
+         return;
+      }
+      int totalCapacity = 0;
+      for (IndexedValue<ItemStack> iv : baitSacks) {
+         ItemStack stack = iv.getValue();
+         int cap = 0;
+         for (Object lineObj : SkyBlockItemUtils.resolveItems(stack)) {
+            String plain = NebulaRuntime.parseTextSecondary((String)lineObj);
+            MatchResult match = SACK_CAPACITY_REGEX.find(plain, 0);
+            if (match != null) {
+               Integer parsed = this.parseText((String)match.getGroupValues().get(1));
+               if (parsed != null) {
+                  cap = parsed.intValue();
+               }
+               break;
+            }
+         }
+         totalCapacity += cap;
+      }
+      primaryCounter = totalCapacity;
+      if (primaryCounter == 0) {
+         this.handleAutoBait("Couldn't read the Bait Sack capacity.", true);
+         return;
+      }
+      SkyBlockMenuHelper.applyWithDefaults(SkyBlockMenuHelper.INSTANCE, baitSacks.get(0).getIndex(), ClickAction.SECONDARY, null, 4, null);
    }
 
    private boolean matchesItemStack(ItemStack stack) {

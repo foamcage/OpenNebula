@@ -327,6 +327,19 @@ public final class FarmingMacroFeature extends SkyblockMacroBase implements Feat
    }
 
    final void executeNativeIndex(Integer intVal) {
+      FarmSetup targetSetup = farmSetup;
+      if (targetSetup != null) {
+         FarmingPosition spawnPos = targetSetup.getFarmingPosition();
+         if (spawnPos != null) {
+            PathfindingEngine.Settings settings = new PathfindingEngine.Settings(
+               ((Runnable)() -> FarmingMacroFeature.processFarmSetup(targetSetup)),
+               ((Function1)str -> FarmingMacroFeature.onIndex(intVal, targetSetup, (String)str))
+            );
+            PathfindingEngine.handlePathfindingEngineExtra(
+               PathfindingEngine.INSTANCE, SpatialTargetFactory.fromBlockPos(spawnPos.getBlockPos()), this.getTravelConfig(), settings, null, 8, null
+            );
+         }
+      }
    }
 
    int getContestPestCleanupTiming() {
@@ -345,6 +358,20 @@ public final class FarmingMacroFeature extends SkyblockMacroBase implements Feat
 
    @Override
    public void onFullPause() {
+      boolean wasSwapping = this.isReadyAux();
+      for (Object obj : itemsSecondary) {
+         ((SubTaskBase)obj).stopIfRunning();
+      }
+
+      PestSwapSettings.INSTANCE.updateState();
+      this.updateStateAux();
+      if (this.getNoneOption() == FarmingMacroFeature.NoneOption.RETURNING) {
+         PathfindingEngine.INSTANCE.updatePathfindingEngineNow();
+      }
+
+      processFarmingMacroFeature(this, true, true, false, 4, null);
+      this.applyNoneOption(wasSwapping ? FarmingMacroFeature.NoneOption.REWARP : FarmingMacroFeature.NoneOption.FIND_LANE);
+      farmingRouteLane = null;
    }
 
    public static final Unit resolveVisitorsServed() {
@@ -379,7 +406,30 @@ public final class FarmingMacroFeature extends SkyblockMacroBase implements Feat
 
    @Override
    public boolean isBusy() {
-      return false;
+      if (SkyBlockProfileTracker.INSTANCE.isProfileReady()) {
+         NebulaChatLogger.processTextSecondary(this.getMacroName(), "You can't farm in someone else's Garden!");
+         return false;
+      } else if (!FarmingRouteStore.INSTANCE.isReady() && SkyBlockProfileTracker.INSTANCE.getEntry() == SkyBlockProfileTracker.Stage.GARDEN) {
+         NebulaChatLogger.processTextSecondary(this.getMacroName(), "Your farms haven't loaded yet, try again in a moment.");
+         return false;
+      } else {
+         if (FarmingRouteStore.INSTANCE.isReady()) {
+            boolean hasFinished = false;
+            for (Object item : FarmingRouteStore.INSTANCE.getItems()) {
+               if (FarmingRouteStore.INSTANCE.computeFarmingRouteSnapshot((FarmSetup)item).isState()) {
+                  hasFinished = true;
+                  break;
+               }
+            }
+
+            if (!hasFinished) {
+               zip.nebula.client.feature.farming.route.FarmEditorFeature.INSTANCE.applyLabelSecondary("You don't have a finished farm yet!");
+               return false;
+            }
+         }
+
+         return true;
+      }
    }
 
    String computeLabelPrimary(FarmingRouteLane farmingRouteLane2) {
@@ -477,6 +527,10 @@ public final class FarmingMacroFeature extends SkyblockMacroBase implements Feat
 
    @Override
    public void onDisable() {
+      VisitorServiceTask.INSTANCE.stopTask();
+      PestSwapSettings.INSTANCE.updateState();
+      processFarmingMacroFeature(this, true, true, false, 4, null);
+      this.resetTransientState();
    }
 
 
@@ -663,7 +717,159 @@ public final class FarmingMacroFeature extends SkyblockMacroBase implements Feat
 
    @Override
    public boolean onEnable() {
-      return false;
+      LocalPlayer player = MinecraftAccessor.getPlayer();
+      if (player == null) {
+         return false;
+      }
+
+      Vec3 playerPos = player.position();
+      FarmSetup editorSetup = zip.nebula.client.feature.farming.route.FarmEditorFeature.INSTANCE.getFarmSetup();
+      FarmSetup selectedSetup = null;
+      if (editorSetup != null
+         && zip.nebula.client.feature.farming.route.FarmEditorFeature.INSTANCE.isUiState()
+         && FarmingRouteStore.INSTANCE.computeFarmingRouteSnapshot(editorSetup).isState()) {
+         selectedSetup = editorSetup;
+      }
+
+      if (selectedSetup == null) {
+         selectedSetup = FarmingRouteStore.INSTANCE.resolveFarmSetupForVec(playerPos);
+      }
+
+      if (selectedSetup == null) {
+         selectedSetup = this.resolveFarmSetupForVec(playerPos);
+      }
+
+      if (selectedSetup == null) {
+         FarmingPosition gardenSpawn = FarmingRouteStore.INSTANCE.getFarmingPosition();
+         if (gardenSpawn != null) {
+            selectedSetup = FarmingRouteStore.INSTANCE.resolveFarmSetupForVec(WorldUtils.topCenterOf(gardenSpawn.getBlockPos()));
+         }
+      }
+
+      if (selectedSetup == null) {
+         StringBuilder names = new StringBuilder();
+         boolean first = true;
+         for (Object item : FarmingRouteStore.INSTANCE.getItems()) {
+            if (!first) {
+               names.append(", ");
+            }
+
+            names.append(resolveTextForFarmSetup((FarmSetup)item));
+            first = false;
+         }
+
+         zip.nebula.client.feature.farming.route.FarmEditorFeature.INSTANCE.applyLabelSecondary(
+            "Stand on or near one of your farms, or start on a farm once so the macro can move your Garden spawn there. Farms: " + names + "."
+         );
+         return false;
+      }
+
+      FarmingRouteStore.INSTANCE.resolvePayloadForLabel(selectedSetup.getName());
+      FarmingRouteSnapshot snapshot = FarmingRouteStore.INSTANCE.computeFarmingRouteSnapshot(selectedSetup);
+      SkyblockCropType cropType = selectedSetup.getFarmType();
+      if (cropType == null) {
+         return this.canHandleLabel("Farm '" + selectedSetup.getName() + "' has no crop selected!");
+      }
+
+      String swapBlocker = PestSwapSettings.INSTANCE.getLabel();
+      if (swapBlocker != null) {
+         return this.canHandleLabel(swapBlocker);
+      }
+
+      String contestBlocker = JacobSContestFeature.INSTANCE.getLabel();
+      if (contestBlocker != null) {
+         return this.canHandleLabel(contestBlocker);
+      }
+
+      String exchangeBlocker = PestExchangeTask.INSTANCE.getLabel();
+      if (exchangeBlocker != null) {
+         return this.canHandleLabel(exchangeBlocker);
+      }
+
+      String sprayBlocker = AutoSprayonatorFeature.INSTANCE.getLabel();
+      if (sprayBlocker != null) {
+         return this.canHandleLabel(sprayBlocker);
+      }
+
+      String repellentBlocker = AutoPestRepellentFeature.INSTANCE.getLabelPrimary();
+      if (repellentBlocker != null) {
+         return this.canHandleLabel(repellentBlocker);
+      }
+
+      if (this.getHandlePests()) {
+         String trapsBlocker = AutoPestTrapsFeature.INSTANCE.getLabel();
+         if (trapsBlocker != null) {
+            return this.canHandleLabel(trapsBlocker);
+         }
+
+         String lassoBlocker = LassoPestsFeature.INSTANCE.getText();
+         if (lassoBlocker != null) {
+            return this.canHandleLabel(lassoBlocker);
+         }
+
+         String pestTravelBlocker = PestMacroFeature.INSTANCE.getTravelConfig().getText();
+         if (pestTravelBlocker != null) {
+            return this.canHandleLabel(pestTravelBlocker);
+         }
+      }
+
+      if (this.getHandleVisitors()) {
+         String visitorTravelBlocker = VisitorsMacroFeature.INSTANCE.getTravelConfig().getText();
+         if (visitorTravelBlocker != null) {
+            return this.canHandleLabel(visitorTravelBlocker);
+         }
+      }
+
+      boolean inHotbar = FarmingToolCatalog.INSTANCE.canHandleWheat(cropType);
+      if (!inHotbar && !FarmingToolCatalog.INSTANCE.canHandleWheatSecondary(cropType)) {
+         return this.canHandleLabel("You don't have a " + cropType.getLabel() + " farming tool in your inventory!");
+      }
+
+      FarmingRouteLane startLane = FarmRouteValidator.INSTANCE.computeFarmingRouteLane(snapshot, playerPos);
+      farmingRouteSnapshot = snapshot;
+      tickCounter = 0;
+      count = player.getInventory().getSelectedSlot();
+      SqueakyMousematController.INSTANCE.resetState();
+      NebulaChatLogger.processText(this.getMacroName(), "Farming " + selectedSetup.getName() + " (" + cropType.getLabel() + ")");
+      BlockPos playerBlock = WorldUtils.toBlockPos(playerPos);
+      Iterator posIt = zip.nebula.client.util.world.BlockQueryUtil.boxPositions(playerBlock.offset(-5, -1, -5), playerBlock.offset(5, 4, 5)).iterator();
+      while (posIt.hasNext()) {
+         BlockPos pos = (BlockPos)posIt.next();
+         if (WorldUtils.getBlockStateOrCached(pos).is(net.minecraft.tags.BlockTags.WOODEN_TRAPDOORS)) {
+            NebulaChatLogger.processTextPrimary(
+               this.getMacroName(),
+               "Wooden trapdoors near you may prevent etherwarping out of the farm. Please replace them with iron trapdoors."
+            );
+            break;
+         }
+      }
+
+      if (startLane != null) {
+         farmingRouteLane = startLane;
+         NebulaChatLogger.logText(
+            this.getMacroName(),
+            "Start acquired "
+               + this.computeLabelPrimary(startLane)
+               + " laneDistance="
+               + NebulaRuntime.formatText(startLane.resolveDistanceForVecSecondary(playerPos))
+               + " pos="
+               + NebulaRuntime.resolveTextEntry(playerPos)
+         );
+         this.applyNoneOption(FarmingMacroFeature.NoneOption.ROTATE);
+         contextFallback.reset();
+      } else if (FarmRouteValidator.matchesFarmRouteValidator(FarmRouteValidator.INSTANCE, snapshot, playerPos, 0.0, 4, null)) {
+         this.applyVec(this.computeVecPrimary(snapshot), false);
+      } else if (FarmRouteValidator.INSTANCE.canHandleFarmingRouteSnapshot(snapshot, playerPos, 10.0)) {
+         this.applyVec(this.computeVec(snapshot), true);
+      } else {
+         this.applyNoneOption(FarmingMacroFeature.NoneOption.REWARP);
+      }
+
+      if (!inHotbar) {
+         this.applySkyblockCropType(cropType);
+      }
+
+      return true;
    }
 
    public final String getLabel() {
@@ -725,6 +931,7 @@ public final class FarmingMacroFeature extends SkyblockMacroBase implements Feat
 
    @Override
    public void onSchedulerBreakStart() {
+      // Pausing state and subtask teardown are handled in onFullPause().
    }
 
    public static final boolean isInactiveSecondary() {
@@ -1199,6 +1406,24 @@ FeatureBase featureBase = INSTANCE;
    }
 
    final void runNativeAction() {
+      FarmSetup targetSetup = farmSetup;
+      if (targetSetup != null) {
+         FarmingPosition spawnPos = targetSetup.getFarmingPosition();
+         if (spawnPos != null) {
+            this.applyNoneOption(FarmingMacroFeature.NoneOption.SWITCHING_FARM);
+            int targetPlot = PestVacuumController.INSTANCE.computeCount(WorldUtils.topCenterOf(spawnPos.getBlockPos()));
+            if (targetPlot > 0 && !this.canHandleCount(targetPlot)) {
+               LocalPlayer player = MinecraftAccessor.getPlayer();
+               int currentPlot = player != null ? PestVacuumController.INSTANCE.computeCount(player.position()) : 0;
+               if (currentPlot != targetPlot) {
+                  this.handleTeleportingTo(targetPlot);
+                  return;
+               }
+            }
+
+            processFarmingMacroFeature(this, null, 1, null);
+         }
+      }
    }
 
    void updateStateInitial() {
@@ -1387,6 +1612,7 @@ FeatureBase featureBase = INSTANCE;
 
       @Override
       public void start(Function0 action, Function1 callback) {
+         this.failedToRunRoute.start(((Function0)() -> FarmingMacroFeature.FailedToRunRouteHolder.onFailedToRunRouteHolder(this, callback, action)), callback);
       }
 
       @Override

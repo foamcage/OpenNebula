@@ -189,6 +189,7 @@ public final class BeachBallMacroFeature extends MacroBase implements FeatureBas
 
    @Override
    public void onDisable() {
+      this.resetTransientState();
    }
 
 
@@ -303,7 +304,29 @@ public final class BeachBallMacroFeature extends MacroBase implements FeatureBas
 
    @Override
    public boolean onEnable() {
-      return false;
+      Integer ballSlot = SkyBlockMenuHelper.INSTANCE.findCount(EVENT_LISTENERS);
+      if (ballSlot == null) {
+         NebulaChatLogger.processTextSecondary(this.getMacroName(), "You need a Bouncy Beach Ball in your hotbar!");
+         return false;
+      } else if (!MinecraftAccessor.getPlayer().onGround()) {
+         NebulaChatLogger.processTextSecondary(this.getMacroName(), "You must be on the ground to start!");
+         return false;
+      } else {
+         HotbarSwapManager.invokeWithDefaults(
+            HotbarSwapManager.INSTANCE,
+            ballSlot.intValue(),
+            false,
+            ((Function0) BeachBallMacroFeature::invokeAimAtThrowSpot),
+            2,
+            null
+         );
+         startPosition = MinecraftAccessor.getPlayer().position();
+         needsThrowBall = false;
+         awaitingFirstBounce = true;
+         THROW_COOLDOWN.reset();
+         PLACE_RETRY_COOLDOWN.reset();
+         return true;
+      }
    }
 
    private void updateBallVerticalMotion(double doubleVal) {

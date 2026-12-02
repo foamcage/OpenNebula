@@ -264,6 +264,7 @@ public final class AgaricusCapMacroFeature extends SkyblockMacroBase implements 
 
    @Override
    public void onDisable() {
+      this.resetTransientState();
    }
 
    private void updateCapMacroNow() {
@@ -334,7 +335,8 @@ public final class AgaricusCapMacroFeature extends SkyblockMacroBase implements 
 
    @Override
    public boolean onEnable() {
-      return false;
+      this.resetTransientState();
+      return true;
    }
 
    private void updateCapMacroSafe() {
@@ -381,6 +383,7 @@ public final class AgaricusCapMacroFeature extends SkyblockMacroBase implements 
 
    @Override
    public void onSchedulerBreakStart() {
+      this.resetTransientState();
    }
 
    @Override

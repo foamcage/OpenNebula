@@ -1,5 +1,7 @@
 package zip.nebula.client.feature.slayer;
 
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
@@ -24,6 +26,7 @@ import me.kbrewster.eventbus.Subscribe;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.item.ItemStack;
 import zip.nebula.client.core.NebulaRuntime;
 import zip.nebula.client.core.SubTaskBase;
@@ -35,9 +38,14 @@ import zip.nebula.client.event.DungeonAndMacroEvents.MacroLifecycleEvent;
 import zip.nebula.client.event.ChatEvents.TabListUpdateEvent;
 import zip.nebula.client.feature.economy.bazaar.BazaarAutomationManager;
 import zip.nebula.client.feature.economy.bazaar.BazaarFailureReason;
+import zip.nebula.client.feature.economy.bazaar.BazaarOrderSide;
+import zip.nebula.client.feature.economy.bazaar.BazaarSettings;
+import zip.nebula.client.feature.economy.bazaar.BazaarTarget;
 import zip.nebula.client.model.MacroInterruptType;
+import zip.nebula.client.network.http.BazaarPriceService;
 import zip.nebula.client.skyblock.item.SkyBlockItemUtils;
 import zip.nebula.client.skyblock.menu.SkyBlockMenuHelper;
+import zip.nebula.client.skyblock.scoreboard.SkyBlockProfileTracker;
 import zip.nebula.client.util.inventory.HotbarSlotStack;
 import zip.nebula.client.util.inventory.InventoryTaskManager;
 import zip.nebula.client.util.kotlin.KotlinReflectBridge;
@@ -118,6 +126,7 @@ public final class InfernoGummyBearTask extends SubTaskBase {
 
     @Override
     public void startTask(Object obj, Object obj2) {
+        this.executeGummyBearStep((Unit) obj, (InfernoGummyBearTask.StateSnapshot) obj2);
     }
 
     @Override
@@ -382,7 +391,18 @@ private boolean shouldTaskReady() {
     }
 
 public void executeGummyBearStep(Unit unit, InfernoGummyBearTask.StateSnapshot stateSnapshot) {
-}
+        entry = stateSnapshot;
+        this.setRunning(true);
+        active = false;
+        if (itemStack != null) {
+            this.updateGummyBearAlt(InfernoGummyBearTask.Direction.RESTORE);
+        } else if (instant != null) {
+            this.updateGummyBearAlt(InfernoGummyBearTask.Direction.SUPPLY);
+        } else {
+            this.updateGummyBearAlt(InfernoGummyBearTask.Direction.OPEN_EFFECTS);
+            NebulaChatLogger.valueWithDefaults("/effects", false, 2, null);
+        }
+    }
 
     public static final boolean canHandleInfernoGummy(InfernoGummyBearTask infernoGummyBearTask, ItemStack stack) {
         return infernoGummyBearTask.shouldItemStack(stack);
@@ -407,6 +427,63 @@ public void executeGummyBearStep(Unit unit, InfernoGummyBearTask.StateSnapshot s
     }
 
     private final void refreshGummyBearState() {
+        String rawTitle = SkyBlockMenuHelper.INSTANCE.getText();
+        String title = rawTitle != null ? NebulaRuntime.parseTextSecondary(rawTitle) : null;
+        if (title == null) {
+            this.updateGummyBearExtra("/effects closed before it was read");
+            return;
+        }
+        List nonEmpty = new ArrayList();
+        for (Object obj : SkyBlockMenuHelper.INSTANCE.getItems()) {
+            ItemStack st = (ItemStack) obj;
+            if (!st.isEmpty()) {
+                nonEmpty.add(st);
+            }
+        }
+        String joinedItems = CollectionsKt.joinToString(nonEmpty, ", ", "", "", -1, "...", ((Function1) st -> InfernoGummyBearTask.resolveTextAlt((ItemStack) st)));
+        NebulaChatLogger.logText("Gummy Bear", title + ": " + joinedItems);
+        ItemStack polarItem = null;
+        for (Object obj : nonEmpty) {
+            ItemStack st = (ItemStack) obj;
+            String name = NebulaRuntime.parseTextSecondary(st.getHoverName().getString());
+            if (StringsKt.contains(name, "Smoldering Polarization", false)) {
+                polarItem = st;
+                break;
+            }
+        }
+        if (polarItem != null) {
+            List lore = SkyBlockItemUtils.resolveItems(polarItem);
+            MatchResult match = null;
+            for (Object obj : lore) {
+                String line = NebulaRuntime.parseTextSecondary((String) obj);
+                MatchResult mr = REMAINING_PATTERN.find(line, 0);
+                if (mr != null) {
+                    match = mr;
+                    break;
+                }
+            }
+            if (match == null) {
+                String loreStr = CollectionsKt.joinToString(lore, " | ", "", "", -1, "...", ((Function1) s -> InfernoGummyBearTask.resolveText((String) s)));
+                this.updateGummyBearExtra("Couldn't read how long Smoldering Polarization has left (" + loreStr + ")");
+            } else {
+                long remaining = this.resolveTimestamp((String) match.getGroupValues().get(1));
+                instant = KotlinStdlib.instantPlus(System.INSTANCE.now(), remaining);
+                NebulaChatLogger.logText("Gummy Bear", "Smoldering Polarization for " + KotlinReflectBridge.Duration_getInWholeMinutes_impl(remaining) + " more minutes");
+                SkyBlockMenuHelper.INSTANCE.updateBlockMenu();
+                this.updateGummyBearAlt(InfernoGummyBearTask.Direction.SUPPLY);
+            }
+        } else {
+            Integer nextSlot = SkyBlockMenuHelper.INSTANCE.resolveCountAuxiliary(new String[]{"Next Page"});
+            if (nextSlot != null) {
+                SkyBlockMenuHelper.applyWithDefaults(SkyBlockMenuHelper.INSTANCE, nextSlot, ClickAction.PRIMARY, null, 4, null);
+                this.updateGummyBearAlt(InfernoGummyBearTask.Direction.OPEN_EFFECTS);
+            } else {
+                NebulaChatLogger.logText("Gummy Bear", "No Smoldering Polarization active");
+                instant = Instant.Companion.getDISTANT_PAST();
+                SkyBlockMenuHelper.INSTANCE.updateBlockMenu();
+                this.updateGummyBearAlt(InfernoGummyBearTask.Direction.SUPPLY);
+            }
+        }
     }
 
     @Subscribe
@@ -477,6 +554,30 @@ public void executeGummyBearStep(Unit unit, InfernoGummyBearTask.StateSnapshot s
     }
 
     private final void consumeGummyBear() {
+        if (active) {
+            this.updateGummyBearExtra("No Re-heated Gummy Polar Bear in the inventory after buying one");
+        } else if (!SkyBlockProfileTracker.INSTANCE.isExtendedActive()) {
+            this.updateText("No Smoldering Polarization active and no Booster Cookie to buy a Re-heated Gummy Polar Bear on the Bazaar");
+        } else {
+            BazaarPriceService.Helper priceEntry = BazaarPriceService.INSTANCE.resolveEntry("REHEATED_GUMMY_POLAR_BEAR");
+            if (priceEntry == null) {
+                this.updateGummyBearExtra("No Bazaar price for the Re-heated Gummy Polar Bear yet");
+            } else {
+                double buyPrice = priceEntry.getBuyPrice();
+                double maxPrice = entry != null ? entry.getAmount() : 0.0;
+                if (buyPrice > maxPrice) {
+                    this.updateGummyBearExtra("The Re-heated Gummy Polar Bear costs " + NebulaRuntime.computeText(buyPrice) + ", above the max price of " + NebulaRuntime.computeText(maxPrice));
+                } else {
+                    NebulaChatLogger.logText("Gummy Bear", "Buying a Re-heated Gummy Polar Bear for about " + NebulaRuntime.computeText(buyPrice));
+                    active = true;
+                    this.updateGummyBearAlt(InfernoGummyBearTask.Direction.BUY);
+                    BazaarAutomationManager.INSTANCE.startTask(
+                        new BazaarTarget("Re-heated Gummy Polar Bear", BazaarOrderSide.BUY, 1),
+                        new BazaarSettings(null, ((Runnable) InfernoGummyBearTask::updateBearTaskFallback), ((Function1) r -> InfernoGummyBearTask.resolveInsufficientcoins((BazaarFailureReason) r)), null, 9, null)
+                    );
+                }
+            }
+        }
     }
 
     private void updateSecondaryCount() {

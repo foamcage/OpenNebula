@@ -76,13 +76,20 @@ import kotlinx.serialization.internal.SerializationConstructorMarker;
 import me.kbrewster.eventbus.Subscribe;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.monster.Shulker;
 import net.minecraft.world.entity.projectile.ShulkerBullet;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import zip.nebula.client.feature.dungeonutils.route.DungeonRouteSegmentProvider;
+import zip.nebula.client.feature.miningqol.metaldetector.DivanTreasureNavigator;
+import zip.nebula.client.util.pathfinding.etherwarp.EtherwarpPathConfig;
+import zip.nebula.client.util.pathfinding.settings.WarpSettings;
 import zip.nebula.client.config.ConfigManager;
 import zip.nebula.client.config.setting.ActionSetting;
 import zip.nebula.client.config.setting.BannerSetting;
@@ -347,6 +354,20 @@ public final class HideonShardFeature extends SkyblockMacroBase implements Featu
 
    @Override
    public void resetTransientState() {
+      HuntingAntiStuck.INSTANCE.resetState();
+      this.handleMacroState(HideonShardFeature.MacroState.SEARCHING);
+      shulker = null;
+      shulkerBullet = null;
+      entry = null;
+      TRACKED_SET.clear();
+      ENTRIES_BY_KEY.clear();
+      selectedIndex = -1;
+      counter = 0;
+      activeTargetPos = null;
+      targetPos = null;
+      PathfindingEngine.INSTANCE.updatePathfindingEngineNow();
+      RotationController.INSTANCE.stopIfRunning();
+      this.updateHideonShard();
    }
 
    @Override
@@ -392,6 +413,11 @@ public final class HideonShardFeature extends SkyblockMacroBase implements Featu
 
    @Override
    public void onDisable() {
+      this.resetTransientState();
+      RemoteRouteFetcher.INSTANCE.cacheRoutePayload(this.resolveHideonShard(), label);
+      label = null;
+      entriesByKey = MapsKt.emptyMap();
+      items = CollectionsKt.emptyList();
    }
 
    public static void handleHideonShardFeature(HideonShardFeature hideonShardFeature, boolean flag, int idx, Object obj) {
@@ -442,6 +468,51 @@ public final class HideonShardFeature extends SkyblockMacroBase implements Featu
    }
 
    private final void executeHideonShardNative(String str) {
+      Object decoded;
+      try {
+         decoded = KotlinResultUtils.of(
+            NebulaRuntime.getJSON().decodeFromString(HideonShardFeature.SerializedAnchorList.COMPANION.getSerializer(), str)
+         );
+      } catch (Throwable throwable) {
+         decoded = KotlinResultUtils.of(kotlin.ResultKt.createFailure(throwable));
+      }
+      if (!KotlinResultUtils.isFailure(decoded)) {
+         HideonShardFeature.SerializedAnchorList anchorList = (HideonShardFeature.SerializedAnchorList)decoded;
+         if (!anchorList.getSearch().isEmpty()) {
+            label = str;
+            Iterable spots = anchorList.getSpots();
+            int mapCap = RangesKt.coerceAtLeast(MapsKt.mapCapacity(CollectionsKt.collectionSizeOrDefault(spots, 10)), 16);
+            Map spotMap = new LinkedHashMap(mapCap);
+            for (Object spotObj : spots) {
+               List coords = (List)spotObj;
+               BlockPos keyPos = new BlockPos(
+                  ((Number)coords.get(0)).intValue(),
+                  ((Number)coords.get(1)).intValue(),
+                  ((Number)coords.get(2)).intValue()
+               );
+               BlockPos retreatPos = new BlockPos(
+                  ((Number)coords.get(3)).intValue(),
+                  ((Number)coords.get(4)).intValue(),
+                  ((Number)coords.get(5)).intValue()
+               );
+               spotMap.put(keyPos, retreatPos);
+            }
+            entriesByKey = spotMap;
+            Iterable searchSpots = anchorList.getSearch();
+            List searchList = new ArrayList(CollectionsKt.collectionSizeOrDefault(searchSpots, 10));
+            for (Object searchObj : searchSpots) {
+               List coords = (List)searchObj;
+               searchList.add(
+                  new BlockPos(
+                     ((Number)coords.get(0)).intValue(),
+                     ((Number)coords.get(1)).intValue(),
+                     ((Number)coords.get(2)).intValue()
+                  )
+               );
+            }
+            items = searchList;
+         }
+      }
    }
 
    public final String getHideonleaf() {
@@ -472,6 +543,37 @@ public final class HideonShardFeature extends SkyblockMacroBase implements Featu
    }
 
    private final void executeHideonShardNative(Entry entry2, boolean flag) {
+      NebulaChatLogger.logText(this.getMacroName(), "Approaching");
+      if (!flag && this.getTravelConfig().isState() && !Objects.equals(targetPos, entry2.getKey()) && this.checkHideonShardNative((BlockPos)entry2.getKey())) {
+         return;
+      }
+      PathfindingEngine.Settings settings = new PathfindingEngine.Settings(
+         null,
+         ((kotlin.jvm.functions.Function1) str -> HideonShardFeature.handleNoWalk(flag, entry2, (String)str)),
+         null,
+         0.0,
+         null,
+         null,
+         0.0,
+         false,
+         0L,
+         null,
+         null,
+         null,
+         null,
+         null,
+         HuntingAntiStuck.INSTANCE.resolveContextForEnabled(this.getSwapLobbyOnOutOfMana()),
+         null,
+         !flag,
+         49149,
+         null
+      );
+      SpatialTarget target = SpatialTargetFactory.fromBlockPos((BlockPos)entry2.getKey());
+      if (flag) {
+         PathfindingEngine.handlePathfindingEngineAlt(PathfindingEngine.INSTANCE, target, null, settings, null, 10, null);
+      } else {
+         PathfindingEngine.handlePathfindingEngineExtra(PathfindingEngine.INSTANCE, target, this.getTravelConfig(), settings, null, 8, null);
+      }
    }
 
    public static final void updateHideonShardNow() {
@@ -480,7 +582,23 @@ public final class HideonShardFeature extends SkyblockMacroBase implements Featu
 
    @Override
    public boolean onEnable() {
-      return false;
+      this.handleMacroState(HideonShardFeature.MacroState.SEARCHING);
+      timeoutTimer.setBaseDuration(DurationKt.toDuration(160, DurationUnit.MILLISECONDS));
+      LocalPlayer player = MinecraftAccessor.getPlayer();
+      ItemStack headItem = player != null ? player.getItemBySlot(EquipmentSlot.HEAD) : null;
+      if (!Objects.equals(headItem != null ? SkyBlockItemUtils.resolveText(headItem) : null, "COW_HEAD")) {
+         NebulaChatLogger.processTextPrimary(
+            this.getMacroName(), "It's recommended to wear a Cow Head as your helmet to prevent levitation from shulker bullets."
+         );
+      }
+      if (!this.shouldHideonShard()) {
+         NebulaChatLogger.processTextPrimary(this.getMacroName(), "It's recommended to use a Fishing Net to catch bullets more easily.");
+      }
+      String cached = RemoteRouteFetcher.INSTANCE.getCachedRoute(this.resolveHideonShard());
+      if (cached != null) {
+         this.executeHideonShardNative(cached);
+      }
+      return true;
    }
 
    public static final void updateHideonShardSafe() {
@@ -520,6 +638,7 @@ public final class HideonShardFeature extends SkyblockMacroBase implements Featu
 
    @Override
    public void onSchedulerBreakStart() {
+      this.resetTransientState();
    }
 
    public static final Integer dispatchComposeContent(Function2 block, Object obj, Object obj2) {
@@ -1144,7 +1263,47 @@ FeatureBase featureBase = INSTANCE;
 
 
    private final boolean checkHideonShardNative(BlockPos pos) {
-      return false;
+      BlockPos below = pos.below();
+      List<BlockPos> candidates = new ArrayList<>();
+      for (Direction dir : Direction.Plane.HORIZONTAL) {
+         List<BlockPos> dirPositions = new ArrayList<>(3);
+         for (int dy = -1; dy <= 1; dy++) {
+            dirPositions.add(below.relative(dir).offset(0, dy, 0));
+         }
+         CollectionsKt.addAll(candidates, dirPositions);
+      }
+      List<BlockPos> validTargets = new ArrayList<>();
+      for (BlockPos candidate : candidates) {
+         if (RaycastUtil.INSTANCE.isValidEtherwarpTarget(candidate)) {
+            validTargets.add(candidate);
+         }
+      }
+      if (validTargets.isEmpty()) {
+         return false;
+      }
+      targetPos = pos;
+      PathfindingEngine.INSTANCE.updatePathfindingEngineNow();
+      DungeonRouteSegmentProvider goal = new DivanTreasureNavigator.DivanChestPathGoal(validTargets);
+      EtherwarpPathConfig config = new EtherwarpPathConfig(MobHeadTextureUtil.resolveBlockPosForEntity(MinecraftAccessor.getPlayer()), 0.0, 0.0, false, 14, null);
+      WarpSettings warpSettings = this.getTravelConfig()
+         .resolveTargetAlt(
+            new WarpSettings(
+               null,
+               false,
+               false,
+               ((Runnable) HideonShardFeature::updateHideonShardFast),
+               ((kotlin.jvm.functions.Function1) str -> HideonShardFeature.handleBlockPos(below, (String)str)),
+               null,
+               false,
+               0L,
+               false,
+               null,
+               999,
+               null
+            )
+         );
+      PathfindingEngine.handlePathfindingEngine(PathfindingEngine.INSTANCE, goal, config, warpSettings, null, 8, null);
+      return true;
    }
 
    

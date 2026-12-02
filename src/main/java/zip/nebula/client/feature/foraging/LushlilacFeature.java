@@ -117,6 +117,7 @@ import zip.nebula.client.util.math.CooldownTimer;
 import zip.nebula.client.util.pathfinding.engine.MacroTravelSettings;
 import zip.nebula.client.util.pathfinding.grid.PathGeometryHelper;
 import zip.nebula.client.util.pathfinding.engine.PathfindingEngine;
+import zip.nebula.client.util.pathfinding.engine.SpatialTargetFactory;
 import zip.nebula.client.util.player.InputController;
 import zip.nebula.client.util.player.MinecraftAccessor;
 import zip.nebula.client.util.rotation.core.AimSettings;
@@ -216,7 +217,8 @@ public final class LushlilacFeature extends SkyblockMacroBase implements Feature
 
    @Override
    public boolean onWarp() {
-      return false;
+      this.resetTransientState();
+      return true;
    }
 
 
@@ -245,6 +247,10 @@ public final class LushlilacFeature extends SkyblockMacroBase implements Feature
 
    @Override
    public void onDisable() {
+      this.resetTransientState();
+      RemoteRouteFetcher.INSTANCE.cacheRoutePayload(6273878553424477049L, label);
+      label = null;
+      itemSet = SetsKt.emptySet();
    }
 
 
@@ -269,6 +275,36 @@ public final class LushlilacFeature extends SkyblockMacroBase implements Feature
    }
 
    private final void executeNativeLabel(String str) {
+      if (str == null) {
+         return;
+      }
+
+      LushlilacFeature.LazyValueArrayHolder decoded;
+      try {
+         decoded = (LushlilacFeature.LazyValueArrayHolder)NebulaRuntime.getJSON()
+            .decodeFromString(LushlilacFeature.LazyValueArrayHolder.COMPANION.getKSerializer(), str);
+      } catch (Throwable ignored) {
+         return;
+      }
+
+      if (decoded == null || decoded.getBushes().isEmpty()) {
+         return;
+      }
+
+      label = str;
+      HashSet<BlockPos> parsedBushes = new HashSet<>();
+      for (Object item : decoded.getBushes()) {
+         List coords = (List)item;
+         parsedBushes.add(
+            new BlockPos(
+               ((Number)coords.get(0)).intValue(),
+               ((Number)coords.get(1)).intValue(),
+               ((Number)coords.get(2)).intValue()
+            )
+         );
+      }
+
+      itemSet = parsedBushes;
    }
 
    public static final boolean matchesRemotePlayer(RemotePlayer remotePlayer) {
@@ -277,11 +313,13 @@ public final class LushlilacFeature extends SkyblockMacroBase implements Feature
 
    @Override
    public boolean onDisconnect() {
-      return false;
+      this.resetTransientState();
+      return true;
    }
 
    @Override
    public void onReturned() {
+      this.resetTransientState();
    }
 
    @Override
@@ -291,7 +329,8 @@ public final class LushlilacFeature extends SkyblockMacroBase implements Feature
 
    @Override
    public boolean onEnable() {
-      return false;
+      this.executeNativeLabel(RemoteRouteFetcher.INSTANCE.getCachedRoute(6273878553424477049L));
+      return true;
    }
 
    private void applyBlockPos(BlockPos pos, String str) {
@@ -382,6 +421,7 @@ public final class LushlilacFeature extends SkyblockMacroBase implements Feature
 
    @Override
    public void onSchedulerBreakStart() {
+      this.resetTransientState();
    }
 
    public final String getLabel() {
@@ -421,6 +461,55 @@ public final class LushlilacFeature extends SkyblockMacroBase implements Feature
    }
 
    private final void executeNativeBlockPos(BlockPos pos) {
+      HashSet<BlockPos> excluded = new HashSet<>(SetsKt.plus(itemSet, seenSet));
+      Sequence candidates = SequencesKt.take(
+         SequencesKt.generateSequence(((Function0) () -> LushlilacFeature.transformBlockPos(pos, excluded))), 3
+      );
+      BlockPos standPos = null;
+      Iterator it = candidates.iterator();
+      while (it.hasNext()) {
+         BlockPos candidate = (BlockPos)it.next();
+         if (this.canHandleVec(WorldUtils.topCenterOf(candidate)) && this.canHandleBlockPos(candidate, pos)) {
+            standPos = candidate;
+            break;
+         }
+      }
+
+      if (standPos == null) {
+         this.applyBlockPos(pos, "there's nowhere to stand near it that can be walked away from");
+      } else {
+         enabled = true;
+         contextSecondary.reset();
+         PathfindingEngine.handlePathfindingEngineExtra(
+            PathfindingEngine.INSTANCE,
+            SpatialTargetFactory.fromBlockPos(standPos),
+            this.getTravelConfig(),
+            new PathfindingEngine.Settings(
+               ((Runnable) LushlilacFeature::updateState),
+               ((Function1) str -> LushlilacFeature.onBlockPos(pos, (String)str)),
+               null,
+               0.0,
+               WorldUtils.centerOf(pos),
+               null,
+               0.0,
+               false,
+               0L,
+               null,
+               null,
+               null,
+               null,
+               null,
+               null,
+               null,
+               false,
+               131052,
+               null
+            ),
+            null,
+            8,
+            null
+         );
+      }
    }
 
    public LushlilacFeature() {
@@ -434,7 +523,8 @@ public final class LushlilacFeature extends SkyblockMacroBase implements Feature
 
    @Override
    public boolean onDeath() {
-      return false;
+      this.resetTransientState();
+      return true;
    }
 
    private boolean canHandleVec(Vec3 vec) {

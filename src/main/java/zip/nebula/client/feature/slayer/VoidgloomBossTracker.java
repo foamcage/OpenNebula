@@ -34,6 +34,8 @@ import zip.nebula.client.util.kotlin.KotlinStringUtils;
 import zip.nebula.client.util.player.MinecraftAccessor;
 import zip.nebula.client.util.text.NebulaChatLogger;
 import zip.nebula.client.util.world.ServerTickClock;
+import zip.nebula.client.util.world.WorldUtils;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 import zip.nebula.client.feature.slayer.core.SlayerQuestStage;
@@ -314,6 +316,41 @@ public final class VoidgloomBossTracker {
    public final void executeNativeBlockPos(
       BlockPos pos, BlockState blockState
    ) {
+      if (!Objects.equals(blockState.getBlock(), Blocks.BEACON)) {
+         return;
+      }
+      long tick = ServerTickClock.INSTANCE.getTimestampAlt();
+      LocalPlayer player = MinecraftAccessor.getPlayer();
+      if (player == null) {
+         return;
+      }
+      EnderMan boss = enderMan;
+      if (boss == null) {
+         return;
+      }
+      Vec3 glyphCenter = WorldUtils.centerOf(pos);
+      double distToBoss = glyphCenter.distanceTo(boss.position());
+      double distToPlayer = glyphCenter.distanceTo(player.position());
+      boolean thrown = this.isReady();
+      if (!thrown || distToBoss > 15.0) {
+         if (distToPlayer <= 24.0) {
+            NebulaChatLogger.logText(
+               VoidgloomSlayerMacroFeature.INSTANCE.getMacroName(),
+               "Foreign glyph ignored (" + NebulaRuntime.computeDistance(distToBoss, 1) + " from the boss, thrown=" + thrown + ")"
+            );
+         }
+         return;
+      }
+      for (Object item : itemsPrimary) {
+         if (Objects.equals(((VoidgloomBossTracker.BlockPosHolder)item).getBlockPos(), pos)) {
+            return;
+         }
+      }
+      itemsPrimary.add(new VoidgloomBossTracker.BlockPosHolder(pos.immutable(), tick, ServerTickTracker.INSTANCE.getTotalServerTicks()));
+      NebulaChatLogger.logText(
+         VoidgloomSlayerMacroFeature.INSTANCE.getMacroName(),
+         "Glyph landed " + NebulaRuntime.computeDistance(distToBoss, 1) + " from the boss, " + NebulaRuntime.computeDistance(distToPlayer, 1) + " from me"
+      );
    }
 
    public final void updateStatePrimary() {

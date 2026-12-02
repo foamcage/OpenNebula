@@ -24,6 +24,7 @@ import kotlin.time.Instant;
 import me.kbrewster.eventbus.Subscribe;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.HitResult;
 import zip.nebula.client.core.NebulaRuntime;
@@ -87,7 +88,37 @@ public final class LushlilacBuffTask extends SubTaskBase {
    public static LushlilacBuffTask.Direction secondaryEntry = LushlilacBuffTask.Direction.SUPPLY;
 
    private final boolean needsLushlilacRefresh() {
-      return false;
+      List lines = this.resolveItems();
+      if (lines == null) {
+         return false;
+      }
+      long maxDuration = Long.MIN_VALUE;
+      boolean found = false;
+      for (Object item : lines) {
+         String line = StringsKt.trim((String) item).toString();
+         MatchResult match = YDHMS_PATTERN.matchEntire(line);
+         if (match == null) {
+            continue;
+         }
+         String name = (String) match.getGroupValues().get(1);
+         boolean matchedSalt = false;
+         for (Object entryObj : LushlilacItemType.getEntries()) {
+            if (Objects.equals(((LushlilacItemType) entryObj).getText(), name)) {
+               matchedSalt = true;
+               break;
+            }
+         }
+         if (!matchedSalt) {
+            continue;
+         }
+         long dur = this.extractTimestamp((String) match.getGroupValues().get(2));
+         if (!found || KotlinStdlib.durationCompare(dur, maxDuration) > 0) {
+            maxDuration = dur;
+            found = true;
+         }
+      }
+      instant = found ? KotlinStdlib.instantPlus(System.INSTANCE.now(), maxDuration) : Instant.Companion.getDISTANT_PAST();
+      return true;
    }
 
    private long resolveInstant() {
@@ -182,6 +213,7 @@ public final class LushlilacBuffTask extends SubTaskBase {
 
    @Override
    public void startTask(Object obj, Object obj2) {
+      this.executeLushlilacPurchase((LushlilacItemType) obj, (LushlilacBuffTask.StateSnapshot) obj2);
    }
 
    @Override
@@ -322,6 +354,23 @@ public final class LushlilacBuffTask extends SubTaskBase {
    }
 
    public void executeLushlilacPurchase(LushlilacItemType lushlilacItemType2, LushlilacBuffTask.StateSnapshot stateSnapshot) {
+      lushlilacItemType = lushlilacItemType2;
+      entry = stateSnapshot;
+      this.setRunning(true);
+      active = false;
+      List lines = this.resolveItems();
+      if (lines != null) {
+         NebulaChatLogger.logText("Auto Salt", "Salts widget: " + KotlinStringUtils.joinToString(lines, " |"));
+      } else {
+         NebulaChatLogger.logText("Auto Salt", "No Salts widget in the tab list");
+      }
+      if (itemStack != null) {
+         this.updateAutoSalt(LushlilacBuffTask.Direction.RESTORE);
+      } else if (this.needsLushlilacRefresh()) {
+         this.updateAutoSalt(LushlilacBuffTask.Direction.SUPPLY);
+      } else {
+         this.updateAutoSalt(LushlilacBuffTask.Direction.OPEN_EFFECTS);
+      }
    }
 
    private void updateSecondaryCount() {
@@ -639,6 +688,60 @@ private void updateLushlilacItem() {
    }
 
    private final void consumeLushlilacBuff() {
+      String title = NebulaRuntime.parseTextSecondary(SkyBlockMenuHelper.INSTANCE.getText());
+      List rawItems = SkyBlockMenuHelper.INSTANCE.getItems();
+      List nonEmpty = new ArrayList();
+      for (Object obj : rawItems) {
+         ItemStack stack = (ItemStack) obj;
+         if (!stack.isEmpty()) {
+            nonEmpty.add(stack);
+         }
+      }
+      NebulaChatLogger.logText(
+         "Auto Salt",
+         title + ": " + CollectionsKt.joinToString(nonEmpty, ", ", "", "", -1, "...", (Function1) stack -> LushlilacBuffTask.resolveTextAlt((ItemStack) stack))
+      );
+      ItemStack saltItem = null;
+      for (Object obj : nonEmpty) {
+         ItemStack stack = (ItemStack) obj;
+         String hover = NebulaRuntime.parseTextSecondary(stack.getHoverName().getString());
+         if (hover.contains("Lushlilac")) {
+            saltItem = stack;
+            break;
+         }
+      }
+      if (saltItem != null) {
+         String hover = NebulaRuntime.parseTextSecondary(saltItem.getHoverName().getString());
+         Long parsedDuration = null;
+         for (Object loreObj : SkyBlockItemUtils.resolveItems(saltItem)) {
+            String loreLine = NebulaRuntime.parseTextSecondary((String) loreObj);
+            MatchResult match = KotlinStringUtils.regexFind(REMAINING_PATTERN, loreLine);
+            if (match != null) {
+               parsedDuration = this.resolveTimestamp((String) match.getGroupValues().get(1));
+               break;
+            }
+         }
+         instant = parsedDuration != null
+            ? KotlinStdlib.instantPlus(System.INSTANCE.now(), parsedDuration)
+            : Instant.Companion.getDISTANT_PAST();
+         NebulaChatLogger.logText(
+            "Auto Salt",
+            hover + " for " + KotlinReflectBridge.Duration_getInWholeMinutes_impl(this.resolveInstant()) + " more minutes"
+         );
+         SkyBlockMenuHelper.INSTANCE.updateBlockMenu();
+         this.updateAutoSalt(LushlilacBuffTask.Direction.SUPPLY);
+      } else {
+         Integer nextPage = SkyBlockMenuHelper.INSTANCE.resolveCountAuxiliary(new String[]{"Next Page"});
+         if (nextPage != null) {
+            SkyBlockMenuHelper.applyWithDefaults(SkyBlockMenuHelper.INSTANCE, nextPage, ClickAction.PRIMARY, null, 4, null);
+            this.updateAutoSalt(LushlilacBuffTask.Direction.OPEN_EFFECTS);
+         } else {
+            NebulaChatLogger.logText("Auto Salt", "No salt active");
+            instant = Instant.Companion.getDISTANT_PAST();
+            SkyBlockMenuHelper.INSTANCE.updateBlockMenu();
+            this.updateAutoSalt(LushlilacBuffTask.Direction.SUPPLY);
+         }
+      }
    }
 
    private void updateBuffTaskExtra() {

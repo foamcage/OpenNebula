@@ -301,7 +301,51 @@ public final class FarmRouteValidator {
    }
 
    private final List computeNativeFarmSetup(FarmSetup farmSetup, List list) {
-      return java.util.Collections.emptyList();
+      List nodes;
+      if (farmSetup.isSameRotation()) {
+         zip.nebula.client.feature.farming.route.FarmingRotation firstRotation = ((FarmingNode)CollectionsKt.first(farmSetup.getNodes())).getRotation();
+         Iterable rawNodes = farmSetup.getNodes();
+         Collection mappedNodes = new ArrayList(CollectionsKt.collectionSizeOrDefault(rawNodes, 10));
+
+         for (Object item : rawNodes) {
+            mappedNodes.add(FarmingNode.copyWithDefaults((FarmingNode)item, null, firstRotation, null, 5, null));
+         }
+
+         nodes = (List)mappedNodes;
+      } else {
+         nodes = farmSetup.getNodes();
+      }
+
+      Iterable pairs = CollectionsKt.zipWithNext(nodes);
+      Collection lanes = new ArrayList(CollectionsKt.collectionSizeOrDefault(pairs, 10));
+      int idx = 0;
+
+      for (Object item : pairs) {
+         int currentIdx = idx++;
+         if (currentIdx < 0) {
+            CollectionsKt.throwIndexOverflow();
+         }
+
+         kotlin.Pair pair = (kotlin.Pair)item;
+         lanes.add(
+            computeFarmingRouteLane(
+               INSTANCE, currentIdx + 1, (FarmingNode)pair.component1(), (FarmingNode)pair.component2(), list, null, 16, null
+            )
+         );
+      }
+
+      FarmingPosition rewarp = farmSetup.getRewarp();
+      FarmingRouteLane rewarpLane = null;
+      if (rewarp != null && !nodes.isEmpty()) {
+         FarmingNode lastNode = (FarmingNode)CollectionsKt.last(nodes);
+         if (!Objects.equals(lastNode.getPos(), rewarp)) {
+            rewarpLane = this.computeFarmingRouteLane(
+               nodes.size(), lastNode, this.transformFarmingNode(lastNode, rewarp), list, FarmSegmentType.REWARP
+            );
+         }
+      }
+
+      return CollectionsKt.plus((List)lanes, CollectionsKt.listOfNotNull(rewarpLane));
    }
 
    private FarmingRouteLane computeFarmingRouteLane(int idx, FarmingNode farmingNode, FarmingNode farmingNode2, List list, FarmSegmentType farmSegmentType) {
@@ -349,7 +393,21 @@ public final class FarmRouteValidator {
    }
 
    private final String computeNativeCount(int idx, FarmingNode farmingNode, FarmingNode farmingNode2) {
-      return "";
+      FarmingPosition pos1 = farmingNode.getPos();
+      FarmingPosition pos2 = farmingNode2.getPos();
+      if (Objects.equals(pos1, pos2)) {
+         return "Lane " + idx + " starts and ends on the same block.";
+      } else if (pos2.getY() > pos1.getY()) {
+         return "Lane " + idx + " goes up. Lanes can only stay level or drop down.";
+      } else if (pos2.getY() < pos1.getY()) {
+         return pos1.getX() != pos2.getX() && pos1.getZ() != pos2.getZ()
+            ? "Lane " + idx + " drops down diagonally. Keep the same X or Z while dropping."
+            : null;
+      } else {
+         return pos1.getX() != pos2.getX() && pos1.getZ() != pos2.getZ()
+            ? "Lane " + idx + " is diagonal. Add a lane change at the corner."
+            : null;
+      }
    }
 
 }

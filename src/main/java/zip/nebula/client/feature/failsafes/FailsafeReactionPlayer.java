@@ -28,6 +28,7 @@ import zip.nebula.client.util.player.MinecraftAccessor;
 import zip.nebula.client.util.player.MovementController;
 import zip.nebula.client.util.rotation.core.Rotation;
 import zip.nebula.client.util.rotation.core.RotationController;
+import zip.nebula.client.util.rotation.core.RotationSettings;
 import zip.nebula.client.util.text.NebulaChatLogger;
 import net.minecraft.core.BlockPos;
 import zip.nebula.client.ui.compose.facade.KotlinStdlib;
@@ -263,7 +264,59 @@ public final class FailsafeReactionPlayer {
    }
 
    public final boolean playReactionFrames(FailsafeReactionDecoder.Recording recording, Function0 action) {
-      return false;
+      if (active) {
+         NebulaChatLogger.processTextPrimary("The recording is playing already.");
+         return true;
+      }
+
+      secondaryCount = 0;
+      count = 0;
+      enabled = true;
+      entry = recording.getMetadata();
+      entriesList = recording.getMovements();
+      FailsafeReactionPlayer.Movement first = (FailsafeReactionPlayer.Movement)CollectionsKt.firstOrNull(entriesList);
+      if (first == null) {
+         throw new IllegalStateException("No movements found in the recording.".toString());
+      }
+
+      MovementController.OverrideClientInput.INSTANCE.stopAllMovement();
+      callback = action;
+      active = true;
+      state = MinecraftAccessor.getLevel();
+      amount = MinecraftAccessor.getPlayer().getY() - (double)MinecraftAccessor.getPlayer().fallDistance;
+      secondaryActive = false;
+
+      float firstYaw = first.getYaw();
+      float playerYaw = MinecraftAccessor.getPlayer().getYRot();
+      int rotType = entry.getRotationType();
+      if (rotType == 0) {
+         factor = Rotation.COMPANION.resolveFactorAlt(Rotation.COMPANION.resolveFactor(firstYaw - playerYaw));
+      } else if (rotType == 2) {
+         factor = Rotation.COMPANION.resolveFactorSecondary(playerYaw);
+      } else {
+         factor = 0.0F;
+      }
+
+      float initialYaw = switch (rotType) {
+         case 0 -> Rotation.COMPANION.getRotationSecondary().getYaw();
+         case 1 -> firstYaw;
+         case 2 -> firstYaw + factor;
+         default -> Rotation.COMPANION.getRotationSecondary().getYaw();
+      };
+      Rotation targetRotation = new Rotation(initialYaw, first.getPitch());
+      RotationSettings settings = new RotationSettings(
+         0.0,
+         false,
+         false,
+         null,
+         null,
+         FailsafeReactionPlayer::updateEnabledSecondary,
+         FailsafeReactionPlayer::updateEnabled,
+         31,
+         null
+      );
+      RotationController.INSTANCE.processTargetPrimary(targetRotation, settings);
+      return true;
    }
 
    public static boolean invokeWithDefaults(FailsafeReactionPlayer failsafeReactionPlayer, AABB bounds, boolean flag, int idx, Object obj) {
@@ -335,7 +388,39 @@ private static final void updateEnabledSecondary() {
    }
 
    public final FailsafeReactionPlayer.Metadata readReactionStream(DataInputStream dataInputStream) {
-      return null;
+      try {
+         int priority = dataInputStream.readUnsignedByte();
+         int rotationType = dataInputStream.readUnsignedByte();
+         String reactionType = this.resolveText(dataInputStream);
+         BlockPos skyBlockPos = null;
+         String skyBlockIsland = null;
+
+         for (int i = 0; i < 16; i++) {
+            dataInputStream.mark(2);
+            int tag = dataInputStream.read();
+            if (tag < 0 || tag == 255) {
+               break;
+            }
+            if (tag == 0) {
+               dataInputStream.readBoolean();
+            } else if (tag == 1) {
+               if (dataInputStream.readBoolean()) {
+                  skyBlockPos = new BlockPos(dataInputStream.readInt(), dataInputStream.readInt(), dataInputStream.readInt());
+               }
+            } else if (tag == 2) {
+               if (dataInputStream.readBoolean()) {
+                  skyBlockIsland = this.resolveText(dataInputStream);
+               }
+            } else {
+               dataInputStream.reset();
+               break;
+            }
+         }
+
+         return new FailsafeReactionPlayer.Metadata(priority, rotationType, reactionType, skyBlockPos, skyBlockIsland);
+      } catch (Throwable throwable) {
+         throw KotlinResultUtils.sneakyThrow(throwable);
+      }
    }
 
    private void updateReactionPlayer() {

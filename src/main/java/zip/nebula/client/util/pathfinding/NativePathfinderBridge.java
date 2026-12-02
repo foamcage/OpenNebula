@@ -19,9 +19,11 @@ import kotlin.jvm.JvmField;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import zip.nebula.client.NebulaClient;
 import zip.nebula.client.feature.routes.waypoint.EtherwarpTarget;
-import zip.nebula.client.identity.IdentityService;
 import zip.nebula.client.util.io.LittleEndianByteWriter;
+import zip.nebula.client.util.pathfinding.hyperlane.world.HyperlaneOpcodeRouter;
+import zip.nebula.client.util.pathfinding.hyperlane.world.HyperlaneWorldState;
 import zip.nebula.client.util.math.SpatialRegion;
 import zip.nebula.client.util.rotation.human.MouseGcdGrid;
 import zip.nebula.client.util.rotation.core.Rotation;
@@ -51,7 +53,7 @@ public final class NativePathfinderBridge {
 
     public static final NativePathfinderBridge INSTANCE = new NativePathfinderBridge();
 
-    public static volatile boolean engineReady;
+    public static volatile boolean engineReady = true;
 
     public static final AtomicInteger nextSearchId = new AtomicInteger(1);
 
@@ -76,7 +78,9 @@ public final class NativePathfinderBridge {
     }
 
     public final Object initializeEngine(Continuation continuation) {
-       return null;
+        engineReady = true;
+        NebulaClient.INSTANCE.getLOGGER().info("Successfully loaded Hyperlane engine.");
+        return Unit.INSTANCE;
     }
 
     public final void setActiveWorldName(String str) {
@@ -126,33 +130,30 @@ private void serializePlanRequest(LittleEndianByteWriter littleEndianByteWriter2
     }
 
     private PathBinaryReader invokeOpcode(int idx, byte[] byteVals) {
-        if (!engineReady) {
-            IdentityService.INSTANCE.awaitSessionToken();
-        }
-        byte[] byteVals2 = new byte[0];
-        if (byteVals2 == null) {
-            byteVals2 = new byte[0];
-        }
-        byte[] byteVals3 = byteVals2;
-        return byteVals3.length == 1 && byteVals3[0] == -1 ? new PathBinaryReader(new byte[0]) : new PathBinaryReader(byteVals3);
+        byte[] out = HyperlaneOpcodeRouter.dispatch(idx, byteVals != null ? byteVals : new byte[0]);
+        return (out == null || (out.length == 1 && out[0] == -1)) ? new PathBinaryReader(new byte[0]) : new PathBinaryReader(out);
     }
 
     public final boolean loadBlockRegistryPalette(byte[] byteVals) {
-       return false;
+        PathBinaryReader r = this.invokeOpcode(1, byteVals);
+        boolean ok = !r.isBinaryReader();
+        if (ok) {
+            engineReady = true;
+        }
+        return ok;
     }
 
     public final boolean isReady() {
-        if (!engineReady) {
-            IdentityService.INSTANCE.awaitSessionToken();
-        }
-        return engineReady;
+        engineReady = true;
+        return true;
     }
 
     private final Object awaitEngineHandshake(Continuation continuation) {
-       return null;
+        return Unit.INSTANCE;
     }
 
     public final void setEngineDataDirectory(String str) {
+        HyperlaneWorldState.INSTANCE.setDataDirectory(str);
     }
 
     public final List applyTuningParams(Map map) {

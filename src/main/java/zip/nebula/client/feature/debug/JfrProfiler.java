@@ -4,6 +4,8 @@ import androidx.compose.runtime.internal.StabilityInferred;
 import java.io.File;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.OpenOption;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
@@ -12,11 +14,16 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
+import javax.crypto.Cipher;
+import javax.crypto.CipherOutputStream;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
+import jdk.jfr.Configuration;
 import jdk.jfr.Recording;
 import kotlin.collections.CollectionsKt;
 import kotlin.collections.IntIterator;
+import kotlin.io.ByteStreamsKt;
+import kotlin.io.CloseableKt;
 import kotlin.io.FilesKt;
 import kotlin.jvm.JvmField;
 import kotlin.jvm.functions.Function2;
@@ -25,6 +32,7 @@ import kotlin.random.Random;
 import kotlin.ranges.IntRange;
 import kotlin.text.StringsKt;
 import zip.nebula.client.NebulaClient;
+import zip.nebula.client.util.kotlin.KotlinResultUtils;
 import zip.nebula.client.util.kotlin.KotlinStringUtils;
 import zip.nebula.client.util.math.CooldownTimer;
 public final class JfrProfiler {
@@ -64,6 +72,94 @@ public final class JfrProfiler {
    }
 
    public final void startRecording(JfrProfiler.ProfilerConfig profilerConfig) {
+      if (activeRecording != null) {
+         throw new IllegalStateException("Profiler is already running");
+      }
+      try {
+         Recording recording = new Recording(Configuration.getConfiguration("profile"));
+         recording.enable("jdk.ExecutionSample").withPeriod(profilerConfig.getCpuSampleInterval());
+         recording.enable("jdk.NativeMethodSample").withPeriod(profilerConfig.getCpuSampleInterval());
+         List methodFilters = profilerConfig.getMethodFilters();
+         if (methodFilters != null && !methodFilters.isEmpty()) {
+            String filterStr = KotlinStringUtils.joinToString(methodFilters, ";");
+            recording.enable("jdk.MethodTiming").with("filter", filterStr).withPeriod(profilerConfig.getPeriodicInterval());
+            recording.enable("jdk.MethodTrace").with("filter", filterStr).withThreshold(profilerConfig.getMethodTraceThreshold()).withStackTrace();
+         }
+         recording.enable("jdk.ObjectAllocationInNewTLAB").withStackTrace();
+         recording.enable("jdk.ObjectAllocationOutsideTLAB").withStackTrace();
+         recording.enable("jdk.ObjectAllocationSample").with("throttle", "off").withStackTrace();
+         recording.enable("jdk.ThreadAllocationStatistics").withPeriod(profilerConfig.getPeriodicInterval());
+         recording.enable("jdk.AllocationRequiringGC").withStackTrace();
+         recording.enable("jdk.GarbageCollection");
+         recording.enable("jdk.GCPhasePause");
+         recording.enable("jdk.GCPhaseParallel");
+         recording.enable("jdk.GCPhaseConcurrent");
+         recording.enable("jdk.GCHeapSummary");
+         recording.enable("jdk.MetaspaceSummary");
+         recording.enable("jdk.G1HeapSummary");
+         recording.enable("jdk.GCHeapMemoryUsage").withPeriod(profilerConfig.getPeriodicInterval());
+         recording.enable("jdk.GCHeapMemoryPoolUsage").withPeriod(profilerConfig.getPeriodicInterval());
+         recording.enable("jdk.GCReferenceStatistics");
+         recording.enable("jdk.OldGarbageCollection");
+         recording.enable("jdk.YoungGarbageCollection");
+         recording.enable("jdk.ZAllocationStall");
+         recording.enable("jdk.ZRelocationSet");
+         recording.enable("jdk.JavaMonitorEnter").withThreshold(profilerConfig.getLockThreshold()).withStackTrace();
+         recording.enable("jdk.JavaMonitorWait").withThreshold(profilerConfig.getLockThreshold()).withStackTrace();
+         recording.enable("jdk.ThreadPark").withThreshold(profilerConfig.getLockThreshold()).withStackTrace();
+         recording.enable("jdk.ThreadSleep").withThreshold(profilerConfig.getLockThreshold()).withStackTrace();
+         recording.enable("jdk.ThreadStart").withStackTrace();
+         recording.enable("jdk.ThreadEnd");
+         recording.enable("jdk.VirtualThreadStart").withStackTrace();
+         recording.enable("jdk.VirtualThreadEnd");
+         recording.enable("jdk.VirtualThreadPinned").withThreshold(profilerConfig.getLockThreshold()).withStackTrace();
+         recording.enable("jdk.VirtualThreadSubmitFailed").withStackTrace();
+         recording.enable("jdk.JavaMonitorInflate").withThreshold(profilerConfig.getLockThreshold()).withStackTrace();
+         recording.enable("jdk.JavaMonitorNotify").withThreshold(profilerConfig.getLockThreshold()).withStackTrace();
+         recording.enable("jdk.JavaMonitorDeflate").withThreshold(profilerConfig.getLockThreshold());
+         recording.enable("jdk.JavaMonitorStatistics").withPeriod(profilerConfig.getPeriodicInterval());
+         recording.enable("jdk.ThreadContextSwitchRate").withPeriod(profilerConfig.getPeriodicInterval());
+         recording.enable("jdk.ThreadDump").withPeriod(profilerConfig.getThreadDumpInterval());
+         recording.enable("jdk.ClassLoad").withThreshold(Duration.ZERO).withStackTrace();
+         recording.enable("jdk.ClassDefine").withStackTrace();
+         recording.enable("jdk.ClassUnload");
+         recording.enable("jdk.ClassLoadingStatistics").withPeriod(profilerConfig.getPeriodicInterval());
+         recording.enable("jdk.ClassLoaderStatistics").withPeriod(profilerConfig.getPeriodicInterval());
+         recording.enable("jdk.RedefineClasses").withThreshold(Duration.ZERO).withStackTrace();
+         recording.enable("jdk.RetransformClasses").withThreshold(Duration.ZERO).withStackTrace();
+         recording.enable("jdk.Compilation").withThreshold(Duration.ZERO);
+         recording.enable("jdk.CompilerPhase").withThreshold(Duration.ZERO);
+         recording.enable("jdk.CompilationFailure");
+         recording.enable("jdk.Deoptimization").withStackTrace();
+         recording.enable("jdk.CompilerStatistics").withPeriod(profilerConfig.getPeriodicInterval());
+         recording.enable("jdk.CompilerQueueUtilization").withPeriod(profilerConfig.getPeriodicInterval());
+         recording.enable("jdk.CodeCacheStatistics").withPeriod(profilerConfig.getPeriodicInterval());
+         recording.enable("jdk.CodeCacheFull");
+         recording.enable("jdk.FileRead").withThreshold(profilerConfig.getIoThreshold()).with("throttle", "off").withStackTrace();
+         recording.enable("jdk.FileWrite").withThreshold(profilerConfig.getIoThreshold()).with("throttle", "off").withStackTrace();
+         recording.enable("jdk.FileForce").withThreshold(profilerConfig.getIoThreshold()).withStackTrace();
+         recording.enable("jdk.SocketRead").withThreshold(profilerConfig.getIoThreshold()).with("throttle", "off").withStackTrace();
+         recording.enable("jdk.SocketWrite").withThreshold(profilerConfig.getIoThreshold()).with("throttle", "off").withStackTrace();
+         recording.enable("jdk.NetworkUtilization").withPeriod(profilerConfig.getPeriodicInterval());
+         recording.enable("jdk.CPULoad").withPeriod(profilerConfig.getPeriodicInterval());
+         recording.enable("jdk.ThreadCPULoad").withPeriod(profilerConfig.getPeriodicInterval());
+         recording.enable("jdk.JavaThreadStatistics").withPeriod(profilerConfig.getPeriodicInterval());
+         recording.enable("jdk.PhysicalMemory").withPeriod(profilerConfig.getPeriodicInterval());
+         recording.enable("jdk.ResidentSetSize").withPeriod(profilerConfig.getPeriodicInterval());
+         recording.enable("jdk.DirectBufferStatistics").withPeriod(profilerConfig.getPeriodicInterval());
+         recording.enable("jdk.GCHeapConfiguration");
+         recording.enable("jdk.JVMInformation");
+         recording.enable("jdk.OSInformation");
+         recording.enable("jdk.CPUInformation");
+         recording.enable("jdk.NativeMemoryUsage").withPeriod(profilerConfig.getPeriodicInterval());
+         recording.enable("jdk.NativeMemoryUsageTotal").withPeriod(profilerConfig.getPeriodicInterval());
+         recording.setToDisk(true);
+         recordingStartedAt = Instant.now();
+         recording.start();
+         activeRecording = recording;
+      } catch (Throwable ex) {
+         throw KotlinResultUtils.sneakyThrow(ex);
+      }
    }
 
    public static void startRecordingDefault(JfrProfiler jfrProfiler, JfrProfiler.ProfilerConfig profilerConfig, int idx, Object obj) {
@@ -75,10 +171,60 @@ public final class JfrProfiler {
    }
 
    public final Path stopAndSaveRecording(Path path, Function2 block) {
-      return null;
+      Recording recording = activeRecording;
+      if (recording == null) {
+         throw new IllegalStateException("Profiler is not running");
+      }
+      Instant start = recordingStartedAt;
+      try {
+         recording.stop();
+         Instant end = Instant.now();
+         InputStream stream = recording.getStream(start, end);
+         Throwable streamEx = null;
+         try {
+            OutputStream out = Files.newOutputStream(path, new OpenOption[0]);
+            Throwable outEx = null;
+            try {
+               block.invoke(stream, out);
+            } catch (Throwable t) {
+               outEx = t;
+               throw t;
+            } finally {
+               CloseableKt.closeFinally(out, outEx);
+            }
+         } catch (Throwable t) {
+            streamEx = t;
+            throw t;
+         } finally {
+            CloseableKt.closeFinally(stream, streamEx);
+         }
+         recording.close();
+         activeRecording = null;
+         recordingStartedAt = null;
+         return path;
+      } catch (Throwable ex) {
+         throw KotlinResultUtils.sneakyThrow(ex);
+      }
    }
 
    public final void encryptStream(InputStream inputStream, OutputStream outputStream, SecretKey secretKey) {
+      try {
+         Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+         cipher.init(Cipher.ENCRYPT_MODE, secretKey);
+         outputStream.write(cipher.getIV());
+         CipherOutputStream cipherOut = new CipherOutputStream(outputStream, cipher);
+         Throwable ex = null;
+         try {
+            ByteStreamsKt.copyTo(inputStream, cipherOut, 8192);
+         } catch (Throwable t) {
+            ex = t;
+            throw t;
+         } finally {
+            CloseableKt.closeFinally(cipherOut, ex);
+         }
+      } catch (Throwable ex) {
+         throw KotlinResultUtils.sneakyThrow(ex);
+      }
    }
 
    static {

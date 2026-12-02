@@ -30,6 +30,7 @@ import kotlin.sequences.Sequence;
 import kotlin.sequences.SequencesKt;
 import kotlin.time.DurationKt;
 import kotlin.time.DurationUnit;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Plane;
 import net.minecraft.core.Vec3i;
@@ -841,7 +842,27 @@ public final class HelixTreeHarvester extends AbstractTreeChopper {
     }
 
     private final Pair selectOptimalHelixTarget(List list) {
-       return null;
+        BlockMiningController.MiningSettings settings = this.getActiveWalkHandle();
+        double reach = settings != null ? settings.getReach() : 4.2;
+        Sequence sequence = CollectionsKt.asSequence(this.primaryItemSet);
+        sequence = SequencesKt.filter(sequence, ((Function1) pos -> HelixTreeHarvester.isHelixTreeHarvester(this, list, (BlockPos) pos)));
+        sequence = SequencesKt.map(sequence, ((Function1) pos -> HelixTreeHarvester.resolvePair(list, reach, (BlockPos) pos)));
+        sequence = SequencesKt.filter(sequence, ((Function1) pair -> HelixTreeHarvester.isPair((Pair) pair)));
+        Iterator it = sequence.iterator();
+        if (!it.hasNext()) {
+            return null;
+        }
+        Pair best = (Pair) it.next();
+        int bestCount = ((Number) best.getSecond()).intValue();
+        while (it.hasNext()) {
+            Pair next = (Pair) it.next();
+            int nextCount = ((Number) next.getSecond()).intValue();
+            if (nextCount > bestCount) {
+                best = next;
+                bestCount = nextCount;
+            }
+        }
+        return best;
     }
 
     private void processPairPrimary(Pair pair) {
@@ -856,7 +877,81 @@ public final class HelixTreeHarvester extends AbstractTreeChopper {
     }
 
     private final boolean evaluateHelixApproach(List list, Integer intVal) {
-       return false;
+        LocalPlayer player = MinecraftAccessor.getPlayer();
+        if (player == null || !player.onGround() || player.getDeltaMovement().horizontalDistance() > 0.05) {
+            return false;
+        }
+
+        BlockPos playerBlockPos = player.blockPosition();
+        if (!Objects.equals(this.primaryBlockPos, playerBlockPos)) {
+            this.primaryBlockPos = playerBlockPos;
+            this.lookupMap.clear();
+        }
+
+        Vec3 playerPos = player.position();
+        List<BlockPos> candidates = new ArrayList<>();
+        for (Object item : list) {
+            BlockPos pos = (BlockPos) item;
+            int misses = ((Number) this.lookupMap.getOrDefault(pos, 0)).intValue();
+            if (misses < 2 && WorldUtils.horizontalDistance(WorldUtils.centerOf(pos), playerPos) <= 4.0) {
+                candidates.add(pos);
+            }
+        }
+        if (candidates.isEmpty()) {
+            return false;
+        }
+
+        List trajectory = ForagingAxeManager.valueWithDefaults(ForagingAxeManager.INSTANCE, null, false, 3, null);
+        List hitPlans = ForagingAxeManager.INSTANCE.resolveItems(trajectory, candidates, 4.4);
+        List<BlockPos> arcLogs = new ArrayList<>(CollectionsKt.collectionSizeOrDefault(hitPlans, 10));
+        for (Object item : hitPlans) {
+            arcLogs.add(((ForagingAxeManager.HitPlan) item).getBlock());
+        }
+
+        List<ForagingAxeManager.HitPlan> whiteHitPlans = new ArrayList<>();
+        for (Object item : hitPlans) {
+            ForagingAxeManager.HitPlan plan = (ForagingAxeManager.HitPlan) item;
+            if (this.itemSet.contains(plan.getBlock())) {
+                whiteHitPlans.add(plan);
+            }
+        }
+
+        List preferredPlans = whiteHitPlans.isEmpty() ? hitPlans : whiteHitPlans;
+        ForagingAxeManager.HitPlan bestPlan = (ForagingAxeManager.HitPlan) CollectionsKt.minWithOrNull(
+            preferredPlans, ForagingAxeManager.INSTANCE.getENTRY_COMPARATOR()
+        );
+        if (bestPlan == null) {
+            return false;
+        }
+
+        BlockPos targetPos = bestPlan.getBlock();
+        int sweepSize = TreeLogClusterScanner.INSTANCE.resolveCountForForagingBlock(this.resolveForagingBlock(targetPos), false);
+        int jumpsNeeded = (arcLogs.size() + sweepSize - 1) / sweepSize;
+        int estimatedTicks = jumpsNeeded * (trajectory.size() + 2);
+        if (intVal != null && estimatedTicks >= intVal.intValue()) {
+            ForagingMacroFeature.INSTANCE.applyLabel(
+                "Helix: " + jumpsNeeded + " jumps for " + arcLogs.size() + " logs take ~" + estimatedTicks + " ticks, the other move ~" + intVal
+            );
+            return false;
+        }
+
+        String vsPart = intVal != null ? " vs ~" + intVal : "";
+        ForagingMacroFeature.INSTANCE.applyLabel(
+            "Helix: jumping at "
+                + targetPos
+                + " (in sight "
+                + bestPlan.getVisibleTicks()
+                + " ticks from tick "
+                + bestPlan.getFirstTick()
+                + "), "
+                + arcLogs.size()
+                + " logs on the arc, ~"
+                + estimatedTicks
+                + " ticks"
+                + vsPart
+        );
+        this.processTarget(bestPlan);
+        return true;
     }
 
     private void processTarget(ForagingAxeManager.HitPlan hitPlan) {

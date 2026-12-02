@@ -240,10 +240,12 @@ public final class FrozenTreasureMacroFeature extends SkyblockMacroBase implemen
 
    private static final long COOLDOWN_AFTER_MINE_MS = 1_500L;
    private static final long COOLDOWN_ON_SKIP_MS = 6_000L;
+   private static final long COOLDOWN_ON_UNREACHABLE_MS = 8_000L;
    private static final long AIM_TIMEOUT_MS = 1_800L;
    private static final long PICKAXE_ABILITY_THROTTLE_MS = 2_500L;
 
    private final ConcurrentHashMap<BlockPos, Long> blockCooldowns = new ConcurrentHashMap<>();
+   private final ConcurrentHashMap<BlockPos, Long> standSpotCooldowns = new ConcurrentHashMap<>();
    private volatile List<FrozenTreasureScanner.FrozenTreasureTarget> cachedTargets = Collections.emptyList();
    private volatile long lastScanMs = 0L;
    private volatile MacroState state = MacroState.IDLE;
@@ -357,6 +359,7 @@ public final class FrozenTreasureMacroFeature extends SkyblockMacroBase implemen
          return false;
       }
       this.blockCooldowns.clear();
+      this.standSpotCooldowns.clear();
       this.clearActiveTargetAndControls();
       this.tickCounter = 0;
       FrozenTreasureLootTracker.INSTANCE.markSessionActive();
@@ -383,6 +386,7 @@ public final class FrozenTreasureMacroFeature extends SkyblockMacroBase implemen
 
    public void onMountJerryCrack() {
       this.blockCooldowns.clear();
+      this.standSpotCooldowns.clear();
       this.lastScanMs = 0L;
       if (this.state == MacroState.COOLDOWN_RECOVERY) {
          this.recoveryTicksRemaining = 0;
@@ -448,6 +452,7 @@ public final class FrozenTreasureMacroFeature extends SkyblockMacroBase implemen
    @Subscribe
    public final void onWorldChange(WorldChangeEvent event) {
       this.blockCooldowns.clear();
+      this.standSpotCooldowns.clear();
       this.cachedTargets = Collections.emptyList();
       this.lastScanMs = 0L;
       this.clearActiveTargetAndControls();
@@ -544,10 +549,15 @@ public final class FrozenTreasureMacroFeature extends SkyblockMacroBase implemen
          return;
       }
 
-      // 2. Otherwise pathfind to the closest reachable Frozen Treasure.
+      // 2. Otherwise pathfind to the best reachable Frozen Treasure (favoring nearby floor-level targets).
       if (!this.isPathfindToTreasures()) {
          return;
       }
+
+      FrozenTreasureScanner.FrozenTreasureTarget bestPathTarget = null;
+      BlockPos bestStandPos = null;
+      double bestPathScore = Double.MAX_VALUE;
+      Vec3 playerPos = player.position();
 
       for (FrozenTreasureScanner.FrozenTreasureTarget candidate : this.cachedTargets) {
          if (this.isOnCooldown(candidate.blockPos, now)) {
@@ -557,19 +567,31 @@ public final class FrozenTreasureMacroFeature extends SkyblockMacroBase implemen
             continue;
          }
 
-         BlockPos standPos = FrozenTreasureScanner.findStandPosition(level, player, candidate.blockPos, mineReach);
-         if (standPos == null) {
+         BlockPos standPos = FrozenTreasureScanner.findStandPosition(level, player, candidate.blockPos, mineReach, breakBlocking);
+         if (standPos == null || this.isStandSpotOnCooldown(standPos, now)) {
+            this.putOnCooldown(candidate.blockPos, COOLDOWN_ON_UNREACHABLE_MS, now);
             continue;
          }
 
-         this.activeTarget = candidate;
-         this.activeBlockToMine = candidate.blockPos;
-         this.activeStandPos = standPos;
+         double dx = standPos.getX() + 0.5 - playerPos.x;
+         double dz = standPos.getZ() + 0.5 - playerPos.z;
+         double dy = Math.abs(standPos.getY() - playerPos.y);
+         double score = Math.hypot(dx, dz) + dy * 2.5 + (candidate.exposed ? 0.0 : 3.0);
+         if (score < bestPathScore) {
+            bestPathScore = score;
+            bestPathTarget = candidate;
+            bestStandPos = standPos;
+         }
+      }
+
+      if (bestPathTarget != null && bestStandPos != null) {
+         this.activeTarget = bestPathTarget;
+         this.activeBlockToMine = bestPathTarget.blockPos;
+         this.activeStandPos = bestStandPos;
          this.pathingArrived = false;
          this.pathingFailed = false;
-         this.startPathfindingTo(standPos, candidate.blockPos);
+         this.startPathfindingTo(bestStandPos, bestPathTarget.blockPos);
          this.transitionState(MacroState.PATHFINDING);
-         return;
       }
    }
 
@@ -604,22 +626,33 @@ public final class FrozenTreasureMacroFeature extends SkyblockMacroBase implemen
          BlockPos refreshedBlock = resolveMineableBlockInReach(level, player, eyePos, target, mineReach, breakBlocking);
          if (refreshedBlock != null) {
             this.activeBlockToMine = refreshedBlock;
+            this.activeStandPos = null;
             this.startAimingAt(refreshedBlock);
             this.transitionState(MacroState.AIMING);
          } else {
-            this.putOnCooldown(target.blockPos, COOLDOWN_ON_SKIP_MS, now);
+            this.putOnCooldown(target.blockPos, COOLDOWN_ON_UNREACHABLE_MS, now);
+            if (this.activeStandPos != null) {
+               this.standSpotCooldowns.put(this.activeStandPos.immutable(), now + COOLDOWN_ON_UNREACHABLE_MS);
+            }
             this.activeTarget = null;
             this.activeBlockToMine = null;
+            this.activeStandPos = null;
             this.transitionState(MacroState.SCANNING);
          }
          return;
       }
 
       boolean timedOut = now - this.stateEnteredMs > this.getWalkTimeoutMs();
-      boolean stoppedEarly = now - this.stateEnteredMs > 1_000L && !PathfindingEngine.INSTANCE.hasPathfindingEngine();
+      boolean engineIdle = !PathfindingEngine.INSTANCE.hasPathfindingEngine()
+         && !PathfindingEngine.INSTANCE.shouldPathfindingEngineDirect()
+         && !PathfindingEngine.INSTANCE.shouldPathfindingEngineFast();
+      boolean stoppedEarly = now - this.stateEnteredMs > 1_250L && engineIdle;
       if (this.pathingFailed || timedOut || stoppedEarly) {
          this.stopPathfinding();
-         this.putOnCooldown(target.blockPos, COOLDOWN_ON_SKIP_MS, now);
+         this.putOnCooldown(target.blockPos, COOLDOWN_ON_UNREACHABLE_MS, now);
+         if (this.activeStandPos != null) {
+            this.standSpotCooldowns.put(this.activeStandPos.immutable(), now + COOLDOWN_ON_UNREACHABLE_MS);
+         }
          this.activeTarget = null;
          this.activeBlockToMine = null;
          this.activeStandPos = null;
@@ -794,7 +827,29 @@ public final class FrozenTreasureMacroFeature extends SkyblockMacroBase implemen
             this.pathingFailed = true;
             return Unit.INSTANCE;
          };
-         PathfindingEngine.Settings settings = new PathfindingEngine.Settings(onArrive, onFail, 1.0, targetCenter);
+         PathfindingEngine.Settings baseSettings = new PathfindingEngine.Settings(onArrive, onFail, 1.0, targetCenter);
+         PathfindingEngine.Settings settings = PathfindingEngine.Settings.copyWithDefaults(
+            baseSettings,
+            null,
+            null,
+            null,
+            0.0,
+            null,
+            null,
+            0.0,
+            false,
+            0L,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            false,
+            65535,
+            null
+         );
          PathfindingEngine.INSTANCE.handlePathOptions(SpatialTargetFactory.fromBlockPos(standPos), this.getTravelConfig(), settings);
       } catch (Throwable t) {
          this.pathingFailed = true;
@@ -871,11 +926,18 @@ public final class FrozenTreasureMacroFeature extends SkyblockMacroBase implemen
       }
    }
 
+   private boolean isStandSpotOnCooldown(BlockPos pos, long now) {
+      Long expiresAt = this.standSpotCooldowns.get(pos);
+      return expiresAt != null && expiresAt > now;
+   }
+
    private void pruneExpiredCooldowns(long now) {
-      if (this.blockCooldowns.isEmpty()) {
-         return;
+      if (!this.blockCooldowns.isEmpty()) {
+         this.blockCooldowns.entrySet().removeIf(entry -> entry.getValue() <= now);
       }
-      this.blockCooldowns.entrySet().removeIf(entry -> entry.getValue() <= now);
+      if (!this.standSpotCooldowns.isEmpty()) {
+         this.standSpotCooldowns.entrySet().removeIf(entry -> entry.getValue() <= now);
+      }
    }
 
    private static boolean isCrosshairOnBlock(Minecraft mc, BlockPos targetPos) {

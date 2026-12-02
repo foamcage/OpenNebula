@@ -207,6 +207,36 @@ public final class PredictedHotspotOverlay {
     }
 
     private final void executePredictedHotspotNative(Vec3 vec) {
+        if (MinecraftAccessor.getLevel() == null) {
+            return;
+        }
+        if (targetPosition != null && targetPosition.distanceTo(vec) <= 5.0) {
+            this.updatePredictedHotspot();
+        }
+        if (hotspotMarker != null && this.canPosition(hotspotMarker.getTargetPosition(), vec)) {
+            hotspotMarker = null;
+        }
+        List filteredItems = new ArrayList();
+        for (Object item : items) {
+            Vec3 pos = (Vec3) item;
+            if (WorldUtils.horizontalDistance(pos, vec) > 9.0) {
+                filteredItems.add(pos);
+            }
+        }
+        items = filteredItems;
+        List toInvalidate = new ArrayList();
+        for (Object key : lookupCache.asMap().keySet()) {
+            Vec3 pos = (Vec3) key;
+            if (INSTANCE.canPosition(pos, vec)) {
+                toInvalidate.add(pos);
+            }
+        }
+        for (Object key : toInvalidate) {
+            lookupCache.invalidate((Vec3) key);
+        }
+        FrogglesHotspotTracker.INSTANCE.updateFrogglesHotspot();
+        FishingMacroFeature.INSTANCE.setText("Destroyed hotspot");
+        FishingMacroFeature.INSTANCE.checkFishingMacroNative(vec, false);
     }
 
     private boolean canClientboundLevelParticlesPacket(ClientboundLevelParticlesPacket clientboundLevelParticlesPacket) {
@@ -227,7 +257,40 @@ public final class PredictedHotspotOverlay {
     }
 
     private final Vec3 computePositionNative() {
-       return null;
+        LocalPlayer player = MinecraftAccessor.getPlayer();
+        if (player == null) {
+            return null;
+        }
+        List points = CollectionsKt.toList(lookupCache.asMap().keySet());
+        if (points.size() < 5) {
+            return null;
+        }
+        Iterator it = points.iterator();
+        Object closest = it.next();
+        double minDist = ((Vec3) closest).distanceTo(player.position());
+        while (it.hasNext()) {
+            Object next = it.next();
+            double dist = ((Vec3) next).distanceTo(player.position());
+            if (Double.compare(minDist, dist) > 0) {
+                closest = next;
+                minDist = dist;
+            }
+        }
+        Vec3 pass1 = this.resolvePosition((Vec3) closest, points);
+        if (pass1 == null) {
+            return null;
+        }
+        Vec3 pass2 = this.resolvePosition(pass1, points);
+        if (pass2 == null) {
+            return null;
+        }
+        int nearby = 0;
+        for (Object item : points) {
+            if (!(((Vec3) item).distanceTo(pass2) > 3.0)) {
+                nearby++;
+            }
+        }
+        return nearby >= 5 ? pass2 : null;
     }
 
     @Subscribe
@@ -319,8 +382,25 @@ public final class PredictedHotspotOverlay {
         }
     }
 
-private final void executePredictedHotspotNativeNow(Vec3 vec) {
-}
+    private final void executePredictedHotspotNativeNow(Vec3 vec) {
+        Instant now = System.INSTANCE.now();
+        lastTriggeredAt = now;
+        if (MinecraftAccessor.getLevel() == null || hotspotMarker != null) {
+            return;
+        }
+        if (KotlinStdlib.durationInWholeMillis(KotlinStdlib.instantMinus(now, activeLastTriggeredAt)) > 1000L) {
+            return;
+        }
+        Vec3 prev = particleFilter.getPosition();
+        if (prev != null && prev.distanceTo(vec) > 3.0) {
+            particleFilter.resetState();
+        }
+        particleFilter.applyPosition(vec);
+        Vec3 predicted = particleFilter.predictLandingPosition();
+        if (predicted != null) {
+            targetPosition = predicted;
+        }
+    }
 
     public static final Vec3 resolvePosition(ArmorStand armorStand) {
         return armorStand.position();

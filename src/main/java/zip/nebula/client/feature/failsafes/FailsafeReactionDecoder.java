@@ -1,13 +1,41 @@
 package zip.nebula.client.feature.failsafes;
 
 import androidx.compose.runtime.internal.StabilityInferred;
+import java.io.ByteArrayInputStream;
+import java.io.DataInputStream;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import kotlin.io.CloseableKt;
+import zip.nebula.client.util.kotlin.KotlinResultUtils;
 public final class FailsafeReactionDecoder {
    public static final FailsafeReactionDecoder INSTANCE = new FailsafeReactionDecoder();
 
    public final FailsafeReactionDecoder.Recording decodeReactionRecording(byte[] byteVals) {
-      return null;
+      if (byteVals.length == 0) {
+         throw new IllegalArgumentException("Invalid recording size".toString());
+      }
+
+      DataInputStream stream = new DataInputStream(new ByteArrayInputStream(byteVals));
+      Throwable ex = null;
+      try {
+         FailsafeReactionPlayer.Metadata metadata = FailsafeReactionPlayer.INSTANCE.readReactionStream(stream);
+         if (stream.available() <= 0) {
+            throw new IllegalArgumentException("Empty recording".toString());
+         }
+
+         List<FailsafeReactionPlayer.Movement> movements = new ArrayList<>();
+         while (stream.available() > 0) {
+            movements.add(FailsafeReactionPlayer.Movement.COMPANION.resolveEntry(stream));
+         }
+
+         return new FailsafeReactionDecoder.Recording(movements, metadata);
+      } catch (Throwable throwable) {
+         ex = throwable;
+         throw KotlinResultUtils.sneakyThrow(throwable);
+      } finally {
+         CloseableKt.closeFinally(stream, ex);
+      }
    }
 
 public static final class Recording {

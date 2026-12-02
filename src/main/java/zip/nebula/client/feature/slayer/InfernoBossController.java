@@ -6,10 +6,12 @@ import java.util.EnumSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.ListIterator;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
 import java.util.Set;
+import kotlin.Pair;
 import kotlin.TuplesKt;
 import kotlin.collections.ArrayDeque;
 import kotlin.collections.CollectionsKt;
@@ -139,6 +141,46 @@ public final class InfernoBossController {
     }
 
     private final void updateBossPrediction(LivingEntity livingEntity2) {
+        SECONDARY_TIMESTAMP = timestamp;
+        secondaryFactor = livingEntity2.getHealth();
+        active = false;
+        amount = livingEntity2.getY();
+        secondaryPosition = new Vec3(livingEntity2.getX(), Double.isNaN(ALT_AMOUNT) ? livingEntity2.getY() : ALT_AMOUNT, livingEntity2.getZ());
+        FALLBACK_TIMESTAMP = -1L;
+        enumSet.clear();
+        altEntries = SetsKt.emptySet();
+        Pair found = null;
+        ListIterator it = pendingQueue.listIterator(pendingQueue.size());
+        while (it.hasPrevious()) {
+            Pair p = (Pair) it.previous();
+            if (((Number) p.getFirst()).longValue() <= SECONDARY_TIMESTAMP - 5L) {
+                found = p;
+                break;
+            }
+        }
+        Vec3 refPos;
+        if (found != null) {
+            refPos = (Vec3) found.getSecond();
+        } else if (!pendingQueue.isEmpty()) {
+            refPos = (Vec3) ((Pair) pendingQueue.first()).getSecond();
+        } else {
+            refPos = MinecraftAccessor.getPlayer().position();
+        }
+        double dx = livingEntity2.getX() - refPos.x;
+        double dz = livingEntity2.getZ() - refPos.z;
+        double dist = Math.hypot(dx, dz);
+        Vec3 perp = dist > 1.0E-6 ? new Vec3(-dz / dist * 3.1, 0.0, dx / dist * 3.1) : new Vec3(3.1, 0.0, 0.0);
+        Vec3 base = new Vec3(livingEntity2.getX(), MinecraftAccessor.getPlayer().getY(), livingEntity2.getZ());
+        secondaryEntries = MapsKt.mapOf(new Pair[]{
+            TuplesKt.to(InfernoBossController.QuaziiKind.QUAZII, base.add(perp)),
+            TuplesKt.to(InfernoBossController.QuaziiKind.TYPHOEUS, base.subtract(perp))
+        });
+        InfernoBossController.QuaziiKind targetKind = this.getSecondaryCount();
+        Vec3 pred = (Vec3) secondaryEntries.get(targetKind);
+        String coordStr = pred != null
+            ? NebulaRuntime.computeDistance(pred.x, 1) + ", " + NebulaRuntime.computeDistance(pred.z, 1)
+            : "unknown";
+        NebulaChatLogger.logText("Inferno Boss", "Split " + secondaryCount + ": " + targetKind + " spawns near " + coordStr);
     }
 
     public final long getTimestamp() {

@@ -14,6 +14,8 @@ import kotlin.Pair;
 import kotlin.TuplesKt;
 import kotlin.Unit;
 import kotlin.collections.ArrayDeque;
+import kotlin.collections.CollectionsKt;
+import kotlin.collections.MapsKt;
 import kotlin.jvm.functions.Function0;
 import kotlin.jvm.functions.Function1;
 import kotlin.jvm.internal.PropertyReference1Impl;
@@ -28,8 +30,10 @@ import kotlin.time.DurationKt;
 import kotlin.time.DurationUnit;
 import kotlin.time.Instant;
 import me.kbrewster.eventbus.Subscribe;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.player.RemotePlayer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
@@ -39,6 +43,18 @@ import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Relative;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.CarpetBlock;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.FenceBlock;
+import net.minecraft.world.level.block.IronBarsBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.level.block.WallBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import zip.nebula.client.config.ConfigManager;
@@ -58,16 +74,20 @@ import zip.nebula.client.config.setting.SliderSetting;
 import zip.nebula.client.config.setting.StringListSetting;
 import zip.nebula.client.config.setting.TextSetting;
 import zip.nebula.client.config.setting.ToggleSetting;
+import zip.nebula.client.core.MacroBase;
 import zip.nebula.client.core.MacroLifecycleManager;
+import zip.nebula.client.core.ServerTickTracker;
 import zip.nebula.client.event.PacketEvents.PacketEvent;
 import zip.nebula.client.event.DungeonAndMacroEvents.RouteCompleteEvent;
 import zip.nebula.client.feature.FeatureBase;
+import zip.nebula.client.feature.mining.GlaciteCommissionsMacroFeature;
 import zip.nebula.client.feature.mining.commissions.ForgeSetup;
 import zip.nebula.client.model.Role;
 import zip.nebula.client.module.misc.FailsafesModule;
 import zip.nebula.client.util.pathfinding.engine.PathfindingEngine;
 import zip.nebula.client.util.player.MinecraftAccessor;
 import zip.nebula.client.util.rotation.core.Rotation;
+import zip.nebula.client.util.world.WorldUtils;
 import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 import zip.nebula.client.feature.failsafes.detector.FailsafeDetector;
 import zip.nebula.client.feature.failsafes.detector.FailsafeWarpDetector;
@@ -182,7 +202,114 @@ public final class TeleportFailsafeFeature implements FailsafeDetector, FeatureB
    }
 
    public final boolean evaluateTeleportPacket(Rotation rotation, Vec3 vec, String str, Set set) {
-      return false;
+      MacroBase activeMacro = MacroLifecycleManager.INSTANCE.getActiveMacro();
+      if (activeMacro == null || activeMacro.isPausedOrTravelling()) {
+         return false;
+      }
+
+      if (!INSTANCE.getEnabled()) {
+         return false;
+      }
+
+      LocalPlayer player = MinecraftAccessor.getPlayer();
+      if (player == null) {
+         return true;
+      }
+
+      Instant now = System.INSTANCE.now();
+      if (pendingTeleportCheck != null) {
+         Instant prevTime = (Instant)pendingTeleportCheck.getFirst();
+         Vec3 prevOrigin = (Vec3)pendingTeleportCheck.getSecond();
+         if (KotlinStdlib.durationCompare(KotlinStdlib.instantMinus(now, prevTime), DurationKt.toDuration(40, DurationUnit.MILLISECONDS)) <= 0
+            && vec.distanceTo(prevOrigin) < 0.01) {
+            return true;
+         }
+         if (KotlinStdlib.durationCompare(KotlinStdlib.instantMinus(now, prevTime), DurationKt.toDuration(40, DurationUnit.MILLISECONDS)) > 0) {
+            pendingTeleportCheck = new Pair(now, player.position());
+         }
+      } else {
+         pendingTeleportCheck = new Pair(now, player.position());
+      }
+
+      if (vec.distanceTo(Vec3.ZERO) < 1.0 && player.position().distanceTo(Vec3.ZERO) > 4.0) {
+         return true;
+      }
+
+      Vec3 checkOrigin = (Vec3)pendingTeleportCheck.getSecond();
+      double distance = vec.distanceTo(checkOrigin);
+
+      if (((Number)lastAcceptedTeleport.getFirst()).intValue() == player.getId()
+         && KotlinStdlib.durationCompare(
+               KotlinStdlib.instantMinus(now, (Instant)lastAcceptedTeleport.getSecond()),
+               DurationKt.toDuration(2, DurationUnit.SECONDS)
+            )
+            < 0) {
+         return true;
+      }
+
+      if (ServerTickTracker.INSTANCE.getAverageTps() < 5.0F) {
+         return true;
+      }
+
+      if (java.lang.System.currentTimeMillis() - FailsafeTeleportDetector.INSTANCE.getTimestamp() <= 500L
+         && vec.distanceTo(FailsafeTeleportDetector.INSTANCE.getPosition()) < 2.0) {
+         return true;
+      }
+
+      CORRECTION_HISTORY.removeIf(
+         arg -> TeleportFailsafeFeature.testPredicate(
+            entry -> TeleportFailsafeFeature.isCorrectionExpired(now, (TeleportFailsafeFeature.CorrectionEntry)entry), arg
+         )
+      );
+      CORRECTION_HISTORY.addLast(new TeleportFailsafeFeature.CorrectionEntry(now, vec));
+
+      RECENT_TELEPORTS_CACHE.asMap()
+         .keySet()
+         .removeIf(
+            arg -> TeleportFailsafeFeature.testPredicate(ts -> TeleportFailsafeFeature.isTimestampExpired(now, (Instant)ts), arg)
+         );
+
+      if (distance < 0.25) {
+         return false;
+      }
+
+      boolean matchedRecentSentPos = false;
+      double maxRecentSpeed = 0.0;
+      for (Object item : RECENT_TELEPORTS_CACHE.asMap().values()) {
+         TeleportFailsafeFeature.MovementData data = (TeleportFailsafeFeature.MovementData)item;
+         maxRecentSpeed = Math.max(maxRecentSpeed, data.getMotionVec().length());
+         if (data.getPosition().distanceTo(vec) < 0.75) {
+            matchedRecentSentPos = true;
+         }
+      }
+
+      if ((matchedRecentSentPos || IGNORED_POSITIONS_CACHE.getIfPresent(vec) != null)
+         && distance < 4.0
+         && !this.exceedsMovementRatio(distance, Math.max(maxRecentSpeed * 4.0, 1.5))
+         && this.isTeleportPositionExpected(vec)) {
+         return true;
+      }
+
+      MassTeleportFailsafeFeature.INSTANCE.recordNearbyTeleport(now, vec, distance);
+      if (MassTeleportFailsafeFeature.INSTANCE.evaluateMassTeleport(60, rotation, pendingTeleportCheck, set)) {
+         return true;
+      }
+
+      lastExpectedRotation = rotation;
+      int heat = distance >= 4.0 ? 100 : 50;
+      Rotation initialRotation = Rotation.COMPANION.getRotationSecondary();
+      Pair[] pairs = new Pair[]{
+         TuplesKt.to("distance", Double.valueOf(distance)),
+         TuplesKt.to("initialRotation", initialRotation),
+         TuplesKt.to("from", checkOrigin.toString()),
+         TuplesKt.to("to", vec.toString()),
+         TuplesKt.to("packetRotation", rotation.toString()),
+         TuplesKt.to("packetType", str),
+         TuplesKt.to("flags", set.toString())
+      };
+      Map map = MapsKt.mapOf(pairs);
+      handleSuspiciousTeleportWithDefaults(this, heat, map, set, 0L, 8, null);
+      return true;
    }
 
    private AABB createPlayerBoundingBox(Vec3 vec) {
@@ -190,6 +317,65 @@ public final class TeleportFailsafeFeature implements FailsafeDetector, FeatureB
    }
 
    private final boolean isTeleportPositionExpected(Vec3 vec) {
+      MacroBase activeMacro = MacroLifecycleManager.INSTANCE.getActiveMacro();
+      if (activeMacro instanceof GlaciteCommissionsMacroFeature) {
+         return false;
+      }
+
+      ClientLevel level = MinecraftAccessor.getLevel();
+      if (level == null) {
+         return false;
+      }
+
+      AABB playerBox = this.createPlayerBoundingBox(vec);
+      BlockPos centerPos = BlockPos.containing(vec);
+      for (int dx = -1; dx <= 1; dx++) {
+         for (int dy = 0; dy <= 2; dy++) {
+            for (int dz = -1; dz <= 1; dz++) {
+               BlockPos checkPos = centerPos.offset(dx, dy, dz);
+               BlockState blockState = WorldUtils.getBlockStateOrCached(checkPos);
+               if (EXPECTED_WARPS_CACHE.getIfPresent(checkPos) != null || RECENT_CORRECTIONS_CACHE.getIfPresent(checkPos) != null) {
+                  if (new AABB(checkPos).inflate(0.25).intersects(playerBox)) {
+                     return true;
+                  }
+               } else {
+                  Block block = blockState.getBlock();
+                  boolean isEdgeBlock = block instanceof IronBarsBlock
+                     || block instanceof FenceBlock
+                     || block instanceof WallBlock
+                     || block instanceof CarpetBlock
+                     || block instanceof SlabBlock
+                     || block instanceof StairBlock
+                     || block instanceof ChestBlock
+                     || block instanceof DoorBlock
+                     || block instanceof TrapDoorBlock;
+                  if (isEdgeBlock && new AABB(checkPos).inflate(0.1).intersects(playerBox)) {
+                     return true;
+                  }
+                  if (!blockState.isAir() && !blockState.getCollisionShape(level, checkPos).isEmpty()) {
+                     if (blockState.getCollisionShape(level, checkPos).bounds().move(checkPos).intersects(playerBox.deflate(0.01))) {
+                        return true;
+                     }
+                  }
+               }
+            }
+         }
+      }
+
+      LocalPlayer player = MinecraftAccessor.getPlayer();
+      if (player != null) {
+         TeleportFailsafeFeature.NearbyVehiclePredicate radiusPred = new TeleportFailsafeFeature.NearbyVehiclePredicate(vec, 2.0);
+         List<Entity> nearby = level.getEntities(
+            player,
+            playerBox.inflate(1.5),
+            entity -> TeleportFailsafeFeature.testPredicate(radiusPred, entity)
+               && TeleportFailsafeFeature.BoatEntityPredicate.INSTANCE.isRemotePlayer(entity)
+         );
+         if (!nearby.isEmpty()) {
+            return true;
+         }
+      }
+
       return false;
    }
 
@@ -233,6 +419,38 @@ public final class TeleportFailsafeFeature implements FailsafeDetector, FeatureB
    }
 
    public final boolean checkTeleportAnomaly(Vec3 vec, Rotation rotation, Set set) {
+      if (!set.contains(Relative.Y_ROT) || !set.contains(Relative.X_ROT)) {
+         return false;
+      }
+
+      if (set.contains(Relative.X) || set.contains(Relative.Y) || set.contains(Relative.Z)) {
+         return false;
+      }
+
+      Rotation currentRot = Rotation.COMPANION.getRotationSecondary();
+      if (currentRot.computeDistance(rotation) >= 7.0F) {
+         return false;
+      }
+
+      Instant now = System.INSTANCE.now();
+      CollectionsKt.removeAll(
+         MOVEMENT_HISTORY,
+         entry -> TeleportFailsafeFeature.isCorrectionExpired(now, (TeleportFailsafeFeature.CorrectionEntry)entry)
+      );
+      if (MOVEMENT_HISTORY.size() >= 2) {
+         TeleportFailsafeFeature.CorrectionEntry lastEntry = (TeleportFailsafeFeature.CorrectionEntry)MOVEMENT_HISTORY.lastOrNull();
+         if (lastEntry != null && vec.distanceTo(lastEntry.getPosition()) < 2.0) {
+            MOVEMENT_HISTORY.addLast(new TeleportFailsafeFeature.CorrectionEntry(now, vec));
+            RECENT_TELEPORTS_CACHE.put(now, new TeleportFailsafeFeature.MovementData(vec, rotation, Vec3.ZERO));
+            DETECTION_TRACKER.cancel();
+            pendingTeleportCheck = null;
+            lastExpectedRotation = null;
+            MassTeleportFailsafeFeature.INSTANCE.resetDetector();
+            return true;
+         }
+      }
+
+      MOVEMENT_HISTORY.addLast(new TeleportFailsafeFeature.CorrectionEntry(now, vec));
       return false;
    }
 

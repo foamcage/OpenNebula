@@ -116,7 +116,11 @@ import zip.nebula.client.feature.combat.weapons.CombatTarget;
 import zip.nebula.client.feature.combat.weapons.CombatTargetClassifier;
 import zip.nebula.client.feature.combat.weapons.CombatTargetExtensions;
 import zip.nebula.client.feature.combat.weapons.CombatTargetFinder;
+import zip.nebula.client.feature.combat.core.StrafeCombatStrategy;
+import zip.nebula.client.feature.combat.weapons.BowWeaponHandler;
 import zip.nebula.client.feature.combat.weapons.MeleeCombatStrategy;
+import zip.nebula.client.feature.combat.weapons.StraightLineWeaponHandler;
+import zip.nebula.client.util.inventory.HotbarSlotStack;
 public final class CombatMacroFeature extends SkyblockMacroBase implements FeatureBase {
    public static final CombatMacroFeature INSTANCE = new CombatMacroFeature();
    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
@@ -448,6 +452,8 @@ public final class CombatMacroFeature extends SkyblockMacroBase implements Featu
 
    @Override
    public void onDisable() {
+      this.clearRuntimeState();
+      HotbarSlotStack.INSTANCE.resetState();
    }
 
 
@@ -549,7 +555,58 @@ public final class CombatMacroFeature extends SkyblockMacroBase implements Featu
 
    @Override
    public boolean onEnable() {
-      return false;
+      this.clearRuntimeState();
+      invokeWithDefaults(this, 0, null, 3, null);
+      CombatStrategy strategy;
+      switch (this.getWeaponType()) {
+         case 0 -> strategy = new MeleeCombatStrategy(
+            new MeleeCombatStrategy.MeleeWeaponSettings(
+               this.getUseGemstoneGauntletAbility(), 0, null, null, null, false, false, null, false, 510, null
+            )
+         );
+         case 1 -> strategy = new BowWeaponHandler(
+            new BowWeaponHandler.BowWeaponSettings(
+               this.getBowAbilityWeaponRange().doubleValue(),
+               this.getBowAbilityMinRange().doubleValue(),
+               CombatMacroFeature::shouldMacroReadyExtra,
+               false,
+               CombatMacroFeature::shouldMacroReadySecondary,
+               null,
+               false,
+               false,
+               false,
+               false,
+               null,
+               false,
+               4072,
+               null
+            )
+         );
+         case 2 -> strategy = new StraightLineWeaponHandler(
+            new StraightLineWeaponHandler.StraightLineWeaponSettings(
+               this.getBowAbilityWeaponRange().doubleValue(),
+               this.getBowAbilityMinRange().doubleValue(),
+               this.getBowAbilityUseRightClick(),
+               this.getBowAbilityUseLeftClick(),
+               null,
+               false,
+               0,
+               null,
+               false,
+               496,
+               null
+            )
+         );
+         case 3 -> strategy = new StrafeCombatStrategy(null, 1, null);
+         default -> {
+            NebulaChatLogger.processTextSecondary(this.getMacroName(), "Unknown weapon type " + this.getWeaponType());
+            return false;
+         }
+      }
+      gbErSb = strategy;
+      count = MinecraftAccessor.getPlayer().getInventory().getSelectedSlot();
+      HotbarSlotStack.invokeWithDefaults(HotbarSlotStack.INSTANCE, count, "combat-weapon", null, 4, null);
+      return true;
    }
 
    public static final boolean shouldMacroReadyAuxiliary() {
@@ -645,6 +702,7 @@ public final class CombatMacroFeature extends SkyblockMacroBase implements Featu
 
    @Override
    public void onSchedulerBreakStart() {
+      this.clearRuntimeState();
    }
 
    @Override

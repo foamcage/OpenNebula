@@ -13,6 +13,7 @@ import kotlin.enums.EnumEntriesKt;
 import kotlin.jvm.internal.DefaultConstructorMarker;
 import zip.nebula.client.network.telemetry.MacroStatsTracker;
 import zip.nebula.client.skyblock.scoreboard.SkillXpTracker;
+import zip.nebula.client.skyblock.scoreboard.SkyBlockProfileTracker;
 import zip.nebula.client.ui.hud.layout.HudLayoutRegistry;
 import zip.nebula.client.ui.hud.core.HudStat;
 import zip.nebula.client.ui.hud.core.MacroHudComponents;
@@ -551,6 +552,7 @@ public final class AutoExperimentFeature extends MacroBase implements FeatureBas
 
     @Override
     public void onDisable() {
+        this.clearState();
     }
 
 
@@ -727,7 +729,18 @@ public final class AutoExperimentFeature extends MacroBase implements FeatureBas
 
     @Override
     public boolean onEnable() {
-       return false;
+        this.clearState();
+        ExperimentItemValuer.INSTANCE.updateItemValuer();
+        if (this.getEquipGuardian()) {
+            String activePet = SkyBlockProfileTracker.INSTANCE.getText();
+            if (activePet == null || !StringsKt.contains(activePet, "guardian", true)) {
+                PetSwapperTask.INSTANCE.processText(
+                    "Guardian",
+                    new PetSwapperTask.PetSettings(null, ((Function0) AutoExperimentFeature::resolveGuardianPet), 1, null)
+                );
+            }
+        }
+        return true;
     }
 
     @Subscribe

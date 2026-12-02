@@ -19,6 +19,7 @@ import zip.nebula.client.core.MacroLifecycleManager;
 import zip.nebula.client.core.SkyblockMacroBase;
 import zip.nebula.client.core.SubTaskBase;
 import zip.nebula.client.event.ClientLifecycleEvents.ClientTickEvent;
+import zip.nebula.client.feature.combat.FireVeilController;
 import zip.nebula.client.skyblock.scoreboard.SkyBlockProfileTracker;
 import zip.nebula.client.util.entity.MobHeadTextureUtil;
 import zip.nebula.client.util.math.CooldownTimer;
@@ -71,6 +72,7 @@ public final class SouthReachesRecoveryTask extends SubTaskBase {
 
     @Override
     public void startTask(Object obj, Object obj2) {
+        this.executeReachesRecoveryNative((Unit) obj, (Unit) obj2);
     }
 
     public static final void updateReachesRecoveryNow() {
@@ -180,6 +182,19 @@ public final BlockPos getACTIVE_ANCHOR_POS() {
     }
 
     public void executeReachesRecoveryNative(Unit unit, Unit unit2) {
+        FireVeilController.INSTANCE.stopTask();
+        FishingMacroFeature.INSTANCE.setActiveTargetPos(ACTIVE_ANCHOR_POS);
+        FishingMacroFeature.INSTANCE.executeFishingMacroNativeAlt(FishingMacroFeature.MacroState.RETURNING_TO_SOUTH_REACHES_SPOT, 0L);
+        InputController.INSTANCE.releaseAllInputs();
+        MovementController.OverrideClientInput.INSTANCE.clearAllOverrides();
+        LocalPlayer player = MinecraftAccessor.getPlayer();
+        if (player == null) {
+            return;
+        }
+        double dist = player.position().distanceTo(WorldUtils.centerOf(ANCHOR_POS));
+        counter = dist > 0.3 ? 0 : 2;
+        timeoutTimer.reset();
+        this.setRunning(true);
     }
 
     public static final class RemotePlayerFilter implements Function1 {

@@ -15,9 +15,12 @@ import kotlin.Unit;
 import kotlin.collections.CollectionsKt;
 import kotlin.jvm.JvmField;
 import kotlin.jvm.functions.Function1;
+import kotlin.sequences.Sequence;
+import kotlin.sequences.SequencesKt;
 import kotlin.text.StringsKt;
 import kotlin.time.DurationKt;
 import kotlin.time.DurationUnit;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
@@ -32,6 +35,8 @@ import zip.nebula.client.feature.mining.vein.solver.VeinContestTracker;
 import zip.nebula.client.feature.routes.engine.WorldCachingHudFeature;
 import zip.nebula.client.skyblock.scoreboard.SkyBlockProfileTracker;
 import zip.nebula.client.util.entity.HypixelMobTracker;
+import zip.nebula.client.util.entity.MobHeadTextureUtil;
+import zip.nebula.client.util.math.BlockCentroidUtil;
 import zip.nebula.client.util.math.CooldownTimer;
 import zip.nebula.client.util.pathfinding.physics.MovementPathExecutor;
 import zip.nebula.client.util.pathfinding.grid.PathGeometryHelper;
@@ -513,7 +518,133 @@ public abstract class AbstractTreeChopper implements ForagingTreeStrategy {
     }
 
     public final BlockPos findNextLogTarget() {
-       return null;
+        ForagingTreeCluster activeTreeTarget = this.getActiveTreeTarget();
+        if (activeTreeTarget == null) {
+            LocalPlayer player = MinecraftAccessor.getPlayer();
+            BlockPos fallbackPos = player != null ? player.blockPosition() : BlockPos.ZERO;
+            ForagingMacroFeature.INSTANCE.applyLabel("Galatea center: " + fallbackPos + " via player_fallback (no tree)");
+            return fallbackPos;
+        }
+
+        List blocks = this.activeTreeNode != null ? this.activeTreeNode.getBlocks() : CollectionsKt.toList(activeTreeTarget.getItemSet());
+        Vec3 searchOrigin = blocks.isEmpty() ? MinecraftAccessor.getPlayer().position() : BlockCentroidUtil.resolveVecForCollection(blocks);
+        AABB searchBounds = new AABB(
+            searchOrigin.x - 16.0,
+            searchOrigin.y - 16.0,
+            searchOrigin.z - 16.0,
+            searchOrigin.x + 16.0,
+            searchOrigin.y + 16.0,
+            searchOrigin.z + 16.0
+        );
+        Sequence standSequence = MobHeadTextureUtil.resolveSequenceForBounds(searchBounds);
+        standSequence = SequencesKt.filter(standSequence, AbstractTreeChopper.ArmorStandTypeFilter.INSTANCE);
+        standSequence = SequencesKt.filter(standSequence, new AbstractTreeChopper.ArmorStandRangeFilter(searchOrigin, 15.0));
+        standSequence = SequencesKt.filter(standSequence, ((Function1) entity -> AbstractTreeChopper.isInvisibleArmorStand((ArmorStand) entity)));
+        standSequence = SequencesKt.filter(standSequence, ((Function1) entity -> AbstractTreeChopper.matchesSelectedTreeTypeLabel((ArmorStand) entity)));
+
+        ArmorStand bestStand = null;
+        double bestStandDistSq = Double.MAX_VALUE;
+        Iterator standIt = standSequence.iterator();
+        while (standIt.hasNext()) {
+            ArmorStand candidateStand = (ArmorStand) standIt.next();
+            double distSq = candidateStand.position().distanceToSqr(searchOrigin);
+            if (bestStand == null || Double.compare(bestStandDistSq, distSq) > 0) {
+                bestStand = candidateStand;
+                bestStandDistSq = distSq;
+            }
+        }
+
+        if (bestStand != null) {
+            int baseX = BlockPos.containing(bestStand.getX(), bestStand.getY(), bestStand.getZ()).getX();
+            int baseZ = BlockPos.containing(bestStand.getX(), bestStand.getY(), bestStand.getZ()).getZ();
+            int minY;
+            if (blocks.isEmpty()) {
+                minY = BlockPos.containing(bestStand.getX(), bestStand.getY(), bestStand.getZ()).getY();
+            } else {
+                Iterator blockIt = blocks.iterator();
+                minY = ((BlockPos) blockIt.next()).getY();
+                while (blockIt.hasNext()) {
+                    int y = ((BlockPos) blockIt.next()).getY();
+                    if (y < minY) {
+                        minY = y;
+                    }
+                }
+            }
+
+            BlockPos bestPos = null;
+            for (int dx = 0; dx <= 1; dx++) {
+                for (int dz = 0; dz <= 1; dz++) {
+                    BlockPos columnPos = null;
+                    for (int y = minY + 4; y >= minY - 6; y--) {
+                        BlockPos candidate = new BlockPos(baseX + dx, y, baseZ + dz);
+                        if (PlayerSpatialUtil.isStandableBlock(candidate)) {
+                            columnPos = candidate;
+                            break;
+                        }
+                    }
+                    if (columnPos != null && (bestPos == null || columnPos.getY() > bestPos.getY())) {
+                        bestPos = columnPos;
+                    }
+                }
+            }
+            if (bestPos == null) {
+                bestPos = new BlockPos(baseX, minY - 1, baseZ);
+            }
+            ForagingMacroFeature.INSTANCE.applyLabel("Galatea center: " + bestPos + " via armor_stand");
+            return bestPos;
+        }
+
+        if (blocks.isEmpty()) {
+            LocalPlayer player = MinecraftAccessor.getPlayer();
+            BlockPos fallbackPos = player != null ? player.blockPosition() : BlockPos.ZERO;
+            ForagingMacroFeature.INSTANCE.applyLabel("Galatea center: " + fallbackPos + " via player_fallback (empty tree)");
+            return fallbackPos;
+        }
+
+        Iterator minIt = blocks.iterator();
+        int minY = ((BlockPos) minIt.next()).getY();
+        while (minIt.hasNext()) {
+            int y = ((BlockPos) minIt.next()).getY();
+            if (y < minY) {
+                minY = y;
+            }
+        }
+
+        List<BlockPos> trunkLogs = new ArrayList<>();
+        for (Object item : blocks) {
+            BlockPos pos = (BlockPos) item;
+            int y = pos.getY();
+            if (minY + 4 <= y && y <= minY + 6) {
+                trunkLogs.add(pos);
+            }
+        }
+
+        List sampleLogs = trunkLogs.isEmpty() ? blocks : trunkLogs;
+        List<Integer> xCoords = new ArrayList<>(CollectionsKt.collectionSizeOrDefault(sampleLogs, 10));
+        for (Object item : sampleLogs) {
+            xCoords.add(((BlockPos) item).getX());
+        }
+        int avgX = (int) CollectionsKt.averageOfInt(xCoords);
+
+        List<Integer> zCoords = new ArrayList<>(CollectionsKt.collectionSizeOrDefault(sampleLogs, 10));
+        for (Object item : sampleLogs) {
+            zCoords.add(((BlockPos) item).getZ());
+        }
+        int avgZ = (int) CollectionsKt.averageOfInt(zCoords);
+
+        BlockPos centerPos = null;
+        for (int y = minY + 4; y >= minY - 6; y--) {
+            BlockPos candidate = new BlockPos(avgX, y, avgZ);
+            if (PlayerSpatialUtil.isStandableBlock(candidate)) {
+                centerPos = candidate;
+                break;
+            }
+        }
+        if (centerPos == null) {
+            centerPos = new BlockPos(avgX, minY - 1, avgZ);
+        }
+        ForagingMacroFeature.INSTANCE.applyLabel("Galatea center: " + centerPos + " via trunk_average");
+        return centerPos;
     }
 
     public final Vec3 computeClusterCenter(ForagingTreeScanner.MappedTree mappedTree) {

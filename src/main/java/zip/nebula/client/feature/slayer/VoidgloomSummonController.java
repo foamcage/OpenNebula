@@ -28,6 +28,7 @@ import zip.nebula.client.util.player.MinecraftAccessor;
 import zip.nebula.client.util.player.MovementController;
 import zip.nebula.client.util.text.NebulaChatLogger;
 import zip.nebula.client.util.world.ServerTickClock;
+import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 import zip.nebula.client.feature.slayer.voidgloom.VoidgloomLaserTracker;
 public final class VoidgloomSummonController {
    public static final VoidgloomSummonController INSTANCE = new VoidgloomSummonController();
@@ -328,6 +329,22 @@ public final class VoidgloomSummonController {
    }
 
    private final void triggerVoidgloomSummons(int idx, long longVal) {
+      if (canHandleTimestamp(longVal, extraTimestamp)) {
+         extraTimestamp = null;
+         auxTimestamp = longVal + (long)idx * 20L;
+         NebulaChatLogger.logText(VoidgloomSlayerMacroFeature.INSTANCE.getMacroName(), "Cloak: Creeper Veil is on cooldown for " + idx + "s");
+      } else if (canHandleTimestamp(longVal, altTimestamp)) {
+         fallbackTimestamp = longVal + (long)idx * 20L;
+         this.updateSlayerVoidgloom("it's on cooldown for " + idx + "s");
+      } else if (canHandleTimestamp(longVal, secondaryTimestamp)) {
+         secondaryTimestamp = null;
+         long retryIn = KotlinStdlib.durationMinus(DurationKt.toDuration(idx, DurationUnit.SECONDS), TIMEOUT_DURATION);
+         ALT_TIMEOUT_DURATION.rewindByDuration(retryIn);
+         NebulaChatLogger.logText(
+            VoidgloomSlayerMacroFeature.INSTANCE.getMacroName(),
+            "Soulcry was early (" + idx + "s left), retrying in " + KotlinStdlib.durationToString(retryIn)
+         );
+      }
    }
 
    public final void setEntry(ClickInteractionEvent.StartUseItem startUseItem) {

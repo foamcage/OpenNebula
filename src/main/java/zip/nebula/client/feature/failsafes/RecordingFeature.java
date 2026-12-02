@@ -29,6 +29,7 @@ import kotlin.Unit;
 import kotlin.coroutines.Continuation;
 import kotlin.coroutines.intrinsics.IntrinsicsKt;
 import kotlin.coroutines.jvm.internal.SuspendLambda;
+import kotlin.io.FilesKt;
 import kotlin.jvm.functions.Function0;
 import kotlin.jvm.functions.Function1;
 import kotlin.jvm.internal.MutablePropertyReference1Impl;
@@ -37,6 +38,7 @@ import kotlin.reflect.KClass;
 import kotlin.reflect.KProperty;
 import kotlin.time.DurationUnit;
 import org.lwjgl.system.MemoryUtil;
+import zip.nebula.client.NebulaClient;
 import zip.nebula.client.config.ConfigManager;
 import zip.nebula.client.config.setting.ActionSetting;
 import zip.nebula.client.config.setting.BannerSetting;
@@ -105,7 +107,8 @@ public final class RecordingFeature implements FeatureBase {
    }
 
    public final byte[] encodeReplayBuffer() {
-      return new byte[0];
+      File file = this.exportReplayFile();
+      return file != null ? FilesKt.readBytes(file) : null;
    }
 
    public static final Unit resolveEnabled(boolean flag) {
@@ -123,6 +126,18 @@ public final class RecordingFeature implements FeatureBase {
    }
 
    public final synchronized void captureReplayFrame() {
+      if (active) {
+         return;
+      }
+
+      if (CinewireRecorderBridge.INSTANCE.isEnabled()) {
+         timestamp = 0L;
+         if (CinewireRecorderBridge.INSTANCE.checkNativeCount(1280, 720)) {
+            secondaryTimestamp++;
+            active = true;
+            NebulaClient.INSTANCE.getLOGGER().info("Started Nebula Clipping");
+         }
+      }
    }
 
    public final boolean getClipOnBan() {
@@ -144,10 +159,31 @@ public final class RecordingFeature implements FeatureBase {
 
 
    public final synchronized void flushReplayRingBuffer() {
+      if (active) {
+         active = false;
+         secondaryTimestamp++;
+         CinewireRecorderBridge.INSTANCE.runNativeAction();
+         NebulaClient.INSTANCE.getLOGGER().info("Stopped Nebula Clipping");
+      }
    }
 
    public final synchronized File exportReplayFile() {
-      return null;
+      if (!active) {
+         return null;
+      }
+
+      File recordingsDir = FilesKt.resolve(NebulaClient.INSTANCE.getConfigDir(), "recordings");
+      if (!recordingsDir.exists()) {
+         recordingsDir.mkdirs();
+      }
+
+      String exportedPath = CinewireRecorderBridge.INSTANCE.computeNativeLabel(recordingsDir.getAbsolutePath());
+      if (exportedPath == null) {
+         return null;
+      }
+
+      File exportedFile = new File(exportedPath);
+      return exportedFile.exists() ? exportedFile : null;
    }
 
    public final boolean getEnabled() {

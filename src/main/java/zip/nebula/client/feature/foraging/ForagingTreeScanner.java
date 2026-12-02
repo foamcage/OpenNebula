@@ -4,6 +4,7 @@ import androidx.compose.runtime.internal.StabilityInferred;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.github.benmanes.caffeine.cache.Scheduler;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -12,9 +13,14 @@ import java.util.concurrent.TimeUnit;
 import kotlin.Pair;
 import kotlin.TuplesKt;
 import kotlin.Unit;
+import kotlin.collections.CollectionsKt;
 import kotlin.collections.MapsKt;
 import kotlin.jvm.functions.Function1;
+import kotlin.jvm.functions.Function2;
 import net.minecraft.core.BlockPos;
+import zip.nebula.client.network.dto.telemetry.CoordinatePairListPayload;
+import zip.nebula.client.network.dto.telemetry.TimestampPacketPayload;
+import zip.nebula.client.network.ws.BackendRpcClient;
 public final class ForagingTreeScanner {
    public static final ForagingTreeScanner INSTANCE = new ForagingTreeScanner();
    public static final List items = new ArrayList();
@@ -45,13 +51,70 @@ public final class ForagingTreeScanner {
    }
 
    public final void scanTreesForBlockType(ForagingBlock foragingBlock2) {
+      List cached = (List)entryCache.getIfPresent(foragingBlock2.getText());
+      if (cached != null) {
+         entryCache.invalidate(foragingBlock2.getText());
+         items.clear();
+         items.addAll(cached);
+      }
    }
 
    public final void scanTreesWithFilter(ForagingBlock foragingBlock2, Function1 callback) {
+      if (!Objects.equals(foragingBlock, foragingBlock2)) {
+         foragingBlock = foragingBlock2;
+         long timestampMs = ((Number)MapsKt.getValue(lookupMap, foragingBlock2)).longValue();
+         byte[] payload = new TimestampPacketPayload(timestampMs).encodeToBytes();
+         BackendRpcClient.INSTANCE.sendRpcRequest(
+            (short)3,
+            payload,
+            ((Function2) (statusObj, bytesObj) -> ForagingTreeScanner.resolveForagingBlock(
+               foragingBlock2, callback, ((Number)statusObj).byteValue(), (byte[])bytesObj
+            ))
+         );
+      }
    }
 
    private final String computeTreeCacheKey(ForagingBlock foragingBlock2, byte byteVal, byte[] byteVals) {
-      return "";
+      if (byteVal == 1) {
+         return "Unable to find any " + foragingBlock2.getText() + " tree!";
+      } else if (byteVal == 2) {
+         return "Failed to load tree data! Restart the client and try again.";
+      } else if (byteVal != 0) {
+         return "Failed to load tree data!";
+      } else {
+         CoordinatePairListPayload decoded;
+         try {
+            decoded = CoordinatePairListPayload.COMPANION.decode(byteVals);
+         } catch (Throwable ignored) {
+            return "Failed to load tree data!";
+         }
+
+         Arrays.fill(byteVals, (byte)0);
+         List entries = decoded.getEntries();
+         if (entries.isEmpty()) {
+            return "Unable to find any " + foragingBlock2.getText() + " tree!";
+         }
+
+         items.clear();
+         for (Object item : entries) {
+            CoordinatePairListPayload.SplitListsPair splitPair = (CoordinatePairListPayload.SplitListsPair)item;
+            List rawBlocks = splitPair.getItems();
+            List<BlockPos> blockPositions = new ArrayList<>(CollectionsKt.collectionSizeOrDefault(rawBlocks, 10));
+            for (Object coords : rawBlocks) {
+               blockPositions.add(this.createBlockPos((List)coords));
+            }
+
+            List rawGround = splitPair.getPrimaryItems();
+            List<BlockPos> groundPositions = new ArrayList<>(CollectionsKt.collectionSizeOrDefault(rawGround, 10));
+            for (Object coords : rawGround) {
+               groundPositions.add(this.createBlockPos((List)coords));
+            }
+
+            items.add(new ForagingTreeScanner.MappedTree(foragingBlock2.getText(), blockPositions, groundPositions));
+         }
+
+         return null;
+      }
    }
 
    private BlockPos createBlockPos(List list) {
@@ -59,6 +122,13 @@ public final class ForagingTreeScanner {
    }
 
    public final void invalidateTreeScanCache() {
+      foragingBlock = null;
+      ForagingTreeScanner.MappedTree first = (ForagingTreeScanner.MappedTree)CollectionsKt.firstOrNull(items);
+      if (first != null) {
+         entryCache.put(first.getBlockName(), CollectionsKt.toList(items));
+      }
+
+      items.clear();
    }
 
    private static final Unit resolveForagingBlock(ForagingBlock foragingBlock2, Function1 callback, byte byteVal, byte[] byteVals) {

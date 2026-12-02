@@ -349,6 +349,7 @@ public final class MuseumMacroFeature extends SkyblockMacroBase implements Featu
 
     @Override
     public void onDisable() {
+        this.resetState();
     }
 
 
@@ -439,7 +440,13 @@ public final class MuseumMacroFeature extends SkyblockMacroBase implements Featu
 
     @Override
     public boolean onEnable() {
-       return false;
+        if (!SkyBlockProfileTracker.INSTANCE.isExtendedActive()) {
+            NebulaChatLogger.processTextPrimary("Booster Cookie is required!");
+            return false;
+        } else {
+            NebulaChatLogger.processTextPrimary(this.getMacroName(), "Museum Macro is experimental and may not work as expected.");
+            return true;
+        }
     }
 
     public final int getTickCounterPrimary() {
@@ -458,6 +465,7 @@ public final class MuseumMacroFeature extends SkyblockMacroBase implements Featu
 
     @Override
     public void onSchedulerBreakStart() {
+        NebulaChatLogger.processTextSecondary("Why do you need a break from museum macro?!");
     }
 
     public final void updateStateSecondary() {
@@ -687,6 +695,47 @@ String[] strs = new String[] { "Combat", "Farming", "Mining", "Fishing", "Foragi
     }
 
     public final void runNativeAction() {
+        MuseumDonationEntry nextEntry = (MuseumDonationEntry) CollectionsKt.firstOrNull(items);
+        if (nextEntry == null) {
+            museumDonationEntry = null;
+            tickCounterPrimary = -1;
+            NebulaChatLogger.processTextAlternate(this.getMacroName(), "No donation items left to process.");
+            MacroLifecycleManager.INSTANCE.scheduleMacroTransition(this, MacroLifecycleManager.Mode.ERROR);
+        } else {
+            enabled = true;
+            museumDonationEntry = nextEntry;
+            tickCounterPrimary = -1;
+            label = null;
+            itemSetPrimary.clear();
+            tickCounterSecondary = 0;
+            items.remove(nextEntry);
+            NebulaChatLogger.processTextAlternate(
+                this.getMacroName(),
+                "Best item to donate: " + nextEntry.getLabel() + " for " + nextEntry.getTimestamp() + " coins."
+            );
+            double purse = SkyBlockProfileTracker.INSTANCE.getAmount();
+            long entryCost = nextEntry.getTimestamp();
+            if (purse < (double) entryCost) {
+                NebulaChatLogger.logText("Purse: " + purse + ", item price: " + entryCost);
+                NebulaChatLogger.processTextPrimary(this.getMacroName(), "Not enough coins to buy cheapest item.");
+                MacroLifecycleManager.INSTANCE.scheduleMacroTransition(this, MacroLifecycleManager.Mode.ERROR);
+                return;
+            }
+            long totalListingCost = 0L;
+            for (Object item : nextEntry.getItems()) {
+                AuctionListingSummary listing = (AuctionListingSummary) item;
+                totalListingCost += listing.getTimestamp();
+            }
+            if ((double) totalListingCost + coinsSpent.getDistance() > this.getMaxSpend().doubleValue()) {
+                NebulaChatLogger.processTextPrimary(this.getMacroName(), "Reached the Max Total Spend.");
+                MacroLifecycleManager.INSTANCE.scheduleMacroTransition(this, MacroLifecycleManager.Mode.ERROR);
+                return;
+            }
+            if (SkyBlockMenuHelper.INSTANCE.getCountSecondary() < nextEntry.getItems().size()) {
+                NebulaChatLogger.processTextPrimary(this.getMacroName(), "Not enough inventory space for " + nextEntry.getLabel() + ".");
+                MacroLifecycleManager.INSTANCE.scheduleMacroTransition(this, MacroLifecycleManager.Mode.ERROR);
+            }
+        }
     }
 
     private void updateStateAux() {

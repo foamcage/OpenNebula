@@ -85,6 +85,7 @@ public final class HeatManagementTask extends SubTaskBase {
 
    @Override
    public void startTask(Object obj, Object obj2) {
+      this.executeNativeUnit((Unit)obj, (HeatManagementTask.Settings)obj2);
    }
 
    @Subscribe
@@ -268,6 +269,20 @@ public final class HeatManagementTask extends SubTaskBase {
    }
 
    public void executeNativeUnit(Unit unit, HeatManagementTask.Settings settings2) {
+      if (SkyBlockMenuHelper.INSTANCE.resolveCount("ABIPHONE", true) == 0) {
+         this.handleHeatManagement("No Abiphone in inventory!");
+      } else {
+         settings = settings2;
+         this.setRunning(true);
+         currentBuyOption = HeatManagementTask.BuyOption.BUY;
+         tickCounter = 0;
+         countPrimary = -1;
+         enabledPrimary = false;
+         NebulaChatLogger.processText("Heat Management", "Heat at " + this.getCountPrimary() + "%. Cooling down...");
+         NebulaChatLogger.valueWithDefaults("/call alchemist", false, 2, null);
+         enabled = true;
+         contextPrimary.reset();
+      }
    }
 
    private void updateStateFallback() {

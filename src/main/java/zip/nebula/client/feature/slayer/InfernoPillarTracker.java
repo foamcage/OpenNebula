@@ -17,6 +17,7 @@ import kotlin.TuplesKt;
 import kotlin.collections.CollectionsKt;
 import kotlin.comparisons.ComparisonsKt;
 import kotlin.jvm.functions.Function1;
+import kotlin.math.MathKt;
 import kotlin.sequences.Sequence;
 import kotlin.sequences.SequencesKt;
 import kotlin.text.Charsets;
@@ -25,6 +26,7 @@ import kotlin.text.Regex;
 import kotlin.text.StringsKt;
 import me.kbrewster.eventbus.Subscribe;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -252,7 +254,51 @@ public final class InfernoPillarTracker {
    }
 
    private final InfernoPillarTracker.EntitySnapshot parsePillarArmorStand(ArmorStand armorStand) {
-      return null;
+      BlockPos pos = new BlockPos(
+         (int) Math.floor(armorStand.getX()),
+         MathKt.roundToInt(armorStand.getY() - 2.13),
+         (int) Math.floor(armorStand.getZ())
+      );
+      AABB bounds = new AABB(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1, pos.getY() + 4, pos.getZ() + 1);
+      long now = InfernoBossController.INSTANCE.getTimestamp();
+      Vec3 headsPos;
+      if (!entriesList.isEmpty()) {
+         headsPos = this.resolveEntriesList();
+      } else if (position != null && now - ALT_TIMESTAMP <= 2L) {
+         headsPos = position;
+      } else {
+         headsPos = null;
+      }
+      boolean isOurs = InfernoBossController.INSTANCE.getEntryAlt() == InfernoBossController.NoneKind.BOSS
+         && armorStand.tickCount <= 2
+         && headsPos != null
+         && headsPos.distanceTo(bounds.getCenter()) <= 4.5;
+      String headDetail;
+      if (headsPos == null) {
+         headDetail = "no heads of our boss";
+      } else if (!entriesList.isEmpty()) {
+         headDetail = entriesList.size() + " heads, " + (now - TIMESTAMP) + "t into the wind-up, " + NebulaRuntime.computeDistance(headsPos.distanceTo(bounds.getCenter()), 1) + " from it";
+      } else {
+         headDetail = "our heads came down " + (now - ALT_TIMESTAMP) + "t ago, " + NebulaRuntime.computeDistance(headsPos.distanceTo(bounds.getCenter()), 1) + " from it";
+      }
+      LivingEntity boss = SlayerBossEntityTracker.INSTANCE.getLivingEntity();
+      String bossDist = boss != null
+         ? String.valueOf(NebulaRuntime.computeDistance(WorldUtils.horizontalDistance(boss.position(), bounds.getCenter()), 1))
+         : "unknown";
+      double playerDist = NebulaRuntime.computeDistance(WorldUtils.horizontalDistance(MinecraftAccessor.getPlayer().position(), bounds.getCenter()), 1);
+      double bossPct = NebulaRuntime.computeDistance(SlayerBossEntityTracker.INSTANCE.getLivingEntityAlt(), 1);
+      NebulaChatLogger.logText(
+         "Inferno Pillar",
+         "#" + armorStand.getId()
+            + " landed at " + pos.toShortString()
+            + ", age " + armorStand.tickCount
+            + ": " + (isOurs ? "ours" : "not ours")
+            + " (" + headDetail + "), "
+            + bossDist + " from our boss, "
+            + playerDist + " from you, "
+            + InfernoBossController.INSTANCE.getEntryAlt() + " for " + (now - timestamp) + "t, boss at " + bossPct + "%"
+      );
+      return new InfernoPillarTracker.EntitySnapshot(armorStand, bounds, now - (long) armorStand.tickCount, isOurs);
    }
 
    public final InfernoPillarTracker.EntitySnapshot getEntriesMap() {

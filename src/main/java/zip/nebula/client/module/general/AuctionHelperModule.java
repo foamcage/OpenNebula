@@ -274,6 +274,12 @@ public final class AuctionHelperModule extends FeatureModule {
    }
 
    private final void connectNovaSocket() {
+      Job job = socketJob;
+      if (job != null && job.isActive()) {
+         return;
+      }
+      this.disconnectNovaSocket();
+      socketJob = CoroutineUtils.launch(NebulaRuntime.getCLIENT_SCOPE(), new AuctionHelperModule.NovaSocketLoopCoroutine(null));
    }
 
    @Override

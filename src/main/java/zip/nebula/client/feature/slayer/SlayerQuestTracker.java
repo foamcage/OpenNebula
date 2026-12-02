@@ -9,12 +9,14 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import kotlin.Pair;
 import kotlin.TuplesKt;
 import kotlin.collections.CollectionsKt;
 import kotlin.collections.MapsKt;
 import kotlin.collections.SetsKt;
 import kotlin.ranges.RangesKt;
+import kotlin.text.MatchResult;
 import kotlin.text.Regex;
 import kotlin.text.RegexOption;
 import kotlin.text.StringsKt;
@@ -58,6 +60,7 @@ import zip.nebula.client.ui.hud.overlay.ToastNotificationManager;
 import zip.nebula.client.util.entity.MobHeadTextureUtil;
 import zip.nebula.client.util.io.DesktopNotificationService;
 import zip.nebula.client.util.kotlin.ComposeStateUtils;
+import zip.nebula.client.util.kotlin.KotlinStringUtils;
 import zip.nebula.client.util.text.NebulaChatLogger;
 import net.minecraft.world.item.Items;
 import zip.nebula.client.ui.compose.facade.KotlinStdlib;
@@ -160,7 +163,18 @@ public final class SlayerQuestTracker {
    }
 
    public final boolean matchesSlayerQuestLine(SlayerQuestStage slayerQuestStage, String str) {
-      return false;
+      SlayerQuestStage current = this.getUiState();
+      Set allowed = (Set)entries.get(current);
+      if (allowed != null && !allowed.contains(slayerQuestStage)) {
+         NebulaChatLogger.logText(
+            "Quest Tracker",
+            "Rejected quest transition: " + current + " -> " + slayerQuestStage + " (from " + str + "; allowed=" + allowed + ")"
+         );
+         return false;
+      }
+      NebulaChatLogger.logText("Quest Tracker", "Quest transition: " + current + " -> " + slayerQuestStage + " (from " + str + ")");
+      this.updateUiState(slayerQuestStage);
+      return true;
    }
 
    public final SlayerQuestStage resolveNone(SkyblockRealm skyblockRealm) {
@@ -276,7 +290,55 @@ public final class SlayerQuestTracker {
    }
 
    private final boolean matchesQuestState(SlayerQuestTracker.SlayerSection slayerSection, String str) {
-      return false;
+      if (slayerSection == null) {
+         return false;
+      }
+      this.updateEntry(slayerSection);
+      SlayerBossType boss = slayerSection.getBoss();
+      if ((boss != null ? boss.getSkyblockRealm() : null) != this.getOverworldSecondary()) {
+         return true;
+      }
+      for (Object item : slayerSection.getLines()) {
+         SlayerQuestTracker.SlayerLine line = (SlayerQuestTracker.SlayerLine)item;
+         Pair progress = line.getProgress();
+         if (progress != null) {
+            this.setSecondaryUi(((Number)progress.getFirst()).longValue());
+            this.updateAltUi(((Number)progress.getSecond()).longValue());
+            if (this.getUiState() == SlayerQuestStage.None && this.matchesSlayerQuestLine(SlayerQuestStage.Started, str)) {
+               active = false;
+               new PlayerInteractionEvent.ExtendedVariant().postEvent();
+            }
+            fallbackActive = false;
+            extraActive = false;
+         } else if (line.isSlayBoss()) {
+            if (!SlayerCocoonWatcher.INSTANCE.isActive()) {
+               if (extraActive) {
+                  NebulaChatLogger.logText(
+                     "Quest Tracker",
+                     "Suppressed BossSpawning from " + str + " \u2014 waiting for 'Slay the boss!' to clear after previous kill"
+                  );
+               } else if (this.matchesSlayerQuestLine(SlayerQuestStage.BossSpawned, str)) {
+                  new PlayerInteractionEvent.DirectVariant(true, false, 2, null).postEvent();
+                  NebulaChatLogger.logText("Quest Tracker", "Boss spawning from " + str);
+               }
+               fallbackActive = true;
+            }
+         } else if (line.isBossSlain()) {
+            if (this.getUiState() == SlayerQuestStage.BossSpawned) {
+               LivingEntity bossEntity = SlayerBossEntityTracker.INSTANCE.getLivingEntity();
+               if (bossEntity == null || MobHeadTextureUtil.matchesEntityPrimary(bossEntity)) {
+                  if (this.matchesSlayerQuestLine(SlayerQuestStage.BossSlain, str)) {
+                     new PlayerInteractionEvent.EntityAttack(null, null, 3, null).postEvent();
+                     this.updateExtraActive();
+                     NebulaChatLogger.logText("Quest Tracker", "Boss slain from " + str);
+                  }
+               }
+            }
+            fallbackActive = false;
+            extraActive = false;
+         }
+      }
+      return true;
    }
 
    public final SkyblockRealm getOverworldSecondary() {
@@ -528,11 +590,68 @@ public final boolean isActive() {
    }
 
    private final SlayerQuestTracker.SlayerSection parseQuestScoreboard(List list, String str) {
-      return null;
+      List cleaned = new ArrayList(CollectionsKt.collectionSizeOrDefault(list, 10));
+      for (Object item : list) {
+         String raw = (String)item;
+         cleaned.add(StringsKt.trim(NebulaRuntime.parseTextPrimary(NebulaRuntime.parseTextSecondary(raw))).toString());
+      }
+      int headerIdx = -1;
+      for (int i = 0; i < cleaned.size(); i++) {
+         if (((String)cleaned.get(i)).contains(str)) {
+            headerIdx = i;
+            break;
+         }
+      }
+      if (headerIdx == -1) {
+         return null;
+      }
+      String bossLine = (String)CollectionsKt.getOrNull(cleaned, headerIdx + 1);
+      SlayerBossType boss = null;
+      int tier = 0;
+      if (bossLine != null) {
+         for (Object obj : SlayerBossType.ENTRIES) {
+            SlayerBossType candidate = (SlayerBossType)obj;
+            if (bossLine.contains(candidate.getLabel())) {
+               boss = candidate;
+               break;
+            }
+         }
+         MatchResult tierMatch = KotlinStringUtils.regexFind(IV_PATTERN, bossLine);
+         if (tierMatch != null) {
+            tier = switch (tierMatch.getValue()) {
+               case "I" -> 1;
+               case "II" -> 2;
+               case "III" -> 3;
+               case "IV" -> 4;
+               case "V" -> 5;
+               default -> 0;
+            };
+         }
+      }
+      List remaining = CollectionsKt.drop(cleaned, headerIdx + 1);
+      List parsedLines = new ArrayList(CollectionsKt.collectionSizeOrDefault(remaining, 10));
+      for (Object item : remaining) {
+         String lineText = (String)item;
+         MatchResult progMatch = KotlinStringUtils.regexFind(ALT_MATCH_PATTERN, lineText);
+         Pair progress = null;
+         if (progMatch != null) {
+            long current = this.resolveTimestamp((String)progMatch.getGroupValues().get(1));
+            long required = this.resolveTimestamp((String)progMatch.getGroupValues().get(2));
+            progress = TuplesKt.to(current, required);
+         }
+         boolean slayBoss = lineText.contains("Slay the boss!");
+         boolean bossSlain = lineText.contains("Boss slain!");
+         parsedLines.add(new SlayerQuestTracker.SlayerLine(progress, slayBoss, bossSlain));
+      }
+      return new SlayerQuestTracker.SlayerSection(boss, tier, parsedLines);
    }
 
-
    private final void onSlayerChatMessage(String str) {
+      if (this.getUiState() == SlayerQuestStage.BossSpawned && this.matchesSlayerQuestLine(SlayerQuestStage.BossSlain, str)) {
+         LivingEntity boss = SlayerBossEntityTracker.INSTANCE.getLivingEntity();
+         NebulaChatLogger.logText("Quest Tracker", "Boss slain from " + str + ", entity death not seen");
+         new PlayerInteractionEvent.EntityAttack(boss != null ? boss.position() : null, boss).postEvent();
+      }
    }
 
    public static final class SlayerLine {

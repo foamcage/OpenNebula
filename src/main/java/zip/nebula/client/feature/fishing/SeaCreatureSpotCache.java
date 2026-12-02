@@ -2,8 +2,10 @@ package zip.nebula.client.feature.fishing;
 
 import com.github.benmanes.caffeine.cache.Caffeine;
 import java.awt.Color;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
@@ -35,7 +37,50 @@ public final class SeaCreatureSpotCache {
     public static final com.github.benmanes.caffeine.cache.Cache activeLookupCache = Caffeine.newBuilder().expireAfterWrite(1L, TimeUnit.SECONDS).build();
 
     private final List collectItemsNative(List list) {
-       return java.util.Collections.emptyList();
+        if (list.size() < 16) {
+            return Collections.emptyList();
+        }
+        Iterator it = list.iterator();
+        BlockPos first = (BlockPos) it.next();
+        int minX = first.getX();
+        int maxX = first.getX();
+        int minZ = first.getZ();
+        int maxZ = first.getZ();
+        int maxY = first.getY();
+        while (it.hasNext()) {
+            BlockPos p = (BlockPos) it.next();
+            int x = p.getX();
+            int y = p.getY();
+            int z = p.getZ();
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (z < minZ) minZ = z;
+            if (z > maxZ) maxZ = z;
+            if (y > maxY) maxY = y;
+        }
+        List<BlockPos> result = new ArrayList<>();
+        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+        queue.add(new BlockPos((minX + maxX) / 2, maxY, (minZ + maxZ) / 2));
+        while (!queue.isEmpty()) {
+            BlockPos cur = queue.removeFirst();
+            BlockPos[] neighbors = new BlockPos[] {
+                new BlockPos(cur.getX() + 1, cur.getY(), cur.getZ()),
+                new BlockPos(cur.getX() - 1, cur.getY(), cur.getZ()),
+                new BlockPos(cur.getX(), cur.getY(), cur.getZ() + 1),
+                new BlockPos(cur.getX(), cur.getY(), cur.getZ() - 1)
+            };
+            for (BlockPos next : neighbors) {
+                if (!result.contains(next) && !list.contains(next)) {
+                    int nx = next.getX();
+                    int nz = next.getZ();
+                    if (nx >= minX && nx <= maxX && nz >= minZ && nz <= maxZ) {
+                        result.add(next);
+                        queue.add(next);
+                    }
+                }
+            }
+        }
+        return result;
     }
 
     public final List getItems() {

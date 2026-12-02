@@ -256,7 +256,7 @@ public final class StateSnapshot {
                   }
                }
 
-               Exception ex7 = ((CancellationException) cancellationException);
+               Exception ex7 = (Exception) cancellationException;
                NebulaClient.INSTANCE
                   .getLOGGER()
                   .warn("Failed to fetch " + StateSnapshot.resolveText(this.this$0) + " prices: " + ex7.getMessage());

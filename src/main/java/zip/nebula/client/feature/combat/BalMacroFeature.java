@@ -62,6 +62,10 @@ import zip.nebula.client.ui.hud.core.HudComposeLocals;
 import zip.nebula.client.util.player.InputController;
 import zip.nebula.client.util.text.NebulaChatLogger;
 import zip.nebula.client.feature.combat.bal.BalBossFightTask;
+import zip.nebula.client.feature.dungeonsolvers.puzzle.ShortbowEtherwarpSolver;
+import zip.nebula.client.feature.slayer.VoidgloomSummonController;
+import zip.nebula.client.skyblock.menu.SkyBlockMenuHelper;
+import zip.nebula.client.util.player.MinecraftAccessor;
 public final class BalMacroFeature extends SkyblockMacroBase implements FeatureBase {
    public static final BalMacroFeature INSTANCE = new BalMacroFeature();
    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
@@ -209,6 +213,8 @@ public final class BalMacroFeature extends SkyblockMacroBase implements FeatureB
 
    @Override
    public void onDisable() {
+      LoadoutSwapperTask.INSTANCE.stopTask();
+      BalBossFightTask.INSTANCE.stopTask();
    }
 
 
@@ -238,7 +244,34 @@ public final class BalMacroFeature extends SkyblockMacroBase implements FeatureB
 
    @Override
    public boolean onEnable() {
-      return false;
+      int shortbowSlot = this.getShortbowSlot().intValue();
+      if (!ShortbowEtherwarpSolver.COMPANION.isShortbow(MinecraftAccessor.getPlayer().getInventory().getItem(shortbowSlot - 1))) {
+         NebulaChatLogger.processTextSecondary(this.getMacroName(), "Put a shortbow in slot " + shortbowSlot + ".");
+         return false;
+      }
+      if (!BalBossFightTask.INSTANCE.shouldBossFight()) {
+         NebulaChatLogger.processTextSecondary(this.getMacroName(), "Stand on top of the Topaz crystal's barrier box, then start.");
+         return false;
+      }
+      if (this.getHeatManagement() && SkyBlockMenuHelper.INSTANCE.resolveCount("ABIPHONE", true) <= 0) {
+         NebulaChatLogger.processTextSecondary(this.getMacroName(), "Heat Management needs an Abiphone in your inventory!");
+         return false;
+      }
+      if (this.getWitherCloak() && VoidgloomSummonController.INSTANCE.getWitherCloak() == null) {
+         NebulaChatLogger.processTextSecondary(this.getMacroName(), "Use Wither Cloak is on, but there's no Wither Cloak Sword in your hotbar!");
+         return false;
+      }
+      int loadout = this.getLoadout().intValue();
+      if (loadout > 0) {
+         LoadoutSwapperTask.INSTANCE.applyCountPrimary(
+            loadout,
+            new LoadoutSwapperTask.LoadoutSettings(
+               BalMacroFeature::updateBalMacroSafe,
+               () -> BalMacroFeature.handleBalMacro(loadout)
+            )
+         );
+      }
+      return true;
    }
 
 

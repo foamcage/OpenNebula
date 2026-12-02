@@ -246,6 +246,9 @@ public final class MusicHudFeature implements FeatureBase, SettingsOwner {
    }
 
    public final void runNativeAction() {
+      if (!NebulaClient.INSTANCE.isNativeInitialized()) {
+         new MusicHudFeature.Holder();
+      }
    }
 
    public final boolean getShowMusicHud() {

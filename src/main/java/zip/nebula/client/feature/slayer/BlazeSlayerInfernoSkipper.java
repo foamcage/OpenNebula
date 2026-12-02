@@ -243,7 +243,47 @@ public final class BlazeSlayerInfernoSkipper {
    }
 
    private final BlazeSlayerInfernoSkipper.VecHolder evaluateNativeState() {
-      return null;
+      if (!this.isReadyFallback() && InfernoSlayerFeature.INSTANCE.getSkipFirstSplitOnly()) {
+         return this.resolveVecHolderForLabel("First Split Only is on");
+      } else if (InfernoBossController.INSTANCE.getTimestampAlt() > 50L) {
+         return this.resolveVecHolderForLabel("no split spot by S+50");
+      } else {
+         Vec3 splitPos = InfernoBossController.INSTANCE.getSecondaryPosition();
+         if (splitPos == null) {
+            return null;
+         } else if (SkyBlockMenuHelper.INSTANCE.resolveCount(new String[]{"ICE_SPRAY_WAND"}) == null) {
+            return this.resolveVecHolderForLabel("no Ice Spray Wand in the hotbar");
+         } else if (mOODYGRAPPLESHOT.getMOODYGRAPPLESHOT() == null) {
+            return this.resolveVecHolderForLabel("no Moody Grappleshot in the hotbar");
+         } else {
+            Vec3 killPoint = this.resolveVecForFunction(((Function1) qk -> BlazeSlayerInfernoSkipper.resolveVecForConsumerCallback((InfernoBossController.QuaziiKind) qk)));
+            if (killPoint == null) {
+               return null;
+            } else {
+               Pair pair = this.computeNativeVec(killPoint, splitPos.y);
+               if (pair == null) {
+                  return this.resolveVecHolderForLabel("no safe ground around the kill point " + this.resolveLabelForVecPrimary(killPoint));
+               } else {
+                  Vec3 safeKill = (Vec3) pair.component1();
+                  Vec3 standSpot = (Vec3) pair.component2();
+                  this.applyLabel(
+                     "plan at "
+                        + this.getLabel()
+                        + ": kill point "
+                        + this.resolveLabelForVecPrimary(safeKill)
+                        + this.resolveLabelForVec(killPoint, safeKill)
+                        + ", stand spot "
+                        + this.resolveLabelForVecPrimary(standSpot)
+                        + ", "
+                        + NebulaRuntime.computeDistance(WorldUtils.horizontalDistance(standSpot, safeKill), 2)
+                        + " from it"
+                  );
+                  enabled = true;
+                  return new BlazeSlayerInfernoSkipper.VecHolder(killPoint, splitPos.y, safeKill, standSpot);
+               }
+            }
+         }
+      }
    }
 
    private boolean canHandleVecHolder(BlazeSlayerInfernoSkipper.VecHolder vecHolder2) {
@@ -269,6 +309,30 @@ public final class BlazeSlayerInfernoSkipper {
    }
 
    private final Pair computeNativeVec(Vec3 vec, double doubleVal) {
+      double searchY = (Math.abs(doubleVal) <= Double.MAX_VALUE ? doubleVal : MinecraftAccessor.getPlayer().getY()) + 1.0;
+      List ringPoints = new ArrayList();
+      for (Object item : itemsPrimary) {
+         double radius = ((Number) item).doubleValue();
+         for (int i = 0; i < 16; i++) {
+            double rad = Math.toRadians((double) i * 360.0 / 16.0);
+            ringPoints.add(vec.add(Math.cos(rad) * radius, 0.0, Math.sin(rad) * radius));
+         }
+      }
+      Sequence candidates = SequencesKt.filter(
+         SequencesKt.mapNotNull(
+            CollectionsKt.asSequence(CollectionsKt.plus(CollectionsKt.listOf(vec), ringPoints)),
+            ((Function1) v -> BlazeSlayerInfernoSkipper.resolveVecForDistance(searchY, (Vec3) v))
+         ),
+         ((Function1) v -> BlazeSlayerInfernoSkipper.matchesBlazeSlayerInfernoSkipper(this, (Vec3) v))
+      );
+      Iterator it = candidates.iterator();
+      while (it.hasNext()) {
+         Vec3 safeKill = (Vec3) it.next();
+         Vec3 standSpot = this.transformVec(safeKill, doubleVal);
+         if (standSpot != null) {
+            return TuplesKt.to(safeKill, standSpot);
+         }
+      }
       return null;
    }
 
@@ -760,7 +824,26 @@ public final class BlazeSlayerInfernoSkipper {
    }
 
    private final String computeNativeVecHolder(BlazeSlayerInfernoSkipper.VecHolder vecHolder2, Blaze blaze) {
-      return "";
+      InfernoBossController.QuaziiKind primaryKind = InfernoBossController.INSTANCE.getSecondaryCount();
+      String primaryName = this.computeLabel(primaryKind);
+      InfernoBossController.QuaziiKind otherKind = this.transformConsumerCallback(primaryKind);
+      if (!this.isReadyFallback()) {
+         return "only " + primaryName + " can take the splash on this split";
+      } else {
+         LivingEntity otherDemon = (LivingEntity) InfernoBossController.INSTANCE.getEntries().get(otherKind);
+         if (otherDemon != null && otherDemon.getVehicle() == null && this.resolveDistanceForEntity(otherDemon, blaze) <= 3.7) {
+            return "both demons in range";
+         } else {
+            long now = InfernoBossController.INSTANCE.getTimestamp();
+            if (now - vecHolder2.getTimestampFallback() >= 85L) {
+               return "the freeze is ending, only " + primaryName + " in range";
+            } else if (now - vecHolder2.getTimestampExtra() >= 6L) {
+               return primaryName + " in range for 6t without " + this.computeLabel(otherKind);
+            } else {
+               return null;
+            }
+         }
+      }
    }
 
    private void updateStatePrimary() {

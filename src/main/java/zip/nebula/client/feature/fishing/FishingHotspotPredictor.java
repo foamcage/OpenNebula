@@ -2,19 +2,32 @@ package zip.nebula.client.feature.fishing;
 
 import androidx.compose.runtime.internal.StabilityInferred;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
+import kotlin.Pair;
+import kotlin.TuplesKt;
 import kotlin.Unit;
+import kotlin.collections.CollectionsKt;
 import kotlin.comparisons.ComparisonsKt;
 import kotlin.jvm.JvmField;
 import kotlin.jvm.functions.Function1;
+import kotlin.jvm.functions.Function2;
+import kotlin.sequences.Sequence;
+import kotlin.sequences.SequencesKt;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import zip.nebula.client.network.packet.TelemetryPackets.PositionTelemetryPayload;
+import zip.nebula.client.network.ws.BackendRpcClient;
 import zip.nebula.client.skyblock.scoreboard.SkyBlockProfileTracker;
 import zip.nebula.client.util.entity.MobHeadTextureUtil;
+import zip.nebula.client.util.player.MinecraftAccessor;
 import net.minecraft.core.BlockPos;
 import zip.nebula.client.feature.fishing.mechanics.FishingHotspotSample;
 public final class FishingHotspotPredictor {
@@ -53,10 +66,85 @@ public final class FishingHotspotPredictor {
    private final void executeHotspotPredictorNative(
       PredictedHotspotOverlay.RadarSignalPacket radarSignalPacket, boolean flag, byte byteVal, byte[] byteVals
    ) {
+      active = false;
+      if (byteVal == 0) {
+         try {
+            FishingHotspotSample sample = FishingHotspotSample.COMPANION.resolveFishingHotspotSample(byteVals);
+            ITEMS.add(new FishingHotspotPredictor.HotspotQueryEntry(radarSignalPacket, flag, sample));
+         } catch (Throwable t) {
+            activePredictionResult = FishingHotspotPredictor.PredictionResult.Unavailable.INSTANCE;
+         }
+      } else if (byteVal == 1) {
+         ITEMS.add(new FishingHotspotPredictor.HotspotQueryEntry(radarSignalPacket, flag, null));
+      } else if (byteVal == 2) {
+         activePredictionResult = FishingHotspotPredictor.PredictionResult.RateLimited.INSTANCE;
+      } else {
+         activePredictionResult = FishingHotspotPredictor.PredictionResult.Unavailable.INSTANCE;
+      }
    }
 
    public final FishingHotspotPredictor.PredictionResult computePredictionResultNative(PredictedHotspotOverlay.RadarSignalPacket radarSignalPacket) {
-      return null;
+      SkyBlockProfileTracker.Stage currentStage = SkyBlockProfileTracker.INSTANCE.getEntry();
+      if (predictionResult != currentStage) {
+         predictionResult = currentStage;
+         ITEMS.clear();
+      }
+      boolean preferCenter = FishingMacroFeature.INSTANCE.getHotspotChangerPosition() == 1;
+      List matches = new ArrayList();
+      for (Object item : ITEMS) {
+         FishingHotspotPredictor.HotspotQueryEntry entry = (FishingHotspotPredictor.HotspotQueryEntry) item;
+         Double dist = entry.resolveRadarSignalPacket(radarSignalPacket, preferCenter);
+         if (dist != null) {
+            matches.add(TuplesKt.to(entry, dist.doubleValue()));
+         }
+      }
+      Iterator it = matches.iterator();
+      Object minPairObj = null;
+      if (it.hasNext()) {
+         minPairObj = it.next();
+         if (it.hasNext()) {
+            double minDist = ((Number) ((Pair) minPairObj).component2()).doubleValue();
+            do {
+               Object next = it.next();
+               double nextDist = ((Number) ((Pair) next).component2()).doubleValue();
+               if (Double.compare(minDist, nextDist) > 0) {
+                  minPairObj = next;
+                  minDist = nextDist;
+               }
+            } while (it.hasNext());
+         }
+      }
+      if (minPairObj != null) {
+         FishingHotspotPredictor.HotspotQueryEntry best = (FishingHotspotPredictor.HotspotQueryEntry) ((Pair) minPairObj).component1();
+         FishingHotspotSample sample = best.getFishingHotspotSample();
+         return sample != null ? this.resolveComponent(sample) : FishingHotspotPredictor.PredictionResult.NotFound.INSTANCE;
+      }
+      if (active) {
+         return FishingHotspotPredictor.PredictionResult.Pending.INSTANCE;
+      }
+      FishingHotspotPredictor.PredictionResult prev = this.resolvePredictionResult();
+      if (prev != null) {
+         return prev;
+      }
+      active = true;
+      Vec3 targetPos = radarSignalPacket.getTargetPosition();
+      PositionTelemetryPayload payload = new PositionTelemetryPayload(
+         radarSignalPacket.getByteVal(),
+         SkyBlockProfileTracker.INSTANCE.getEntry().name(),
+         targetPos.x,
+         targetPos.y,
+         targetPos.z,
+         preferCenter
+      );
+      BackendRpcClient.INSTANCE.sendRpcRequest(
+         (short) 1,
+         payload.getFlagByte(),
+         (Function2) (statusObj, bytesObj) -> handleRadarSignalPacket(
+            radarSignalPacket, preferCenter, ((Number) statusObj).byteValue(), (byte[]) bytesObj
+         )
+      );
+      FishingHotspotPredictor.PredictionResult immediate = this.resolvePredictionResult();
+      return immediate != null ? immediate : FishingHotspotPredictor.PredictionResult.Pending.INSTANCE;
    }
 
    private static final Unit handleRadarSignalPacket(PredictedHotspotOverlay.RadarSignalPacket radarSignalPacket, boolean flag, byte byteVal, byte[] byteVals) {
@@ -68,9 +156,57 @@ public final class FishingHotspotPredictor {
       setCurrentActive(false);
    }
 
-private final BlockPos computeBlockPosNative(FishingHotspotSample fishingHotspotSample, Vec3 vec) {
-   return null;
-}
+   private final BlockPos computeBlockPosNative(FishingHotspotSample fishingHotspotSample, Vec3 vec) {
+      LocalPlayer player = MinecraftAccessor.getPlayer();
+      if (player == null) {
+         return null;
+      }
+      double radius = 16.0;
+      AABB bounds = new AABB(
+         vec.x - radius - 1.0, vec.y - radius - 1.0, vec.z - radius - 1.0,
+         vec.x + radius + 1.0, vec.y + radius + 1.0, vec.z + radius + 1.0
+      );
+      Sequence seq = MobHeadTextureUtil.resolveSequenceForBounds(bounds);
+      Set occupied = SequencesKt.toSet(
+         SequencesKt.map(
+            SequencesKt.filter(
+               SequencesKt.filter(
+                  SequencesKt.filter(seq, FishingHotspotPredictor.PlayerFilter.INSTANCE),
+                  new FishingHotspotPredictor.ConditionPredicate(vec, radius)
+               ),
+               (Function1) p -> FishingHotspotPredictor.canLocalPlayer(player, (Player) p)
+            ),
+            (Function1) p -> FishingHotspotPredictor.resolveBlockPos((Player) p)
+         )
+      );
+      Iterable rawItems = fishingHotspotSample.getItems();
+      Collection candidates = new ArrayList(CollectionsKt.collectionSizeOrDefault(rawItems, 10));
+      for (Object item : rawItems) {
+         List coords = (List) item;
+         candidates.add(new BlockPos(
+            ((Number) coords.get(0)).intValue(),
+            ((Number) coords.get(1)).intValue(),
+            ((Number) coords.get(2)).intValue()
+         ));
+      }
+      List available = new ArrayList();
+      for (Object item : (List) candidates) {
+         BlockPos bp = (BlockPos) item;
+         if (!occupied.contains(bp)) {
+            available.add(bp);
+         }
+      }
+      BlockPos playerPos = MobHeadTextureUtil.resolveBlockPosForEntity(player);
+      for (Object item : available) {
+         if (Objects.equals(item, playerPos)) {
+            return (BlockPos) item;
+         }
+      }
+      Comparator comp = fishingHotspotSample.isActive()
+         ? new FishingHotspotPredictor.HeightComparator(new FishingHotspotPredictor.DistanceComparator(vec))
+         : new FishingHotspotPredictor.ActiveDistanceComparator(new FishingHotspotPredictor.HotspotScoreComparator(), playerPos);
+      return (BlockPos) CollectionsKt.minWithOrNull(available, comp);
+   }
 
    private static final boolean canLocalPlayer(LocalPlayer player, Player player2) {
       return !Objects.equals(player2, player);
@@ -210,6 +346,72 @@ private final BlockPos computeBlockPosNative(FishingHotspotSample fishingHotspot
 
 
 
+
+   public static final class HeightComparator implements Comparator {
+      public final Comparator comparator;
+
+      public HeightComparator(Comparator comparator2) {
+         this.comparator = comparator2;
+      }
+
+      @Override
+      public final int compare(Object obj, Object obj2) {
+         int idx = this.comparator.compare(obj, obj2);
+         if (idx != 0) {
+            return idx;
+         }
+         BlockPos pos = (BlockPos) obj2;
+         BlockPos pos2 = (BlockPos) obj;
+         return ComparisonsKt.compareValues(pos.getY(), pos2.getY());
+      }
+   }
+
+   public static final class DistanceComparator implements Comparator {
+      public final Vec3 targetPosition;
+
+      public DistanceComparator(Vec3 targetPosition2) {
+         this.targetPosition = targetPosition2;
+      }
+
+      @Override
+      public final int compare(Object obj, Object obj2) {
+         BlockPos pos = (BlockPos) obj;
+         BlockPos pos2 = (BlockPos) obj2;
+         double d1 = Math.hypot((double) pos.getX() + 0.5 - this.targetPosition.x, (double) pos.getZ() + 0.5 - this.targetPosition.z);
+         double d2 = Math.hypot((double) pos2.getX() + 0.5 - this.targetPosition.x, (double) pos2.getZ() + 0.5 - this.targetPosition.z);
+         return ComparisonsKt.compareValues(d1, d2);
+      }
+   }
+
+   public static final class ActiveDistanceComparator implements Comparator {
+      public final Comparator comparator;
+      public final BlockPos targetPos;
+
+      public ActiveDistanceComparator(Comparator comparator2, BlockPos targetPos2) {
+         this.comparator = comparator2;
+         this.targetPos = targetPos2;
+      }
+
+      @Override
+      public final int compare(Object obj, Object obj2) {
+         int idx = this.comparator.compare(obj, obj2);
+         if (idx != 0) {
+            return idx;
+         }
+         BlockPos pos = (BlockPos) obj;
+         BlockPos pos2 = (BlockPos) obj2;
+         return ComparisonsKt.compareValues(pos.distSqr(this.targetPos), pos2.distSqr(this.targetPos));
+      }
+   }
+
+   public static final class HotspotScoreComparator implements Comparator {
+      @Override
+      public final int compare(Object obj, Object obj2) {
+         BlockPos pos = (BlockPos) obj;
+         BlockPos pos2 = (BlockPos) obj2;
+         return ComparisonsKt.compareValues(pos.getY(), pos2.getY());
+      }
+   }
 
    public static final class PlayerFilter implements Function1 {
       public static final FishingHotspotPredictor.PlayerFilter INSTANCE = new FishingHotspotPredictor.PlayerFilter();

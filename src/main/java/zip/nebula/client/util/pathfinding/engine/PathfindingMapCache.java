@@ -603,7 +603,7 @@ public final class PathfindingMapCache {
                     cancellationException = ((ex6));
                 }
             }
-            Exception ex7 = ((CancellationException) cancellationException);
+            Exception ex7 = (Exception) cancellationException;
             NebulaClient.INSTANCE.getLOGGER().error("Failed to install the shipped pathfinder maps, using the maps on disk.", ex7);
             return Unit.INSTANCE;
         }

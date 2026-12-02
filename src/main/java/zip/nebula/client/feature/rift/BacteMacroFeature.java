@@ -135,6 +135,7 @@ import zip.nebula.client.feature.rift.bacte.BacteTickClock;
 import zip.nebula.client.feature.rift.bacte.BacteTuningConfig;
 import zip.nebula.client.feature.rift.navigation.RiftReturnAction;
 import zip.nebula.client.feature.rift.navigation.RiftWarpDestination;
+import zip.nebula.client.feature.rift.navigation.RiftWeaponSelector;
 import zip.nebula.client.feature.rift.navigation.RiftZone;
 public final class BacteMacroFeature extends SkyblockMacroBase implements FeatureBase {
 
@@ -728,6 +729,8 @@ public final class BacteMacroFeature extends SkyblockMacroBase implements Featur
 
     @Override
     public void onDisable() {
+        active = false;
+        this.resetTransientState();
     }
 
 
@@ -928,7 +931,18 @@ public final class BacteMacroFeature extends SkyblockMacroBase implements Featur
 
     @Override
     public boolean onEnable() {
-       return false;
+        Integer weaponSlot = RiftWeaponSelector.resolveWeaponSelector();
+        int selectedSlot = MinecraftAccessor.getPlayer().getInventory().getSelectedSlot();
+        Integer leechSlot = SkyBlockMenuHelper.INSTANCE.resolveCount(new String[] { "ASPECT_OF_THE_LEECH" });
+        this.resetTransientState();
+        BacteTuningConfig.INSTANCE.processTarget();
+        NebulaChatLogger.logText(this.getMacroName(), "Learned values: " + BacteTuningConfig.INSTANCE.formatText());
+        counter = RiftWeaponSelector.resolveText(this.getMacroName(), weaponSlot, selectedSlot, CollectionsKt.listOfNotNull(leechSlot));
+        if (this.getUseLeech() && leechSlot == null) {
+            NebulaChatLogger.processTextPrimary(this.getMacroName(), "No Aspect of the Leech in the hotbar, it can't be cast as a last resort.");
+        }
+        active = true;
+        return true;
     }
 
     void handleBacteMacroSafe(long longVal) {
@@ -996,6 +1010,7 @@ public final class BacteMacroFeature extends SkyblockMacroBase implements Featur
 
     @Override
     public void onSchedulerBreakStart() {
+        this.resetTransientState();
     }
 
     void updateBacteMacroActive() {

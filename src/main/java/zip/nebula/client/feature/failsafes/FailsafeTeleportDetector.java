@@ -3,6 +3,7 @@ package zip.nebula.client.feature.failsafes;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.ConcurrentLinkedDeque;
 import kotlin.Pair;
 import kotlin.TuplesKt;
@@ -22,6 +23,7 @@ import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemPacket;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Relative;
 import net.minecraft.world.item.Item.TooltipContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -97,7 +99,63 @@ public final class FailsafeTeleportDetector {
     }
 
     public final boolean isUnexpectedTeleportPacket(ClientboundPlayerPositionPacket clientboundPlayerPositionPacket) {
-       return false;
+        LocalPlayer player = MinecraftAccessor.getPlayer();
+        if (player == null) {
+            return false;
+        }
+
+        Set<Relative> relatives = clientboundPlayerPositionPacket.relatives();
+        double x = relatives.contains(Relative.X)
+            ? player.getX() + clientboundPlayerPositionPacket.change().position().x
+            : clientboundPlayerPositionPacket.change().position().x;
+        double y = relatives.contains(Relative.Y)
+            ? player.getY() + clientboundPlayerPositionPacket.change().position().y
+            : clientboundPlayerPositionPacket.change().position().y;
+        double z = relatives.contains(Relative.Z)
+            ? player.getZ() + clientboundPlayerPositionPacket.change().position().z
+            : clientboundPlayerPositionPacket.change().position().z;
+        Vec3 targetPos = new Vec3(x, y, z);
+
+        if (Math.abs(targetPos.x % 0.5) > 0.01 || Math.abs(targetPos.z % 0.5) > 0.01) {
+            return false;
+        }
+
+        long nowMs = System.currentTimeMillis();
+        final kotlin.jvm.functions.Function1 expiredPred = teleportData -> FailsafeTeleportDetector.canHandleTimestampSecondary(
+            nowMs, (FailsafeTeleportDetector.TeleportData) teleportData
+        );
+        concurrentLinkedDeque.removeIf(arg -> FailsafeTeleportDetector.canHandleHandlerSecondary(expiredPred, arg));
+        if (concurrentLinkedDeque.isEmpty()) {
+            return false;
+        }
+
+        float yaw = relatives.contains(Relative.Y_ROT)
+            ? player.getYRot() + clientboundPlayerPositionPacket.change().yRot()
+            : clientboundPlayerPositionPacket.change().yRot();
+        float pitch = relatives.contains(Relative.X_ROT)
+            ? player.getXRot() + clientboundPlayerPositionPacket.change().xRot()
+            : clientboundPlayerPositionPacket.change().xRot();
+        Rotation targetRot = new Rotation(yaw, pitch);
+        boolean relativeZeroRot = relatives.contains(Relative.Y_ROT)
+            && relatives.contains(Relative.X_ROT)
+            && clientboundPlayerPositionPacket.change().yRot() == 0.0F
+            && clientboundPlayerPositionPacket.change().xRot() == 0.0F;
+
+        Iterator it = concurrentLinkedDeque.iterator();
+        while (it.hasNext()) {
+            FailsafeTeleportDetector.TeleportData data = (FailsafeTeleportDetector.TeleportData) it.next();
+            double maxDist = (double) data.getDistance() + 5.0;
+            boolean distOk = data.getPos().distanceTo(targetPos) <= maxDist || data.getSentPos().distanceTo(targetPos) <= maxDist;
+            boolean rotOk = relativeZeroRot || data.getRotation().computeDistance(targetRot) <= 15.0F;
+            if (distOk && rotOk) {
+                it.remove();
+                position = targetPos;
+                timestamp = nowMs;
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public static boolean invokeWithDefaults(FailsafeTeleportDetector failsafeTeleportDetector, Rotation rotation, float floatVal, int idx, Object obj) {
@@ -139,7 +197,27 @@ public final class FailsafeTeleportDetector {
     }
 
     public final boolean isSuppressedEtherwarpPacket(ClientboundPlayerPositionPacket clientboundPlayerPositionPacket) {
-       return false;
+        Vec3 sfOrigin = secondaryPosition;
+        if (sfOrigin == null) {
+            return false;
+        }
+
+        Vec3 targetPos = clientboundPlayerPositionPacket.change().position();
+        long elapsedTicks = ServerTickTracker.INSTANCE.getTotalServerTicks() - altTimestamp;
+        double maxAllowedTicks = 120.0 + this.resolveAmount() / 50.0;
+        if ((double) elapsedTicks > maxAllowedTicks) {
+            secondaryPosition = null;
+            return false;
+        }
+
+        if (sfOrigin.distanceTo(targetPos) <= 25.0) {
+            secondaryPosition = targetPos;
+            position = targetPos;
+            timestamp = System.currentTimeMillis();
+            return true;
+        }
+
+        return false;
     }
 
     public final long getTimestamp() {

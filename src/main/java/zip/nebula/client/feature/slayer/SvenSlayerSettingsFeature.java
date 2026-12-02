@@ -138,7 +138,24 @@ public final class SvenSlayerSettingsFeature extends AbstractSlayerMacro impleme
 
    @Override
    public boolean shouldTriggerSlayerFailsafe() {
-      return false;
+      this.resetSlayerBossState();
+      witherImpactController = new WitherImpactController(
+         null, SlayerMainFeature.INSTANCE.getKillingBossOutOfManaWeaponSlot().intValue() - 1, 1, null
+      );
+      SkyBlockProfileTracker.Stage stage = SkyBlockProfileTracker.INSTANCE.getEntry();
+      if (stage == SkyBlockProfileTracker.Stage.HUB) {
+         entry = SlayerAreaRegistry.INSTANCE.resolveCombatPresetForLabel("Wolf (Ruins)");
+      } else if (stage == SkyBlockProfileTracker.Stage.THE_PARK) {
+         String area = SkyBlockProfileTracker.INSTANCE.getDEFERRED_TEXT();
+         if (Objects.equals(area, "Howling Cave") || Objects.equals(area, "Dark Thicket")) {
+            entry = SlayerAreaRegistry.INSTANCE.resolveCombatPresetForLabel("Wolf (Dark Oak)");
+         } else if (Objects.equals(area, "Savanna Woodland")) {
+            entry = SlayerAreaRegistry.INSTANCE.resolveCombatPresetForLabel("Wolf (Savanna)");
+         } else if (Objects.equals(area, "Jungle Island")) {
+            entry = SlayerAreaRegistry.INSTANCE.resolveCombatPresetForLabel("Wolf (Jungle)");
+         }
+      }
+      return true;
    }
 
    public static final void updateWolf(Wolf wolf2) {

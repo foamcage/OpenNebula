@@ -205,6 +205,7 @@ public final class BeaconSolverFeature extends SubTaskBase implements FeatureBas
 
    @Override
    public void startTask(Object obj, Object obj2) {
+      this.executeNativeSkyblockBeaconLocation((SkyblockBeaconLocation)obj, (BeaconSolverFeature.TaskHolder)obj2);
    }
 
    private MinMaxValue getClickDelay() {
@@ -450,6 +451,18 @@ private void updateStateNext() {
    }
 
    public void executeNativeSkyblockBeaconLocation(SkyblockBeaconLocation skyblockBeaconLocation, BeaconSolverFeature.TaskHolder taskHolder2) {
+      this.stopTask();
+      currentSkyblockBeaconLocation = skyblockBeaconLocation;
+      taskHolder = taskHolder2;
+      this.setRunning(true);
+      LocalPlayer player = MinecraftAccessor.getPlayer();
+      vec = player != null ? player.position() : null;
+      blockPos = skyblockBeaconLocation.getBlockPos();
+      tickCounter = 0;
+      enabled = false;
+      enabledPrimary = false;
+      NebulaChatLogger.processText("Beacon Solver", "The " + skyblockBeaconLocation.getLabel() + " is ready, going to tune it");
+      this.updateStateExtra();
    }
 
    private void applySkyblockBeaconLocation(SkyblockBeaconLocation skyblockBeaconLocation) {

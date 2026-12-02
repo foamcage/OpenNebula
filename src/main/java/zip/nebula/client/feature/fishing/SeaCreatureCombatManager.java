@@ -92,6 +92,7 @@ import zip.nebula.client.util.entity.MobHeadTextureUtil;
 import zip.nebula.client.util.kotlin.ComposeStateUtils;
 import zip.nebula.client.util.kotlin.KotlinResultUtils;
 import zip.nebula.client.util.math.CooldownTimer;
+import zip.nebula.client.util.pathfinding.engine.PathfindingEngine;
 import zip.nebula.client.util.player.MinecraftAccessor;
 import zip.nebula.client.util.rotation.core.Rotation;
 import zip.nebula.client.util.rotation.core.RotationController;
@@ -665,6 +666,64 @@ public final class SeaCreatureCombatManager {
    }
 
    private final void executeCreatureCombatNative() {
+      FishingMacroFeature.MacroState state = FishingMacroFeature.INSTANCE.getMacroState();
+      if (state == FishingMacroFeature.MacroState.ATTACKING
+         || state == FishingMacroFeature.MacroState.DODGING_THUNDER
+         || state == FishingMacroFeature.MacroState.RETURNING_TO_SOUTH_REACHES_SPOT
+         || state == FishingMacroFeature.MacroState.USING_WITHER_IMPACT
+         || state == FishingMacroFeature.MacroState.TAPPING_WITH_ROD
+         || state == FishingMacroFeature.MacroState.FINDING_HOTSPOT
+         || FishingMacroFeature.INSTANCE.getDontAttackAfterTakingDamage()) {
+         return;
+      }
+      LocalPlayer player = MinecraftAccessor.getPlayer();
+      if (player == null) {
+         return;
+      }
+      if (!player.isInWater()
+         && !player.isInLava()
+         && KotlinStdlib.durationCompare(
+               KotlinStdlib.instantMinus(System.INSTANCE.now(), FishingMacroFeature.INSTANCE.getLastTriggeredAt()),
+               DurationKt.toDuration(1500, DurationUnit.MILLISECONDS)
+            )
+            < 0) {
+         return;
+      }
+      if (FishingMacroFeature.INSTANCE.isFishingMacro() && FishingMacroFeature.INSTANCE.getMacroState() == FishingMacroFeature.MacroState.AWAITING) {
+         Instant now = System.INSTANCE.now();
+         CollectionsKt.removeAll(ITEMS, (Function1)(it -> SeaCreatureCombatManager.canInstant(now, (Instant)it)));
+         ITEMS.add(now);
+         FishingMacroFeature.INSTANCE.setText("Damage received in awaiting state, recent hits: " + ITEMS.size());
+         if (ITEMS.size() <= 3) {
+            return;
+         }
+      }
+      handleSeaCreatureCombatManager(this, true, false, 2, null);
+      if (!this.shouldCreatureCombatNow()) {
+         return;
+      }
+      if (FishingMacroFeature.INSTANCE.shouldFishingMacroSafe()) {
+         BlockPos spot = FishingMacroFeature.INSTANCE.getTargetPos();
+         if (spot != null && WorldUtils.horizontalDistance(player.position(), WorldUtils.centerOf(spot)) <= 15.0) {
+            FishingMacroFeature.INSTANCE.completeTravel();
+         }
+      }
+      LivingEntity target = this.getLivingEntity();
+      if (target != null
+         && (target instanceof Witch || FishingMacroFeature.INSTANCE.isFishingMode(FishingMacroFeature.FishingMode.BARN))
+         && target.tickCount < 100
+         && target.isAlive()
+         && target.getHealth() > 0.0F
+         && !target.onGround()) {
+         FishingMacroFeature.INSTANCE.setText("Ignoring damage by target " + target + " because it just spawned and is not on the ground");
+         return;
+      }
+      FishingMacroFeature.INSTANCE.setText("Something attacked us");
+      ITEMS.clear();
+      if (PathfindingEngine.INSTANCE.hasPathfindingEngine()) {
+         PathfindingEngine.INSTANCE.updatePathfindingEngineNow();
+      }
+      FishingMacroFeature.handleFishingMacroFeature(FishingMacroFeature.INSTANCE, FishingMacroFeature.MacroState.ATTACKING, null, 2, null);
    }
 
    public final void updateCreatureCombatNow() {

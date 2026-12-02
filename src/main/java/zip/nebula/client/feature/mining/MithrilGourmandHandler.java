@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
+import kotlin.NoWhenBranchMatchedException;
 import kotlin.Unit;
 import kotlin.collections.CollectionsKt;
 import kotlin.collections.SetsKt;
@@ -93,7 +94,9 @@ import zip.nebula.client.feature.mining.block.MiningBlockScorer;
 import zip.nebula.client.feature.mining.commissions.DwarvenMineLocations;
 import zip.nebula.client.feature.mining.core.MiningStatsFetcher;
 import zip.nebula.client.feature.mining.core.MiningTargetController;
+import zip.nebula.client.feature.mining.core.MiningTargetProfiles;
 import zip.nebula.client.feature.mining.core.PickaxeAbilityManager;
+import zip.nebula.client.feature.mining.vein.solver.VeinBlockCandidateStrategy;
 import zip.nebula.client.feature.mining.vein.solver.VeinClaimCache;
 import zip.nebula.client.feature.mining.vein.solver.VeinContestTracker;
 public final class MithrilGourmandHandler extends SubTaskBase {
@@ -174,6 +177,7 @@ public final class MithrilGourmandHandler extends SubTaskBase {
 
    @Override
    public void startTask(Object obj, Object obj2) {
+      this.executeNativeUnit((Unit)obj, (MithrilGourmandHandler.Settings)obj2);
    }
 
    private void updateStatePrimary() {
@@ -219,6 +223,37 @@ public final class MithrilGourmandHandler extends SubTaskBase {
    }
 
    public void executeNativeUnit(Unit unit, MithrilGourmandHandler.Settings settings2) {
+      this.stopIfRunning();
+      settings = settings2;
+      this.setRunning(true);
+      if (settings2.isReturnBack()) {
+         if (VEC == null && MinecraftAccessor.getPlayer() != null) {
+            VEC = MinecraftAccessor.getPlayer().position();
+         }
+      } else {
+         VEC = null;
+      }
+
+      VeinTargetSelector veinSelector = new VeinTargetSelector(
+         MithrilGourmandHandler::isReadyFallback,
+         MithrilGourmandHandler::getCount
+      );
+      BlockTargetFilter selector = MiningTargetProfiles.createMithrilFastestProfileDefault(
+         MiningTargetProfiles.INSTANCE,
+         settings2.getMining().getReach(),
+         null,
+         (pos, blockState) -> MithrilGourmandHandler.matchesMithrilGourmandHandler(this, (BlockPos)pos, (BlockState)blockState),
+         false,
+         new VeinBlockCandidateStrategy(veinSelector),
+         null,
+         40,
+         null
+      );
+      contextPrimary = new MiningTargetController(selector, veinSelector);
+      if (label != null) {
+         NebulaChatLogger.processText("Auto Gourmand", "Mithril Gourmand active in " + label);
+      }
+      this.runNativeAction();
    }
 
    private boolean canHandleMithrilGourmandEntryPrimary(MithrilGourmandHandler.MithrilGourmandEntry mithrilGourmandEntry) {
@@ -565,6 +600,44 @@ private boolean canHandleBlockPos(BlockPos pos, BlockState blockState) {
    }
 
    private final void runNativeAction() {
+      boolean shouldTurnIn = this.canHandleMithrilGourmandEntryPrimary(settings.getConfig());
+      if (shouldTurnIn && this.resolveMithrilGourmand() == 0) {
+         this.updateStateActive();
+      }
+
+      MithrilGourmandHandler.TravelOption next;
+      if (label != null && shouldTurnIn) {
+         next = MithrilGourmandHandler.TravelOption.TurnIn;
+      } else if (itemStack != null) {
+         next = MithrilGourmandHandler.TravelOption.Restore;
+      } else if (label != null && !ENABLED) {
+         next = MithrilGourmandHandler.TravelOption.Travel;
+      } else if (label != null && settings.getConfig().getSellInventory() && !ENABLED_PRIMARY) {
+         next = MithrilGourmandHandler.TravelOption.Sell;
+      } else if (label != null) {
+         next = MithrilGourmandHandler.TravelOption.Mine;
+      } else if (VEC != null) {
+         next = MithrilGourmandHandler.TravelOption.Return;
+      } else {
+         next = null;
+      }
+
+      NebulaChatLogger.logText("Auto Gourmand", travelOption + " -> " + next);
+      travelOption = next;
+      if (next == null) {
+         this.stopTask();
+         return;
+      }
+
+      switch (next) {
+         case Travel -> this.updateStateCached();
+         case Sell -> this.updateStateLocal();
+         case Mine -> HotbarSlotStack.invokeWithDefaults(HotbarSlotStack.INSTANCE, settings.getPickaxeSlot(), "autogourmand", null, 4, null);
+         case TurnIn -> enabledSecondary = false;
+         case Restore -> this.updateStateAux();
+         case Return -> this.updateStateExtra();
+         default -> throw new NoWhenBranchMatchedException();
+      }
    }
 
    public static final void updateStateInitial() {

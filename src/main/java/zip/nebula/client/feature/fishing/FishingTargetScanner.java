@@ -1,7 +1,9 @@
 package zip.nebula.client.feature.fishing;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import kotlin.collections.SetsKt;
@@ -22,13 +24,18 @@ import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.monster.Strider;
 import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import zip.nebula.client.core.NebulaRuntime;
 import zip.nebula.client.skyblock.item.SkyBlockItemUtils;
+import zip.nebula.client.util.entity.HypixelMobTracker;
 import zip.nebula.client.util.entity.MobHeadTextureUtil;
 import zip.nebula.client.util.player.MinecraftAccessor;
+import zip.nebula.client.util.rotation.core.Rotation;
 import zip.nebula.client.util.text.NebulaChatLogger;
+import zip.nebula.client.util.world.RaycastUtil;
 import zip.nebula.client.util.world.WorldUtils;
 import net.minecraft.core.BlockPos;
 import zip.nebula.client.ui.compose.facade.KotlinStdlib;
@@ -78,7 +85,122 @@ public final class FishingTargetScanner {
     }
 
     public final Vec3 computeFishingCastPoint(BlockPos pos, BlockPos pos2, boolean flag) {
-       return null;
+        LocalPlayer player = MinecraftAccessor.getPlayer();
+        if (player == null) {
+            return null;
+        }
+        BlockPos playerPos = MobHeadTextureUtil.resolveBlockPosForEntity(player);
+        int pondSelection = FishingMacroFeature.INSTANCE.getPondSelection();
+        Vec3 refVec;
+        if (pondSelection == 2) {
+            refVec = FishingMacroFeature.INSTANCE.getTargetPosition();
+        } else if (pondSelection == 0 && pos2 != null && !Objects.equals(pos2, playerPos)) {
+            refVec = WorldUtils.centerOf(pos2);
+        } else {
+            refVec = null;
+        }
+        int pondSelectionYaw = FishingMacroFeature.INSTANCE.getPondSelection();
+        float baseYaw;
+        if (pondSelectionYaw == 2) {
+            baseYaw = refVec != null ? Rotation.Companion.invokeWithDefaultsSecondary(Rotation.COMPANION, refVec, null, 2, null).getYaw() : player.getYRot();
+        } else if (pondSelectionYaw == 1) {
+            Rotation rot = FishingMacroFeature.INSTANCE.getRotation();
+            baseYaw = rot != null ? rot.getYaw() : player.getYRot();
+        } else if (pondSelectionYaw == 0 && refVec != null) {
+            baseYaw = Rotation.Companion.invokeWithDefaultsSecondary(Rotation.COMPANION, refVec, null, 2, null).getYaw();
+        } else {
+            baseYaw = player.getYRot();
+        }
+        List candidates = new ArrayList();
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dy = -1; dy <= 1; dy++) {
+                for (int dz = -2; dz <= 2; dz++) {
+                    candidates.add(playerPos.offset(dx, dy, dz));
+                }
+            }
+        }
+        List walkable = new ArrayList();
+        for (Object item : candidates) {
+            BlockPos bp = (BlockPos) item;
+            BlockState below = WorldUtils.getBlockStateOrCached(bp);
+            BlockPos above1Pos = bp.above();
+            BlockPos above2Pos = bp.above(2);
+            BlockState above1 = WorldUtils.getBlockStateOrCached(above1Pos);
+            BlockState above2 = WorldUtils.getBlockStateOrCached(above2Pos);
+            if (!below.isRedstoneConductor(MinecraftAccessor.getLevel(), bp)
+                || above1.isRedstoneConductor(MinecraftAccessor.getLevel(), above1Pos)
+                || above2.isRedstoneConductor(MinecraftAccessor.getLevel(), above2Pos)) {
+                continue;
+            }
+            if (Objects.equals(bp, pos) || Objects.equals(bp, playerPos)) {
+                continue;
+            }
+            if (!flag && (!above1.getFluidState().isEmpty() || !above2.getFluidState().isEmpty())) {
+                continue;
+            }
+            if (refVec != null && pos != null && INSTANCE.isBlockPos(bp, pos, refVec)) {
+                continue;
+            }
+            Vec3 center = WorldUtils.centerOf(bp);
+            double r = 5.0;
+            AABB playerBounds = new AABB(center.x - r - 1.0, center.y - r - 1.0, center.z - r - 1.0, center.x + r + 1.0, center.y + r + 1.0, center.z + r + 1.0);
+            Sequence nearbySeq = SequencesKt.filter(
+                SequencesKt.filter(MobHeadTextureUtil.resolveSequenceForBounds(playerBounds), FishingTargetScanner.DirectHolder.INSTANCE),
+                new FishingTargetScanner.AlternatePositionEntry(center, r)
+            );
+            boolean hasNearbyRealPlayer = false;
+            Iterator nearbyIt = nearbySeq.iterator();
+            while (nearbyIt.hasNext()) {
+                RemotePlayer rp = (RemotePlayer) nearbyIt.next();
+                if (MobHeadTextureUtil.matchesPlayerPrimary(rp) && !HypixelMobTracker.isTrackableMobDefault(HypixelMobTracker.INSTANCE, rp, null, 1, null)) {
+                    hasNearbyRealPlayer = true;
+                    break;
+                }
+            }
+            if (!hasNearbyRealPlayer) {
+                walkable.add(bp);
+            }
+        }
+        List visible = new ArrayList();
+        for (Object item : walkable) {
+            BlockPos bp = (BlockPos) item;
+            Vec3 target = new Vec3((double) bp.getX() + 0.5, (double) bp.getY() + 1.0, (double) bp.getZ() + 0.5);
+            Rotation rot = Rotation.Companion.invokeWithDefaultsSecondary(Rotation.COMPANION, target, null, 2, null);
+            HitResult hit = RaycastUtil.raycastCombinedByRotationDefault(RaycastUtil.INSTANCE, player.getEyePosition(), rot, 3.5, 0.0, null, false, false, null, 248, null);
+            if (hit.getType() != HitResult.Type.BLOCK) {
+                visible.add(bp);
+            }
+        }
+        List yawFiltered = new ArrayList();
+        for (Object item : visible) {
+            BlockPos bp = (BlockPos) item;
+            float rotYaw = Rotation.Companion.invokeWithDefaultsSecondary(Rotation.COMPANION, WorldUtils.topCenterOf(bp), null, 2, null).getYaw();
+            float yawDiff = Math.abs(Rotation.COMPANION.resolveFactorAlt(rotYaw - baseYaw));
+            if (45.0F <= yawDiff && yawDiff <= 135.0F) {
+                yawFiltered.add(bp);
+            }
+        }
+        Iterator bestIt = yawFiltered.iterator();
+        if (!bestIt.hasNext()) {
+            return null;
+        }
+        BlockPos bestBp = (BlockPos) bestIt.next();
+        if (bestIt.hasNext()) {
+            float bestYaw = Rotation.Companion.invokeWithDefaultsSecondary(Rotation.COMPANION, WorldUtils.topCenterOf(bestBp), null, 2, null).getYaw();
+            float bestScore = (90.0F - Math.abs(Math.abs(Rotation.COMPANION.resolveFactorAlt(bestYaw - baseYaw)) - 90.0F))
+                + (refVec != null ? (float) WorldUtils.horizontalDistance(WorldUtils.centerOf(bestBp), refVec) : 0.0F);
+            do {
+                BlockPos nextBp = (BlockPos) bestIt.next();
+                float nextYaw = Rotation.Companion.invokeWithDefaultsSecondary(Rotation.COMPANION, WorldUtils.topCenterOf(nextBp), null, 2, null).getYaw();
+                float nextScore = (90.0F - Math.abs(Math.abs(Rotation.COMPANION.resolveFactorAlt(nextYaw - baseYaw)) - 90.0F))
+                    + (refVec != null ? (float) WorldUtils.horizontalDistance(WorldUtils.centerOf(nextBp), refVec) : 0.0F);
+                if (Float.compare(bestScore, nextScore) < 0) {
+                    bestBp = nextBp;
+                    bestScore = nextScore;
+                }
+            } while (bestIt.hasNext());
+        }
+        return WorldUtils.topCenterOf(bestBp);
     }
 
     private boolean isBlockPos(BlockPos pos, BlockPos pos2, Vec3 vec) {

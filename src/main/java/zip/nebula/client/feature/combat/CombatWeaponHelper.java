@@ -345,7 +345,18 @@ public final boolean isWeaponReadySecondary() {
     }
 
     public final boolean isWitherImpactWeapon(ItemStack stack) {
-       return false;
+        String lore = NebulaRuntime.parseTextSecondary(KotlinStringUtils.joinToString(SkyBlockItemUtils.resolveItems(stack), " "));
+        if (!lore.contains("FISHING ROD")) {
+            return false;
+        }
+        return switch (CombatWeaponHelper.Entry.secondaryStateIndices[SkyBlockProfileTracker.INSTANCE.getEntry().ordinal()]) {
+            case 1 -> lore.contains("Lava Rod");
+            case 2 -> true;
+            case 3 -> FishingMacroFeature.INSTANCE.isFishingMode(FishingMacroFeature.FishingMode.STRIDERSURFER)
+                ? lore.contains("Lava Rod")
+                : !lore.contains("Lava Rod");
+            default -> !lore.contains("Lava Rod");
+        };
     }
 
     public final Integer getCount() {

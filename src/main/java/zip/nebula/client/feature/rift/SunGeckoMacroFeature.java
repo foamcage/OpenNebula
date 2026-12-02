@@ -393,6 +393,7 @@ public final class SunGeckoMacroFeature extends SkyblockMacroBase implements Fea
 
     @Override
     public void onDisable() {
+        this.resetTransientState();
     }
 
 
@@ -467,7 +468,9 @@ public final class SunGeckoMacroFeature extends SkyblockMacroBase implements Fea
 
     @Override
     public boolean onEnable() {
-       return false;
+        this.resetTransientState();
+        counter = MinecraftAccessor.getPlayer().getInventory().getSelectedSlot();
+        return true;
     }
 
     private Double resolvePosition(Vec3 vec, ArmorStand armorStand) {
@@ -498,6 +501,7 @@ public final class SunGeckoMacroFeature extends SkyblockMacroBase implements Fea
 
     @Override
     public void onSchedulerBreakStart() {
+        this.resetTransientState();
     }
 
     public static final boolean canSunGeckoMacroFeature(SunGeckoMacroFeature sunGeckoMacroFeature) {

@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -17,6 +18,8 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import kotlin.NoWhenBranchMatchedException;
+import kotlin.Pair;
+import kotlin.TuplesKt;
 import kotlin.Unit;
 import kotlin.collections.CollectionsKt;
 import kotlin.collections.SetsKt;
@@ -27,27 +30,35 @@ import kotlin.jvm.JvmField;
 import kotlin.jvm.functions.Function1;
 import kotlin.jvm.internal.DefaultConstructorMarker;
 import kotlin.ranges.RangesKt;
+import kotlin.sequences.Sequence;
+import kotlin.sequences.SequencesKt;
 import kotlin.text.StringsKt;
 import kotlin.time.DurationKt;
 import kotlin.time.DurationUnit;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import zip.nebula.client.core.NebulaRuntime;
 import zip.nebula.client.event.RenderEvents.Render3DEvent;
 import zip.nebula.client.feature.mining.BlockMiningController;
 import zip.nebula.client.util.entity.MobHeadTextureUtil;
 import zip.nebula.client.util.inventory.HotbarSlotStack;
 import zip.nebula.client.util.inventory.HotbarSwapManager;
+import zip.nebula.client.util.math.BlockCentroidUtil;
 import zip.nebula.client.util.pathfinding.etherwarp.EtherwarpExecutorTask;
 import zip.nebula.client.util.pathfinding.engine.MacroTravelSettings;
 import zip.nebula.client.util.pathfinding.engine.PathTravelModes;
 import zip.nebula.client.util.pathfinding.engine.PathfindingEngine;
 import zip.nebula.client.util.pathfinding.engine.SpatialTarget;
 import zip.nebula.client.util.pathfinding.engine.SpatialTargetFactory;
+import zip.nebula.client.util.pathfinding.grid.PathGeometryHelper;
 import zip.nebula.client.util.player.InputController;
 import zip.nebula.client.util.player.MinecraftAccessor;
 import zip.nebula.client.util.player.MovementController;
@@ -59,6 +70,8 @@ import zip.nebula.client.util.rotation.core.RotationController;
 import zip.nebula.client.util.rotation.human.RotationHandle;
 import zip.nebula.client.util.rotation.core.RotationSettings;
 import zip.nebula.client.util.text.NebulaChatLogger;
+import zip.nebula.client.util.world.PlayerSpatialUtil;
+import zip.nebula.client.util.world.RaycastUtil;
 import zip.nebula.client.util.world.WorldUtils;
 import net.minecraft.core.BlockPos;
 
@@ -456,5 +469,385 @@ final class FigTreeHarvesterTasks {
                 }
             }
         }
+    }
+
+    static BlockPos findNextReachableLog(FigTreeHarvester self) {
+        ForagingTreeCluster activeTree = self.getActiveTreeTarget();
+        ForagingTreeScanner.MappedTree targetCluster = self.getTargetCluster();
+        List blocks = targetCluster != null ? targetCluster.getBlocks() : (activeTree != null ? CollectionsKt.toList(activeTree.getItemSet()) : CollectionsKt.emptyList());
+        if (blocks.isEmpty()) {
+            LocalPlayer player = MinecraftAccessor.getPlayer();
+            BlockPos fallbackPos = player != null ? player.blockPosition() : BlockPos.ZERO;
+            ForagingMacroFeature.INSTANCE.applyLabel("Fig center: " + fallbackPos + " via player_fallback (no blocks)");
+            return fallbackPos;
+        }
+
+        Vec3 searchOrigin = BlockCentroidUtil.resolveVecForCollection(blocks);
+        AABB searchBounds = new AABB(
+            searchOrigin.x - 16.0,
+            searchOrigin.y - 16.0,
+            searchOrigin.z - 16.0,
+            searchOrigin.x + 16.0,
+            searchOrigin.y + 16.0,
+            searchOrigin.z + 16.0
+        );
+        Sequence standSequence = MobHeadTextureUtil.resolveSequenceForBounds(searchBounds);
+        standSequence = SequencesKt.filter(standSequence, FigTreeHarvester.Holder.INSTANCE);
+        standSequence = SequencesKt.filter(standSequence, new FigTreeHarvester.PositionEntry(searchOrigin, 15.0));
+        standSequence = SequencesKt.filter(standSequence, (Function1) entity -> FigTreeHarvester.isArmorStand((ArmorStand) entity));
+        standSequence = SequencesKt.filter(standSequence, (Function1) entity -> FigTreeHarvester.matchesArmorStand((ArmorStand) entity));
+
+        ArmorStand bestStand = null;
+        double bestStandDistSq = Double.MAX_VALUE;
+        Iterator standIt = standSequence.iterator();
+        while (standIt.hasNext()) {
+            ArmorStand candidateStand = (ArmorStand) standIt.next();
+            double distSq = candidateStand.position().distanceToSqr(searchOrigin);
+            if (bestStand == null || Double.compare(bestStandDistSq, distSq) > 0) {
+                bestStand = candidateStand;
+                bestStandDistSq = distSq;
+            }
+        }
+
+        int baseX;
+        int baseZ;
+        String source;
+        if (bestStand != null) {
+            BlockPos standPos = BlockPos.containing(bestStand.getX(), bestStand.getY(), bestStand.getZ());
+            baseX = standPos.getX();
+            baseZ = standPos.getZ();
+            source = "armor stand";
+        } else {
+            List<BlockPos> trunkLogs = new ArrayList<>();
+            for (Object item : blocks) {
+                BlockPos pos = (BlockPos) item;
+                int y = pos.getY();
+                if (self.count + 4 <= y && y <= self.count + 6) {
+                    trunkLogs.add(pos);
+                }
+            }
+            List sampleLogs = trunkLogs.isEmpty() ? blocks : trunkLogs;
+            List<Integer> xCoords = new ArrayList<>(CollectionsKt.collectionSizeOrDefault(sampleLogs, 10));
+            for (Object item : sampleLogs) {
+                xCoords.add(((BlockPos) item).getX());
+            }
+            baseX = (int) CollectionsKt.averageOfInt(xCoords);
+
+            List<Integer> zCoords = new ArrayList<>(CollectionsKt.collectionSizeOrDefault(sampleLogs, 10));
+            for (Object item : sampleLogs) {
+                zCoords.add(((BlockPos) item).getZ());
+            }
+            baseZ = (int) CollectionsKt.averageOfInt(zCoords);
+            source = "trunk average";
+        }
+
+        int groundSearchY = self.count - 1;
+        BlockPos bestPos = null;
+        for (int dx = 0; dx <= 1; dx++) {
+            for (int dz = 0; dz <= 1; dz++) {
+                BlockPos columnPos = null;
+                for (int y = self.count - 6; y <= self.count + 2; y++) {
+                    BlockPos candidate = new BlockPos(baseX + dx, y, baseZ + dz);
+                    if (PlayerSpatialUtil.isStandableBlock(candidate)) {
+                        columnPos = candidate;
+                        break;
+                    }
+                }
+                if (columnPos != null && (bestPos == null || columnPos.getY() < bestPos.getY())) {
+                    bestPos = columnPos;
+                }
+            }
+        }
+        if (bestPos == null) {
+            bestPos = new BlockPos(baseX, groundSearchY, baseZ);
+        }
+        ForagingMacroFeature.INSTANCE.applyLabel("Fig center: " + bestPos + " via " + source + " (groundSearch from Y=" + groundSearchY + ")");
+        return bestPos;
+    }
+
+    static FigTreeHarvester.PrimaryPositionEntry selectFigStandPosition(FigTreeHarvester self) {
+        ForagingTreeCluster activeTree = self.getActiveTreeTarget();
+        BlockPos center = self.blockPos;
+        if (activeTree == null || center == null) {
+            return null;
+        }
+
+        List<BlockPos> remainingLogs = new ArrayList<>();
+        for (Object item : activeTree.getItemSet()) {
+            BlockPos pos = (BlockPos) item;
+            if (ForagingMacroFeature.INSTANCE.canHandleBlockPos(pos)) {
+                remainingLogs.add(pos);
+            }
+        }
+        if (remainingLogs.isEmpty()) {
+            return null;
+        }
+
+        ForagingTreeScanner.MappedTree targetCluster = self.getTargetCluster();
+        Set treeBlocks = targetCluster != null ? CollectionsKt.toHashSet(targetCluster.getBlocks()) : SetsKt.emptySet();
+        LocalPlayer player = MinecraftAccessor.getPlayer();
+        Level level = MinecraftAccessor.getLevel();
+        if (player == null || level == null) {
+            return null;
+        }
+
+        double jumpHeight = MobHeadTextureUtil.resolveDistanceForPlayerPrimary(player);
+        Vec3 playerPos = player.position();
+        List<FigTreeHarvester.SecondaryPositionEntry> candidates = new ArrayList<>();
+        for (int dx = -5; dx <= 5; dx++) {
+            for (int dz = -5; dz <= 5; dz++) {
+                if (dx * dx + dz * dz <= 25) {
+                    for (int dy = -3; dy <= 3; dy++) {
+                        BlockPos candidatePos = center.offset(dx, dy, dz);
+                        if (!self.itemSet.contains(candidatePos)
+                                && !treeBlocks.contains(candidatePos)
+                                && PlayerSpatialUtil.isStandableBlock(candidatePos)
+                                && PathGeometryHelper.INSTANCE.findAdjacentDropOffs(candidatePos).isEmpty()) {
+                            VoxelShape collisionShape = WorldUtils.getBlockStateOrCached(candidatePos).getCollisionShape(level, candidatePos);
+                            double shapeTop = collisionShape.max(Direction.Axis.Y);
+                            if (Double.isInfinite(shapeTop) || Double.isNaN(shapeTop) || shapeTop <= 0.0) {
+                                shapeTop = 1.0;
+                            }
+                            Vec3 feetPos = new Vec3(candidatePos.getX() + 0.5, candidatePos.getY() + shapeTop, candidatePos.getZ() + 0.5);
+                            List nearbyLogs = FigTreeHarvester.resolveItems(remainingLogs, jumpHeight, feetPos);
+                            if (!nearbyLogs.isEmpty()) {
+                                candidates.add(new FigTreeHarvester.SecondaryPositionEntry(candidatePos, feetPos, nearbyLogs));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (candidates.isEmpty()) {
+            return null;
+        }
+
+        Comparator<FigTreeHarvester.SecondaryPositionEntry> candidateComparator = (a, b) -> {
+            int cmp = ComparisonsKt.compareValues(b.getItems().size(), a.getItems().size());
+            if (cmp != 0) {
+                return cmp;
+            }
+            return ComparisonsKt.compareValues(a.getPosition().distanceToSqr(playerPos), b.getPosition().distanceToSqr(playerPos));
+        };
+        List<FigTreeHarvester.SecondaryPositionEntry> topCandidates = CollectionsKt.take(CollectionsKt.sortedWith(candidates, candidateComparator), 5);
+        List<FigTreeHarvester.PrimaryPositionEntry> evaluated = new ArrayList<>();
+
+        for (FigTreeHarvester.SecondaryPositionEntry candidate : topCandidates) {
+            Vec3 feetPos = candidate.getPosition();
+            List trajectory = ForagingAxeManager.valueWithDefaults(ForagingAxeManager.INSTANCE, feetPos, false, 2, null);
+            if (trajectory.isEmpty()) {
+                continue;
+            }
+            Vec3 standingEyePos = ((ForagingAxeManager.TrajectoryPoint) CollectionsKt.first(trajectory)).getEyePos();
+            List hitPlans = ForagingAxeManager.INSTANCE.resolveItems(trajectory, candidate.getItems(), 4.4);
+            HashSet<BlockPos> jumpReachable = new HashSet<>();
+            for (Object item : hitPlans) {
+                jumpReachable.add(((ForagingAxeManager.HitPlan) item).getBlock());
+            }
+
+            List<Pair<BlockPos, Vec3>> standingHits = new ArrayList<>();
+            for (Object item : candidate.getItems()) {
+                BlockPos logPos = (BlockPos) item;
+                Vec3 aimVec = ForagingAxeManager.invokeWithDefaults(ForagingAxeManager.INSTANCE, logPos, standingEyePos, 4.4, null, 8, null);
+                if (aimVec != null) {
+                    standingHits.add(TuplesKt.to(logPos, aimVec));
+                }
+            }
+
+            List<BlockPos> standingBlocks = new ArrayList<>(CollectionsKt.collectionSizeOrDefault(standingHits, 10));
+            for (Pair<BlockPos, Vec3> hit : standingHits) {
+                standingBlocks.add(hit.getFirst());
+            }
+
+            int totalReachable = SetsKt.plus(jumpReachable, standingBlocks).size();
+            if (totalReachable > 0) {
+                Vec3 firstHitVec = !standingHits.isEmpty()
+                    ? standingHits.get(0).getSecond()
+                    : (!hitPlans.isEmpty() ? ((ForagingAxeManager.HitPlan) hitPlans.get(0)).getPoint() : WorldUtils.centerOf((BlockPos) candidate.getItems().get(0)));
+                evaluated.add(new FigTreeHarvester.PrimaryPositionEntry(candidate.getBlockPos(), totalReachable, firstHitVec));
+            }
+        }
+
+        Comparator<FigTreeHarvester.PrimaryPositionEntry> resultComparator = (a, b) -> {
+            int cmp = ComparisonsKt.compareValues(a.getCount(), b.getCount());
+            if (cmp != 0) {
+                return cmp;
+            }
+            return ComparisonsKt.compareValues(
+                WorldUtils.centerOf(b.getBlockPos()).distanceToSqr(playerPos),
+                WorldUtils.centerOf(a.getBlockPos()).distanceToSqr(playerPos)
+            );
+        };
+        FigTreeHarvester.PrimaryPositionEntry best = (FigTreeHarvester.PrimaryPositionEntry) CollectionsKt.maxWithOrNull(evaluated, resultComparator);
+        if (best != null) {
+            ForagingMacroFeature.INSTANCE.applyLabel(
+                "REPOSITION: "
+                    + best.getCount()
+                    + " blocks reachable from "
+                    + best.getBlockPos()
+                    + ", first hit at "
+                    + NebulaRuntime.resolveTextEntry(best.getPosition())
+                    + " ("
+                    + candidates.size()
+                    + " spots with blocks around)"
+            );
+        }
+        return best;
+    }
+
+    static BlockPos findBestRootBreakPos(FigTreeHarvester self) {
+        List targetLogs = self.getTargetClusterLogs();
+        BlockPos centerPos = self.blockPos;
+        ForagingTreeCluster activeTree = self.getActiveTreeTarget();
+        if (targetLogs == null || centerPos == null || activeTree == null) {
+            return null;
+        }
+        Set itemSet = activeTree.getItemSet();
+        if (itemSet == null || itemSet.isEmpty()) {
+            return null;
+        }
+
+        Iterator maxIt = itemSet.iterator();
+        int maxY = ((BlockPos) maxIt.next()).getY();
+        while (maxIt.hasNext()) {
+            int y = ((BlockPos) maxIt.next()).getY();
+            if (y > maxY) {
+                maxY = y;
+            }
+        }
+
+        Iterator minIt = itemSet.iterator();
+        int minY = ((BlockPos) minIt.next()).getY();
+        while (minIt.hasNext()) {
+            int y = ((BlockPos) minIt.next()).getY();
+            if (y < minY) {
+                minY = y;
+            }
+        }
+
+        int clearanceDepth = (maxY - minY) + 10;
+        List<BlockPos> viable = new ArrayList<>();
+        for (Object item : targetLogs) {
+            BlockPos pos = (BlockPos) item;
+            if (RaycastUtil.INSTANCE.isValidEtherwarpTarget(pos)
+                    && ForagingMacroFeature.INSTANCE.getCache().getIfPresent(pos) == null
+                    && Rotation.Companion.applyWithDefaults(Rotation.COMPANION, pos, null, false, 0.0, 0.0F, 30, null) != null
+                    && self.hasVerticalClearance(pos, clearanceDepth)) {
+                viable.add(pos);
+            }
+        }
+
+        if (viable.isEmpty()) {
+            return null;
+        }
+
+        Iterator<BlockPos> it = viable.iterator();
+        BlockPos bestPos = it.next();
+        if (!it.hasNext()) {
+            return bestPos;
+        }
+
+        double bestScore = scoreEtherwarpTarget(bestPos, centerPos);
+        while (it.hasNext()) {
+            BlockPos candidate = it.next();
+            double candidateScore = scoreEtherwarpTarget(candidate, centerPos);
+            if (Double.compare(bestScore, candidateScore) > 0) {
+                bestPos = candidate;
+                bestScore = candidateScore;
+            }
+        }
+        return bestPos;
+    }
+
+    private static double scoreEtherwarpTarget(BlockPos pos, BlockPos centerPos) {
+        double horizDist = WorldUtils.horizontalBlockDistance(pos, centerPos);
+        float rotDist = Rotation.Companion.invokeWithDefaultsSecondary(Rotation.COMPANION, WorldUtils.centerOf(pos), null, 2, null)
+            .computeDistance(Rotation.COMPANION.getRotationSecondary());
+        return (double) rotDist * 0.5 + horizDist * 2.0 + (double) pos.getY();
+    }
+
+    static boolean hasRemainingFigTargets(FigTreeHarvester self) {
+        ForagingTreeCluster activeTree = self.getActiveTreeTarget();
+        ForagingTreeScanner.MappedTree currentCluster = self.getTargetCluster();
+        if (activeTree == null || currentCluster == null) {
+            return false;
+        }
+
+        List candidateClusters = self.findCandidateClusters();
+        if (candidateClusters == null || candidateClusters.isEmpty()) {
+            return false;
+        }
+
+        List<ForagingTreeScanner.MappedTree> otherClusters = new ArrayList<>();
+        for (Object item : candidateClusters) {
+            ForagingTreeScanner.MappedTree cluster = (ForagingTreeScanner.MappedTree) item;
+            if (!Objects.equals(cluster, currentCluster)) {
+                otherClusters.add(cluster);
+            }
+        }
+        if (otherClusters.isEmpty()) {
+            return false;
+        }
+
+        LocalPlayer player = MinecraftAccessor.getPlayer();
+        if (player == null) {
+            return false;
+        }
+        Vec3 playerPos = player.position();
+        double currentDist = self.computeDistanceToCluster(currentCluster, playerPos);
+
+        ForagingTreeScanner.MappedTree closestCluster = null;
+        double closestDist = Double.MAX_VALUE;
+        for (ForagingTreeScanner.MappedTree cluster : otherClusters) {
+            double dist = self.computeDistanceToCluster(cluster, playerPos);
+            if (closestCluster == null || Double.compare(closestDist, dist) > 0) {
+                closestCluster = cluster;
+                closestDist = dist;
+            }
+        }
+        if (closestCluster == null || self.hasValidStandSpot(closestCluster)) {
+            return false;
+        }
+
+        if (!(closestDist < currentDist * 0.4 || (closestDist < 10.0 && currentDist > 25.0))) {
+            return false;
+        }
+
+        String formattedCurrent = String.format("%.1f", Arrays.copyOf(new Object[]{currentDist}, 1));
+        String formattedNew = String.format("%.1f", Arrays.copyOf(new Object[]{closestDist}, 1));
+        ForagingMacroFeature.INSTANCE.applyLabel("APPROACH_ROOTS: switching tree, currentDist=" + formattedCurrent + ", newDist=" + formattedNew);
+        ForagingMacroFeature.INSTANCE.applyIterable(activeTree.getItemSet());
+        InputController.INSTANCE.releaseKey(MinecraftAccessor.getInstance().options.keyAttack);
+        PathfindingEngine.INSTANCE.updatePathfindingEngineNow();
+        self.primaryBlockPos = null;
+        self.primaryCount = 0;
+        self.secondaryCount = 0;
+        self.alternateCount = 0;
+
+        ForagingTreeCluster nextTree = self.selectTreeFromCluster(closestCluster);
+        self.ensureWalkStarted();
+        Set nextItems = nextTree.getItemSet();
+        if (nextItems.isEmpty()) {
+            self.clearActiveTreeLogs();
+            return true;
+        }
+
+        Iterator minIt = nextItems.iterator();
+        int minY = ((BlockPos) minIt.next()).getY();
+        while (minIt.hasNext()) {
+            int y = ((BlockPos) minIt.next()).getY();
+            if (y < minY) {
+                minY = y;
+            }
+        }
+        self.count = minY;
+        BlockPos nextRoot = self.resolveBlockPos();
+        if (nextRoot != null) {
+            self.processBlockPos(nextRoot);
+        } else {
+            self.clearActiveTreeLogs();
+        }
+        return true;
     }
 }

@@ -29,6 +29,7 @@ import java.util.concurrent.TimeUnit;
 import kotlin.Pair;
 import kotlin.TuplesKt;
 import kotlin.Unit;
+import kotlin.collections.ArraysKt;
 import kotlin.collections.CollectionsKt;
 import kotlin.jvm.functions.Function0;
 import kotlin.jvm.functions.Function1;
@@ -61,6 +62,7 @@ import net.minecraft.world.entity.animal.fish.Cod;
 import net.minecraft.world.entity.animal.fish.Pufferfish;
 import net.minecraft.world.entity.animal.turtle.Turtle;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult.Type;
 import net.minecraft.world.phys.Vec3;
@@ -88,6 +90,8 @@ import zip.nebula.client.event.ChatEvents.ChatEvent;
 import zip.nebula.client.event.ClientLifecycleEvents.ClientTickEvent;
 import zip.nebula.client.feature.FeatureBase;
 import zip.nebula.client.feature.combat.weapons.CombatTarget;
+import zip.nebula.client.feature.combat.weapons.CombatTargetExtensions;
+import zip.nebula.client.feature.combat.weapons.StraightLineWeaponHandler;
 import zip.nebula.client.feature.combat.FireVeilController;
 import zip.nebula.client.feature.fishing.mechanics.WaterSubmergeRecoveryTask;
 import zip.nebula.client.feature.mining.commissions.ForgeSetup;
@@ -98,6 +102,7 @@ import zip.nebula.client.model.Role;
 import zip.nebula.client.module.skills.HuntingModule;
 import zip.nebula.client.network.telemetry.MacroStatsTracker;
 import zip.nebula.client.skyblock.area.AreaRequirement;
+import zip.nebula.client.skyblock.item.SkyBlockItemUtils;
 import zip.nebula.client.skyblock.menu.SkyBlockMenuHelper;
 import zip.nebula.client.skyblock.scoreboard.SkyBlockProfileTracker;
 import zip.nebula.client.ui.hud.core.HudComposeLocals;
@@ -116,6 +121,7 @@ import zip.nebula.client.util.rotation.core.AimSettings;
 import zip.nebula.client.util.rotation.core.ExactAim;
 import zip.nebula.client.util.rotation.core.Rotation;
 import zip.nebula.client.util.rotation.core.RotationController;
+import zip.nebula.client.util.rotation.core.RotationSettings;
 import zip.nebula.client.util.rotation.human.RotationHandle;
 import zip.nebula.client.util.text.NebulaChatLogger;
 import zip.nebula.client.util.world.RaycastUtil;
@@ -267,6 +273,21 @@ public final class FishingHuntingFeature extends SkyblockMacroBase implements Fe
 
     @Override
     public void resetTransientState() {
+        HuntingAntiStuck.INSTANCE.resetState();
+        FireVeilController.INSTANCE.stopTask();
+        PathfindingEngine.INSTANCE.updatePathfindingEngineNow();
+        timeoutTimer.rewindByDuration(DurationKt.toDuration(0, DurationUnit.SECONDS));
+        factor = null;
+        if (currentActive) {
+            MovementController.OverrideClientInput.INSTANCE.clearAllOverrides();
+        }
+        currentActive = false;
+        primaryActive = false;
+        this.updateFishingHunting();
+        counter = 0;
+        targetPosition = null;
+        lookupCache.invalidateAll();
+        HotbarSlotStack.INSTANCE.applyText(this.getMacroName());
     }
 
     @Override
@@ -313,6 +334,56 @@ public final class FishingHuntingFeature extends SkyblockMacroBase implements Fe
     }
 
     private final void executeFishingHuntingNative(LivingEntity livingEntity, boolean flag) {
+        Integer netSlot = SkyBlockMenuHelper.INSTANCE.resolveCount(new String[] { "FISHING_NET" });
+        if (netSlot == null) {
+            NebulaChatLogger.processTextSecondary(this.getMacroName(), "You don't have a Fishing Net in your hotbar!");
+            MacroLifecycleManager.INSTANCE.scheduleMacroTransition(this, MacroLifecycleManager.Mode.ERROR);
+            return;
+        }
+        HotbarSlotStack.invokeWithDefaults(HotbarSlotStack.INSTANCE, netSlot.intValue(), INSTANCE.getMacroName(), null, 4, null);
+        NebulaChatLogger.logText(this.getMacroName(), "Catching " + MoongladeMarshTracersFeature.INSTANCE.formatText(livingEntity) + " at " + livingEntity.blockPosition());
+        factor = null;
+        ObjectRef velocityRef = new ObjectRef();
+        velocityRef.element = livingEntity.position().subtract(livingEntity.xo, livingEntity.yo, livingEntity.zo);
+        StraightLineWeaponHandler.StraightLineWeaponSettings weaponSettings = new StraightLineWeaponHandler.StraightLineWeaponSettings(
+            threshold - 1.0,
+            livingEntity instanceof Pufferfish ? 12.5 : 0.0,
+            false,
+            false,
+            null,
+            false,
+            0.0,
+            ((kotlin.jvm.functions.Function1) entity -> FishingHuntingFeature.computePosition(velocityRef, (LivingEntity) entity)),
+            true,
+            124,
+            null
+        );
+        FishingNetWeaponHandler weaponHandler = new FishingNetWeaponHandler(velocityRef, flag, weaponSettings);
+        CombatTarget combatTarget = CombatTargetExtensions.asCombatTarget(livingEntity);
+        RotationSettings rotationSettings = new RotationSettings(this.getRotationDurationMultiplier().doubleValue(), true, false, null, null, null, null, 124, null);
+        Runnable skipCallback = () -> FishingHuntingFeature.handleLivingEntity(livingEntity);
+        FireVeilController.CombatSettings combatSettings = new FireVeilController.CombatSettings(
+            weaponHandler,
+            false,
+            false,
+            false,
+            false,
+            flag,
+            false,
+            rotationSettings,
+            null,
+            ACTIVE_ITEMS,
+            null,
+            ((Runnable) FishingHuntingFeature::updateFishingHuntingNow),
+            skipCallback,
+            skipCallback,
+            livingEntity instanceof Cod ? null : skipCallback,
+            null,
+            null,
+            99678,
+            null
+        );
+        FireVeilController.INSTANCE.executeFireVeilCycle(combatTarget, combatSettings);
     }
 
     private boolean canLivingEntity(LivingEntity livingEntity) {
@@ -323,12 +394,15 @@ public final class FishingHuntingFeature extends SkyblockMacroBase implements Fe
 
     @Override
     public void onDisable() {
+        this.resetTransientState();
     }
 
 
 
     @Override
     public void clearRuntimeState() {
+        FireVeilController.INSTANCE.stopTask();
+        PathfindingEngine.INSTANCE.updatePathfindingEngineNow();
     }
 
     private Number getRotationDurationMultiplier() {
@@ -351,6 +425,7 @@ public final class FishingHuntingFeature extends SkyblockMacroBase implements Fe
 
     @Override
     public void onReturned() {
+        this.resetTransientState();
     }
 
     @Override
@@ -360,7 +435,46 @@ public final class FishingHuntingFeature extends SkyblockMacroBase implements Fe
 
     @Override
     public boolean onEnable() {
-       return false;
+        Integer netSlot = SkyBlockMenuHelper.INSTANCE.resolveCount(new String[] { "FISHING_NET" });
+        if (netSlot == null) {
+            NebulaChatLogger.processTextSecondary(this.getMacroName(), "You don't have a Fishing Net in your hotbar!");
+            return false;
+        }
+        ItemStack netItem = MinecraftAccessor.getPlayer().getInventory().getItem(netSlot.intValue());
+        List<String> loreLines = SkyBlockItemUtils.resolveItems(netItem);
+        if (loreLines.contains("Part of a Toolkit")) {
+            NebulaChatLogger.processTextSecondary(this.getMacroName(), "You must take your Fishing Net out of the Hunting Toolkit! Skyblock Menu -> Storage -> Toolkits");
+            return false;
+        }
+        String netName = NebulaRuntime.parseTextSecondary(netItem.getHoverName().getString());
+        boolean isGigantic = StringsKt.contains(netName, "Gigantic", false);
+        boolean isTurbo = !isGigantic && StringsKt.contains(netName, "Turbo", false);
+        boolean isMedium = !isGigantic && !isTurbo && StringsKt.contains(netName, "Medium", false);
+        int spikeIndex = ArraysKt.indexOf(TEXT_ARRAY, "Spike");
+        if (ArraysKt.contains(this.getTargets(), spikeIndex) && !isGigantic && !isTurbo) {
+            NebulaChatLogger.processTextSecondary(this.getMacroName(), "Catching Spikes needs a Turbo or Gigantic Fishing Net!");
+            return false;
+        }
+        if (isGigantic) {
+            threshold = 20.0;
+        } else if (isTurbo) {
+            threshold = 16.0;
+        } else if (isMedium) {
+            threshold = 12.0;
+        } else {
+            threshold = 8.0;
+        }
+        Regex pullRegex = new Regex("Pull: \\+(\\d+)");
+        Double pullValue = null;
+        for (String line : loreLines) {
+            MatchResult match = KotlinStringUtils.regexFind(pullRegex, NebulaRuntime.parseTextSecondary(line));
+            if (match != null) {
+                pullValue = Double.parseDouble((String) match.getGroupValues().get(1));
+                break;
+            }
+        }
+        activeThreshold = pullValue != null ? pullValue.doubleValue() : 26.0;
+        return true;
     }
 
     private NamedSettingOption getConfiguredReturnBackRoute() {
@@ -391,7 +505,44 @@ public final class FishingHuntingFeature extends SkyblockMacroBase implements Fe
     }
 
     private final LivingEntity computeLivingEntityNative(boolean flag) {
-       return null;
+        int[] targets = this.getTargets();
+        HashSet<String> targetSet = new HashSet<>();
+        for (int targetIdx : targets) {
+            targetSet.add(TEXT_ARRAY[targetIdx]);
+        }
+        List remotePlayers = SequencesKt.toList(
+            SequencesKt.filter(
+                SequencesKt.filter(MobHeadTextureUtil.getSequence(), RemotePlayerFilter.INSTANCE),
+                ((kotlin.jvm.functions.Function1) entity -> FishingHuntingFeature.canRemotePlayer((RemotePlayer) entity))
+            )
+        );
+        Sequence candidates = SequencesKt.filter(
+            SequencesKt.filter(MobHeadTextureUtil.getSequence(), LivingEntityFilter.INSTANCE),
+            ((kotlin.jvm.functions.Function1) entity -> FishingHuntingFeature.matchesVisitedSet(targetSet, remotePlayers, flag, (LivingEntity) entity))
+        );
+        Iterator it = candidates.iterator();
+        if (!it.hasNext()) {
+            return null;
+        }
+        LivingEntity best = (LivingEntity) it.next();
+        if (!it.hasNext()) {
+            return best;
+        }
+        Vec3 eyePos = MinecraftAccessor.getPlayer().getEyePosition();
+        double bestScore = (INSTANCE.canLivingEntityNow(best) ? 0.0 : 15.0)
+            + eyePos.distanceTo(best.getEyePosition())
+            + Math.abs(88.0 - best.getY()) * 0.5;
+        do {
+            LivingEntity candidate = (LivingEntity) it.next();
+            double candidateScore = (INSTANCE.canLivingEntityNow(candidate) ? 0.0 : 15.0)
+                + MinecraftAccessor.getPlayer().getEyePosition().distanceTo(candidate.getEyePosition())
+                + Math.abs(88.0 - candidate.getY()) * 0.5;
+            if (Double.compare(bestScore, candidateScore) > 0) {
+                best = candidate;
+                bestScore = candidateScore;
+            }
+        } while (it.hasNext());
+        return best;
     }
 
     @Override
@@ -796,6 +947,41 @@ private boolean shouldFishingHuntingNow() {
     }
 
     private final void executeFishingHuntingNative() {
+        if (PathfindingEngine.INSTANCE.hasPathfindingEngine()) {
+            return;
+        }
+        counter++;
+        if (counter > 5) {
+            NebulaChatLogger.logText(this.getMacroName(), "No fish found, swapping lobby");
+            counter = 0;
+            SkyblockMacroBase.swapLobbyWithDefaults(this, SkyBlockProfileTracker.Stage.HUB, null, null, 6, null);
+            return;
+        }
+        Sequence randomPositions = SequencesKt.take(SequencesKt.generateSequence(((kotlin.jvm.functions.Function0) FishingHuntingFeature::resolveBlockPos)), 50);
+        Iterator it = randomPositions.iterator();
+        BlockPos chosenPos = null;
+        while (it.hasNext()) {
+            BlockPos candidate = (BlockPos) it.next();
+            if (this.matchesPosition(Vec3.atCenterOf(candidate))
+                && candidate.distToCenterSqr(MinecraftAccessor.getPlayer().position()) > 100.0
+                && WorldUtils.getLoadedBlockState(candidate).getFluidState().is(FluidTags.WATER)
+                && WorldUtils.getLoadedBlockState(candidate.above()).getFluidState().is(FluidTags.WATER)) {
+                chosenPos = candidate;
+                break;
+            }
+        }
+        if (chosenPos != null) {
+            NebulaChatLogger.logText(this.getMacroName(), "No fish in sight, swimming to " + chosenPos);
+            PathfindingEngine.handlePathfindingEngineAlt(
+                PathfindingEngine.INSTANCE,
+                SpatialTargetFactory.fromBlockPos(chosenPos),
+                null,
+                new PathfindingEngine.Settings(((kotlin.jvm.functions.Function1) str -> FishingHuntingFeature.handleTextNow((String) str)), ACTIVE_ITEMS),
+                null,
+                10,
+                null
+            );
+        }
     }
 
     private static final void handleLivingEntity(LivingEntity livingEntity) {
@@ -865,6 +1051,45 @@ private boolean shouldFishingHuntingNow() {
             pair = null;
         }
         return pair;
+    }
+
+    public static final class FishingNetWeaponHandler extends StraightLineWeaponHandler {
+        private final ObjectRef velocityRef;
+        private final boolean surfacing;
+
+        public FishingNetWeaponHandler(ObjectRef velocityRef, boolean surfacing, StraightLineWeaponHandler.StraightLineWeaponSettings settings) {
+            super(settings);
+            this.velocityRef = velocityRef;
+            this.surfacing = surfacing;
+        }
+
+        @Override
+        public void beginEngagement(CombatTarget target, FireVeilController.CombatSettings settings) {
+            LivingEntity entity = target.getTargetEntity();
+            this.velocityRef.element = ((Vec3) this.velocityRef.element).scale(0.75)
+                .add(entity.position().subtract(entity.xo, entity.yo, entity.zo).scale(0.25));
+            super.beginEngagement(target, settings);
+            if (this.surfacing) {
+                MovementController.OverrideClientInput.setExclusiveInputsDefault(
+                    MovementController.OverrideClientInput.INSTANCE, false, false, false, false, true, false, false, 111, null
+                );
+            }
+        }
+
+        @Override
+        public boolean tickEngagement(CombatTarget target, FireVeilController.CombatSettings settings) {
+            if (!CooldownTimer.hasElapsedWithDefaults(FishingHuntingFeature.getTimeoutTimer(), false, 1, null)
+                || !FishingHuntingFeature.canFishingHuntingFeature(FishingHuntingFeature.INSTANCE, target.getTargetEntity())) {
+                return false;
+            }
+            if (!super.tickEngagement(target, settings)) {
+                return false;
+            }
+            FishingHuntingFeature.getTimeoutTimer().reset();
+            FishingHuntingFeature.setTargetPosition(null);
+            FishingHuntingFeature.setFactor(FishingHuntingFeature.resolveFishingHuntingFeature(FishingHuntingFeature.INSTANCE, target.getTargetEntity()));
+            return true;
+        }
     }
 
     public static final class LivingEntityFilter implements Function1 {

@@ -429,6 +429,7 @@ public final class AttributeMaxerFeature extends SkyblockMacroBase implements Fe
 
    @Override
    public void onDisable() {
+      this.resetTransientState();
    }
 
 
@@ -453,7 +454,27 @@ public final class AttributeMaxerFeature extends SkyblockMacroBase implements Fe
 
    @Override
    public boolean onEnable() {
-      return false;
+      if (!SkyBlockProfileTracker.INSTANCE.isExtendedActive()) {
+         NebulaChatLogger.processTextPrimary("You need to have a booster cookie to use this macro!");
+         return false;
+      }
+      List hotbarItems = SkyBlockMenuHelper.INSTANCE.getItemsSecondary();
+      boolean allEmpty = true;
+      if (!hotbarItems.isEmpty()) {
+         for (Object item : hotbarItems) {
+            if (!((ItemStack)item).isEmpty()) {
+               allEmpty = false;
+               break;
+            }
+         }
+      }
+      if (!allEmpty) {
+         NebulaChatLogger.processTextPrimary("You must have an empty hotbar to use this macro!");
+         return false;
+      }
+      NebulaChatLogger.processTextPrimary(this.getMacroName(), "Attribute Maxer Macro is experimental and may not work as expected.");
+      this.resetTransientState();
+      return true;
    }
 
    public final String getText() {
@@ -504,6 +525,7 @@ public final class AttributeMaxerFeature extends SkyblockMacroBase implements Fe
 
    @Override
    public void onSchedulerBreakStart() {
+      this.resetTransientState();
    }
 
    @Override

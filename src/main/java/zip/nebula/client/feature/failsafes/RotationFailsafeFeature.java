@@ -6,7 +6,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import kotlin.Pair;
+import kotlin.TuplesKt;
 import kotlin.Unit;
+import kotlin.collections.MapsKt;
 import kotlin.jvm.functions.Function0;
 import kotlin.jvm.functions.Function1;
 import kotlin.jvm.internal.PropertyReference1Impl;
@@ -15,9 +17,13 @@ import kotlin.ranges.IntRange;
 import kotlin.ranges.RangesKt;
 import kotlin.reflect.KClass;
 import kotlin.reflect.KProperty;
+import kotlin.time.Clock.System;
 import kotlin.time.Duration;
 import kotlin.time.DurationKt;
 import kotlin.time.DurationUnit;
+import kotlin.time.Instant;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.util.Mth;
 import zip.nebula.client.config.ConfigManager;
 import zip.nebula.client.config.setting.ActionSetting;
 import zip.nebula.client.config.setting.BannerSetting;
@@ -35,12 +41,17 @@ import zip.nebula.client.config.setting.SliderSetting;
 import zip.nebula.client.config.setting.StringListSetting;
 import zip.nebula.client.config.setting.TextSetting;
 import zip.nebula.client.config.setting.ToggleSetting;
+import zip.nebula.client.core.MacroBase;
 import zip.nebula.client.core.MacroLifecycleManager;
+import zip.nebula.client.core.ServerTickTracker;
 import zip.nebula.client.feature.FeatureBase;
+import zip.nebula.client.feature.combat.CombatMacroFeature;
+import zip.nebula.client.feature.failsafes.detector.VelocityFailsafeFeature;
 import zip.nebula.client.feature.mining.commissions.ForgeSetup;
 import zip.nebula.client.model.Role;
 import zip.nebula.client.module.misc.FailsafesModule;
 import zip.nebula.client.util.pathfinding.engine.PathfindingEngine;
+import zip.nebula.client.util.player.MinecraftAccessor;
 import zip.nebula.client.util.rotation.core.Rotation;
 import zip.nebula.client.util.rotation.core.RotationController;
 
@@ -83,6 +94,63 @@ public final class RotationFailsafeFeature implements FailsafeDetector, FeatureB
    }
 
    public final void evaluateRotationPacket(Rotation rotation, String str, Set set) {
+      MacroBase activeMacro = MacroLifecycleManager.INSTANCE.getActiveMacro();
+      if (activeMacro == null || activeMacro.isPausedOrTravelling()) {
+         return;
+      }
+
+      if (!INSTANCE.getEnabled()) {
+         return;
+      }
+
+      LocalPlayer player = MinecraftAccessor.getPlayer();
+      if (player == null) {
+         return;
+      }
+
+      Rotation previousRotation = new Rotation(Mth.wrapDegrees(player.yRotO), RangesKt.coerceIn(player.xRotO, -90.0F, 90.0F));
+      float distance = previousRotation.computeDistance(rotation);
+      Instant now = System.INSTANCE.now();
+      if (activeMacro instanceof CombatMacroFeature
+         && KotlinStdlib.durationCompare(
+               KotlinStdlib.instantMinus(now, VelocityFailsafeFeature.INSTANCE.getLastExplosionTime()),
+               DurationKt.toDuration(500, DurationUnit.MILLISECONDS)
+            )
+            < 0
+         && distance < 25.0F) {
+         return;
+      }
+
+      if (ServerTickTracker.INSTANCE.getAverageTps() < 5.0F) {
+         return;
+      }
+
+      Rotation currentRotation = Rotation.COMPANION.getRotationSecondary();
+      float currentDistance = Math.min(distance, currentRotation.computeDistance(rotation));
+      if (currentDistance < 7.0F || FailsafeTeleportDetector.invokeWithDefaults(FailsafeTeleportDetector.INSTANCE, rotation, 0.0F, 2, null)) {
+         return;
+      }
+
+      lastExpectedRotation = rotation;
+      pendingRotationCheck = TuplesKt.to(now, rotation);
+      boolean isMinor = currentDistance < 30.0F;
+      int heat = isMinor ? 50 : 100;
+      Pair[] pairs = new Pair[]{
+         TuplesKt.to("distance", Double.valueOf((double)currentDistance)),
+         TuplesKt.to("initialRotation", currentRotation),
+         TuplesKt.to("packetRotation", rotation.toString()),
+         TuplesKt.to("packetType", str),
+         TuplesKt.to("flags", set.toString())
+      };
+      Map map = MapsKt.mapOf(pairs);
+      FailsafeTriggerDelay.scheduleDefault(
+         DETECTION_TRACKER,
+         heat,
+         0L,
+         () -> RotationFailsafeFeature.triggerRotationFailsafe(isMinor, heat, map),
+         2,
+         null
+      );
    }
 
 

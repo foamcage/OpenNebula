@@ -44,6 +44,7 @@ import zip.nebula.client.module.farming.VisitorsModule;
 import zip.nebula.client.skyblock.area.AreaRequirement;
 import zip.nebula.client.skyblock.scoreboard.SkyBlockProfileTracker;
 import zip.nebula.client.ui.hud.core.HudPanelEntry;
+import zip.nebula.client.util.inventory.HotbarSlotStack;
 import zip.nebula.client.util.pathfinding.engine.MacroTravelSettings;
 import zip.nebula.client.util.player.InputController;
 import zip.nebula.client.util.rotation.core.RotationController;
@@ -195,6 +196,8 @@ public final class VisitorsMacroFeature extends SkyblockMacroBase implements Fea
 
    @Override
    public void onDisable() {
+      HotbarSlotStack.INSTANCE.resetState();
+      this.resetTransientState();
    }
 
 
@@ -220,7 +223,8 @@ public final class VisitorsMacroFeature extends SkyblockMacroBase implements Fea
 
    @Override
    public boolean onEnable() {
-      return false;
+      this.resetTransientState();
+      return true;
    }
 
    public static final boolean isReady() {

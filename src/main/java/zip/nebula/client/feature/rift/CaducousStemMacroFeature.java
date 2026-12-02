@@ -454,6 +454,7 @@ public final class CaducousStemMacroFeature extends SkyblockMacroBase implements
 
    @Override
    public void onDisable() {
+      this.resetTransientState();
    }
 
    private CaducousStemMacroFeature.StemTarget resolveStemTarget(BlockPos pos) {
@@ -551,7 +552,8 @@ public final class CaducousStemMacroFeature extends SkyblockMacroBase implements
 
    @Override
    public boolean onEnable() {
-      return false;
+      this.resetTransientState();
+      return true;
    }
 
    private int getMode() {
@@ -633,6 +635,7 @@ public final class CaducousStemMacroFeature extends SkyblockMacroBase implements
 
    @Override
    public void onSchedulerBreakStart() {
+      this.resetTransientState();
    }
 
    @Subscribe

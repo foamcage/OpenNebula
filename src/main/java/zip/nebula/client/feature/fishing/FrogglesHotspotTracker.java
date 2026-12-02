@@ -7,6 +7,7 @@ import java.util.Objects;
 import kotlin.ResultKt;
 import kotlin.Unit;
 import kotlin.jvm.functions.Function1;
+import kotlin.jvm.functions.Function2;
 import kotlin.jvm.internal.DefaultConstructorMarker;
 import kotlin.sequences.Sequence;
 import kotlin.sequences.SequencesKt;
@@ -28,7 +29,9 @@ import zip.nebula.client.core.NebulaRuntime;
 import zip.nebula.client.event.RenderEvents.Render3DEvent;
 import zip.nebula.client.event.WorldEvents.WorldChangeEvent;
 import zip.nebula.client.mixins.render.MixinDisplay;
+import zip.nebula.client.network.dto.telemetry.NamedVectorPayload;
 import zip.nebula.client.network.packet.BinaryPacketCodec;
+import zip.nebula.client.network.ws.BackendRpcClient;
 import zip.nebula.client.skyblock.item.SkyBlockItemUtils;
 import zip.nebula.client.skyblock.scoreboard.SkyBlockProfileTracker;
 import zip.nebula.client.util.entity.MobHeadTextureUtil;
@@ -121,6 +124,35 @@ public final class FrogglesHotspotTracker {
    }
 
    private final void executeFrogglesHotspotNative(TextDisplay textDisplay, float floatVal, int idx) {
+      Vector3f dir = this.resolveVectorThree(textDisplay, floatVal);
+      double horizLen = Math.hypot((double)dir.x, (double)dir.z);
+      if (!(horizLen > 0.01)) {
+         return;
+      }
+      Vec3 pos = this.resolvePosition(textDisplay, floatVal);
+      double dx = (double)dir.x / horizLen;
+      double dz = (double)dir.z / horizLen;
+      FrogglesHotspotTracker.RadarReading prev = radarReading;
+      if (prev != null
+         && prev.getTargetPosition().distanceTo(pos) <= 2.0
+         && prev.getThreshold() * dx + prev.getActiveThreshold() * dz >= 0.999) {
+         ANCHOR_POS = prev.getTargetPos();
+         counter = idx;
+         return;
+      }
+      int elapsedTicks = idx - activeCounter;
+      if (0 <= elapsedTicks && elapsedTicks < 100) {
+         return;
+      }
+      NamedVectorPayload payload = new NamedVectorPayload(SkyBlockProfileTracker.INSTANCE.getEntry().name(), pos.x, pos.z, dx, dz);
+      int reqId = currentCounter;
+      active = true;
+      activeCounter = idx;
+      BackendRpcClient.INSTANCE.sendRpcRequest(
+         (short)2,
+         payload.encodeToBytes(),
+         (Function2)(statusObj, bytesObj) -> handlePosition(reqId, pos, dx, dz, ((Number)statusObj).byteValue(), (byte[])bytesObj)
+      );
    }
 
    public final void updateFrogglesHotspot() {

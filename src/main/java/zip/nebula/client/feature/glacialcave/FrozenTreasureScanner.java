@@ -10,16 +10,21 @@ import java.util.regex.Pattern;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import zip.nebula.client.skyblock.scoreboard.SkyBlockProfileTracker;
 import zip.nebula.client.skyblock.tab.TabListStateTracker;
 import zip.nebula.client.util.player.MinecraftAccessor;
@@ -199,54 +204,77 @@ public final class FrozenTreasureScanner {
    }
 
    public static BlockPos findStandPosition(ClientLevel level, LocalPlayer player, BlockPos targetPos, double mineReach) {
+      return findStandPosition(level, player, targetPos, mineReach, true);
+   }
+
+   public static BlockPos findStandPosition(
+      ClientLevel level,
+      LocalPlayer player,
+      BlockPos targetPos,
+      double mineReach,
+      boolean allowBlockingIce
+   ) {
       if (level == null || player == null || targetPos == null) {
          return null;
       }
 
       Vec3 targetCenter = Vec3.atCenterOf(targetPos);
       Vec3 playerPos = player.position();
+      double eyeHeight = player.getEyeHeight(Pose.STANDING);
+      if (eyeHeight <= 0.5 || !Double.isFinite(eyeHeight)) {
+         eyeHeight = 1.62;
+      }
       double effectiveReach = Math.max(3.2, Math.min(4.6, mineReach - 0.15));
       double maxReachSq = effectiveReach * effectiveReach;
 
       BlockPos bestPos = null;
       double bestScore = Double.MAX_VALUE;
 
-      for (int dx = -3; dx <= 3; dx++) {
-         for (int dz = -3; dz <= 3; dz++) {
-            for (int dy = -2; dy <= 2; dy++) {
-               BlockPos feet = targetPos.offset(dx, dy, dz);
-               if (feet.equals(targetPos)) {
+      for (int r = 1; r <= 4; r++) {
+         for (int dx = -r; dx <= r; dx++) {
+            for (int dz = -r; dz <= r; dz++) {
+               if (Math.max(Math.abs(dx), Math.abs(dz)) != r) {
                   continue;
                }
-               if (!isWalkableStandSpot(level, feet)) {
-                  continue;
-               }
-
-               Vec3 standEye = new Vec3(feet.getX() + 0.5, feet.getY() + 1.62, feet.getZ() + 0.5);
-               double reachDistSq = standEye.distanceToSqr(targetCenter);
-               if (reachDistSq > maxReachSq || reachDistSq < 1.2) {
+               if (dx * dx + dz * dz > 18) {
                   continue;
                }
 
-               OcclusionResult occ = inspectOcclusion(level, player, standEye, targetPos);
-               double penalty;
-               if (occ.exposed) {
-                  penalty = 0.0;
-               } else if (occ.firstBlockingIce != null && occ.blockingLayers <= 1) {
-                  penalty = 18.0;
-               } else if (occ.firstBlockingIce != null && occ.blockingLayers <= 2) {
-                  penalty = 45.0;
-               } else {
-                  penalty = 120.0;
-               }
+               for (int dy = -4; dy <= 2; dy++) {
+                  BlockPos feet = targetPos.offset(dx, dy, dz);
+                  double standY = resolveWalkableStandY(level, feet);
+                  if (Double.isNaN(standY)) {
+                     continue;
+                  }
 
-               double distFromPlayer = Math.sqrt(playerPos.distanceToSqr(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5));
-               double reachPreference = Math.abs(Math.sqrt(reachDistSq) - 2.9) * 1.5;
-               double score = penalty + distFromPlayer + reachPreference;
+                  Vec3 standEye = new Vec3(feet.getX() + 0.5, standY + eyeHeight, feet.getZ() + 0.5);
+                  double reachDistSq = standEye.distanceToSqr(targetCenter);
+                  if (reachDistSq > maxReachSq || reachDistSq < 1.0) {
+                     continue;
+                  }
 
-               if (score < bestScore) {
-                  bestScore = score;
-                  bestPos = feet.immutable();
+                  OcclusionResult occ = inspectOcclusion(level, player, standEye, targetPos);
+                  double penalty;
+                  if (occ.exposed) {
+                     penalty = 0.0;
+                  } else if (allowBlockingIce
+                     && occ.firstBlockingIce != null
+                     && occ.blockingLayers <= 2
+                     && standEye.distanceToSqr(Vec3.atCenterOf(occ.firstBlockingIce)) <= maxReachSq) {
+                     penalty = occ.blockingLayers == 1 ? 18.0 : 45.0;
+                  } else {
+                     continue;
+                  }
+
+                  double distFromPlayer = Math.sqrt(playerPos.distanceToSqr(feet.getX() + 0.5, standY, feet.getZ() + 0.5));
+                  double yDiffPenalty = Math.abs(standY - playerPos.y) * 2.0;
+                  double reachPreference = Math.abs(Math.sqrt(reachDistSq) - 2.85) * 1.5;
+                  double score = penalty + distFromPlayer + yDiffPenalty + reachPreference;
+
+                  if (score < bestScore) {
+                     bestScore = score;
+                     bestPos = feet.immutable();
+                  }
                }
             }
          }
@@ -255,23 +283,49 @@ public final class FrozenTreasureScanner {
       return bestPos;
    }
 
-   private static boolean isWalkableStandSpot(ClientLevel level, BlockPos feet) {
+   private static double resolveWalkableStandY(ClientLevel level, BlockPos feet) {
       BlockPos below = feet.below();
       BlockPos head = feet.above();
       BlockState belowState = level.getBlockState(below);
       BlockState feetState = level.getBlockState(feet);
       BlockState headState = level.getBlockState(head);
 
-      if (belowState.getCollisionShape(level, below).isEmpty()) {
-         return false;
+      if (!belowState.getFluidState().isEmpty()
+         || !feetState.getFluidState().isEmpty()
+         || !headState.getFluidState().isEmpty()) {
+         return Double.NaN;
       }
-      if (!feetState.getCollisionShape(level, feet).isEmpty()) {
-         return false;
+      if (belowState.is(BlockTags.FENCES) || belowState.is(BlockTags.WALLS) || belowState.is(Blocks.MAGMA_BLOCK)) {
+         return Double.NaN;
       }
+
+      VoxelShape belowShape = belowState.getCollisionShape(level, below);
+      if (belowShape.isEmpty()) {
+         return Double.NaN;
+      }
+      double floorTop = belowShape.max(Direction.Axis.Y);
+      if (floorTop < 0.5 || floorTop > 1.0) {
+         return Double.NaN;
+      }
+
+      VoxelShape feetShape = feetState.getCollisionShape(level, feet);
+      double extraFeetTop = 0.0;
+      if (!feetShape.isEmpty()) {
+         if (feetState.getBlock() instanceof SnowLayerBlock && feetShape.max(Direction.Axis.Y) <= 0.25) {
+            extraFeetTop = feetShape.max(Direction.Axis.Y);
+         } else {
+            return Double.NaN;
+         }
+      }
+
       if (!headState.getCollisionShape(level, head).isEmpty()) {
-         return false;
+         return Double.NaN;
       }
-      return feetState.getFluidState().isEmpty() && headState.getFluidState().isEmpty();
+      if (extraFeetTop > 0.0 && !level.getBlockState(head.above()).getCollisionShape(level, head.above()).isEmpty()) {
+         return Double.NaN;
+      }
+
+      return below.getY() + floorTop + extraFeetTop;
    }
 
    private static ItemStack resolveDisplayedStack(ArmorStand stand) {

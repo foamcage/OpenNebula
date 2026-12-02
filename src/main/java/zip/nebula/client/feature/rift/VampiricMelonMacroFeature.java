@@ -38,6 +38,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.phys.Vec3;
+import zip.nebula.client.NebulaClient;
 import zip.nebula.client.api.MacroTravelTask;
 import zip.nebula.client.config.ConfigManager;
 import zip.nebula.client.config.setting.ActionSetting;
@@ -150,7 +151,7 @@ public final class VampiricMelonMacroFeature extends SkyblockMacroBase implement
 
    @Override
    public boolean isBusy() {
-      return false;
+      return NebulaClient.INSTANCE.hasRole(Role.Alpha);
    }
 
 
@@ -209,6 +210,7 @@ public final class VampiricMelonMacroFeature extends SkyblockMacroBase implement
 
    @Override
    public void onDisable() {
+      this.resetTransientState();
    }
 
 
@@ -283,7 +285,8 @@ public final class VampiricMelonMacroFeature extends SkyblockMacroBase implement
 
    @Override
    public boolean onEnable() {
-      return false;
+      this.resetTransientState();
+      return true;
    }
 
    private boolean computeMelonMacro() {
@@ -309,6 +312,7 @@ public final class VampiricMelonMacroFeature extends SkyblockMacroBase implement
 
    @Override
    public void onSchedulerBreakStart() {
+      this.resetTransientState();
    }
 
    @Override

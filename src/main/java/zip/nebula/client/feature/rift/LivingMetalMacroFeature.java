@@ -280,6 +280,7 @@ public final class LivingMetalMacroFeature extends SkyblockMacroBase implements 
 
    @Override
    public void onDisable() {
+      this.resetTransientState();
    }
 
 
@@ -430,7 +431,8 @@ public final class LivingMetalMacroFeature extends SkyblockMacroBase implements 
 
    @Override
    public boolean onEnable() {
-      return false;
+      this.resetTransientState();
+      return true;
    }
 
    private boolean canComponent(Component component) {
@@ -456,6 +458,7 @@ public final class LivingMetalMacroFeature extends SkyblockMacroBase implements 
 
    @Override
    public void onSchedulerBreakStart() {
+      this.resetTransientState();
    }
 
    private void updateMetalMacroSafe() {

@@ -63,7 +63,9 @@ import zip.nebula.client.util.player.InputController;
 import zip.nebula.client.util.text.NebulaChatLogger;
 import zip.nebula.client.feature.miningqol.metaldetector.DivanScavengedTools;
 import zip.nebula.client.feature.miningqol.metaldetector.MetalDetectorMacroTask;
+import zip.nebula.client.feature.miningqol.metaldetector.MetalDetectorSolver;
 import zip.nebula.client.feature.miningqol.metaldetector.ScavengedToolSpec;
+import zip.nebula.client.skyblock.menu.SkyBlockMenuHelper;
 public final class MetalDetectorMacroFeature extends SkyblockMacroBase implements FeatureBase {
    public static final MetalDetectorMacroFeature INSTANCE = new MetalDetectorMacroFeature();
    public static final KProperty[] DELEGATED_PROPERTIES = new KProperty[]{
@@ -152,6 +154,7 @@ public final class MetalDetectorMacroFeature extends SkyblockMacroBase implement
 
    @Override
    public void onDisable() {
+      MetalDetectorMacroTask.INSTANCE.stopIfRunning();
    }
 
 
@@ -182,7 +185,16 @@ public final class MetalDetectorMacroFeature extends SkyblockMacroBase implement
 
    @Override
    public boolean onEnable() {
-      return false;
+      if (!MetalDetectorSolver.INSTANCE.isMetalDetector()) {
+         NebulaChatLogger.processTextSecondary(this.getMacroName(), "You must be in the Mines of Divan!");
+         return false;
+      }
+      if (SkyBlockMenuHelper.INSTANCE.resolveCount("DWARVEN_METAL_DETECTOR") == null
+            && SkyBlockMenuHelper.invokeWithDefaults(SkyBlockMenuHelper.INSTANCE, "DWARVEN_METAL_DETECTOR", false, 2, null) == 0) {
+         NebulaChatLogger.processTextSecondary(this.getMacroName(), "You need a Metal Detector (get one from any Keeper)!");
+         return false;
+      }
+      return true;
    }
 
    public final String getText() {
@@ -200,6 +212,7 @@ public final class MetalDetectorMacroFeature extends SkyblockMacroBase implement
 
    @Override
    public void onSchedulerBreakStart() {
+      MetalDetectorMacroTask.INSTANCE.stopIfRunning();
    }
 
    public static final Unit handleDetectorMacro(boolean flag) {

@@ -25,6 +25,7 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
+import kotlin.NoWhenBranchMatchedException;
 import kotlin.Pair;
 import kotlin.Unit;
 import kotlin.collections.CollectionsKt;
@@ -106,12 +107,15 @@ import zip.nebula.client.feature.mining.commissions.ForgeSetup;
 import zip.nebula.client.feature.misc.general.JerryHandlerFeature;
 import zip.nebula.client.feature.misc.general.PrimalFearHandlerFeature;
 import zip.nebula.client.feature.routes.engine.ForagingRoute;
+import zip.nebula.client.feature.routes.engine.MultiRoute;
 import zip.nebula.client.feature.routes.engine.RouteBase;
 import zip.nebula.client.feature.routes.engine.RouteExecutor;
+import zip.nebula.client.feature.routes.engine.RouteRenderingFeature;
 import zip.nebula.client.model.Role;
 import zip.nebula.client.module.skills.ForagingModule;
 import zip.nebula.client.network.telemetry.MacroStatsTracker;
 import zip.nebula.client.skyblock.area.AreaRequirement;
+import zip.nebula.client.skyblock.menu.SkyBlockMenuHelper;
 import zip.nebula.client.skyblock.scoreboard.SkillXpTracker;
 import zip.nebula.client.skyblock.scoreboard.SkyBlockProfileTracker;
 import zip.nebula.client.skyblock.tab.TabListManager;
@@ -540,6 +544,13 @@ public final class ForagingMacroFeature extends SkyblockMacroBase implements Fea
 
     @Override
     public void onDisable() {
+        RouteRenderingFeature.INSTANCE.setRouteData(contextSecondary);
+        contextSecondary = null;
+        contextPrimary = null;
+        this.resetTransientState();
+        foragingTreeStrategy = null;
+        PathfindingEngine.INSTANCE.updatePathfindingEngineNow();
+        ForagingTreeScanner.INSTANCE.invalidateTreeScanCache();
     }
 
 
@@ -714,7 +725,72 @@ public final class ForagingMacroFeature extends SkyblockMacroBase implements Fea
 
     @Override
     public boolean onEnable() {
-       return false;
+        RouteBase selectedRoute = null;
+        if (this.isReadyCached()) {
+            NamedSettingOption configured = this.getConfiguredRoute();
+            if (configured == null) {
+                NebulaChatLogger.processTextSecondary(this.getMacroName(), "No route configured!");
+                return false;
+            } else if (configured instanceof RouteBase routeBase) {
+                selectedRoute = routeBase;
+            } else if (configured instanceof MultiRoute multiRoute) {
+                RouteBase picked = (RouteBase) CollectionsKt.randomOrNull(multiRoute.getRoutes(), Random.Default);
+                if (picked == null) {
+                    NebulaChatLogger.processTextSecondary(this.getMacroName(), "The configured route does not contain any routes!");
+                    return false;
+                }
+                selectedRoute = picked;
+            } else {
+                throw new NoWhenBranchMatchedException();
+            }
+        }
+
+        if (ForagingAxeManager.INSTANCE.getIndex() == null) {
+            NebulaChatLogger.processTextSecondary(this.getMacroName(), "Unable to find any axe in the hotbar!");
+            return false;
+        }
+
+        if (this.isReadyActive() && this.isReady()) {
+            String[] teleportIds = new String[] { "ASPECT_OF_THE_VOID", "ASPECT_OF_THE_END" };
+            if (SkyBlockMenuHelper.INSTANCE.resolveCount(teleportIds) == null) {
+                int selector = this.getTreeSelector();
+                if (selector == 7) {
+                    NebulaChatLogger.processTextSecondary(this.getMacroName(), "Unable to find AOTV/AOTE in the hotbar!");
+                    return false;
+                }
+                if (selector == 8) {
+                    NebulaChatLogger.processTextSecondary(this.getMacroName(), "Helix foraging requires an AOTV/AOTE with Etherwarp in the hotbar!");
+                    return false;
+                }
+                NebulaChatLogger.processTextSecondary(
+                    this.getMacroName(),
+                    "Unable to find AOTV/AOTE in the hotbar! Disabling Etherwarp to Top Branches feature..."
+                );
+                this.setUseEtherwarpToTopBranches(false);
+            }
+        }
+
+        context = this.getContext();
+        foragingTreeStrategy = switch (this.getTreeSelector()) {
+            case 6 -> new FigTreeHarvester();
+            case 7 -> new MangroveTreeHarvester();
+            case 8 -> new HelixTreeHarvester();
+            default -> new HubParkForagingStrategy();
+        };
+
+        if (selectedRoute != null) {
+            contextPrimary = selectedRoute;
+            contextSecondary = RouteRenderingFeature.INSTANCE.getRouteData();
+            RouteRenderingFeature.INSTANCE.setRouteData(selectedRoute);
+        }
+
+        ForagingAxeManager.INSTANCE.hasState();
+        currentPhase = ForagingMacroFeature.Phase.FETCHING_SWEEP;
+        enabledPrimary = true;
+        if (this.isReadyActive()) {
+            ForagingTreeScanner.INSTANCE.scanTreesForBlockType(this.getForagingBlock());
+        }
+        return true;
     }
 
     public static final void updateStatePrimary() {
@@ -804,6 +880,7 @@ public final class ForagingMacroFeature extends SkyblockMacroBase implements Fea
 
     @Override
     public void onSchedulerBreakStart() {
+        this.resetTransientState();
     }
 
     public static final Unit onItems(List list, Set set) {
