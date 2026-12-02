@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.inventoryqol.presets;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 
 import zip.nebula.client.feature.inventoryqol.presets.sort.StorageSortAction;
@@ -532,7 +533,7 @@ public final class PresetApplyPlanner {
             Object intVal = (collection);
             InvSpot invSpot;
             if (intVal != null) {
-                idx = ((Integer) intVal).intValue();
+                idx = KotlinReflectBridge.unboxInt(intVal);
                 invSpot = new InvSpot(idx);
             } else {
                 invSpot = null;

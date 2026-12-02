@@ -712,7 +712,7 @@ public final class TarantulaSlayerFeature extends AbstractSlayerMacro implements
                                     } else {
                                         item4 = item3;
                                     }
-                                    ((HashMap) item4).merge(index4, 1, ((java.util.function.BiFunction) (arg, obj4) -> TarantulaSlayerFeature.resolveCount(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (((Number) objVal).intValue()) + (((Number) obj2).intValue())), arg, obj4)));
+                                    ((HashMap) item4).merge(index4, 1, ((java.util.function.BiFunction) (arg, obj4) -> TarantulaSlayerFeature.resolveCount(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (KotlinReflectBridge.unboxInt(objVal)) + (KotlinReflectBridge.unboxInt(obj2))), arg, obj4)));
                                 }
                                 int index8 = RangesKt.coerceIn(index4 / COMPOSE_STABILITY, 1, index7);
                                 for (int i = 0; i < index8; i++) {

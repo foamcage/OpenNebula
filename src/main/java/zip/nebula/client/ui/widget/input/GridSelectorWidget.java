@@ -1,4 +1,5 @@
 package zip.nebula.client.ui.widget.input;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.kotlin.ComposeUiReflectBridge;
 import androidx.compose.animation.core.AnimateAsStateKt;
@@ -326,7 +327,7 @@ public final class GridSelectorWidget {
    }
 
    private static final float getFactor(androidx.compose.runtime.State state) {
-      return ((Number)state.getValue()).floatValue();
+      return KotlinReflectBridge.unboxFloat(state.getValue());
    }
 
    private static final long resolveTimestamp(androidx.compose.runtime.State state) {

@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.mining.vein.solver;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.runtime.internal.StabilityInferred;
 import java.util.ArrayList;
@@ -130,7 +131,7 @@ public final class VeinAnchorCluster {
          ((Collection)item6).add(pos4);
       }
 
-      Function4 function4 = (pos, vec, number, number2) -> VeinAnchorCluster.resolveItemsForCacheMap(map4, this, map, (BlockPos) pos, (Vec3) vec, ((java.lang.Number) number).intValue(), ((java.lang.Number) number2).intValue());
+      Function4 function4 = (pos, vec, number, number2) -> VeinAnchorCluster.resolveItemsForCacheMap(map4, this, map, (BlockPos) pos, (Vec3) vec, KotlinReflectBridge.unboxInt(number), KotlinReflectBridge.unboxInt(number2));
       HashSet set = new HashSet();
       ArrayList list3 = new ArrayList();
 

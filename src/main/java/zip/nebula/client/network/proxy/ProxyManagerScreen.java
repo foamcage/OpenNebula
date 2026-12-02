@@ -1,4 +1,5 @@
 package zip.nebula.client.network.proxy;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.kotlin.ComposeUiReflectBridge;
 import androidx.compose.animation.AnimatedVisibilityKt;
@@ -165,7 +166,7 @@ public final class ProxyManagerScreen extends ComposeScreen {
                EnterTransition enterTransition2 = enterTransition;
                Object item4 = null;
                MutableTransitionState mutableTransitionState2 = mutableTransitionState;
-               Function1 callback = number -> ProxyManagerScreen.OverlayContent.computeSlideInOffset(((java.lang.Number) number).intValue());
+               Function1 callback = number -> ProxyManagerScreen.OverlayContent.computeSlideInOffset(KotlinReflectBridge.unboxInt(number));
                mutableTransitionState = mutableTransitionState2;
                obj = item4;
                enterTransition = enterTransition2;

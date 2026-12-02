@@ -334,10 +334,10 @@ final class ProxyPanelSections {
                 composer2.startReplaceGroup(1383742694);
                 item = "Stop using";
                 boolean changed = composer2.changedInstance(proxyListViewModel);
-                measurePolicy4 = (MeasurePolicy) composer2.rememberedValue();
+                Object cachedStop = composer2.rememberedValue();
                 Object item4;
-                if (!changed && measurePolicy4 != Composer.Companion.getEmpty()) {
-                    item4 = measurePolicy4;
+                if (!changed && cachedStop != Composer.Companion.getEmpty()) {
+                    item4 = cachedStop;
                 } else {
                     String text3 = "Stop using";
                     Function0 action5 = () -> ProxyManagerPanel.resolveProxy(proxyListViewModel);

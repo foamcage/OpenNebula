@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.mining.mineshaft.corpse;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.runtime.internal.StabilityInferred;
 import java.util.ArrayList;
@@ -217,7 +218,7 @@ public final class MineshaftKeyRestockManager {
                             this.secondaryLapis = null;
                             this.updateAmount(val2);
                         } else {
-                            this.lookupMap.merge(frozenCorpseTier3, idx, ((java.util.function.BiFunction) (arg, obj2) -> MineshaftKeyRestockManager.resolveCount(((kotlin.jvm.functions.Function2) (objVal, obj2Val) -> (((Number) objVal).intValue()) + (((Number) obj2Val).intValue())), arg, obj2)));
+                            this.lookupMap.merge(frozenCorpseTier3, idx, ((java.util.function.BiFunction) (arg, obj2) -> MineshaftKeyRestockManager.resolveCount(((kotlin.jvm.functions.Function2) (objVal, obj2Val) -> (KotlinReflectBridge.unboxInt(objVal)) + (KotlinReflectBridge.unboxInt(obj2Val))), arg, obj2)));
                             this.extendedCount += idx;
                             this.updateAmount(val2);
                             String text3 = NebulaRuntime.computeText((double) val2);
@@ -411,7 +412,7 @@ public final class MineshaftKeyRestockManager {
 
     private void updateLookupMap(FrozenCorpseTier frozenCorpseTier) {
         String value = (String) MapsKt.getValue(MineshaftCorpseKeySelector.INSTANCE.getLookupMapPrimary(), frozenCorpseTier);
-        this.lookupMap.merge(frozenCorpseTier, 1, ((java.util.function.BiFunction) (arg, obj) -> MineshaftKeyRestockManager.resolveCountSecondary(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (((Number) objVal).intValue()) + (((Number) obj2).intValue())), arg, obj)));
+        this.lookupMap.merge(frozenCorpseTier, 1, ((java.util.function.BiFunction) (arg, obj) -> MineshaftKeyRestockManager.resolveCountSecondary(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (KotlinReflectBridge.unboxInt(objVal)) + (KotlinReflectBridge.unboxInt(obj2))), arg, obj)));
         this.lapis = null;
         this.altEntry = null;
         Long timestamp2 = this.timestamp;

@@ -65,11 +65,10 @@ public final class FarmEditorToolbarView {
       if (composer.shouldExecute((idx & 3) != 2, idx & 1)) {
          Object remembered = ComposeStateUtils.remember(composer, () -> ((kotlin.jvm.functions.Function0) () -> { ((FarmEditorFeature)FarmEditorFeature.INSTANCE).updateStatePending(); return kotlin.Unit.INSTANCE; }));
 
-         KFunction kFunction = (KFunction)remembered;
          byte sizeDp = 28;
          float dpSize = ComposeUnits.dp((float)sizeDp);
          boolean isUiStateAux = FarmEditorFeature.INSTANCE.isUiStateAux();
-         NebulaUiPrimitives.renderSectionAlt("rotate-ccw", "Undo", (Function0)kFunction, null, isUiStateAux, false, false, dpSize, 0.0F, composer, 12582966, 360);
+         NebulaUiPrimitives.renderSectionAlt("rotate-ccw", "Undo", (Function0)remembered, null, isUiStateAux, false, false, dpSize, 0.0F, composer, 12582966, 360);
       } else {
          composer.skipToGroupEnd();
       }

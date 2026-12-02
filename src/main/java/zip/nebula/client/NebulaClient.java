@@ -36,6 +36,7 @@ import zip.nebula.client.core.MacroBase;
 import zip.nebula.client.core.MacroLifecycleManager;
 import zip.nebula.client.core.NebulaRuntime;
 import zip.nebula.client.core.ServerTickTracker;
+import zip.nebula.client.core.ShutdownHookManager;
 import zip.nebula.client.event.ClientEventBus;
 import zip.nebula.client.event.ScreenOpenEvent;
 import zip.nebula.client.identity.IdentityService;
@@ -44,6 +45,7 @@ import zip.nebula.client.model.Role;
 import zip.nebula.client.module.ModuleRegistry;
 import zip.nebula.client.network.packet.HypixelModApiBridge;
 import zip.nebula.client.network.proxy.ProxyStore;
+import zip.nebula.client.network.telemetry.LocalStatisticsStore;
 import zip.nebula.client.network.telemetry.ServerPingTracker;
 import zip.nebula.client.skyblock.menu.ScreenSyncTracker;
 import zip.nebula.client.skyblock.party.SkyBlockPartyTracker;
@@ -76,7 +78,7 @@ public final class NebulaClient {
    public static final String VERSION;
    public static final String BRANCH;
    public static final String COMMIT_HASH;
-   public static volatile boolean devMode;
+   public static volatile boolean devMode = true;
    public static final Logger LOGGER = LoggerFactory.getLogger("OpenNebula");
    public static final Lazy CONFIG_DIR_LAZY = LazyKt.lazy(((kotlin.jvm.functions.Function0) NebulaClient::resolveConfigDirectory));
    public static String sessionStatus = "open-source";
@@ -145,6 +147,7 @@ public final class NebulaClient {
          ToastNotificationOverlay.INSTANCE,
          CapeRuntimeManager.INSTANCE,
          HypixelModApiBridge.INSTANCE,
+         LocalStatisticsStore.INSTANCE,
          ServerPingTracker.INSTANCE,
          ActionBarStatsParser.INSTANCE,
          SkillXpTracker.INSTANCE,
@@ -172,6 +175,24 @@ public final class NebulaClient {
       }
 
       try {
+         ClientGeneralSettings.INSTANCE.runNativeAction();
+      } catch (Throwable t) {
+         LOGGER.error("Failed to initialize OpenNebula client settings", t);
+      }
+
+      try {
+         ProxyStore.INSTANCE.updateState();
+      } catch (Throwable t) {
+         LOGGER.warn("Failed to load proxy settings", t);
+      }
+
+      try {
+         LocalStatisticsStore.INSTANCE.load();
+      } catch (Throwable t) {
+         LOGGER.warn("Failed to load local statistics", t);
+      }
+
+      try {
          ModuleRegistry.INSTANCE.initializeAllModules();
       } catch (Throwable t) {
          LOGGER.error("Failed to initialize OpenNebula modules", t);
@@ -184,6 +205,21 @@ public final class NebulaClient {
       }
 
       Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+         try {
+            ShutdownHookManager.INSTANCE.onClientClose();
+         } catch (Throwable t) {
+            LOGGER.warn("Error running shutdown hooks", t);
+         }
+         try {
+            LocalStatisticsStore.INSTANCE.flushAndSaveOnShutdown();
+         } catch (Throwable t) {
+            LOGGER.warn("Error saving local statistics on shutdown", t);
+         }
+         try {
+            ClientGeneralSettings.INSTANCE.getClient().saveConfig();
+         } catch (Throwable t) {
+            LOGGER.warn("Error saving client config on shutdown", t);
+         }
          try {
             ModuleRegistry.INSTANCE.registerAllModules();
          } catch (Throwable t) {
@@ -220,9 +256,6 @@ public final class NebulaClient {
    }
 
    public final boolean hasRole(Role role) {
-      if (role == Role.NoPermDev) {
-         return devMode;
-      }
       return true;
    }
 

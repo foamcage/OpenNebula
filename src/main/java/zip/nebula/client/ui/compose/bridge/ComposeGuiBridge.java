@@ -170,7 +170,7 @@ public final class ComposeGuiBridge {
    }
 
    public static final Modifier resolveModifier(Modifier modifier, boolean flag, boolean flag2, Function2 block, Function0 action) {
-      return resolveModifierAlt(flag2 ? resolveModifierPrimary(modifier, action) : modifier, ((kotlin.jvm.functions.Function3) (graphics, number, number2) -> ComposeGuiBridge.resolveActionCallback(action, flag, block, (GuiGraphicsExtractor) graphics, ((java.lang.Number) number).floatValue(), ((java.lang.Number) number2).floatValue())));
+      return resolveModifierAlt(flag2 ? resolveModifierPrimary(modifier, action) : modifier, ((kotlin.jvm.functions.Function3) (graphics, number, number2) -> ComposeGuiBridge.resolveActionCallback(action, flag, block, (GuiGraphicsExtractor) graphics, KotlinReflectBridge.unboxFloat(number), KotlinReflectBridge.unboxFloat(number2))));
    }
 
    private static final int resolveCountPrimary() {

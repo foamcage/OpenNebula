@@ -1,4 +1,5 @@
 package zip.nebula.client.ui.screen.core;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.kotlin.ComposeUiReflectBridge;
 import androidx.compose.animation.AnimatedVisibilityScope;
@@ -106,7 +107,7 @@ public final class RoutesBrowserScreen {
     }
 
     static final float getFactor(androidx.compose.runtime.State state) {
-        return ((Number) state.getValue()).floatValue();
+        return KotlinReflectBridge.unboxFloat(state.getValue());
     }
 
     static final void renderSection(String label, long colorValue, boolean enabled, Composer composer, int changed) {
@@ -740,7 +741,7 @@ public final class RoutesBrowserScreen {
     }
 
     static final float getFactorPrimary(androidx.compose.runtime.State state) {
-        return ((Number) state.getValue()).floatValue();
+        return KotlinReflectBridge.unboxFloat(state.getValue());
     }
 
     static final void renderSectionData(MultiRoute multiRoute, RouteBase routeBase, int changed, Composer primaryComposer, int primaryChanged) {
@@ -809,7 +810,7 @@ public final class RoutesBrowserScreen {
     }
 
     static final float getFactorSecondary(androidx.compose.runtime.State state) {
-        return ((Number) state.getValue()).floatValue();
+        return KotlinReflectBridge.unboxFloat(state.getValue());
     }
 
     static final boolean hasIsland(NamedSettingOption namedSettingOption, String label) {

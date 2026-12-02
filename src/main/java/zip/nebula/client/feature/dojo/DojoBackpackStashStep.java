@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.dojo;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -121,7 +122,7 @@ public final class DojoBackpackStashStep extends CrimsonFactionMenuTask {
                actionLogger.log("Backpack " + index6 + " has " + index4 + " free slots for the " + index5 + " items left, refused " + activeCacheMap2);
                if (index4 >= list3.size()) {
                   this.activeCounter = ((Number)CollectionsKt.first(list3)).intValue();
-                  if (((Number)this.cacheMap.merge(this.activeCounter, 1, ((java.util.function.BiFunction) (arg, obj) -> DojoBackpackStashStep.dispatchComposeContent(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (((Number)objVal).intValue()) + (((Number)obj2).intValue())), arg, obj)))).intValue() > 2) {
+                  if (KotlinReflectBridge.unboxInt(this.cacheMap.merge(this.activeCounter, 1, ((java.util.function.BiFunction) (arg, obj) -> DojoBackpackStashStep.dispatchComposeContent(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (KotlinReflectBridge.unboxInt(objVal)) + (KotlinReflectBridge.unboxInt(obj2))), arg, obj)))) > 2) {
                      Map activeCacheMap3 = this.activeCacheMap;
                      Integer activeCounter2 = this.activeCounter;
                      String text = NebulaRuntime.parseTextSecondary(inventory.getItem(this.activeCounter).getHoverName().getString());

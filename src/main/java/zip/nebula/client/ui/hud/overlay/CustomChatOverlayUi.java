@@ -1,4 +1,5 @@
 package zip.nebula.client.ui.hud.overlay;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.kotlin.ComposeTextUnitReflectBridge;
 import zip.nebula.client.util.kotlin.ComposeGraphicsReflectBridge;
@@ -740,7 +741,7 @@ public final class CustomChatOverlayUi {
             Object item = ComposeStateUtils.remember(primaryComposer, hasChanged, () -> ((kotlin.jvm.functions.Function1) layoutCoordinates -> CustomChatOverlayUi.resolveTargetSecondary(chatMessageEntry, (androidx.compose.ui.layout.LayoutCoordinates) layoutCoordinates)));
             Modifier secondaryModifier = OnPlacedModifierKt.onPlaced(primaryModifier, (Function1) item);
             hasChanged = (index & 896) == 256 | ((index & 112) == 32 || (index & 64) != 0 && primaryComposer.changedInstance(chatLook)) | ((index & 14) == 4 || (index & 8) != 0 && primaryComposer.changedInstance(chatMessageEntry));
-            item = ComposeStateUtils.remember(primaryComposer, hasChanged, () -> ((kotlin.jvm.functions.Function3) (graphics, number, primaryNumber) -> CustomChatOverlayUi.getStateHolder(state, chatLook, chatMessageEntry, (GuiGraphicsExtractor) graphics, ((java.lang.Number) number).floatValue(), ((java.lang.Number) primaryNumber).floatValue())));
+            item = ComposeStateUtils.remember(primaryComposer, hasChanged, () -> ((kotlin.jvm.functions.Function3) (graphics, number, primaryNumber) -> CustomChatOverlayUi.getStateHolder(state, chatLook, chatMessageEntry, (GuiGraphicsExtractor) graphics, KotlinReflectBridge.unboxFloat(number), KotlinReflectBridge.unboxFloat(primaryNumber))));
             SpacerKt.Spacer(ComposeGuiBridge.resolveModifierAlt(secondaryModifier, (Function3) item), primaryComposer, 0);
         } else {
             primaryComposer.skipToGroupEnd();
@@ -817,7 +818,7 @@ public final class CustomChatOverlayUi {
     }
 
     static final float getFactor(androidx.compose.runtime.State state) {
-        return ((Number) state.getValue()).floatValue();
+        return KotlinReflectBridge.unboxFloat(state.getValue());
     }
 
     static final boolean isStateHolderPrimary(androidx.compose.runtime.State state) {
@@ -1035,12 +1036,12 @@ public final class CustomChatOverlayUi {
 
     public static final MeasureResult resolveMeasureResultExtra(androidx.compose.runtime.State state, MeasureScope measureScope, Measurable measurable, Constraints constraints) {
         Placeable placeable = ComposeLayout.measure(measurable, ComposeUnits.constraintsUnbox(constraints));
-        int currentValue = MathKt.roundToInt((float) placeable.getHeight() * ((Number) state.getValue()).floatValue());
+        int currentValue = MathKt.roundToInt((float) placeable.getHeight() * KotlinReflectBridge.unboxFloat(state.getValue()));
         return ComposeLayout.layout(measureScope, placeable.getWidth(), currentValue, null, ((kotlin.jvm.functions.Function1) placementScope -> CustomChatOverlayUi.resolvePlaceableSecondary(placeable, currentValue, (androidx.compose.ui.layout.Placeable.PlacementScope) placementScope)), 4);
     }
 
     public static final Unit getStateHolder(androidx.compose.runtime.State state, GraphicsLayerScope graphicsLayerScope) {
-        graphicsLayerScope.setAlpha(((Number) state.getValue()).floatValue());
+        graphicsLayerScope.setAlpha(KotlinReflectBridge.unboxFloat(state.getValue()));
         ComposeGraphicsReflectBridge.GraphicsLayerScope_setCompositingStrategy_aDBOjCE(graphicsLayerScope, ComposeGraphicsReflectBridge.CompositingStrategy$Companion_getModulateAlpha__NrFUSI(androidx.compose.ui.graphics.CompositingStrategy.Companion));
         return Unit.INSTANCE;
     }
@@ -1117,7 +1118,7 @@ public final class CustomChatOverlayUi {
     }
 
     public static final Unit getStateHolder(androidx.compose.runtime.State state, ChatLook chatLook, ChatMessageEntry chatMessageEntry, GuiGraphicsExtractor graphics, float dimension, float primaryDimension) {
-        int currentValue = ARGB.white(((Number) state.getValue()).floatValue());
+        int currentValue = ARGB.white(KotlinReflectBridge.unboxFloat(state.getValue()));
         if (ARGB.alpha(currentValue) < 4) {
             return Unit.INSTANCE;
         } else {

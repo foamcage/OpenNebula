@@ -159,14 +159,14 @@ public final class HypixelApiClient {
                String text2 = this.text;
                Continuation continuation = this;
                this.label = 1;
-               item = (HypixelApiClient)((HypixelApiClient)(item)).executeAsync(text2, continuation);
+               item = ((HypixelApiClient)(item)).executeAsync(text2, continuation);
                if (item == coroutineSuspended) {
                   return coroutineSuspended;
                }
                break;
             case 1:
                ResultKt.throwOnFailure(obj);
-               item = (HypixelApiClient)obj;
+               item = obj;
                break;
             default:
                throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");

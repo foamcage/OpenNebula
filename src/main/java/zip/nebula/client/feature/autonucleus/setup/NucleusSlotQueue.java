@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.autonucleus.setup;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -496,7 +497,7 @@ public final class NucleusSlotQueue {
             }
             List list2 = (List) list;
             NebulaChatLogger.logText("Auto Nucleus", "Inventory (" + SkyBlockMenuHelper.INSTANCE.getCountSecondary() + " free): " + KotlinStringUtils.joinToString(list2, " | "));
-            NebulaChatLogger.logText("Auto Nucleus", "Armor: " + KotlinStringUtils.joinToString(RangesKt.until(36, 40), " | ", ((kotlin.jvm.functions.Function1) number -> NucleusSlotQueue.resolveTextAlt(player2, ((java.lang.Number) number).intValue()))));
+            NebulaChatLogger.logText("Auto Nucleus", "Armor: " + KotlinStringUtils.joinToString(RangesKt.until(36, 40), " | ", ((kotlin.jvm.functions.Function1) number -> NucleusSlotQueue.resolveTextAlt(player2, KotlinReflectBridge.unboxInt(number)))));
             NebulaChatLogger.logText("Auto Nucleus", this.resolveTextSecondary());
             this.setText(str);
         }

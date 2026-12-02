@@ -690,13 +690,99 @@ public final class ConfigSharingUi {
    }
 
    static final void exportSelectedSettings(List list, boolean flag) {
+      try {
+         LinkedHashMap<String, Map<String, Map<String, byte[]>>> modulesMap = new LinkedHashMap<>();
+         int count = 0;
+
+         for (Object item : list) {
+            ConfigManager cm = (ConfigManager)item;
+            LinkedHashMap<String, Map<String, byte[]>> catsMap = new LinkedHashMap<>();
+
+            for (Object catItem : cm.getCategories()) {
+               SettingCategory cat = (SettingCategory)catItem;
+               LinkedHashMap<String, byte[]> settingsMap = new LinkedHashMap<>();
+
+               for (Object setItem : cat.getSettings()) {
+                  Setting s = (Setting)setItem;
+                  if (isSetting(s, flag)) {
+                     try {
+                        byte[] encoded = s.encodeToBytes();
+                        if (encoded != null) {
+                           settingsMap.put(s.getName(), encoded);
+                           count++;
+                        }
+                     } catch (Throwable ignored) {
+                     }
+                  }
+               }
+
+               if (!settingsMap.isEmpty()) {
+                  catsMap.put(cat.getCategoryName(), settingsMap);
+               }
+            }
+
+            if (!catsMap.isEmpty()) {
+               modulesMap.put(cm.getConfigName(), catsMap);
+            }
+         }
+
+         if (count == 0) {
+            NebulaChatLogger.processTextPrimary("Config", "No settings selected to export.");
+            return;
+         }
+
+         byte[] cborBytes = zip.nebula.client.core.NebulaRuntime.getCBOR().encodeToByteArray(ConfigPayload.COMPANION.createSerializer(), new ConfigPayload(modulesMap));
+         java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
+         try (java.util.zip.GZIPOutputStream gzip = new java.util.zip.GZIPOutputStream(baos)) {
+            gzip.write(cborBytes);
+         }
+
+         String shareCode = "NEBULA:" + java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(baos.toByteArray());
+         zip.nebula.client.util.player.MinecraftAccessor.getInstance().keyboardHandler.setClipboard(shareCode);
+         NebulaChatLogger.processTextAlternate("Config", "Exported " + count + " settings to clipboard.");
+      } catch (Throwable t) {
+         NebulaClient.INSTANCE.getLOGGER().error("Failed to export config", t);
+         NebulaChatLogger.processTextPrimary("Config", "Failed to export config: " + t.getMessage());
+      }
    }
 
    static final void applyImportedSettings(ConfigPayload configPayload, Set set, boolean flag) {
+      processConfigPayload(configPayload, set, flag);
    }
 
    static final Object decodeConfigSharePayload(String str) {
-      return null;
+      try {
+         if (str == null || str.isBlank()) {
+            return KotlinResultUtils.of(ResultKt.createFailure(new IllegalArgumentException("Empty config string")));
+         }
+
+         String trimmed = str.trim();
+         if (trimmed.startsWith("NEBULA:")) {
+            trimmed = trimmed.substring("NEBULA:".length()).trim();
+         }
+
+         byte[] raw;
+         try {
+            raw = java.util.Base64.getUrlDecoder().decode(trimmed);
+         } catch (IllegalArgumentException e) {
+            raw = java.util.Base64.getDecoder().decode(trimmed);
+         }
+
+         byte[] cborBytes;
+         if (raw.length >= 2 && (raw[0] & 0xFF) == 0x1F && (raw[1] & 0xFF) == 0x8B) {
+            try (java.util.zip.GZIPInputStream gzip = new java.util.zip.GZIPInputStream(new java.io.ByteArrayInputStream(raw))) {
+               cborBytes = gzip.readAllBytes();
+            }
+         } else {
+            cborBytes = raw;
+         }
+
+         ConfigPayload payload = (ConfigPayload)zip.nebula.client.core.NebulaRuntime.getCBOR()
+            .decodeFromByteArray(ConfigPayload.COMPANION.createSerializer(), cborBytes);
+         return KotlinResultUtils.of(payload);
+      } catch (Throwable t) {
+         return KotlinResultUtils.of(ResultKt.createFailure(t));
+      }
    }
 
    static final boolean isUiState(MutableState state) {
@@ -1196,9 +1282,9 @@ public final class ConfigSharingUi {
                   SharingEntry sharingEntry3 = new SharingEntry(importSettingKey3.getName(), importSettingKey3, set.contains(importSettingKey3));
                   boolean matched9 = getItemSet(state).contains(importSettingKey3);
                   matched8 = composer2.changed(snapshotStateMap2) | composer2.changed(importSettingKey3);
-                  measurePolicy = (MeasurePolicy)composer2.rememberedValue();
-                  if (!matched8 && measurePolicy != Composer.Companion.getEmpty()) {
-                     item5 = measurePolicy;
+                  Object cachedMeasure = composer2.rememberedValue();
+                  if (!matched8 && cachedMeasure != Composer.Companion.getEmpty()) {
+                     item5 = cachedMeasure;
                   } else {
                      boolean matched10 = matched9;
                      SharingEntry sharingEntry4 = sharingEntry3;
@@ -1389,7 +1475,7 @@ public final class ConfigSharingUi {
 
          for (Object item2 : iterable) {
             ConfigManager configManager3 = (ConfigManager)item2;
-            if (!configManager3.loadConfig()) {
+            if (!configManager3.saveConfig()) {
                if (++index4 < 0) {
                   CollectionsKt.throwCountOverflow();
                }

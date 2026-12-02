@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.dungeonsolvers.terminal;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import com.mojang.blaze3d.platform.InputConstants.Key;
 import java.awt.Color;
@@ -734,7 +735,7 @@ public final class ShootTargetsDeviceFeature implements FeatureBase {
 FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"Legit", "Silent"};
       modeDelegate = FeatureBase.selectorSettingWithDefaults(
-         featureBase, 0, "Auto Mode", null, strs, ((kotlin.jvm.functions.Function0) ShootTargetsDeviceFeature::shouldTargetsDevice), ((kotlin.jvm.functions.Function1) number -> ShootTargetsDeviceFeature.handleTargetsDeviceSafe(((java.lang.Number) number).intValue())), 4, null
+         featureBase, 0, "Auto Mode", null, strs, ((kotlin.jvm.functions.Function0) ShootTargetsDeviceFeature::shouldTargetsDevice), ((kotlin.jvm.functions.Function1) number -> ShootTargetsDeviceFeature.handleTargetsDeviceSafe(KotlinReflectBridge.unboxInt(number))), 4, null
       );
       Integer[] intVals = new Integer[]{130, 128, 126};
       ITEMS = CollectionsKt.listOf(intVals);
@@ -914,7 +915,7 @@ FeatureBase featureBase = INSTANCE;
          BowStats.SideArrows sideArrows2 = ((BowStats.SideArrows) sideArrows);
          Vec3 vec2 = new Vec3((double)wallDirection2.getCounter() + 0.5, (double)idx + 0.5 + sideArrows2.getDrop(), 50.0);
          BowTrajectorySolver.AimSolution aimSolution = BowTrajectorySolver.INSTANCE
-            .solveLeadingAim(BowTrajectorySolver.INSTANCE.arrowSpawnOrigin(vec), bowStats.getSpeed(), ((kotlin.jvm.functions.Function1) number -> ShootTargetsDeviceFeature.resolvePosition(vec2, ((java.lang.Number) number).doubleValue())));
+            .solveLeadingAim(BowTrajectorySolver.INSTANCE.arrowSpawnOrigin(vec), bowStats.getSpeed(), ((kotlin.jvm.functions.Function1) number -> ShootTargetsDeviceFeature.resolvePosition(vec2, KotlinReflectBridge.unboxDouble(number))));
          if (aimSolution != null) {
             Rotation rotation2 = aimSolution.getRotation();
             if (rotation2 != null) {

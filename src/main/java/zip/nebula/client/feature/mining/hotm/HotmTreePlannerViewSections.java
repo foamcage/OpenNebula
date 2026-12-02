@@ -431,8 +431,8 @@ final class HotmTreePlannerViewSections {
                 rowScope = RowScopeInstance.INSTANCE;
                 ButtonStyleVariant Ghost = ButtonStyleVariant.Ghost;
                 item = "Plans";
-                horizontalOrVertical2 = (HorizontalOrVertical) composer2.rememberedValue();
-                if (horizontalOrVertical2 == Composer.Companion.getEmpty()) {
+                Object rememberedPlans = composer2.rememberedValue();
+                if (rememberedPlans == Composer.Companion.getEmpty()) {
                     String text4 = "Plans";
                     item4 = ((kotlin.jvm.functions.Function0) () -> HotmTreePlannerView.onUiState(state12, state16, state20, state6));
                     item = text4;
@@ -440,7 +440,7 @@ final class HotmTreePlannerViewSections {
                     composer2.updateRememberedValue(action6);
                     item4 = action6;
                 } else {
-                    item4 = horizontalOrVertical2;
+                    item4 = rememberedPlans;
                 }
                 NebulaUiPrimitives.renderSection((String) item, (Function0) item4, null, "chevron-left", Ghost, false, composer2, 27702, 36);
                 item = ComposeLayout.rowWeight(rowScope, Modifier.Companion, 1.0F, false, 2);
@@ -677,7 +677,7 @@ final class HotmTreePlannerViewSections {
                         boolean matched13 = matched11;
                         HotmPerkId hotmPerkId2 = (HotmPerkId) item4;
                         final androidx.compose.runtime.MutableFloatState captured27 = (MutableFloatState) obj;
-                        Function1 callback20 = number -> HotmTreePlannerView.onProgressState(captured27, ((java.lang.Number) number).floatValue());
+                        Function1 callback20 = number -> HotmTreePlannerView.onProgressState(captured27, KotlinReflectBridge.unboxFloat(number));
                         item = hotmPlan;
                         item4 = hotmPerkId2;
                         matched11 = matched13;

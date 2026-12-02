@@ -1,4 +1,5 @@
 package zip.nebula.client.ui.widget.input;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.kotlin.ComposeTextUnitReflectBridge;
 import zip.nebula.client.util.kotlin.ComposeUiReflectBridge;
@@ -580,10 +581,10 @@ public final class ItemPickerDialogWidget {
             }
             androidx.compose.runtime.State state = forgeSetupSettingState.observeAsState(composer2, ForgeSetupSettingState.STABILITY_FLAGS | 14 & index);
             boolean flag = (index & 14) == 4 || (index & 8) != 0 && composer2.changed(forgeSetupSettingState);
-            Double cachedValue = (Double) composer2.rememberedValue();
+            Object cachedCb = composer2.rememberedValue();
             Object item;
-            if (!flag && cachedValue != Composer.Companion.getEmpty()) {
-                item = cachedValue;
+            if (!flag && cachedCb != Composer.Companion.getEmpty()) {
+                item = cachedCb;
             } else {
                 Function1 callback2 = callback -> ItemPickerDialogWidget.resolveTarget(forgeSetupSettingState, (kotlin.jvm.functions.Function1) callback);
                 composer2.updateRememberedValue(callback2);
@@ -592,7 +593,7 @@ public final class ItemPickerDialogWidget {
             Function1 callback3 = (Function1) item;
             ForgeState forgeState = ForgeStateStorage.INSTANCE.getForgeState();
             double value = (double) 1;
-            cachedValue = MiningStatsFetcher.INSTANCE.getScore();
+            Double cachedValue = MiningStatsFetcher.INSTANCE.getScore();
             double value2;
             if (cachedValue != null) {
                 value2 = cachedValue;
@@ -982,7 +983,7 @@ public final class ItemPickerDialogWidget {
     }
 
     private static final float getFactor(androidx.compose.runtime.State state) {
-        return ((Number) state.getValue()).floatValue();
+        return KotlinReflectBridge.unboxFloat(state.getValue());
     }
 
     private static final void resetUiStateAlt(MutableState state, Integer intVal) {

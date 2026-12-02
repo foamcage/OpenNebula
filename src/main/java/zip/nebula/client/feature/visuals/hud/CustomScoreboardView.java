@@ -566,7 +566,7 @@ public final class CustomScoreboardView {
                 item5 = cachedValue3;
             } else {
                 DynamicTextContext dynamicTextContext = matched7 ? new DynamicTextContext(val3) : null;
-                AnnotatedString annotatedString = MinecraftTextRenderer.toAnnotatedString(list, FontWeight.Companion.getSemiBold(), ((kotlin.jvm.functions.Function2) (_a0, _a1) -> ((zip.nebula.client.ui.font.MinecraftTextRenderer) (minecraftTextRenderer2)).resolveLabelForTextRun(((zip.nebula.client.util.text.TextRun) _a0), ((Integer) _a1).intValue())), new CustomScoreboardView.ConsumerCallback(scoreboardRenderConfig, flag, dynamicTextContext));
+                AnnotatedString annotatedString = MinecraftTextRenderer.toAnnotatedString(list, FontWeight.Companion.getSemiBold(), ((kotlin.jvm.functions.Function2) (_a0, _a1) -> ((zip.nebula.client.ui.font.MinecraftTextRenderer) (minecraftTextRenderer2)).resolveLabelForTextRun(((zip.nebula.client.util.text.TextRun) _a0), KotlinReflectBridge.unboxInt(_a1))), new CustomScoreboardView.ConsumerCallback(scoreboardRenderConfig, flag, dynamicTextContext));
                 composer2.updateRememberedValue(annotatedString);
                 item5 = annotatedString;
             }
@@ -1074,7 +1074,7 @@ public final class CustomScoreboardView {
             Function1 callback;
             Continuation continuation;
             do {
-                callback = ((kotlin.jvm.functions.Function1) number -> CustomScoreboardView.MutableLongStateTask.onMutableLongState(this.mutableLongState, ((java.lang.Number) number).longValue()));
+                callback = ((kotlin.jvm.functions.Function1) number -> CustomScoreboardView.MutableLongStateTask.onMutableLongState(this.mutableLongState, KotlinReflectBridge.unboxLong(number)));
                 continuation = this;
                 this.label = 1;
             } while (MonotonicFrameClockKt.withFrameMillis(callback, continuation) != coroutineSuspended);

@@ -1,4 +1,5 @@
 package zip.nebula.client.ui.screen.core;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.kotlin.ComposeGraphicsReflectBridge;
 import zip.nebula.client.util.kotlin.ComposeUiReflectBridge;
@@ -98,7 +99,7 @@ public final class KeyboardLayoutVisualizer {
     }
 
     private static final float getFactor(androidx.compose.runtime.State state) {
-        return ((Number) state.getValue()).floatValue();
+        return KotlinReflectBridge.unboxFloat(state.getValue());
     }
 
     public static final void renderSection(KeyboardLayoutStandard keyboardLayoutStandard, Map map, List list, KeyboardInteractionState keyboardInteractionState, Map map2, Function1 callback, Modifier modifier, Composer composer2, int idx, int defaultFlags) {
@@ -622,7 +623,7 @@ public final class KeyboardLayoutVisualizer {
                 composer2.updateRememberedValue(mutableInteractionSource);
                 item = mutableInteractionSource;
             } else {
-                item = (String) obj;
+                item = obj;
             }
             MutableInteractionSource mutableInteractionSource2 = (MutableInteractionSource) item;
             androidx.compose.runtime.State state = HoverInteractionKt.collectIsHoveredAsState(mutableInteractionSource2, composer2, 6);

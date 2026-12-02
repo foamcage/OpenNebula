@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.dungeonsolvers.terminal;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.kotlin.ComposeUiReflectBridge;
 import androidx.compose.foundation.layout.Arrangement.Vertical;
@@ -256,7 +257,7 @@ public final class TerminalHudFeature implements FeatureBase, SettingsOwner {
          LocalPlayer player = MinecraftAccessor.getPlayer();
          if ((player != null) && (MobHeadTextureUtil.matchesPlayerPrimary(player, dungeonSectionCompletionEvent.getName()))) {
             this.handlePairValue(TerminalHudFeature.TerminalTimingTracker.resolvePairValue(terminalTimingTracker, TerminalSolverFeature.INSTANCE.getTerminalSolver(), 0L, 2, null));
-            CollectionsKt.removeAll(ACTIVE_ITEMS, ((kotlin.jvm.functions.Function1) number -> TerminalHudFeature.canSectionHud(((java.lang.Number) number).longValue())));
+            CollectionsKt.removeAll(ACTIVE_ITEMS, ((kotlin.jvm.functions.Function1) number -> TerminalHudFeature.canSectionHud(KotlinReflectBridge.unboxLong(number))));
             if (ACTIVE_ITEMS.isEmpty()) {
                TerminalStateTracker terminalSessionAlt = TerminalSolverFeature.INSTANCE.getTerminalSessionAlt();
                if (terminalSessionAlt != null) {

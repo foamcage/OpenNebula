@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.rift.bacte;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.runtime.internal.StabilityInferred;
 import java.awt.Color;
@@ -416,7 +417,7 @@ public final class BacteGlobowlStriker {
                             boolean matched = !flag && boundingBox.distanceToSqr(eyePosition) <= value * value && Math.abs(Rotation.COMPANION.resolveFactorAlt(Rotation.COMPANION.resolveRotationSecondary(center, eyePosition).getYaw() - yaw)) <= 35.0F;
                             Vec3 vec3 = targetPosition;
                             rotationHandle = amount2 != null ? RotationController.invokeWithDefaults(RotationController.INSTANCE, new ViewAim(new Rotation(amount2, pitch), Math.min(amount, 1.0F), 3.0F), aimSettings, false, 4, null) : (matched ? RotationController.invokeWithDefaults(RotationController.INSTANCE, new EntityAim(slime, value, handlerCallback), aimSettings, false, 4, null) : (vec3 != null ? RotationController.invokeWithDefaults(RotationController.INSTANCE, new PositionAim(vec3, 0.5), aimSettings, false, 4, null) : RotationController.invokeWithDefaults(RotationController.INSTANCE, new PositionAim(center, 0.3), aimSettings, false, 4, null)));
-                            boolean matched2 = amount2 != null ? this.canLocalPlayer(player2, slime, boundingBox, value, ((kotlin.jvm.functions.Function1) number -> BacteGlobowlStriker.canScale(yaw, amount, amount2, ((java.lang.Number) number).floatValue()))) : ((matched) && (this.canLocalPlayer(player2, slime, boundingBox, value, ((kotlin.jvm.functions.Function1) number -> BacteGlobowlStriker.canGlobowlStriker(yaw, ((java.lang.Number) number).floatValue())))));
+                            boolean matched2 = amount2 != null ? this.canLocalPlayer(player2, slime, boundingBox, value, ((kotlin.jvm.functions.Function1) number -> BacteGlobowlStriker.canScale(yaw, amount, amount2, KotlinReflectBridge.unboxFloat(number)))) : ((matched) && (this.canLocalPlayer(player2, slime, boundingBox, value, ((kotlin.jvm.functions.Function1) number -> BacteGlobowlStriker.canGlobowlStriker(yaw, KotlinReflectBridge.unboxFloat(number))))));
                             if (matched2) {
                                 Long lastHitTick = BacteFightTracker.INSTANCE.getLastHitTick(slime.getId());
                                 Long val;
@@ -972,7 +973,7 @@ public final class BacteGlobowlStriker {
     }
 
     private Float resolvePosition(Vec3 vec, float floatVal, float floatVal2, float floatVal3, AABB bounds, double doubleVal, Slime slime) {
-        Function1 callback = number -> BacteGlobowlStriker.canPosition(floatVal, floatVal3, vec, floatVal2, bounds, doubleVal, slime, ((java.lang.Number) number).floatValue());
+        Function1 callback = number -> BacteGlobowlStriker.canPosition(floatVal, floatVal3, vec, floatVal2, bounds, doubleVal, slime, KotlinReflectBridge.unboxFloat(number));
         Float amount = null;
         for (float amount2 = 0.0F; amount2 <= floatVal3; amount2 += 0.25F) {
             List list;

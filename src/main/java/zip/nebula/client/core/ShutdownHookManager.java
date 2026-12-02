@@ -24,10 +24,14 @@ public final class ShutdownHookManager {
    public static final ConcurrentLinkedQueue closeHooks = new ConcurrentLinkedQueue();
    public static final ConcurrentLinkedQueue crashHooks = new ConcurrentLinkedQueue();
    public static final ConcurrentLinkedQueue finalHooks = new ConcurrentLinkedQueue();
+   private static final java.util.concurrent.atomic.AtomicBoolean RAN = new java.util.concurrent.atomic.AtomicBoolean(false);
 
 
 
    public final void onClientCrash() {
+      if (RAN.compareAndSet(false, true)) {
+         this.runHooksBlocking(crashHooks);
+      }
    }
 
    private void runHooksBlocking(Collection collection) {
@@ -50,7 +54,7 @@ public final class ShutdownHookManager {
          invokeHookContinuation = new ShutdownHookManager.InvokeHookContinuation(this, continuation);
       }
 
-      Exception ex;
+      Object ex;
       label44: {
          Object result = invokeHookContinuation.result;
          Object coroutineSuspended = IntrinsicsKt.getCOROUTINE_SUSPENDED();
@@ -61,7 +65,7 @@ public final class ShutdownHookManager {
                try {
                   invokeHookContinuation.hookRef = SpillingKt.nullOutSpilledVariable(callback);
                   invokeHookContinuation.label = 1;
-                  ex = (Exception)callback.invoke(invokeHookContinuation);
+                  ex = callback.invoke(invokeHookContinuation);
                } catch (Exception ex2) {
                   ex = ex2;
                   break label44;
@@ -92,12 +96,15 @@ public final class ShutdownHookManager {
          }
       }
 
-      Exception ex5 = ex;
+      Exception ex5 = (Exception)ex;
       NebulaClient.INSTANCE.getLOGGER().error("Failed to run shutdown hook!", ex5);
       return Unit.INSTANCE;
    }
 
    public final void onClientClose() {
+      if (RAN.compareAndSet(false, true)) {
+         this.runHooksBlocking(closeHooks);
+      }
    }
 
    public final void registerShutdownHook(Function1 callback) {

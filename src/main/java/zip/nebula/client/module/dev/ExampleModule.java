@@ -20,7 +20,7 @@ public final class ExampleModule extends ModuleBase {
    @Override
    public void registerFeatures() {
       if (this.isAccessible()) {
-         this.getConfigManager().saveConfig();
+         this.getConfigManager().loadConfig();
          ClientEventBus.processPayloadPrimary(this);
       }
    }
@@ -33,7 +33,7 @@ public final class ExampleModule extends ModuleBase {
    @Override
    public void unregisterFeatures() {
       if (this.isAccessible()) {
-         this.getConfigManager().loadConfig();
+         this.getConfigManager().saveConfig();
       }
    }
 

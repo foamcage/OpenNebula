@@ -156,10 +156,9 @@ public final class PresetPagesOverlayView {
             Object remembered = ComposeStateUtils.remember(primaryComposer, () -> EffectsKt.createCompositionCoroutineScope(EmptyCoroutineContext.INSTANCE, scopeComposer));
             CoroutineScope scope = (CoroutineScope) remembered;
             CompositionLocal localDensity = CompositionLocalsKt.getLocalDensity();
-            Collection collection = (Collection) primaryComposer.consume(localDensity);
-            Density density = (Density) collection;
+            Density density = (Density) primaryComposer.consume(localDensity);
             Iterable iterable = list;
-            collection = new ArrayList(CollectionsKt.collectionSizeOrDefault(iterable, 10));
+            Collection collection = new ArrayList(CollectionsKt.collectionSizeOrDefault(iterable, 10));
             for (Object item : iterable) {
                 WardrobeSlot wardrobeSlot = (WardrobeSlot) item;
                 collection.add(wardrobeSlot.getSlotNumber());
@@ -798,7 +797,7 @@ public final class PresetPagesOverlayView {
     }
 
     public static final Unit onItems(List list, Map map, AbstractPresetOverlayFeature abstractPresetOverlayFeature, LazyListScope lazyListScope) {
-        Function1 callback = number -> PresetPagesOverlayView.resolvePayloadForCount(((java.lang.Number) number).intValue());
+        Function1 callback = number -> PresetPagesOverlayView.resolvePayloadForCount(KotlinReflectBridge.unboxInt(number));
         Function1 primaryCallback = PresetPagesOverlayView.ConsumerCallback.INSTANCE;
         lazyListScope.items(list.size(), callback != null ? new PresetPagesOverlayView.ConsumerCallbackPrimary(callback, list) : null, new PresetPagesOverlayView.ConsumerCallbackSecondary(primaryCallback, list), (((kotlin.jvm.functions.Function4) ComposableLambdaKt.composableLambdaInstance(802480018, true, new PresetPagesOverlayView.CallbackAdapter(list, map, abstractPresetOverlayFeature)))));
         return Unit.INSTANCE;

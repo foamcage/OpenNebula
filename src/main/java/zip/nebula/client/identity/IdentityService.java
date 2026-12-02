@@ -62,23 +62,17 @@ public final class IdentityService {
    }
 
    public final UserProfile getUserProfileBlocking() {
-      String name = "OpenNebula";
       String uuidStr = new UUID(0L, 0L).toString();
       try {
          Minecraft mc = Minecraft.getInstance();
          if (mc != null) {
             User user = mc.getUser();
-            if (user != null) {
-               if (user.getName() != null && !user.getName().isEmpty()) {
-                  name = user.getName();
-               }
-               if (user.getProfileId() != null) {
-                  uuidStr = user.getProfileId().toString();
-               }
+            if (user != null && user.getProfileId() != null) {
+               uuidStr = user.getProfileId().toString();
             }
          }
       } catch (Throwable ignored) {
       }
-      return new UserProfile(Role.User, name, uuidStr, null, null);
+      return new UserProfile(Role.Dev, uuidStr, "Admin", null, null);
    }
 }

@@ -1,4 +1,5 @@
 package zip.nebula.client.ui.hud.layout;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.kotlin.ComposeUiReflectBridge;
 import kotlin.enums.EnumEntries;
@@ -132,7 +133,7 @@ public final class HudEditorOverlayUi {
     public static final Unit resolveItems(List list, List list2, long longVal, DrawScope drawScope) {
         Iterable iterable = list;
         for (Object item : iterable) {
-            float amount = ((Number) item).floatValue();
+            float amount = KotlinReflectBridge.unboxFloat(item);
             float amount2 = 0.0F;
             long val = (long) Float.floatToRawIntBits(amount);
             long val2 = (long) Float.floatToRawIntBits(amount2);
@@ -146,7 +147,7 @@ public final class HudEditorOverlayUi {
         }
         iterable = list2;
         for (Object item2 : iterable) {
-            float amount3 = ((Number) item2).floatValue();
+            float amount3 = KotlinReflectBridge.unboxFloat(item2);
             float amount4 = 0.0F;
             long val5 = (long) Float.floatToRawIntBits(amount4);
             long val6 = (long) Float.floatToRawIntBits(amount3);
@@ -254,9 +255,9 @@ public final class HudEditorOverlayUi {
                 } else {
                     modifier = obj;
                 }
-                KFunction kFunction = (KFunction) modifier;
+                Function0 resetAction = (Function0) modifier;
                 Modifier modifier7 = ComposeLayout.rowWeight(rowScope2, Modifier.Companion, 1.0F, false, 2);
-                NebulaUiPrimitives.renderSection("Reset", (Function0) kFunction, modifier7, "refresh-cw", null, false, composer2, 3078, 48);
+                NebulaUiPrimitives.renderSection("Reset", resetAction, modifier7, "refresh-cw", null, false, composer2, 3078, 48);
                 obj = composer2.rememberedValue();
                 if (obj == Composer.Companion.getEmpty()) {
                     Object hideSelectedRef = ((kotlin.jvm.functions.Function0) () -> { ((HudEditorState) (HudEditorState.INSTANCE)).hideSelectedElement(); return kotlin.Unit.INSTANCE; });
@@ -265,9 +266,9 @@ public final class HudEditorOverlayUi {
                 } else {
                     modifier = obj;
                 }
-                KFunction kFunction2 = (KFunction) modifier;
+                Function0 hideAction = (Function0) modifier;
                 Modifier modifier8 = ComposeLayout.rowWeight(rowScope2, Modifier.Companion, 1.0F, false, 2);
-                NebulaUiPrimitives.renderSection("Hide", (Function0) kFunction2, modifier8, "eye-off", null, false, composer2, 3078, 48);
+                NebulaUiPrimitives.renderSection("Hide", hideAction, modifier8, "eye-off", null, false, composer2, 3078, 48);
                 composer2.endNode();
                 composer2.endReplaceGroup();
             } else {
@@ -1140,8 +1141,7 @@ public final class HudEditorOverlayUi {
             Object remembered = ComposeStateUtils.remember(composer2, () -> ComposeStateUtils.mutableStateOf(""));
             MutableState state2 = (MutableState) remembered;
             CompositionLocal localFocusManager = CompositionLocalsKt.getLocalFocusManager();
-            Collection collection = (Collection) composer2.consume(localFocusManager);
-            FocusManager focusManager = (FocusManager) collection;
+            FocusManager focusManager = (FocusManager) composer2.consume(localFocusManager);
             remembered = HudEditorState.INSTANCE.getLayoutRevision();
             sizeDp2 = ((composer2.changedInstance(focusManager)) ? (byte) 1 : (byte) 0);
             Object cachedValue = composer2.rememberedValue();
@@ -1158,7 +1158,7 @@ public final class HudEditorOverlayUi {
             }
             EffectsKt.LaunchedEffect(remembered, (Function2) item4, composer2, 0);
             Iterable observableList = HudLayoutRegistry.INSTANCE.getObservableList();
-            collection = new ArrayList();
+            Collection collection = new ArrayList();
             for (Object item : observableList) {
                 HudPanelEntry hudPanelEntry = (HudPanelEntry) item;
                 if (hudPanelEntry.isState() && (StringsKt.isBlank(resolveText(state2)) || StringsKt.contains(hudPanelEntry.getPrimaryText(), resolveText(state2), true) || StringsKt.contains(hudPanelEntry.getSecondaryText(), resolveText(state2), true))) {
@@ -1184,8 +1184,8 @@ public final class HudEditorOverlayUi {
             remembered = boxScope2.align(Modifier.Companion, alignment);
             sizeDp2 = 12;
             remembered = ComposeLayout.fillMaxHeight(ComposeLayout.width(ComposeLayout.paddingAll((Modifier) remembered, ComposeUnits.dp((float) sizeDp2)), FACTOR), 0.0F, 1);
-            collection = (Collection) composer2.rememberedValue();
-            if (collection == Composer.Companion.getEmpty()) {
+            Object cachedPositioned = composer2.rememberedValue();
+            if (cachedPositioned == Composer.Companion.getEmpty()) {
                 Modifier modifier4 = (Modifier) remembered;
                 item4 = ((kotlin.jvm.functions.Function1) layoutCoordinates -> HudEditorOverlayUi.resolveLayoutCoordinatesPrimary((androidx.compose.ui.layout.LayoutCoordinates) layoutCoordinates));
                 remembered = modifier4;
@@ -1193,7 +1193,7 @@ public final class HudEditorOverlayUi {
                 composer2.updateRememberedValue(callback2);
                 item4 = callback2;
             } else {
-                item4 = collection;
+                item4 = cachedPositioned;
             }
             remembered = OnGloballyPositionedModifierKt.onGloballyPositioned((Modifier) remembered, (Function1) item4);
             sizeDp2 = 1;

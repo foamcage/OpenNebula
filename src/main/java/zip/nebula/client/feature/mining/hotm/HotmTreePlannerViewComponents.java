@@ -926,7 +926,7 @@ final class HotmTreePlannerViewComponents {
                 if (!matched3 && obj != Composer.Companion.getEmpty()) {
                     item = obj;
                 } else {
-                    Function1 callback5 = number -> HotmTreePlannerView.onFunctionPrimary(callback, floatVal, ((java.lang.Number) number).intValue());
+                    Function1 callback5 = number -> HotmTreePlannerView.onFunctionPrimary(callback, floatVal, KotlinReflectBridge.unboxInt(number));
                     hotmPlan2 = hotmPlan;
                     hotmPerkId2 = hotmPerkId;
                     amount2 = floatVal;
@@ -957,7 +957,7 @@ final class HotmTreePlannerViewComponents {
                     item3 = cachedValue;
                 } else {
                     Object item4 = null;
-                    Function1 callback6 = number -> HotmTreePlannerView.onFunctionAlt(callback, floatVal, ((java.lang.Number) number).intValue());
+                    Function1 callback6 = number -> HotmTreePlannerView.onFunctionAlt(callback, floatVal, KotlinReflectBridge.unboxInt(number));
                     hotmPlan3 = hotmPlan;
                     item2 = item4;
                     amount3 = floatVal;

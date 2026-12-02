@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.combat.weapons;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.runtime.internal.StabilityInferred;
 import java.util.ArrayList;
@@ -82,7 +83,7 @@ public final class WitherImpactTargeter {
       Vec3 vec3 = witherImpactTargeter.resolveSecondaryEntry(rotation, WitherImpactTargeter.ImpactKind.IMPACT, vec);
       String text2 = witherImpactTargeter.computeDistance(vec, vec3, vec2, positionState.isEnabled(), flag);
       if (text2 != null) {
-         witherImpactTargeter.lookupMap.merge(text2, 1, ((java.util.function.BiFunction) (arg, obj) -> WitherImpactTargeter.resolveCount(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (((Number)objVal).intValue()) + (((Number)obj2).intValue())), arg, obj)));
+         witherImpactTargeter.lookupMap.merge(text2, 1, ((java.util.function.BiFunction) (arg, obj) -> WitherImpactTargeter.resolveCount(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (KotlinReflectBridge.unboxInt(objVal)) + (KotlinReflectBridge.unboxInt(obj2))), arg, obj)));
       } else {
          boolean matched = witherImpactTargeter.canHandlePosition(vec, vec3);
          Iterable items2 = positionState.getItems();
@@ -518,7 +519,7 @@ public final class WitherImpactTargeter {
 
    private static final Vec3 resolveLookupMap(boolean flag, WitherImpactTargeter witherImpactTargeter, String str) {
       if (flag) {
-         witherImpactTargeter.lookupMap.merge(str, 1, ((java.util.function.BiFunction) (arg, obj) -> WitherImpactTargeter.resolveCountSecondary(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (((Number)objVal).intValue()) + (((Number)obj2).intValue())), arg, obj)));
+         witherImpactTargeter.lookupMap.merge(str, 1, ((java.util.function.BiFunction) (arg, obj) -> WitherImpactTargeter.resolveCountSecondary(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (KotlinReflectBridge.unboxInt(objVal)) + (KotlinReflectBridge.unboxInt(obj2))), arg, obj)));
       }
 
       return null;

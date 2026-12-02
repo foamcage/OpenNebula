@@ -267,28 +267,22 @@ public final class PathRasterizer {
                 Collection list4 = new ArrayList(CollectionsKt.collectionSizeOrDefault(iterable, 10));
                 for (Object item : iterable) {
                     PolygonContour polygonContour = (PolygonContour) item;
-                    int idx = 0;
-                    int index = polygonContour.getCount() * 2;
-                    float[] floatVals2;
-                    for (floatVals2 = new float[index]; idx < index; idx++) {
-                        floatVals2[idx] = idx % 2 == 0 ? polygonContour.getFactorArray()[idx / 2] : polygonContour.getPrimaryFactorArray()[idx / 2];
-                    }
-                    float[] floatVals3 = floatVals2;
-                    transformCurvePoints(floatVals, rasterKey, floatVals2, polygonContour.getCount());
-                    idx = 0;
-                    index = polygonContour.getCount();
-                    for (floatVals2 = new float[index]; idx < index; idx++) {
-                        floatVals2[idx] = floatVals3[idx * 2];
-                    }
-                    idx = 0;
-                    index = polygonContour.getCount();
-                    for (floatVals2 = new float[index]; idx < index; idx++) {
-                        floatVals2[idx] = floatVals3[idx * 2 + 1];
-                    }
                     int count = polygonContour.getCount();
-                    boolean flag = true;
-                    int index2 = count;
-                    list4.add(new PolygonContour(floatVals2, floatVals2, index2, flag));
+                    float[] srcX = polygonContour.getFactorArray();
+                    float[] srcY = polygonContour.getPrimaryFactorArray();
+                    float[] interleaved = new float[count * 2];
+                    for (int idx = 0; idx < count; idx++) {
+                        interleaved[idx * 2] = srcX[idx];
+                        interleaved[idx * 2 + 1] = srcY[idx];
+                    }
+                    transformCurvePoints(floatVals, rasterKey, interleaved, count);
+                    float[] xCoords = new float[count];
+                    float[] yCoords = new float[count];
+                    for (int idx = 0; idx < count; idx++) {
+                        xCoords[idx] = interleaved[idx * 2];
+                        yCoords[idx] = interleaved[idx * 2 + 1];
+                    }
+                    list4.add(new PolygonContour(xCoords, yCoords, count, true));
                 }
                 list = (List) list4;
             }

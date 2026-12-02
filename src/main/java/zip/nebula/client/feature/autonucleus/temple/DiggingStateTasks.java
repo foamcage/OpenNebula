@@ -1257,7 +1257,7 @@ final class DiggingStateTasks {
                                        return CollectionsKt.reversed(
                                           SequencesKt.toList(
                                              SequencesKt.map(
-                                                SequencesKt.generateSequence(Long.valueOf(pos18.asLong()), ((kotlin.jvm.functions.Function1) number -> DiggingState.resolveTimestamp(map2, ((java.lang.Number) number).longValue()))),
+                                                SequencesKt.generateSequence(Long.valueOf(pos18.asLong()), ((kotlin.jvm.functions.Function1) number -> DiggingState.resolveTimestamp(map2, KotlinReflectBridge.unboxLong(number)))),
                                                 DiggingState.OfRef.INSTANCE
                                              )
                                           )

@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.dungeonsolvers.puzzle;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import com.mojang.blaze3d.platform.InputConstants.Key;
 import java.awt.Color;
@@ -678,7 +679,7 @@ public final class BlazeSolverFeature implements FeatureBase {
 FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"Legit", "Silent"};
       autoModeDelegate = FeatureBase.selectorSettingWithDefaults(
-         featureBase, 0, "Auto Mode", null, strs, ((kotlin.jvm.functions.Function0) BlazeSolverFeature::shouldBlazeSolverNext), ((kotlin.jvm.functions.Function1) number -> BlazeSolverFeature.handleBlazeSolver(((java.lang.Number) number).intValue())), 4, null
+         featureBase, 0, "Auto Mode", null, strs, ((kotlin.jvm.functions.Function0) BlazeSolverFeature::shouldBlazeSolverNext), ((kotlin.jvm.functions.Function1) number -> BlazeSolverFeature.handleBlazeSolver(KotlinReflectBridge.unboxInt(number))), 4, null
       );
       featureBase = INSTANCE;
       String[] strs2 = new String[]{"Bounding Box", "Outline", "Glow"};

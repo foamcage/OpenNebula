@@ -1,4 +1,5 @@
 package zip.nebula.client.network.proxy;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.kotlin.ComposeTextUnitReflectBridge;
 import zip.nebula.client.util.kotlin.ComposeUiReflectBridge;
@@ -41,7 +42,7 @@ public final class MultiplayerProxyButton {
          joinMultiplayerScreen,
          labelComponent,
          ((kotlin.jvm.functions.Function0) MultiplayerProxyButton::resolveDensity),
-         ((kotlin.jvm.functions.Function3) (composeSceneWidget, number, number2) -> MultiplayerProxyButton.resolveJoinMultiplayerScreen(joinMultiplayerScreen, (MultiplayerProxyButton.ComposeSceneWidget) composeSceneWidget, ((java.lang.Number) number).intValue(), ((java.lang.Number) number2).intValue())),
+         ((kotlin.jvm.functions.Function3) (composeSceneWidget, number, number2) -> MultiplayerProxyButton.resolveJoinMultiplayerScreen(joinMultiplayerScreen, (MultiplayerProxyButton.ComposeSceneWidget) composeSceneWidget, KotlinReflectBridge.unboxInt(number), KotlinReflectBridge.unboxInt(number2))),
          ComposableLambdaKt.composableLambdaInstance(794531431, true, ((kotlin.jvm.functions.Function2) (composer, number) -> MultiplayerProxyButton.renderContentPrimary(joinMultiplayerScreen, (androidx.compose.runtime.Composer) composer, ((java.lang.Number) number).intValue())))
       );
    }

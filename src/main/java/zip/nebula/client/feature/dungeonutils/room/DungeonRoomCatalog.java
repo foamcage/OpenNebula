@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.dungeonutils.room;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.runtime.internal.StabilityInferred;
 import java.io.BufferedReader;
@@ -87,7 +88,7 @@ public final class DungeonRoomCatalog {
       } else {
          LevelChunk levelChunk2 = levelChunk;
          MutableBlockPos mutableBlockPos = new MutableBlockPos(idx, 0, index);
-         return DungeonRoomCatalog.RoomColumnHasher.INSTANCE.hashColumn(((kotlin.jvm.functions.Function1) number -> DungeonRoomCatalog.resolveBlock(levelChunk2, mutableBlockPos, ((java.lang.Number) number).intValue())));
+         return DungeonRoomCatalog.RoomColumnHasher.INSTANCE.hashColumn(((kotlin.jvm.functions.Function1) number -> DungeonRoomCatalog.resolveBlock(levelChunk2, mutableBlockPos, KotlinReflectBridge.unboxInt(number))));
       }
    }
 

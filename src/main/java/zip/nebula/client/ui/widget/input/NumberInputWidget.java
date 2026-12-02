@@ -456,7 +456,7 @@ public final class NumberInputWidget {
                 float amount4 = amount3;
                 float amount5 = amount2;
                 float amount6 = amount;
-                Function1 callback2 = number -> NumberInputWidget.resolveCount(idx, durationUnit, state, state3, ((java.lang.Number) number).floatValue());
+                Function1 callback2 = number -> NumberInputWidget.resolveCount(idx, durationUnit, state, state3, KotlinReflectBridge.unboxFloat(number));
                 amount = amount6;
                 amount2 = amount5;
                 amount3 = amount4;
@@ -595,7 +595,7 @@ public final class NumberInputWidget {
     }
 
     private static final float getFactor(androidx.compose.runtime.State state) {
-        return ((Number) state.getValue()).floatValue();
+        return KotlinReflectBridge.unboxFloat(state.getValue());
     }
 
     public static final Unit resolveDurationUnit(DurationUnit durationUnit, double doubleVal, double doubleVal2, int idx, MutableState state, MutableState state2, androidx.compose.runtime.State state3, String str) {

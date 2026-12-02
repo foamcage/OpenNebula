@@ -1107,7 +1107,7 @@ public final class MineshaftCaptureFeature implements FeatureBase {
     private void handleHotbar(Player player) {
         String str;
         label18: {
-            this.applyLabelPrimary("hotbar", KotlinStringUtils.joinToString(new IntRange(0, 8), " ", ((kotlin.jvm.functions.Function1) number -> MineshaftCaptureFeature.resolveTextForPlayer(player, ((java.lang.Number) number).intValue()))));
+            this.applyLabelPrimary("hotbar", KotlinStringUtils.joinToString(new IntRange(0, 8), " ", ((kotlin.jvm.functions.Function1) number -> MineshaftCaptureFeature.resolveTextForPlayer(player, KotlinReflectBridge.unboxInt(number)))));
             EquipmentSlot[] equipmentSlots = new EquipmentSlot[] { EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET };
             this.applyLabelPrimary("armor", KotlinStringUtils.joinToString(CollectionsKt.listOf(equipmentSlots), " ", ((kotlin.jvm.functions.Function1) equipmentSlot -> MineshaftCaptureFeature.resolveTextForPlayerAlt(player, (EquipmentSlot) equipmentSlot))));
             this.applyLabelPrimary("effects", KotlinStringUtils.joinToString(player.getActiveEffects(), " ", ((kotlin.jvm.functions.Function1) mobEffectInstance -> MineshaftCaptureFeature.computeTextAlt((MobEffectInstance) mobEffectInstance))));
@@ -1418,7 +1418,7 @@ public final class MineshaftCaptureFeature implements FeatureBase {
                                             item4 = obj;
                                         }
                                         shortVals2[index16] = (short) ((Number) item4).intValue();
-                                        map2.merge(BuiltInRegistries.BLOCK.getKey(blockState.getBlock()).getPath(), 1, ((java.util.function.BiFunction) (arg, obj3) -> MineshaftCaptureFeature.resolveIndexForFunction(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (((Number) objVal).intValue()) + (((Number) obj2).intValue())), arg, obj3)));
+                                        map2.merge(BuiltInRegistries.BLOCK.getKey(blockState.getBlock()).getPath(), 1, ((java.util.function.BiFunction) (arg, obj3) -> MineshaftCaptureFeature.resolveIndexForFunction(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (KotlinReflectBridge.unboxInt(objVal)) + (KotlinReflectBridge.unboxInt(obj2))), arg, obj3)));
                                 }
                         }
                 }

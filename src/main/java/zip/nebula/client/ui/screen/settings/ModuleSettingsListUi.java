@@ -1,4 +1,5 @@
 package zip.nebula.client.ui.screen.settings;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.kotlin.ComposeGraphicsReflectBridge;
 import zip.nebula.client.util.kotlin.ComposeUiReflectBridge;
@@ -344,9 +345,9 @@ public final class ModuleSettingsListUi {
             androidx.compose.runtime.State state2 = SnapshotStateKt.rememberUpdatedState(settingSearchIndex2, composer2, 0);
             androidx.compose.runtime.State state3 = SnapshotStateKt.rememberUpdatedState(callback, composer2, 14 & index >> 27);
             int index3 = 0;
-            scope2 = (CoroutineScope) composer2.rememberedValue();
+            Object cachedFlatIdx = composer2.rememberedValue();
             int index4 = 0;
-            if (scope2 == Composer.Companion.getEmpty()) {
+            if (cachedFlatIdx == Composer.Companion.getEmpty()) {
                 if (setting != null) {
                     item4 = settingSearchIndex2.findSettingFlatIndex(setting);
                 } else {
@@ -356,7 +357,7 @@ public final class ModuleSettingsListUi {
                 composer2.updateRememberedValue(intVal);
                 item4 = intVal;
             } else {
-                item4 = scope2;
+                item4 = cachedFlatIdx;
             }
             cachedValue = (Integer) item4;
             index3 = 0;
@@ -865,11 +866,11 @@ public final class ModuleSettingsListUi {
             sizeDp2 = 2;
             float pxValue2 = ComposeGraphics.drawScopeToPx(drawScope, ComposeUnits.dp((float) sizeDp2));
             float amount2 = (pxValue - pxValue2) / 2.0F;
-            float amount3 = ((Number) animatable.getValue()).floatValue();
+            float amount3 = KotlinReflectBridge.unboxFloat(animatable.getValue());
             long val4 = (long) Float.floatToRawIntBits(amount2);
             long val5 = (long) Float.floatToRawIntBits(amount3);
             long val6 = ComposeUnits.offset(val4 << 32 | val5 & 4294967295L);
-            float amount4 = ((Number) animatable2.getValue()).floatValue();
+            float amount4 = KotlinReflectBridge.unboxFloat(animatable2.getValue());
             long val7 = (long) Float.floatToRawIntBits(pxValue2);
             val5 = (long) Float.floatToRawIntBits(amount4);
             ComposeGraphicsReflectBridge.DrawScope_drawRect_n_J9OG0$default(drawScope, longVal2, val6, ComposeUnits.sizeRaw(val7 << 32 | val5 & 4294967295L), 0.0F, null, null, 0, 120, null);

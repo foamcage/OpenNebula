@@ -7,7 +7,7 @@ public abstract class EventModuleBase extends ModuleBase {
    @Override
    public void registerFeatures() {
       if (this.isAccessible()) {
-         this.getConfigManager().saveConfig();
+         this.getConfigManager().loadConfig();
       }
    }
 
@@ -17,7 +17,7 @@ public abstract class EventModuleBase extends ModuleBase {
    @Override
    public void unregisterFeatures() {
       if (this.isAccessible()) {
-         this.getConfigManager().loadConfig();
+         this.getConfigManager().saveConfig();
       }
    }
 

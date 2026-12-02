@@ -488,7 +488,7 @@ public final class MarkdownRenderer {
       Object obj = composer.rememberedValue();
       Object item2;
       if (!flag && obj != Composer.Companion.getEmpty()) {
-         item2 = (Builder)obj;
+         item2 = obj;
       } else {
          Builder builder = KotlinReflectBridge.newSynthetic(Builder.class, "(IILkotlin/jvm/internal/DefaultConstructorMarker;)V", 0, 1, null);
          Builder builder2 = builder;

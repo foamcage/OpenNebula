@@ -135,7 +135,7 @@ public final class RemoteImageFetcher {
             }
          }
 
-         Exception ex11 = ((CancellationException) cancellationException);
+         Exception ex11 = (Exception) cancellationException;
          return KotlinResultUtils.of(ResultKt.createFailure(ex11));
       }
 

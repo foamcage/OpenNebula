@@ -32,7 +32,7 @@ public final class SuspendEditGuard {
          runGuardedContinuation = new SuspendEditGuard.RunGuardedContinuation(this, continuation);
       }
 
-      Throwable ex;
+      Object ex;
       label158: {
          Object result = runGuardedContinuation.result;
          Object coroutineSuspended = IntrinsicsKt.getCOROUTINE_SUSPENDED();
@@ -45,7 +45,7 @@ public final class SuspendEditGuard {
                   runGuardedContinuation.snapshotProvider = action;
                   runGuardedContinuation.block = SpillingKt.nullOutSpilledVariable(callback);
                   runGuardedContinuation.label = 1;
-                  ex = (Throwable)callback.invoke(runGuardedContinuation);
+                  ex = callback.invoke(runGuardedContinuation);
                } catch (Throwable throwable) {
                   ex = throwable;
                   break label158;
@@ -86,7 +86,7 @@ public final class SuspendEditGuard {
          return Unit.INSTANCE;
       }
 
-      Throwable ex2 = ex;
+      Throwable ex2 = (Throwable)ex;
       int activeDepth3 = this.activeDepth;
       this.activeDepth = activeDepth3 + -1;
       if (this.activeDepth == 0) {

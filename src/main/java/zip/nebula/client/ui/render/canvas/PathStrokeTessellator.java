@@ -1,4 +1,5 @@
 package zip.nebula.client.ui.render.canvas;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.kotlin.ComposeGraphicsReflectBridge;
 import androidx.compose.ui.graphics.StrokeCap;
@@ -195,7 +196,7 @@ public final class PathStrokeTessellator {
       for (int i = polygonContour.getCount(); idx < i; idx++) {
          float amount = polygonContour.getFactorArray()[idx];
          float amount2 = polygonContour.getPrimaryFactorArray()[idx];
-         if (list.isEmpty() || ((Number)CollectionsKt.last(list)).floatValue() != amount || ((Number)CollectionsKt.last(list2)).floatValue() != amount2) {
+         if (list.isEmpty() || KotlinReflectBridge.unboxFloat(CollectionsKt.last(list)) != amount || KotlinReflectBridge.unboxFloat(CollectionsKt.last(list2)) != amount2) {
             list.add(amount);
             list2.add(amount2);
          }
@@ -203,8 +204,8 @@ public final class PathStrokeTessellator {
 
       if (polygonContour.isEnabled()
          && list.size() > 1
-         && ((Number)CollectionsKt.first(list)).floatValue() == ((Number)CollectionsKt.last(list)).floatValue()
-         && ((Number)CollectionsKt.first(list2)).floatValue() == ((Number)CollectionsKt.last(list2)).floatValue()) {
+         && KotlinReflectBridge.unboxFloat(CollectionsKt.first(list)) == KotlinReflectBridge.unboxFloat(CollectionsKt.last(list))
+         && KotlinReflectBridge.unboxFloat(CollectionsKt.first(list2)) == KotlinReflectBridge.unboxFloat(CollectionsKt.last(list2))) {
          list.remove(list.size() - 1);
          list2.remove(list2.size() - 1);
       }

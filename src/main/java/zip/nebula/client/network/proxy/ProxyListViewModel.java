@@ -338,14 +338,14 @@ public final class ProxyListViewModel {
                ProxyEntry clientClass2 = this.clientClass;
                Continuation continuation = this;
                this.label = 1;
-               item = (ProxyStore)((ProxyStore)(item)).executeAsync(clientClass2, continuation);
+               item = ((ProxyStore)(item)).executeAsync(clientClass2, continuation);
                if (item == coroutineSuspended) {
                   return coroutineSuspended;
                }
                break;
             case 1:
                ResultKt.throwOnFailure(obj);
-               item = (ProxyStore)obj;
+               item = obj;
                break;
             default:
                throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");

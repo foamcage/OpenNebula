@@ -1,4 +1,5 @@
 package zip.nebula.client.config.sharing;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.kotlin.ComposeUiReflectBridge;
 import androidx.compose.foundation.interaction.MutableInteractionSource;
@@ -398,10 +399,10 @@ final class ConfigSharingUiSections {
          boolean matched9 = matched6;
          String text7 = "No modules found";
          matched7 = ((index & 14) == 4 || (index & 8) != 0 && composer2.changedInstance(configPayload)) | composer2.changed(state4);
-         iterable = (Iterable)composer2.rememberedValue();
+         Object cachedApply = composer2.rememberedValue();
          Object item13;
-         if (!matched7 && iterable != Composer.Companion.getEmpty()) {
-            item13 = iterable;
+         if (!matched7 && cachedApply != Composer.Companion.getEmpty()) {
+            item13 = cachedApply;
          } else {
             String text8 = "No modules found";
             String text9 = "Apply Config";
@@ -444,7 +445,7 @@ final class ConfigSharingUiSections {
             null,
             ComposableLambdaKt.rememberComposableLambda(-633881295, true, ((kotlin.jvm.functions.Function3) (rowScope, composer, number) -> ConfigSharingUi.renderContentAlt(action, (androidx.compose.foundation.layout.RowScope) rowScope, (androidx.compose.runtime.Composer) composer, ((java.lang.Number) number).intValue())), composer2, 54),
             ComposableLambdaKt.rememberComposableLambda(
-               532444911, true, ((kotlin.jvm.functions.Function2) (composer, number) -> ConfigSharingUi.renderContentAlt(captured2, snapshotStateMap2, state4, list5, map6, snapshotStateMap4, (androidx.compose.runtime.Composer) composer, ((java.lang.Number) number).intValue())), composer2, 54
+               532444911, true, ((kotlin.jvm.functions.Function2) (composer, number) -> ConfigSharingUi.renderContentAlt(captured2, snapshotStateMap2, state4, list5, map6, snapshotStateMap4, (androidx.compose.runtime.Composer) composer, KotlinReflectBridge.unboxInt(number))), composer2, 54
             ),
             null,
             composer2,

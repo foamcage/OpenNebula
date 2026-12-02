@@ -1,4 +1,5 @@
 package zip.nebula.client.feature;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import com.mojang.blaze3d.platform.InputConstants.Key;
 import java.awt.Color;
@@ -234,7 +235,7 @@ public interface FeatureBase {
          }
 
          if ((index & 32) != 0) {
-            callback = ((kotlin.jvm.functions.Function1) number -> FeatureBase.defaultSelectorNoOp(((java.lang.Number) number).intValue()));
+            callback = ((kotlin.jvm.functions.Function1) number -> FeatureBase.defaultSelectorNoOp(KotlinReflectBridge.unboxInt(number)));
          }
 
          return featureBase.selectorSetting(idx, str, str2, strs, action, callback);

@@ -129,24 +129,18 @@ public final class SvgDocument {
 
       for (Object item : iterable) {
          PolygonContour polygonContour = (PolygonContour)item;
-         int idx = 0;
          int count = polygonContour.getCount();
-
-         float[] floatVals;
-         for (floatVals = new float[count]; idx < count; idx++) {
-            floatVals[idx] = (polygonContour.getFactorArray()[idx] - svgDocument.viewBox[0]) * floatVal;
-         }
-
-         idx = 0;
-         count = polygonContour.getCount();
-
-         for (floatVals = new float[count]; idx < count; idx++) {
-            floatVals[idx] = (polygonContour.getPrimaryFactorArray()[idx] - svgDocument.viewBox[1]) * floatVal2;
+         float[] srcX = polygonContour.getFactorArray();
+         float[] srcY = polygonContour.getPrimaryFactorArray();
+         float[] xCoords = new float[count];
+         float[] yCoords = new float[count];
+         for (int idx = 0; idx < count; idx++) {
+            xCoords[idx] = (srcX[idx] - svgDocument.viewBox[0]) * floatVal;
+            yCoords[idx] = (srcY[idx] - svgDocument.viewBox[1]) * floatVal2;
          }
 
          boolean isEnabled = polygonContour.isEnabled();
-         int count2 = polygonContour.getCount();
-         list2.add(new PolygonContour(floatVals, floatVals, count2, isEnabled));
+         list2.add(new PolygonContour(xCoords, yCoords, count, isEnabled));
       }
 
       return (List)list2;

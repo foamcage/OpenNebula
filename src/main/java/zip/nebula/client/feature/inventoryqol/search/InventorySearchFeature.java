@@ -572,7 +572,7 @@ ContainerOverlayRegistry.INSTANCE.getOverlays().add(INSTANCE);
             switch(this.label) {
                 case 0:
                     ResultKt.throwOnFailure(obj);
-                    Function1 callback = number -> InventorySearchFeature.FocusRequesterTask.onTimestamp(((java.lang.Number) number).longValue());
+                    Function1 callback = number -> InventorySearchFeature.FocusRequesterTask.onTimestamp(KotlinReflectBridge.unboxLong(number));
                     Continuation continuation = this;
                     this.label = 1;
                     if (MonotonicFrameClockKt.withFrameNanos(callback, continuation) == coroutineSuspended) {

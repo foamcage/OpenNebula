@@ -379,7 +379,7 @@ public final class PeltEspFeature implements FeatureBase {
    static {
 FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"None", "Warp to Trapper", "Call Trapper"};
-      afterHuntActionDelegate = FeatureBase.selectorSettingWithDefaults(featureBase, 0, "After Hunt Action", null, strs, null, ((kotlin.jvm.functions.Function1) number -> PeltEspFeature.handlePeltEsp(((java.lang.Number) number).intValue())), 20, null);
+      afterHuntActionDelegate = FeatureBase.selectorSettingWithDefaults(featureBase, 0, "After Hunt Action", null, strs, null, ((kotlin.jvm.functions.Function1) number -> PeltEspFeature.handlePeltEsp(KotlinReflectBridge.unboxInt(number))), 20, null);
    }
 
    public final Animal getAnimal() {

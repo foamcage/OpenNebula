@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.dojo;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import com.mojang.blaze3d.platform.InputConstants.Key;
 import java.awt.Color;
@@ -824,7 +825,7 @@ final class StaminaChallengeTasks {
         Object score = dataHolderFallback.getScore();
         boolean flag;
         if (score != null) {
-            double value = ((Double) score).doubleValue();
+            double value = KotlinReflectBridge.unboxDouble(score);
             flag = (double) (StaminaChallengeFeature.timestamp - dataHolderFallback.getTimestamp()) >= value * 0.75;
         } else {
             flag = false;
@@ -1200,7 +1201,7 @@ final class StaminaChallengeTasks {
 
     static void applyDataHolderFallbackSecondary(StaminaChallengeFeature self, DataHolderFallback dataHolderFallback) {
         IntRange intRange2 = self.resolveIntRangeForOption(dataHolderFallback.getOption());
-        String str = KotlinStringUtils.joinToString(RangesKt.until(0, 10), " ", ((kotlin.jvm.functions.Function1) number -> StaminaChallengeFeature.resolveTextForIntRange(intRange2, dataHolderFallback, ((java.lang.Number) number).intValue())));
+        String str = KotlinStringUtils.joinToString(RangesKt.until(0, 10), " ", ((kotlin.jvm.functions.Function1) number -> StaminaChallengeFeature.resolveTextForIntRange(intRange2, dataHolderFallback, KotlinReflectBridge.unboxInt(number))));
         Iterable iterable = intRange2;
         Collection list = new ArrayList();
         Iterator it = iterable.iterator();

@@ -1,4 +1,5 @@
 package zip.nebula.client.util.pathfinding.walk;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.pathfinding.settings.PathRotationSettings;
 import java.util.ArrayList;
@@ -364,7 +365,7 @@ final class WalkPathExecutorSolver {
       self.processTarget();
       Vec3 position2 = self.walkConfig.getSimPlayerState().getPosition();
       ObjectRef objectRef = new ObjectRef();
-      Integer intVal = self.secondaryClientClass.findBestRecoveryNode(position2, self.walkConfig.getWalkProgress().getPathIndex(), ((kotlin.jvm.functions.Function2) (number, vec) -> WalkPathExecutor.isPosition(position2, self, objectRef, ((java.lang.Number) number).intValue(), (Vec3) vec)));
+      Integer intVal = self.secondaryClientClass.findBestRecoveryNode(position2, self.walkConfig.getWalkProgress().getPathIndex(), ((kotlin.jvm.functions.Function2) (number, vec) -> WalkPathExecutor.isPosition(position2, self, objectRef, KotlinReflectBridge.unboxInt(number), (Vec3) vec)));
       if (intVal == null) {
          return false;
       } else {
@@ -906,7 +907,7 @@ final class WalkPathExecutorSolver {
          BooleanRef booleanRef = new BooleanRef();
          long val = System.nanoTime() + self.resolveTimestamp() / (long)4;
          int index = self.secondaryClientClass
-            .findSprintChainEnd(pathIndex, true, self.primaryClientClass.getSupport() != null, self.cachedCount, ((kotlin.jvm.functions.Function2) (number, vec) -> WalkPathExecutor.isBooleanRef(booleanRef, intRef, val, simPlayerState, self, ((java.lang.Number) number).intValue(), (Vec3) vec)));
+            .findSprintChainEnd(pathIndex, true, self.primaryClientClass.getSupport() != null, self.cachedCount, ((kotlin.jvm.functions.Function2) (number, vec) -> WalkPathExecutor.isBooleanRef(booleanRef, intRef, val, simPlayerState, self, KotlinReflectBridge.unboxInt(number), (Vec3) vec)));
          if (index != pathIndex) {
             self.secondaryClientClass = PredictiveRoute.withAnchorDefault(self.secondaryClientClass, simPlayerState.getPosition(), index, null, 4, null);
             self.alternateClientClass = PathLookController.copyWithDefaults(self.alternateClientClass, self.secondaryClientClass, null, null, null, 14, null);

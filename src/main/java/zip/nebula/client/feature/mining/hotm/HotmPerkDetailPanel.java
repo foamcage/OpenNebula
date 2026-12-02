@@ -622,7 +622,7 @@ public final class HotmPerkDetailPanel {
     }
 
     public static final Unit resolveItems(List list, HotmSummaryCategory hotmSummaryCategory, long longVal, List list2, Function1 callback, HotmPlan hotmPlan, LazyListState lazyListState, LazyListScope lazyListScope) {
-        Function2 block = (number, timelineEntry) -> HotmPerkDetailPanel.resolveCount(((java.lang.Number) number).intValue(), (HotmPerkDetailPanel.TimelineEntry) timelineEntry);
+        Function2 block = (number, timelineEntry) -> HotmPerkDetailPanel.resolveCount(KotlinReflectBridge.unboxInt(number), (HotmPerkDetailPanel.TimelineEntry) timelineEntry);
         lazyListScope.items(list.size(), block != null ? new HotmPerkDetailPanel.FallbackActionEntry(block, list) : null, new HotmPerkDetailPanel.Holder(list), (((kotlin.jvm.functions.Function4) ComposableLambdaKt.composableLambdaInstance(2039820996, true, new HotmPerkDetailPanel.AndroidxCompose(list, hotmSummaryCategory, list, longVal, list2, callback, hotmPlan, lazyListState)))));
         return Unit.INSTANCE;
     }

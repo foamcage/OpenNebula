@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.mining.hotm;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -265,7 +266,7 @@ public final class HotmPlannerConfig {
             text = str;
          } else {
             Sequence sequence = SequencesKt.map(
-               SequencesKt.generateSequence(Integer.valueOf(index + 1), ((kotlin.jvm.functions.Function1) number -> HotmPlannerConfig.resolveCount(((java.lang.Number) number).intValue()))), ((kotlin.jvm.functions.Function1) number -> HotmPlannerConfig.resolveCustomSecondary(((java.lang.Number) number).intValue()))
+               SequencesKt.generateSequence(Integer.valueOf(index + 1), ((kotlin.jvm.functions.Function1) number -> HotmPlannerConfig.resolveCount(KotlinReflectBridge.unboxInt(number)))), ((kotlin.jvm.functions.Function1) number -> HotmPlannerConfig.resolveCustomSecondary(KotlinReflectBridge.unboxInt(number)))
             );
             Iterator it = sequence.iterator();
 
@@ -565,7 +566,7 @@ public final class HotmPlannerConfig {
    public final HotmPlannerConfig resolveHotmPlanner(String str, HotmPlan hotmPlan) {
       String text = null;
       Sequence sequence = SequencesKt.map(
-         SequencesKt.generateSequence(Integer.valueOf(1), ((kotlin.jvm.functions.Function1) number -> HotmPlannerConfig.resolveCountAlt(((java.lang.Number) number).intValue()))), ((kotlin.jvm.functions.Function1) number -> HotmPlannerConfig.resolveCustom(((java.lang.Number) number).intValue()))
+         SequencesKt.generateSequence(Integer.valueOf(1), ((kotlin.jvm.functions.Function1) number -> HotmPlannerConfig.resolveCountAlt(KotlinReflectBridge.unboxInt(number)))), ((kotlin.jvm.functions.Function1) number -> HotmPlannerConfig.resolveCustom(KotlinReflectBridge.unboxInt(number)))
       );
 
       for (Object item : KotlinResultUtils.iterable(sequence)) {
@@ -592,7 +593,7 @@ public final class HotmPlannerConfig {
          if (flag) {
             String text3 = (String)item;
             Sequence sequence2 = SequencesKt.map(
-               SequencesKt.generateSequence(Integer.valueOf(1), ((kotlin.jvm.functions.Function1) number -> HotmPlannerConfig.resolveCountSecondary(((java.lang.Number) number).intValue()))), ((kotlin.jvm.functions.Function1) number -> HotmPlannerConfig.resolveCustomPlan(((java.lang.Number) number).intValue()))
+               SequencesKt.generateSequence(Integer.valueOf(1), ((kotlin.jvm.functions.Function1) number -> HotmPlannerConfig.resolveCountSecondary(KotlinReflectBridge.unboxInt(number)))), ((kotlin.jvm.functions.Function1) number -> HotmPlannerConfig.resolveCustomPlan(KotlinReflectBridge.unboxInt(number)))
             );
 
             for (Object var11_2 : KotlinResultUtils.iterable(sequence2)) {

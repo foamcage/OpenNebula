@@ -71,6 +71,30 @@ public final class ProxyStore {
    }
 
    private final void runNativeAction() {
+      try {
+         if (file == null || !file.isFile()) {
+            return;
+         }
+
+         String raw = java.nio.file.Files.readString(file.toPath(), java.nio.charset.StandardCharsets.UTF_8);
+         if (raw == null || raw.isBlank()) {
+            return;
+         }
+
+         ProxyStore.ProxyListData data = (ProxyStore.ProxyListData)zip.nebula.client.core.NebulaRuntime.getJSON()
+            .decodeFromString(ProxyStore.ProxyListData.Serializer.INSTANCE, raw);
+         if (data != null) {
+            entries.clear();
+            if (data.getProxies() != null) {
+               entries.addAll(data.getProxies());
+            }
+
+            count = entries.isEmpty() ? 0 : Math.max(0, Math.min(data.getSelected(), entries.size() - 1));
+            ENABLED = data.isEnabled() && !entries.isEmpty();
+         }
+      } catch (Throwable t) {
+         NebulaClient.LOGGER.warn("Failed to load proxies.json", t);
+      }
    }
 
    public final ArrayList getEntries() {
@@ -116,6 +140,23 @@ public final class ProxyStore {
    }
 
    private final void runNativeActionPrimary() {
+      try {
+         if (file == null) {
+            return;
+         }
+
+         File parent = file.getParentFile();
+         if (parent != null && !parent.exists()) {
+            parent.mkdirs();
+         }
+
+         ProxyStore.ProxyListData data = new ProxyStore.ProxyListData(new ArrayList(entries), count, ENABLED);
+         String encoded = zip.nebula.client.core.NebulaRuntime.getJSON()
+            .encodeToString(ProxyStore.ProxyListData.Serializer.INSTANCE, data);
+         java.nio.file.Files.writeString(file.toPath(), encoded, java.nio.charset.StandardCharsets.UTF_8);
+      } catch (Throwable t) {
+         NebulaClient.LOGGER.warn("Failed to save proxies.json", t);
+      }
    }
 
    public final Object executeAsync(ProxyEntry proxyEntry, Continuation continuation) {
@@ -123,7 +164,18 @@ public final class ProxyStore {
    }
 
    public final ProxyStore.ProxyTestResult computeNativeProxyEntry(ProxyEntry proxyEntry) {
-      return null;
+      if (proxyEntry == null || proxyEntry.getHost() == null || proxyEntry.getHost().isBlank()) {
+         return new ProxyStore.ProxyTestResult(false, -1L, "Invalid proxy host");
+      }
+
+      long start = System.currentTimeMillis();
+      try (java.net.Socket socket = new java.net.Socket()) {
+         socket.connect(new InetSocketAddress(proxyEntry.getHost().trim(), proxyEntry.getPort()), 4000);
+         long ping = Math.max(1L, System.currentTimeMillis() - start);
+         return new ProxyStore.ProxyTestResult(true, ping, "OK");
+      } catch (Throwable t) {
+         return this.resolveTimedOut(t);
+      }
    }
 
    public final void applyProxyEntry(ProxyEntry proxyEntry) {

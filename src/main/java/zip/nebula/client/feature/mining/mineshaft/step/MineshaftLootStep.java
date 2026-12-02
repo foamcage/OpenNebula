@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.mining.mineshaft.step;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.runtime.internal.StabilityInferred;
 import java.util.ArrayList;
@@ -380,7 +381,7 @@ public final class MineshaftLootStep extends AbstractMineshaftStep {
                if (corpseEntry2.isLooted()
                   && MineshaftCorpseKeySelector.INSTANCE.getLookupMap().containsKey(corpseEntry2.getCorpseType())
                   && this.getMineshaftContext().getCorpseInventoryTracker().getTrackedSet().add(entry2)) {
-                  this.getMineshaftContext().getCorpseInventoryTracker().getSecondaryEntriesMap().merge(corpseEntry2.getCorpseType(), 1, ((java.util.function.BiFunction) (arg, obj3) -> MineshaftLootStep.resolveCount(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (((Number)objVal).intValue()) + (((Number)obj2).intValue())), arg, obj3)));
+                  this.getMineshaftContext().getCorpseInventoryTracker().getSecondaryEntriesMap().merge(corpseEntry2.getCorpseType(), 1, ((java.util.function.BiFunction) (arg, obj3) -> MineshaftLootStep.resolveCount(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (KotlinReflectBridge.unboxInt(objVal)) + (KotlinReflectBridge.unboxInt(obj2))), arg, obj3)));
                }
             }
          }

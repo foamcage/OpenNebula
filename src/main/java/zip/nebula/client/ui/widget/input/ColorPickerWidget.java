@@ -338,7 +338,7 @@ public final class ColorPickerWidget {
                 byte sizeDp5 = 0;
                 long val2 = ComposeUnits.intOffset((long) sizeDp5 << 32 | (long) index2 & 4294967295L);
                 item3 = ComposeStateUtils.remember(composer2, () -> (Function0) (() -> ColorPickerWidget.resolveUiStatePrimary(state3)));
-                ComposeUiReflectBridge.Popup_skikoKt_Popup_K5zGePQ((Alignment) item, val2, (Function0) item3, new PopupProperties(true, false, false, false, false, ((30) != 0), ((Boolean)(null)).booleanValue()), ComposableLambdaKt.rememberComposableLambda(-652814384, true, ((kotlin.jvm.functions.Function2) (composer, number) -> ColorPickerWidget.renderContent(colorSettingDescriptor, state, (androidx.compose.runtime.Composer) composer, ((java.lang.Number) number).intValue())), composer2, 54), composer2, 28038, 0);
+                ComposeUiReflectBridge.Popup_skikoKt_Popup_K5zGePQ((Alignment) item, val2, (Function0) item3, new PopupProperties(true, true, true, true, false), ComposableLambdaKt.rememberComposableLambda(-652814384, true, ((kotlin.jvm.functions.Function2) (composer, number) -> ColorPickerWidget.renderContent(colorSettingDescriptor, state, (androidx.compose.runtime.Composer) composer, ((java.lang.Number) number).intValue())), composer2, 54), composer2, 28038, 0);
                 composer2.endReplaceGroup();
             } else {
                 composer2.startReplaceGroup(-266011766);
@@ -1021,7 +1021,7 @@ public final class ColorPickerWidget {
             } else {
                 int index4 = red;
                 String str = "R";
-                Function1 callback5 = number -> ColorPickerWidget.resolveTransformCallbackSecondary(callback, color, ((java.lang.Number) number).intValue());
+                Function1 callback5 = number -> ColorPickerWidget.resolveTransformCallbackSecondary(callback, color, KotlinReflectBridge.unboxInt(number));
                 item = str;
                 red = index4;
                 composer2.updateRememberedValue(callback5);
@@ -1037,7 +1037,7 @@ public final class ColorPickerWidget {
             } else {
                 int index5 = green;
                 String text = "G";
-                Function1 callback6 = number -> ColorPickerWidget.resolveTransformCallbackAlternate(callback, color, ((java.lang.Number) number).intValue());
+                Function1 callback6 = number -> ColorPickerWidget.resolveTransformCallbackAlternate(callback, color, KotlinReflectBridge.unboxInt(number));
                 item = text;
                 green = index5;
                 composer2.updateRememberedValue(callback6);
@@ -1053,7 +1053,7 @@ public final class ColorPickerWidget {
             } else {
                 int index6 = blue;
                 String text2 = "B";
-                Function1 callback7 = number -> ColorPickerWidget.resolveTransformCallback(callback, color, ((java.lang.Number) number).intValue());
+                Function1 callback7 = number -> ColorPickerWidget.resolveTransformCallback(callback, color, KotlinReflectBridge.unboxInt(number));
                 item = text2;
                 blue = index6;
                 composer2.updateRememberedValue(callback7);
@@ -1069,7 +1069,7 @@ public final class ColorPickerWidget {
             } else {
                 int index7 = alpha;
                 String text3 = "A";
-                Function1 callback8 = number -> ColorPickerWidget.resolveTransformCallbackPrimary(callback, color, ((java.lang.Number) number).intValue());
+                Function1 callback8 = number -> ColorPickerWidget.resolveTransformCallbackPrimary(callback, color, KotlinReflectBridge.unboxInt(number));
                 item = text3;
                 alpha = index7;
                 composer2.updateRememberedValue(callback8);

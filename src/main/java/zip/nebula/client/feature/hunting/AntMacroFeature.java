@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.hunting;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.pathfinding.settings.WalkSettings;
 import androidx.compose.foundation.layout.ColumnScope;
@@ -215,7 +216,7 @@ public final class AntMacroFeature extends MacroBase implements FeatureBase {
     }
 
     public static final Sequence collectSequence(ArmorStand armorStand2, LocalPlayer player, double doubleVal) {
-        return SequencesKt.mapNotNull(CollectionsKt.asSequence(RangesKt.until(0, 24)), ((kotlin.jvm.functions.Function1) number -> AntMacroFeature.resolvePosition(armorStand2, doubleVal, player, ((java.lang.Number) number).intValue())));
+        return SequencesKt.mapNotNull(CollectionsKt.asSequence(RangesKt.until(0, 24)), ((kotlin.jvm.functions.Function1) number -> AntMacroFeature.resolvePosition(armorStand2, doubleVal, player, KotlinReflectBridge.unboxInt(number))));
     }
 
     private boolean hasArmorStand(ArmorStand armorStand2, String str) {
@@ -431,7 +432,7 @@ public final class AntMacroFeature extends MacroBase implements FeatureBase {
         } else {
             LocalPlayer player2 = ((LocalPlayer) player);
             Double[] doubleVals = new Double[] { doubleVal - 1.0, doubleVal / 2.0 };
-            Sequence sequence = SequencesKt.filter(SequencesKt.flatMap(CollectionsKt.asSequence(CollectionsKt.listOf(doubleVals)), ((kotlin.jvm.functions.Function1) number -> AntMacroFeature.collectSequence(armorStand2, player2, ((java.lang.Number) number).doubleValue()))), ((kotlin.jvm.functions.Function1) vec -> AntMacroFeature.collectLocalPlayer(player2, armorStand2, doubleVal, (Vec3) vec)));
+            Sequence sequence = SequencesKt.filter(SequencesKt.flatMap(CollectionsKt.asSequence(CollectionsKt.listOf(doubleVals)), ((kotlin.jvm.functions.Function1) number -> AntMacroFeature.collectSequence(armorStand2, player2, KotlinReflectBridge.unboxDouble(number)))), ((kotlin.jvm.functions.Function1) vec -> AntMacroFeature.collectLocalPlayer(player2, armorStand2, doubleVal, (Vec3) vec)));
             Iterator it = sequence.iterator();
             if (!it.hasNext()) {
                 player = null;

@@ -227,7 +227,7 @@ public final class MacroHudComponents {
          CompositionLocalKt.CompositionLocalProvider(
             COMPOSITION_LOCAL.provides(ComposeGraphics.colorBox(longVal)),
             ((kotlin.jvm.functions.Function2)(ComposableLambdaKt.rememberComposableLambda(
-               1318599139, true, ((kotlin.jvm.functions.Function2) (composer, number) -> MacroHudComponents.renderContent(captured1, captured2, str, captured3, str2, captured4, captured5, captured6, content, captured7, (androidx.compose.runtime.Composer) composer, ((java.lang.Number) number).intValue())), composer2, 54
+               1318599139, true, ((kotlin.jvm.functions.Function2) (composer, number) -> MacroHudComponents.renderContent(captured1, captured2, str, captured3, str2, captured4, captured5, captured6, content, captured7, (androidx.compose.runtime.Composer) composer, KotlinReflectBridge.unboxInt(number))), composer2, 54
             ))),
             composer2,
             48 | ProvidedValue.$stable
@@ -408,7 +408,7 @@ public final class MacroHudComponents {
             null,
             null,
             ComposableLambdaKt.rememberComposableLambda(
-               -260212357, true, ((kotlin.jvm.functions.Function3) (boxScope, composer, number) -> MacroHudComponents.renderContent(floatVal, flag, str, painter, str2, str3, action, str4, content, flag2, (androidx.compose.foundation.layout.BoxScope) boxScope, (androidx.compose.runtime.Composer) composer, ((java.lang.Number) number).intValue())), composer2, 54
+               -260212357, true, ((kotlin.jvm.functions.Function3) (boxScope, composer, number) -> MacroHudComponents.renderContent(floatVal, flag, str, painter, str2, str3, action, str4, content, flag2, (androidx.compose.foundation.layout.BoxScope) boxScope, (androidx.compose.runtime.Composer) composer, KotlinReflectBridge.unboxInt(number))), composer2, 54
             ),
             composer2,
             384,
@@ -777,7 +777,7 @@ public final class MacroHudComponents {
             0.0F,
             0.0F,
             ComposableLambdaKt.rememberComposableLambda(
-               -1255466203, true, ((kotlin.jvm.functions.Function3) (boxScope, composer, number) -> MacroHudComponents.renderContent(str, painter, str2, str3, action, str4, content, flag2, (androidx.compose.foundation.layout.BoxScope) boxScope, (androidx.compose.runtime.Composer) composer, ((java.lang.Number) number).intValue())), composer2, 54
+               -1255466203, true, ((kotlin.jvm.functions.Function3) (boxScope, composer, number) -> MacroHudComponents.renderContent(str, painter, str2, str3, action, str4, content, flag2, (androidx.compose.foundation.layout.BoxScope) boxScope, (androidx.compose.runtime.Composer) composer, KotlinReflectBridge.unboxInt(number))), composer2, 54
             ),
             composer2,
             3072,
@@ -1158,7 +1158,7 @@ public final class MacroHudComponents {
 
          Pair pair2 = pair;
          int index2 = ((Number)pair2.component1()).intValue();
-         long val = ((Number)pair2.component2()).longValue();
+         long val = KotlinReflectBridge.unboxLong(pair2.component2());
          double value = (double)val / (double)KotlinStdlib.durationInWholeMillis(DurationKt.toDuration(index2, DurationUnit.HOURS));
          if (value <= 0.3) {
             ScopeUpdateScope scopeUpdateScope3 = composer2.endRestartGroup();

@@ -447,7 +447,7 @@ public final class WebhookEditorPanel {
     }
 
     static final float resolveFactor(androidx.compose.runtime.State state) {
-        return ((Number) state.getValue()).floatValue();
+        return KotlinReflectBridge.unboxFloat(state.getValue());
     }
 
     public static final Unit renderPanelExtra(RemoteEventType remoteEventType, Function1 callback, int idx, Composer composer, int changed) {

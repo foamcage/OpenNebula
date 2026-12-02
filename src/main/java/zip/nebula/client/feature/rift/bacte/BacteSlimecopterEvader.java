@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.rift.bacte;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.runtime.internal.StabilityInferred;
 import java.awt.Color;
@@ -138,7 +139,7 @@ public final class BacteSlimecopterEvader {
             for (Object item : iterable) {
                BacteSlimecopterEvader.HopActionSpec hopActionSpec3 = (BacteSlimecopterEvader.HopActionSpec)item;
                BacteSlimecopterEvader.EvaluatedHopPlan evaluatedHopPlan = INSTANCE.resolveEvaluatedHopPlan(
-                  hopActionSpec3, resolveTrajectoryTrace(INSTANCE, trajectoryTrace.getSimPlayerState(), vec, 30, ((kotlin.jvm.functions.Function1) (_a0) -> ((BacteSlimecopterEvader.HopActionSpec)(hopActionSpec3)).resolveComponent(((Integer) _a0).intValue())), null, 16, null), trajectoryTrace, clientTickCount, index, index2
+                  hopActionSpec3, resolveTrajectoryTrace(INSTANCE, trajectoryTrace.getSimPlayerState(), vec, 30, ((kotlin.jvm.functions.Function1) (_a0) -> ((BacteSlimecopterEvader.HopActionSpec)(hopActionSpec3)).resolveComponent(KotlinReflectBridge.unboxInt(_a0))), null, 16, null), trajectoryTrace, clientTickCount, index, index2
                );
                if (evaluatedHopPlan != null) {
                   BacteSlimecopterEvader.EvaluatedHopPlan evaluatedHopPlan2 = evaluatedHopPlan;
@@ -474,7 +475,7 @@ public final class BacteSlimecopterEvader {
       if (this.canPlayerPhysicsSimulator(playerPhysicsSimulator)) {
          return new BacteSlimecopterEvader.TrajectoryTrace(CollectionsKt.emptyList(), playerPhysicsSimulator, null, false);
       } else {
-         BacteSlimecopterEvader.TrajectoryTrace trajectoryTrace = this.resolveTrajectoryTrace(playerPhysicsSimulator, vec, 12, ((kotlin.jvm.functions.Function1) number -> BacteSlimecopterEvader.resolveComponent(((java.lang.Number) number).intValue())), ((kotlin.jvm.functions.Function1) (_a0) -> BacteSlimecopterEvader.canBacteSlimecopterEvader((BacteSlimecopterEvader)(this), ((zip.nebula.client.util.pathfinding.physics.PlayerPhysicsSimulator) _a0))));
+         BacteSlimecopterEvader.TrajectoryTrace trajectoryTrace = this.resolveTrajectoryTrace(playerPhysicsSimulator, vec, 12, ((kotlin.jvm.functions.Function1) number -> BacteSlimecopterEvader.resolveComponent(KotlinReflectBridge.unboxInt(number))), ((kotlin.jvm.functions.Function1) (_a0) -> BacteSlimecopterEvader.canBacteSlimecopterEvader((BacteSlimecopterEvader)(this), ((zip.nebula.client.util.pathfinding.physics.PlayerPhysicsSimulator) _a0))));
          return trajectoryTrace.getLabel() == null && INSTANCE.canPlayerPhysicsSimulator(trajectoryTrace.getSimPlayerState()) ? trajectoryTrace : null;
       }
    }

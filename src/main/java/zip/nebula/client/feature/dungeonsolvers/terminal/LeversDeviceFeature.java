@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.dungeonsolvers.terminal;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import com.mojang.blaze3d.platform.InputConstants.Key;
 import java.awt.Color;
@@ -285,7 +286,7 @@ public final class LeversDeviceFeature implements FeatureBase {
 FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"Aura", "Triggerbot"};
       modeDelegate = FeatureBase.selectorSettingWithDefaults(
-         featureBase, 0, "Auto Mode", null, strs, ((kotlin.jvm.functions.Function0) LeversDeviceFeature::shouldLeversDeviceDirect), ((kotlin.jvm.functions.Function1) number -> LeversDeviceFeature.handleLeversDeviceAlt(((java.lang.Number) number).intValue())), 4, null
+         featureBase, 0, "Auto Mode", null, strs, ((kotlin.jvm.functions.Function0) LeversDeviceFeature::shouldLeversDeviceDirect), ((kotlin.jvm.functions.Function1) number -> LeversDeviceFeature.handleLeversDeviceAlt(KotlinReflectBridge.unboxInt(number))), 4, null
       );
       BlockPos[] posArr = new BlockPos[]{
          new BlockPos(58, 133, 142),

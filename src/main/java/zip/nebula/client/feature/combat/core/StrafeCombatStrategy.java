@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.combat.core;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.pathfinding.settings.WalkSettings;
 import java.util.Collection;
@@ -299,7 +300,7 @@ public class StrafeCombatStrategy extends CombatStrategy {
    }
 
    public static final Sequence resolveSequence(LivingEntity livingEntity, double doubleVal) {
-      return SequencesKt.map(CollectionsKt.asSequence(RangesKt.until(0, 24)), ((kotlin.jvm.functions.Function1) number -> StrafeCombatStrategy.createPosition(livingEntity, doubleVal, ((java.lang.Number) number).intValue())));
+      return SequencesKt.map(CollectionsKt.asSequence(RangesKt.until(0, 24)), ((kotlin.jvm.functions.Function1) number -> StrafeCombatStrategy.createPosition(livingEntity, doubleVal, KotlinReflectBridge.unboxInt(number))));
    }
 
    public static final void processTarget(FireVeilController.CombatSettings combatSettings) {
@@ -354,7 +355,7 @@ public class StrafeCombatStrategy extends CombatStrategy {
       double value = (this.distance - this.primaryDistance) / 3.0;
       List list = SequencesKt.toList(
          SequencesKt.takeWhile(
-            SequencesKt.generateSequence(Double.valueOf(this.primaryDistance), ((kotlin.jvm.functions.Function1) number -> StrafeCombatStrategy.resolveValue(value, ((java.lang.Number) number).doubleValue()))), ((kotlin.jvm.functions.Function1) number -> StrafeCombatStrategy.isStrafeCombatStrategyAlt(this, ((java.lang.Number) number).doubleValue()))
+            SequencesKt.generateSequence(Double.valueOf(this.primaryDistance), ((kotlin.jvm.functions.Function1) number -> StrafeCombatStrategy.resolveValue(value, KotlinReflectBridge.unboxDouble(number)))), ((kotlin.jvm.functions.Function1) number -> StrafeCombatStrategy.isStrafeCombatStrategyAlt(this, KotlinReflectBridge.unboxDouble(number)))
          )
       );
       Vec3 vec3 = livingEntity.position();
@@ -377,7 +378,7 @@ public class StrafeCombatStrategy extends CombatStrategy {
       Sequence sequence2 = SequencesKt.filter(
          SequencesKt.filter(
             SequencesKt.mapNotNull(
-               SequencesKt.flatMap(CollectionsKt.asSequence(list), ((kotlin.jvm.functions.Function1) number -> StrafeCombatStrategy.resolveSequence(livingEntity, ((java.lang.Number) number).doubleValue()))), ((kotlin.jvm.functions.Function1) vec -> StrafeCombatStrategy.resolvePositionAlt(this, (Vec3) vec))
+               SequencesKt.flatMap(CollectionsKt.asSequence(list), ((kotlin.jvm.functions.Function1) number -> StrafeCombatStrategy.resolveSequence(livingEntity, KotlinReflectBridge.unboxDouble(number)))), ((kotlin.jvm.functions.Function1) vec -> StrafeCombatStrategy.resolvePositionAlt(this, (Vec3) vec))
             ),
             ((kotlin.jvm.functions.Function1) vec -> StrafeCombatStrategy.isStrafeCombatStrategy(this, (Vec3) vec))
          ),

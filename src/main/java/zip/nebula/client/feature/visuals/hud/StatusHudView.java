@@ -461,7 +461,7 @@ public final class StatusHudView {
             0.0F,
             0.0F,
             ComposableLambdaKt.rememberComposableLambda(
-               23534077, true, ((kotlin.jvm.functions.Function3) (boxScope, composer, number) -> StatusHudView.composeContent(state2, state4, state6, state8, captured1, state11, (androidx.compose.foundation.layout.BoxScope) boxScope, (androidx.compose.runtime.Composer) composer, ((java.lang.Number) number).intValue())), composer2, 54
+               23534077, true, ((kotlin.jvm.functions.Function3) (boxScope, composer, number) -> StatusHudView.composeContent(state2, state4, state6, state8, captured1, state11, (androidx.compose.foundation.layout.BoxScope) boxScope, (androidx.compose.runtime.Composer) composer, KotlinReflectBridge.unboxInt(number))), composer2, 54
             ),
             composer2,
             3072,

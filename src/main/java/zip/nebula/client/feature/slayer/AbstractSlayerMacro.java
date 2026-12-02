@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.slayer;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.pathfinding.settings.PathRotationSettings;
 import zip.nebula.client.util.pathfinding.settings.WalkSettings;
@@ -1402,7 +1403,7 @@ public static final Unit onAbstractSlayerMacroExtra(AbstractSlayerMacro abstract
                     int index3 = ((Number) entry2.getValue()).intValue() + 1;
                     Object key2 = entry2.getKey();
                     NebulaChatLogger.logText(macroName2, "Swapping " + key2 + " in hotbar slot " + index3 + " for " + text + " from the inventory");
-                    this.applyLabel(text, ((Number) entry2.getValue()).intValue(), ((kotlin.jvm.functions.Function1) boolVal -> AbstractSlayerMacro.onAbstractSlayerMacroExtra(this, entry2, ((java.lang.Boolean) boolVal).booleanValue())));
+                    this.applyLabel(text, KotlinReflectBridge.unboxInt(entry2.getValue()), ((kotlin.jvm.functions.Function1) boolVal -> AbstractSlayerMacro.onAbstractSlayerMacroExtra(this, entry2, ((java.lang.Boolean) boolVal).booleanValue())));
                 }
                 return false;
             }

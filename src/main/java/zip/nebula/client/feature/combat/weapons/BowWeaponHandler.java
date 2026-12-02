@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.combat.weapons;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.runtime.internal.StabilityInferred;
 import java.util.ArrayList;
@@ -90,7 +91,7 @@ public class BowWeaponHandler extends CombatStrategy {
 
    private boolean landsOnBox(Vec3 vec, Vec3 vec2, AABB bounds, double doubleVal) {
       BowTrajectorySolver.TrajectoryImpact trajectoryImpact = BowTrajectorySolver.traceMovingTargetDefault(
-         BowTrajectorySolver.INSTANCE, vec, vec2, ((kotlin.jvm.functions.Function1) number -> BowWeaponHandler.deflateTargetBox(bounds, doubleVal, ((java.lang.Number) number).intValue())), 0, 8, null
+         BowTrajectorySolver.INSTANCE, vec, vec2, ((kotlin.jvm.functions.Function1) number -> BowWeaponHandler.deflateTargetBox(bounds, doubleVal, KotlinReflectBridge.unboxInt(number))), 0, 8, null
       );
       if (trajectoryImpact == null) {
          return false;
@@ -182,8 +183,8 @@ public class BowWeaponHandler extends CombatStrategy {
          ? CollectionsKt.listOf(Double.valueOf(this.settings.getMinRange()))
          : SequencesKt.toList(
             SequencesKt.takeWhile(
-               SequencesKt.generateSequence(Double.valueOf(this.settings.getMinRange()), ((kotlin.jvm.functions.Function1) number -> BowWeaponHandler.stepRangeRing(value, ((java.lang.Number) number).doubleValue()))),
-               ((kotlin.jvm.functions.Function1) number -> BowWeaponHandler.isWithinMaxRange(this, ((java.lang.Number) number).doubleValue()))
+               SequencesKt.generateSequence(Double.valueOf(this.settings.getMinRange()), ((kotlin.jvm.functions.Function1) number -> BowWeaponHandler.stepRangeRing(value, KotlinReflectBridge.unboxDouble(number)))),
+               ((kotlin.jvm.functions.Function1) number -> BowWeaponHandler.isWithinMaxRange(this, KotlinReflectBridge.unboxDouble(number)))
             )
          );
       double value2 = Math.max(MobHeadTextureUtil.resolveDistanceForPlayer(player), 3.0);
@@ -277,7 +278,7 @@ public class BowWeaponHandler extends CombatStrategy {
 
          Vec3 vec6 = scoredStandSpot3.getPosition().add(0.0, eyeHeight, 0.0);
          Vec3 vec7 = BowTrajectorySolver.INSTANCE.arrowSpawnOrigin(vec6);
-         BowTrajectorySolver.AimSolution aimSolution = BowTrajectorySolver.INSTANCE.solveLeadingAim(vec7, speed, ((kotlin.jvm.functions.Function1) number -> BowWeaponHandler.constantTargetPoint(vec3, ((java.lang.Number) number).doubleValue())));
+         BowTrajectorySolver.AimSolution aimSolution = BowTrajectorySolver.INSTANCE.solveLeadingAim(vec7, speed, ((kotlin.jvm.functions.Function1) number -> BowWeaponHandler.constantTargetPoint(vec3, KotlinReflectBridge.unboxDouble(number))));
          if (aimSolution != null) {
             BowTrajectorySolver.AimSolution aimSolution2 = aimSolution;
             if (!JumpTrajectorySimulator.INSTANCE.isPosition(vec6, aimSolution2.getRotation()) && landsOnBoxDefault(this, vec7, aimSolution2.getVelocity(), boundingBox, 0.0, 8, null)) {
@@ -352,7 +353,7 @@ public class BowWeaponHandler extends CombatStrategy {
 
    private boolean landsOnTrackedTarget(Vec3 vec, Vec3 vec2, BowWeaponHandler.TargetMotionTracker targetMotionTracker, double doubleVal, double doubleVal2) {
       BowTrajectorySolver.TrajectoryImpact trajectoryImpact = BowTrajectorySolver.traceMovingTargetDefault(
-         BowTrajectorySolver.INSTANCE, vec, vec2, ((kotlin.jvm.functions.Function1) number -> BowWeaponHandler.predictDeflatedBox(targetMotionTracker, doubleVal, doubleVal2, ((java.lang.Number) number).intValue())), 0, 8, null
+         BowTrajectorySolver.INSTANCE, vec, vec2, ((kotlin.jvm.functions.Function1) number -> BowWeaponHandler.predictDeflatedBox(targetMotionTracker, doubleVal, doubleVal2, KotlinReflectBridge.unboxInt(number))), 0, 8, null
       );
       if (trajectoryImpact == null) {
          return false;
@@ -371,7 +372,7 @@ public class BowWeaponHandler extends CombatStrategy {
       Vec3 vec4 = BowTrajectorySolver.INSTANCE.arrowSpawnOrigin(vec3);
       BowStats bowStats = BowStats.COMPANION.resolveBowStatsForLabel(str);
       double value = this.computeInaccuracyDeflation(bounds.getXsize(), vec4.distanceTo(bounds.getBottomCenter()), bowStats.getScatter());
-      return this.testMultiArrowSpread(vec4, rotation, bowStats, ((kotlin.jvm.functions.Function3) (vec, vec2, number) -> BowWeaponHandler.testStaticArrowLanding(this, bounds, value, (Vec3) vec, (Vec3) vec2, ((java.lang.Number) number).intValue())));
+      return this.testMultiArrowSpread(vec4, rotation, bowStats, ((kotlin.jvm.functions.Function3) (vec, vec2, number) -> BowWeaponHandler.testStaticArrowLanding(this, bounds, value, (Vec3) vec, (Vec3) vec2, KotlinReflectBridge.unboxInt(number))));
    }
 
    public static boolean landsOnBoxDefault(BowWeaponHandler bowWeaponHandler, Vec3 vec, Vec3 vec2, AABB bounds, double doubleVal, int idx, Object obj) {
@@ -940,7 +941,7 @@ public class BowWeaponHandler extends CombatStrategy {
     }
 
    private BowWeaponHandler.BallisticCandidate solveCandidateOffset(Vec3 vec, double doubleVal, BowWeaponHandler.TargetMotionTracker targetMotionTracker, double doubleVal2, Vec3 vec2) {
-      BowTrajectorySolver.AimSolution aimSolution = BowTrajectorySolver.INSTANCE.solveLeadingAim(vec, doubleVal, ((kotlin.jvm.functions.Function1) number -> BowWeaponHandler.predictTargetPoint(targetMotionTracker, doubleVal2, vec2, ((java.lang.Number) number).doubleValue())));
+      BowTrajectorySolver.AimSolution aimSolution = BowTrajectorySolver.INSTANCE.solveLeadingAim(vec, doubleVal, ((kotlin.jvm.functions.Function1) number -> BowWeaponHandler.predictTargetPoint(targetMotionTracker, doubleVal2, vec2, KotlinReflectBridge.unboxDouble(number))));
       if (aimSolution == null) {
          return null;
       } else {
@@ -1173,7 +1174,7 @@ public class BowWeaponHandler extends CombatStrategy {
       double value2 = this.computeInaccuracyDeflation((double)targetMotionTracker.getEntity().getBbWidth(), vec3.distanceTo(targetMotionTracker.getEntity().position()), bowStats.getScatter());
       return !flag
          ? this.landsOnTrackedTarget(vec3, BowTrajectorySolver.INSTANCE.initialVelocity(rotation, bowStats.getSpeed()), targetMotionTracker, value, value2)
-         : this.testMultiArrowSpread(vec3, rotation, bowStats, ((kotlin.jvm.functions.Function3) (vec, vec2, number) -> BowWeaponHandler.testTrackedArrowLanding(this, targetMotionTracker, value, value2, (Vec3) vec, (Vec3) vec2, ((java.lang.Number) number).intValue())));
+         : this.testMultiArrowSpread(vec3, rotation, bowStats, ((kotlin.jvm.functions.Function3) (vec, vec2, number) -> BowWeaponHandler.testTrackedArrowLanding(this, targetMotionTracker, value, value2, (Vec3) vec, (Vec3) vec2, KotlinReflectBridge.unboxInt(number))));
    }
 
    public static final class TargetMotionTracker {

@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.combat.healing;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.runtime.internal.StabilityInferred;
 import java.util.ArrayList;
@@ -40,7 +41,7 @@ public final class AutoHealDecisionEngine {
             Object intVal = idx > 0 ? maxHealth : null;
             Double value;
             if ((idx > 0 ? maxHealth : null) != null) {
-                idx = ((Integer) intVal).intValue();
+                idx = KotlinReflectBridge.unboxInt(intVal);
                 value = (1.0 - healState.getHealth()) * (double) idx;
             } else {
                 value = null;

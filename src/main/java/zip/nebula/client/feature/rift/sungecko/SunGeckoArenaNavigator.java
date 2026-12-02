@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.rift.sungecko;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -660,7 +661,7 @@ public final class SunGeckoArenaNavigator {
             flag = false;
         }
         if ((idx & 16) != 0) {
-            block = ((kotlin.jvm.functions.Function2) (pos, number) -> SunGeckoArenaNavigator.identityTileScore((BlockPos) pos, ((java.lang.Number) number).doubleValue()));
+            block = ((kotlin.jvm.functions.Function2) (pos, number) -> SunGeckoArenaNavigator.identityTileScore((BlockPos) pos, KotlinReflectBridge.unboxDouble(number)));
         }
         sunGeckoArenaNavigator.moveToTargetRange(vec, closedFloatingPointRange, routeMode, flag, block);
     }

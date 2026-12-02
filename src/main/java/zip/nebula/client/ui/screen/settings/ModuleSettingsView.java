@@ -1,4 +1,5 @@
 package zip.nebula.client.ui.screen.settings;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.kotlin.ComposeTextUnitReflectBridge;
 import zip.nebula.client.util.kotlin.ComposeGraphicsReflectBridge;
@@ -774,7 +775,7 @@ public final class ModuleSettingsView {
 
     private static final ContentTransform computeContentTransform(AnimatedContentTransitionScope animatedContentTransitionScope) {
         int idx = animatedContentTransitionScope.getTargetState() != null ? 1 : -1;
-        return animatedContentTransitionScope.using(AnimatedContentKt.togetherWith(EnterExitTransitionKt.slideInHorizontally(ComposeInteraction.tween(380, 0, EASING_CURVE, 2), ((kotlin.jvm.functions.Function1) number -> ModuleSettingsView.transformCountPrimary(idx, ((java.lang.Number) number).intValue()))).plus(ComposeInteraction.fadeIn(ComposeInteraction.tween(260, 60, null, 4), 0.0F, 2)), EnterExitTransitionKt.slideOutHorizontally(ComposeInteraction.tween(260, 0, EASING_CURVE, 2), ((kotlin.jvm.functions.Function1) number -> ModuleSettingsView.transformCount(idx, ((java.lang.Number) number).intValue()))).plus(ComposeInteraction.fadeOut(ComposeInteraction.tween(160, 0, null, 6), 0.0F, 2))), null);
+        return animatedContentTransitionScope.using(AnimatedContentKt.togetherWith(EnterExitTransitionKt.slideInHorizontally(ComposeInteraction.tween(380, 0, EASING_CURVE, 2), ((kotlin.jvm.functions.Function1) number -> ModuleSettingsView.transformCountPrimary(idx, KotlinReflectBridge.unboxInt(number)))).plus(ComposeInteraction.fadeIn(ComposeInteraction.tween(260, 60, null, 4), 0.0F, 2)), EnterExitTransitionKt.slideOutHorizontally(ComposeInteraction.tween(260, 0, EASING_CURVE, 2), ((kotlin.jvm.functions.Function1) number -> ModuleSettingsView.transformCount(idx, KotlinReflectBridge.unboxInt(number)))).plus(ComposeInteraction.fadeOut(ComposeInteraction.tween(160, 0, null, 6), 0.0F, 2))), null);
     }
 
     public static final ContentTransform computeContentTransformPrimary(AnimatedContentTransitionScope animatedContentTransitionScope) {

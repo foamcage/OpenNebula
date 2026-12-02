@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.combat.weapons;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -525,7 +526,7 @@ public final class MeleeJumpAttackPlanner {
       int idx = ((Number)pair.component1()).intValue();
       int index = ((Number)pair.component2()).intValue();
       WalkPathExecutor.Controls stateValue2 = this.stateValue;
-      int index2 = this.resolveCount(position, livingEntity, mobMotionTracker, doubleVal, ((kotlin.jvm.functions.Function1) number -> MeleeJumpAttackPlanner.resolveTargetAlt(stateValue2, inPlace, this, ((java.lang.Number) number).intValue())));
+      int index2 = this.resolveCount(position, livingEntity, mobMotionTracker, doubleVal, ((kotlin.jvm.functions.Function1) number -> MeleeJumpAttackPlanner.resolveTargetAlt(stateValue2, inPlace, this, KotlinReflectBridge.unboxInt(number))));
       WalkPathExecutor.Controls[] controlsArr = new WalkPathExecutor.Controls[]{
          new WalkPathExecutor.Controls(0, 0, false, false, false, false, 63, null),
          new WalkPathExecutor.Controls(idx, index),
@@ -555,13 +556,13 @@ public final class MeleeJumpAttackPlanner {
          } else {
             WalkPathExecutor.Controls controls2 = (WalkPathExecutor.Controls)item2;
             final WalkPathExecutor.Controls captured1 = controls2;
-            int index4 = this.resolveCount(position, livingEntity, mobMotionTracker, doubleVal, ((kotlin.jvm.functions.Function1) number -> MeleeJumpAttackPlanner.resolveTargetPrimary(captured1, ((java.lang.Number) number).intValue())));
+            int index4 = this.resolveCount(position, livingEntity, mobMotionTracker, doubleVal, ((kotlin.jvm.functions.Function1) number -> MeleeJumpAttackPlanner.resolveTargetPrimary(captured1, KotlinReflectBridge.unboxInt(number))));
 
             do {
                Object item3 = it.next();
                controls2 = (WalkPathExecutor.Controls)item3;
                final WalkPathExecutor.Controls captured2 = controls2;
-               int index5 = this.resolveCount(position, livingEntity, mobMotionTracker, doubleVal, ((kotlin.jvm.functions.Function1) number -> MeleeJumpAttackPlanner.resolveTargetPrimary(captured2, ((java.lang.Number) number).intValue())));
+               int index5 = this.resolveCount(position, livingEntity, mobMotionTracker, doubleVal, ((kotlin.jvm.functions.Function1) number -> MeleeJumpAttackPlanner.resolveTargetPrimary(captured2, KotlinReflectBridge.unboxInt(number))));
                if (index4 < index5) {
                   item2 = item3;
                   index4 = index5;
@@ -575,7 +576,7 @@ public final class MeleeJumpAttackPlanner {
       obj = (WalkPathExecutor.Controls)obj;
       if ((WalkPathExecutor.Controls)obj != null) {
          WalkPathExecutor.Controls controls3 = (WalkPathExecutor.Controls)obj;
-         index3 = this.resolveCount(position, livingEntity, mobMotionTracker, doubleVal, ((kotlin.jvm.functions.Function1) number -> MeleeJumpAttackPlanner.resolveTarget(controls3, ((java.lang.Number) number).intValue())));
+         index3 = this.resolveCount(position, livingEntity, mobMotionTracker, doubleVal, ((kotlin.jvm.functions.Function1) number -> MeleeJumpAttackPlanner.resolveTarget(controls3, KotlinReflectBridge.unboxInt(number))));
          if (index3 >= index2 + 1) {
             this.stateValue = controls3;
             String text2 = inPlace.getText();

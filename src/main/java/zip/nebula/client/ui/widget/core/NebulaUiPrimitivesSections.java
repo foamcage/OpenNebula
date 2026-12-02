@@ -646,7 +646,7 @@ final class NebulaUiPrimitivesSections {
                 composer2.updateRememberedValue(mutableInteractionSource);
                 item = mutableInteractionSource;
             } else {
-                item = (Modifier) obj;
+                item = obj;
             }
             MutableInteractionSource mutableInteractionSource2 = (MutableInteractionSource) item;
             androidx.compose.runtime.State state = HoverInteractionKt.collectIsHoveredAsState(mutableInteractionSource2, composer2, 6);

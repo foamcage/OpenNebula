@@ -314,23 +314,23 @@ public final class BreakScreenCardUi {
     }
 
     private static final float resolveUiState(androidx.compose.runtime.State state) {
-        return ((Number) state.getValue()).floatValue();
+        return KotlinReflectBridge.unboxFloat(state.getValue());
     }
 
     private static final float resolveUiStateNow(androidx.compose.runtime.State state) {
-        return ((Number) state.getValue()).floatValue();
+        return KotlinReflectBridge.unboxFloat(state.getValue());
     }
 
     private static final float resolveUiStateSafe(androidx.compose.runtime.State state) {
-        return ((Number) state.getValue()).floatValue();
+        return KotlinReflectBridge.unboxFloat(state.getValue());
     }
 
     private static final float resolveUiStateDirect(androidx.compose.runtime.State state) {
-        return ((Number) state.getValue()).floatValue();
+        return KotlinReflectBridge.unboxFloat(state.getValue());
     }
 
     public static final androidx.compose.ui.graphics.Brush resolveDungeonBrushCommand(long longVal, boolean flag, androidx.compose.runtime.State state) {
-        return KotlinReflectBridge.newSynthetic(SolidColor.class, "(JLkotlin/jvm/internal/DefaultConstructorMarker;)V", ComposeGraphics.colorWithAlpha(longVal, flag ? 1.0F : ((Number) state.getValue()).floatValue()), null);
+        return KotlinReflectBridge.newSynthetic(SolidColor.class, "(JLkotlin/jvm/internal/DefaultConstructorMarker;)V", ComposeGraphics.colorWithAlpha(longVal, flag ? 1.0F : KotlinReflectBridge.unboxFloat(state.getValue())), null);
     }
 
     public static final Unit handleUiState(androidx.compose.runtime.State state, GraphicsLayerScope graphicsLayerScope) {
@@ -476,7 +476,7 @@ public final class BreakScreenCardUi {
     }
 
     public static final ContentTransform resolveContentTransform(AnimatedContentTransitionScope animatedContentTransitionScope) {
-        return AnimatedContentKt.togetherWith(ComposeUiReflectBridge.EnterExitTransitionKt_slideInVertically$default(null, ((kotlin.jvm.functions.Function1) number -> BreakScreenCardUi.resolveCardUi(((java.lang.Number) number).intValue())), 1, null).plus(ComposeInteraction.fadeIn(ComposeInteraction.tween(150, 0, null, 6), 0.0F, 2)), ComposeUiReflectBridge.EnterExitTransitionKt_slideOutVertically$default(null, ((kotlin.jvm.functions.Function1) number -> BreakScreenCardUi.resolveCardUiNow(((java.lang.Number) number).intValue())), 1, null).plus(ComposeInteraction.fadeOut(ComposeInteraction.tween(150, 0, null, 6), 0.0F, 2)));
+        return AnimatedContentKt.togetherWith(ComposeUiReflectBridge.EnterExitTransitionKt_slideInVertically$default(null, ((kotlin.jvm.functions.Function1) number -> BreakScreenCardUi.resolveCardUi(KotlinReflectBridge.unboxInt(number))), 1, null).plus(ComposeInteraction.fadeIn(ComposeInteraction.tween(150, 0, null, 6), 0.0F, 2)), ComposeUiReflectBridge.EnterExitTransitionKt_slideOutVertically$default(null, ((kotlin.jvm.functions.Function1) number -> BreakScreenCardUi.resolveCardUiNow(KotlinReflectBridge.unboxInt(number))), 1, null).plus(ComposeInteraction.fadeOut(ComposeInteraction.tween(150, 0, null, 6), 0.0F, 2)));
     }
 
     @Composable

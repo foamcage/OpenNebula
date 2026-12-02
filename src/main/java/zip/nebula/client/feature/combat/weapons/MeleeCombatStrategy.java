@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.combat.weapons;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import java.awt.Color;
 import java.util.ArrayList;
@@ -609,7 +610,7 @@ public final class MeleeCombatStrategy extends CombatStrategy {
                   SequencesKt.filter(
                      SequencesKt.mapNotNull(
                         SequencesKt.map(
-                           CollectionsKt.asSequence(RangesKt.until(0, sizeDp)), ((kotlin.jvm.functions.Function1) number -> MeleeCombatStrategy.createPosition(value, value2, livingEntity, value3, position2, ((java.lang.Number) number).intValue()))
+                           CollectionsKt.asSequence(RangesKt.until(0, sizeDp)), ((kotlin.jvm.functions.Function1) number -> MeleeCombatStrategy.createPosition(value, value2, livingEntity, value3, position2, KotlinReflectBridge.unboxInt(number)))
                         ),
                         ((kotlin.jvm.functions.Function1) vec -> MeleeCombatStrategy.resolvePositionExtra(positionEntry, (Vec3) vec))
                      ),

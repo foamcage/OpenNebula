@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.dungeonsolvers.puzzle;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import com.mojang.blaze3d.platform.InputConstants.Key;
 import java.awt.Color;
@@ -615,12 +616,12 @@ public final class IceFillSolverFeature implements FeatureBase {
 FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"Walking", "AOTV"};
       modeDelegate = FeatureBase.selectorSettingWithDefaults(
-         featureBase, 0, "Mode", null, strs, ((kotlin.jvm.functions.Function0) IceFillSolverFeature::shouldFillSolverInternal), ((kotlin.jvm.functions.Function1) number -> IceFillSolverFeature.handleFillSolverNow(((java.lang.Number) number).intValue())), 4, null
+         featureBase, 0, "Mode", null, strs, ((kotlin.jvm.functions.Function0) IceFillSolverFeature::shouldFillSolverInternal), ((kotlin.jvm.functions.Function1) number -> IceFillSolverFeature.handleFillSolverNow(KotlinReflectBridge.unboxInt(number))), 4, null
       );
       featureBase = INSTANCE;
       String[] strs2 = new String[]{"Legit", "Silent"};
       aotvModeDelegate = FeatureBase.selectorSettingWithDefaults(
-         featureBase, 0, "AOTV Mode", null, strs2, ((kotlin.jvm.functions.Function0) IceFillSolverFeature::shouldFillSolverNow), ((kotlin.jvm.functions.Function1) number -> IceFillSolverFeature.handleFillSolverAlt(((java.lang.Number) number).intValue())), 4, null
+         featureBase, 0, "AOTV Mode", null, strs2, ((kotlin.jvm.functions.Function0) IceFillSolverFeature::shouldFillSolverNow), ((kotlin.jvm.functions.Function1) number -> IceFillSolverFeature.handleFillSolverAlt(KotlinReflectBridge.unboxInt(number))), 4, null
       );
       IceFillSolverFeature.IceGridCoord[] iceGridCoords = new IceFillSolverFeature.IceGridCoord[]{
          new IceFillSolverFeature.IceGridCoord(69, 14, 16, 7, 9), new IceFillSolverFeature.IceGridCoord(70, 13, 17, 12, 16), new IceFillSolverFeature.IceGridCoord(71, 12, 18, 19, 25)

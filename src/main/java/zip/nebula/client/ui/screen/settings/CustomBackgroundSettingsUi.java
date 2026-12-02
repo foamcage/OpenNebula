@@ -209,12 +209,26 @@ public final class CustomBackgroundSettingsUi {
             ComposeLayoutHelpers.beginLayoutNode(composer2, measurePolicy2, modifier6);
             int index2 = 6 | 112 & mask >> 6;
             ColumnScope columnScope = ColumnScopeInstance.INSTANCE;
-            String str = isUiState(state2) ? "x" : "image";
-            String text = isUiState(state2) ? "Close custom background settings" : "Open custom background settings";
-            String text2 = isUiState(state2) ? null : "Custom Background";
+            androidx.compose.ui.Alignment.Vertical rowCenter = Alignment.Companion.getCenterVertically();
+            androidx.compose.foundation.layout.Arrangement.Horizontal rowSpacing = ComposeLayout.spacedBy(ComposeUnits.dp(8.0F));
+            MeasurePolicy topBtnRowPolicy = RowKt.rowMeasurePolicy(rowSpacing, rowCenter, composer2, 54);
+            ComposeLayoutHelpers.beginLayoutNode(composer2, topBtnRowPolicy, Modifier.Companion);
             Alignment topEnd = Alignment.Companion.getTopEnd();
             byte sizeDp4 = 20;
             float dpSize = ComposeUnits.dp((float) sizeDp4);
+            Object cachedNebulaAction = composer2.rememberedValue();
+            Object nebulaAction;
+            if (cachedNebulaAction == Composer.Companion.getEmpty()) {
+                Function0 openNebulaGui = () -> CustomBackgroundSettingsUi.openNebulaSettings(state2);
+                composer2.updateRememberedValue(openNebulaGui);
+                nebulaAction = openNebulaGui;
+            } else {
+                nebulaAction = cachedNebulaAction;
+            }
+            MainMenuOverlayUi.renderSection("layout-grid", "Open Nebula settings", (Function0) nebulaAction, null, "Nebula Settings", topEnd, false, dpSize, 0.0F, composer2, 12779958, 328);
+            String str = isUiState(state2) ? "x" : "image";
+            String text = isUiState(state2) ? "Close custom background settings" : "Open custom background settings";
+            String text2 = isUiState(state2) ? null : "Custom Background";
             item = str;
             item2 = text;
             Object cachedValue2 = composer2.rememberedValue();
@@ -229,6 +243,7 @@ public final class CustomBackgroundSettingsUi {
                 item10 = cachedValue2;
             }
             MainMenuOverlayUi.renderSection((String) item, (String) item2, (Function0) item10, null, text2, topEnd, false, dpSize, 0.0F, composer2, 12779904, 328);
+            composer2.endNode();
             AnimatedVisibilityKt.AnimatedVisibility(columnScope, isUiState(state2), null, ComposeInteraction.fadeIn(ComposeInteraction.tween(160, 0, null, 6), 0.0F, 2).plus(ComposeUiReflectBridge.EnterExitTransitionKt_scaleIn_L8ZKh_E(ComposeInteraction.tween(200, 0, EasingKt.getFastOutSlowInEasing(), 2), 0.92F, TransformOriginKt.TransformOrigin(1.0F, 0.0F))), ComposeInteraction.fadeOut(ComposeInteraction.tween(120, 0, null, 6), 0.0F, 2).plus(ComposeUiReflectBridge.EnterExitTransitionKt_scaleOut_L8ZKh_E(ComposeInteraction.tween(120, 0, null, 6), 0.95F, TransformOriginKt.TransformOrigin(1.0F, 0.0F))), null, CustomBackgroundSettingsUi.OverlayComposableSlot.INSTANCE.getOverlayContentSlot(), composer2, 1572864 | 14 & index2, 18);
             composer2.endNode();
             composer2.endNode();
@@ -576,7 +591,7 @@ public final class CustomBackgroundSettingsUi {
     }
 
     private static final float getFactor(androidx.compose.runtime.State state) {
-        return ((Number) state.getValue()).floatValue();
+        return KotlinReflectBridge.unboxFloat(state.getValue());
     }
 
     public static final DisposableEffectResult createDisposableEffectResult(MutableState state, DisposableEffectScope disposableEffectScope) {
@@ -612,8 +627,30 @@ public final class CustomBackgroundSettingsUi {
         return Unit.INSTANCE;
     }
 
+    public static final Unit openNebulaSettings(MutableState state) {
+        resetUiState(state, false);
+        zip.nebula.client.util.player.MinecraftAccessor.getInstance().gui.setScreen(zip.nebula.client.ui.screen.ClientGuiScreen.INSTANCE);
+        return Unit.INSTANCE;
+    }
+
     public static final Unit resolveTargetPrimary() {
-        Util.getPlatform().openFile(NebulaClient.INSTANCE.getConfigDir());
+        java.io.File dir = NebulaClient.INSTANCE.getConfigDir();
+        if (dir != null && !dir.exists()) {
+            dir.mkdirs();
+        }
+        try {
+            if (Util.getPlatform() == Util.OS.LINUX && dir != null) {
+                new ProcessBuilder("xdg-open", dir.getAbsolutePath()).start();
+            } else {
+                Util.getPlatform().openFile(dir);
+            }
+        } catch (Throwable t) {
+            try {
+                Util.getPlatform().openFile(dir);
+            } catch (Throwable ignored) {
+                NebulaClient.LOGGER.warn("Failed to open Nebula config directory {}", dir, t);
+            }
+        }
         return Unit.INSTANCE;
     }
 

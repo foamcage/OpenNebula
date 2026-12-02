@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.qol.action;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import com.mojang.blaze3d.platform.InputConstants.Key;
 import java.awt.Color;
@@ -421,7 +422,7 @@ public final class ZeroPingEtherwarpFeature implements FeatureBase {
 
     static {
 String[] strs = new String[] { "Camera", "Move Player" };
-        modeDelegate = INSTANCE.selectorSetting(0, "Mode", "Camera only moves your view and blocks movement until the server answers, which is 100% safe. Move Player puts you on the landing right away and lets you keep moving and clicking. Less legit.", strs, ((kotlin.jvm.functions.Function0) ZeroPingEtherwarpFeature::shouldEtherwarpReadyFallback), ((kotlin.jvm.functions.Function1) number -> ZeroPingEtherwarpFeature.resolvePendingQueue(((java.lang.Number) number).intValue())));
+        modeDelegate = INSTANCE.selectorSetting(0, "Mode", "Camera only moves your view and blocks movement until the server answers, which is 100% safe. Move Player puts you on the landing right away and lets you keep moving and clicking. Less legit.", strs, ((kotlin.jvm.functions.Function0) ZeroPingEtherwarpFeature::shouldEtherwarpReadyFallback), ((kotlin.jvm.functions.Function1) number -> ZeroPingEtherwarpFeature.resolvePendingQueue(KotlinReflectBridge.unboxInt(number))));
     }
 
     public static final boolean shouldEtherwarpReadyFallback() {

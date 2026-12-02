@@ -648,7 +648,7 @@ public final class NumberRangeInputWidget {
     }
 
     private static final float getFactor(androidx.compose.runtime.State state) {
-        return ((Number) state.getValue()).floatValue();
+        return KotlinReflectBridge.unboxFloat(state.getValue());
     }
 
     private static final boolean isFactorPrimary(float floatVal, int idx, float floatVal2, MinMaxValue minMaxValue, double doubleVal, double doubleVal2) {
@@ -716,7 +716,7 @@ public final class NumberRangeInputWidget {
                 ClosedFloatingPointRange closedFloatingPointRange2 = closedFloatingPointRange;
                 int index2 = count;
                 double value3 = min;
-                Function1 callback = number -> NumberRangeInputWidget.resolveNumberRangeSettingDescriptor(numberRangeSettingDescriptor, state, ((java.lang.Number) number).doubleValue());
+                Function1 callback = number -> NumberRangeInputWidget.resolveNumberRangeSettingDescriptor(numberRangeSettingDescriptor, state, KotlinReflectBridge.unboxDouble(number));
                 min = value3;
                 count = index2;
                 closedFloatingPointRange = closedFloatingPointRange2;
@@ -756,7 +756,7 @@ public final class NumberRangeInputWidget {
             closedFloatingPointRange = RangesKt.rangeTo(getStateHolderPrimary(state).getMin(), value2);
             flag = ((index & 14) == 4 || (index & 8) != 0 && composer2.changedInstance(numberRangeSettingDescriptor)) | composer2.changed(state);
             matched = false;
-            item = ComposeStateUtils.remember(composer2, flag, () -> (Function1) (number -> NumberRangeInputWidget.resolveNumberRangeSettingDescriptorPrimary(numberRangeSettingDescriptor, state, ((java.lang.Number) number).doubleValue())));
+            item = ComposeStateUtils.remember(composer2, flag, () -> (Function1) (number -> NumberRangeInputWidget.resolveNumberRangeSettingDescriptorPrimary(numberRangeSettingDescriptor, state, KotlinReflectBridge.unboxDouble(number))));
             renderSection(min, count, closedFloatingPointRange, (Function1) item, composer2, 0);
             composer2.endNode();
         } else {
@@ -814,7 +814,7 @@ public final class NumberRangeInputWidget {
     }
 
     private static final float getFactorPrimary(androidx.compose.runtime.State state) {
-        return ((Number) state.getValue()).floatValue();
+        return KotlinReflectBridge.unboxFloat(state.getValue());
     }
 
     public static final class Holder implements Function1 {

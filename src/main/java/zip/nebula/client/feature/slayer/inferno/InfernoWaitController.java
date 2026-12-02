@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.slayer.inferno;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.runtime.internal.StabilityInferred;
 import java.awt.Color;
@@ -339,7 +340,7 @@ public final class InfernoWaitController {
         if (this.canHandlePosition(playerPhysicsSimulator2)) {
             return new InfernoMovementSimulator.CustomTraceResult(CollectionsKt.emptyList(), playerPhysicsSimulator2, null);
         } else {
-            InfernoMovementSimulator.CustomTraceResult customTraceResult = InfernoMovementSimulator.INSTANCE.simulateCustomPath(playerPhysicsSimulator2, vec, 12, ((kotlin.jvm.functions.Function1) number -> InfernoWaitController.resolveEntryAlt(((java.lang.Number) number).intValue())), ((kotlin.jvm.functions.Function2) (playerPhysicsSimulator, number) -> InfernoWaitController.canHandlePosition((PlayerPhysicsSimulator) playerPhysicsSimulator, ((java.lang.Number) number).intValue())));
+            InfernoMovementSimulator.CustomTraceResult customTraceResult = InfernoMovementSimulator.INSTANCE.simulateCustomPath(playerPhysicsSimulator2, vec, 12, ((kotlin.jvm.functions.Function1) number -> InfernoWaitController.resolveEntryAlt(KotlinReflectBridge.unboxInt(number))), ((kotlin.jvm.functions.Function2) (playerPhysicsSimulator, number) -> InfernoWaitController.canHandlePosition((PlayerPhysicsSimulator) playerPhysicsSimulator, KotlinReflectBridge.unboxInt(number))));
             return customTraceResult.getFailureReason() == null && INSTANCE.canHandlePosition(customTraceResult.getFinalState()) ? customTraceResult : null;
         }
     }
@@ -349,7 +350,7 @@ public final class InfernoWaitController {
     }
 
     private InfernoMovementSimulator.CustomTraceResult resolveEntry(PlayerPhysicsSimulator playerPhysicsSimulator2, Vec3 vec, InfernoWaitController.Hop hop) {
-        return InfernoMovementSimulator.INSTANCE.simulateCustomPath(playerPhysicsSimulator2, vec, 30, ((kotlin.jvm.functions.Function1) (_a0) -> ((InfernoWaitController.Hop) (hop)).resolveRun(((Integer) _a0).intValue())), ((kotlin.jvm.functions.Function2) (playerPhysicsSimulator, number) -> InfernoWaitController.canHandleEntry(hop, (PlayerPhysicsSimulator) playerPhysicsSimulator, ((java.lang.Number) number).intValue())));
+        return InfernoMovementSimulator.INSTANCE.simulateCustomPath(playerPhysicsSimulator2, vec, 30, ((kotlin.jvm.functions.Function1) (_a0) -> ((InfernoWaitController.Hop) (hop)).resolveRun(KotlinReflectBridge.unboxInt(_a0))), ((kotlin.jvm.functions.Function2) (playerPhysicsSimulator, number) -> InfernoWaitController.canHandleEntry(hop, (PlayerPhysicsSimulator) playerPhysicsSimulator, KotlinReflectBridge.unboxInt(number))));
     }
 
     private List resolveItems(PlayerPhysicsSimulator playerPhysicsSimulator) {

@@ -350,7 +350,7 @@ public final class ArrowAlignDeviceFeature implements FeatureBase {
 FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"Aura", "Triggerbot"};
       modeDelegate = FeatureBase.selectorSettingWithDefaults(
-         featureBase, 0, "Auto Mode", null, strs, ((kotlin.jvm.functions.Function0) ArrowAlignDeviceFeature::shouldAlignDeviceNext), ((kotlin.jvm.functions.Function1) number -> ArrowAlignDeviceFeature.handleAlignDevice(((java.lang.Number) number).intValue())), 4, null
+         featureBase, 0, "Auto Mode", null, strs, ((kotlin.jvm.functions.Function0) ArrowAlignDeviceFeature::shouldAlignDeviceNext), ((kotlin.jvm.functions.Function1) number -> ArrowAlignDeviceFeature.handleAlignDevice(KotlinReflectBridge.unboxInt(number))), 4, null
       );
    }
 

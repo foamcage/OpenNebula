@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.dungeonsolvers.puzzle;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import com.mojang.blaze3d.platform.InputConstants.Key;
 import java.awt.Color;
@@ -794,7 +795,7 @@ FeatureBase featureBase = INSTANCE;
         solutionDatasetDelegate = FeatureBase.selectorSettingWithDefaults(featureBase, 0, "Solution Dataset", null, strs, ((kotlin.jvm.functions.Function0) WaterBoardSolverFeature::shouldBoardSolver), null, 36, null);
         featureBase = INSTANCE;
         String[] strs2 = new String[] { "Legit", "Silent" };
-        autoModeDelegate = FeatureBase.selectorSettingWithDefaults(featureBase, 0, "Auto Mode", null, strs2, ((kotlin.jvm.functions.Function0) WaterBoardSolverFeature::shouldBoardSolverDirect), ((kotlin.jvm.functions.Function1) number -> WaterBoardSolverFeature.handleBoardSolverSafeAlt(((java.lang.Number) number).intValue())), 4, null);
+        autoModeDelegate = FeatureBase.selectorSettingWithDefaults(featureBase, 0, "Auto Mode", null, strs2, ((kotlin.jvm.functions.Function0) WaterBoardSolverFeature::shouldBoardSolverDirect), ((kotlin.jvm.functions.Function1) number -> WaterBoardSolverFeature.handleBoardSolverSafeAlt(KotlinReflectBridge.unboxInt(number))), 4, null);
     }
 
     private boolean getThroughWalls() {

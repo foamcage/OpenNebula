@@ -1,4 +1,5 @@
 package zip.nebula.client.ui.screen.core;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.animation.AnimatedVisibilityKt;
 import androidx.compose.runtime.RecomposeScopeImplKt;
@@ -111,7 +112,7 @@ public final class NebulaLoadingOverlay extends LoadingOverlay {
 
       public final float getProgress() {
          androidx.compose.runtime.State progress_state = NebulaLoadingOverlay.getPROGRESS_STATE();
-         return ((Number)progress_state.getValue()).floatValue();
+         return KotlinReflectBridge.unboxFloat(progress_state.getValue());
       }
    }
 

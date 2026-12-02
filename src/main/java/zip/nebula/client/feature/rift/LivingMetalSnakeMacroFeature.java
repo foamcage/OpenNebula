@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.rift;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.foundation.layout.ColumnScope;
 import androidx.compose.runtime.Composable;
@@ -817,7 +818,7 @@ private SnakeMacroMode resolveSnakeMacroMode() {
                         CollectionsKt.throwIndexOverflow();
                     }
                     LivingMetalSnakeMacroFeature.PartnerConfigBinding partnerConfigBinding4 = (LivingMetalSnakeMacroFeature.PartnerConfigBinding) item4;
-                    InventoryTaskManager.invokeWithDefaults(InventoryTaskManager.INSTANCE, new InventoryTaskManager.Contract.ActionEntry(partnerConfigBinding4.getHandlerCallback()), ((Number) list3.get(index5)).intValue(), 0, false, ((kotlin.jvm.functions.Function1) boolVal -> LivingMetalSnakeMacroFeature.handlePartnerConfigBinding(partnerConfigBinding4, intRef, ((java.lang.Boolean) boolVal).booleanValue())), 12, null);
+                    InventoryTaskManager.invokeWithDefaults(InventoryTaskManager.INSTANCE, new InventoryTaskManager.Contract.ActionEntry(partnerConfigBinding4.getHandlerCallback()), KotlinReflectBridge.unboxInt(list3.get(index5)), 0, false, ((kotlin.jvm.functions.Function1) boolVal -> LivingMetalSnakeMacroFeature.handlePartnerConfigBinding(partnerConfigBinding4, intRef, ((java.lang.Boolean) boolVal).booleanValue())), 12, null);
                 }
             }
         }

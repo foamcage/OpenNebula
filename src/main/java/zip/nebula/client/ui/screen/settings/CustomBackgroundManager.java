@@ -278,14 +278,14 @@ public final class CustomBackgroundManager {
                File configDir = NebulaClient.INSTANCE.getConfigDir();
                Continuation continuation = this;
                this.label = 1;
-               item = (RemoteImageFetcher)((RemoteImageFetcher)(item)).executeAsync(text2, configDir, continuation);
+               item = RemoteImageFetcher.INSTANCE.executeAsync(text2, configDir, continuation);
                if (item == coroutineSuspended) {
                   return coroutineSuspended;
                }
                break;
             case 1:
                ResultKt.throwOnFailure(obj);
-               item = (RemoteImageFetcher)KotlinReflectBridge.Result_unbox_impl((Result)obj);
+               item = KotlinReflectBridge.Result_unbox_impl((Result)obj);
                break;
             default:
                throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");

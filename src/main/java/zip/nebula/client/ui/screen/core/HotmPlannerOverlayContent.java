@@ -1,4 +1,5 @@
 package zip.nebula.client.ui.screen.core;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.animation.AnimatedVisibilityKt;
 import androidx.compose.animation.AnimatedVisibilityScope;
@@ -124,7 +125,7 @@ public final class HotmPlannerOverlayContent {
          MutableTransitionState mutableTransitionState = readTransitionState(transitionState);
          EnterTransition enterTransition = ComposeInteraction.fadeIn(ComposeInteraction.tween(220, 90, null, 4), 0.0F, 2);
          FiniteAnimationSpec finiteAnimationSpec = ComposeInteraction.tween(220, 90, null, 4);
-         Object remembered = ComposeStateUtils.remember(composer2, () -> (Function1) (number -> HotmPlannerOverlayContent.computeSlideOffset(((java.lang.Number) number).intValue())));
+         Object remembered = ComposeStateUtils.remember(composer2, () -> (Function1) (number -> HotmPlannerOverlayContent.computeSlideOffset(KotlinReflectBridge.unboxInt(number))));
 
          EnterTransition enterTransition3 = enterTransition.plus(EnterExitTransitionKt.slideInVertically(finiteAnimationSpec, (Function1)remembered));
          ExitTransition none = ExitTransition.Companion.getNone();

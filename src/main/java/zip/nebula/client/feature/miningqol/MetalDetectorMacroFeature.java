@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.miningqol;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.foundation.layout.ColumnScope;
 import androidx.compose.runtime.Composable;
@@ -286,7 +287,7 @@ public final class MetalDetectorMacroFeature extends SkyblockMacroBase implement
             list = CollectionsKt.emptyList();
          }
 
-         Function2 block = (str, number) -> MetalDetectorMacroFeature.handleText((java.lang.String) str, ((java.lang.Number) number).doubleValue());
+         Function2 block = (str, number) -> MetalDetectorMacroFeature.handleText((java.lang.String) str, KotlinReflectBridge.unboxDouble(number));
          Function1 callback = str -> MetalDetectorMacroFeature.handleText((java.lang.String) str);
          Function2 block2 = block;
          List list6 = list;

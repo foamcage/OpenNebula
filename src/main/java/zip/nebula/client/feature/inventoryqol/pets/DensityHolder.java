@@ -269,7 +269,7 @@ public final class DensityHolder implements PointerInputEventHandler {
                             FloatRef floatRef = new FloatRef();
                             float ratio2 = this.ratio;
                             AnimationSpec animationSpec = ComposeInteraction.tween(150, 0, null, 6);
-                            Function2 block = (number, number2) -> DensityHolder.DensityTask.RatioTask.onLazyListState(this.lazyListState, floatRef, ((java.lang.Number) number).floatValue(), ((java.lang.Number) number2).floatValue());
+                            Function2 block = (number, number2) -> DensityHolder.DensityTask.RatioTask.onLazyListState(this.lazyListState, floatRef, KotlinReflectBridge.unboxFloat(number), KotlinReflectBridge.unboxFloat(number2));
                             Continuation continuation = this;
                             this.coroutineSlot = SpillingKt.nullOutSpilledVariable(floatRef);
                             this.label = 1;

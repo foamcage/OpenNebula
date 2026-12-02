@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.visuals.hud;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.kotlin.ComposeUiReflectBridge;
 import androidx.compose.foundation.ImageKt;
@@ -518,7 +519,7 @@ public final class MusicHudCardView {
                             MusicHudCardView.processUiStatePrimaryAlt(this.uiState, val);
                             return Unit.INSTANCE;
                         }
-                        item2 = ((kotlin.jvm.functions.Function1) number -> MusicHudCardView.AsyncTaskPrimary.transformTimestamp(((java.lang.Number) number).longValue()));
+                        item2 = ((kotlin.jvm.functions.Function1) number -> MusicHudCardView.AsyncTaskPrimary.transformTimestamp(KotlinReflectBridge.unboxLong(number)));
                         Continuation continuation = this;
                         this.timestamp = val;
                         this.label = 1;
@@ -547,7 +548,7 @@ public final class MusicHudCardView {
             do {
                 final long captured4 = val;
                 final long captured5 = val2;
-                callback = ((kotlin.jvm.functions.Function1) number -> MusicHudCardView.AsyncTaskPrimary.onTimestamp(captured4, captured5, this.uiState, ((java.lang.Number) number).longValue()));
+                callback = ((kotlin.jvm.functions.Function1) number -> MusicHudCardView.AsyncTaskPrimary.onTimestamp(captured4, captured5, this.uiState, KotlinReflectBridge.unboxLong(number)));
                 continuation2 = this;
                 this.timestamp = val;
                 this.timestampPrimary = val2;

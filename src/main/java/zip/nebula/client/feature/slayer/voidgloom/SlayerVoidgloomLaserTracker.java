@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.slayer.voidgloom;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.runtime.internal.StabilityInferred;
 import java.awt.Color;
@@ -217,7 +218,7 @@ public final class SlayerVoidgloomLaserTracker {
         if (this.canHandlePosition(playerPhysicsSimulator)) {
             return new VoidgloomLandingPlanner.StateSnapshot(CollectionsKt.emptyList(), CollectionsKt.emptyList(), playerPhysicsSimulator, null);
         } else {
-            VoidgloomLandingPlanner.StateSnapshot stateSnapshot = VoidgloomLandingPlanner.INSTANCE.resolveEntry(playerPhysicsSimulator, vec, 12, ((kotlin.jvm.functions.Function1) number -> SlayerVoidgloomLaserTracker.resolveEntry(((java.lang.Number) number).intValue())), ((kotlin.jvm.functions.Function1) (_a0) -> SlayerVoidgloomLaserTracker.canHandleVoidgloomLaser((SlayerVoidgloomLaserTracker) (this), ((zip.nebula.client.util.pathfinding.physics.PlayerPhysicsSimulator) _a0))));
+            VoidgloomLandingPlanner.StateSnapshot stateSnapshot = VoidgloomLandingPlanner.INSTANCE.resolveEntry(playerPhysicsSimulator, vec, 12, ((kotlin.jvm.functions.Function1) number -> SlayerVoidgloomLaserTracker.resolveEntry(KotlinReflectBridge.unboxInt(number))), ((kotlin.jvm.functions.Function1) (_a0) -> SlayerVoidgloomLaserTracker.canHandleVoidgloomLaser((SlayerVoidgloomLaserTracker) (this), ((zip.nebula.client.util.pathfinding.physics.PlayerPhysicsSimulator) _a0))));
             return stateSnapshot.getText() == null ? stateSnapshot : null;
         }
     }
@@ -539,7 +540,7 @@ public final class SlayerVoidgloomLaserTracker {
     }
 
     private SlayerVoidgloomLaserTracker.AltStateSnapshot resolveEntry(PlayerPhysicsSimulator playerPhysicsSimulator, Vec3 vec, VoidgloomLandingPlanner.Candidate candidate, VoidgloomLaserTracker.PrimaryStateData primaryStateData) {
-        VoidgloomLandingPlanner.StateSnapshot stateSnapshot = VoidgloomLandingPlanner.invokeWithDefaults(VoidgloomLandingPlanner.INSTANCE, playerPhysicsSimulator, vec, 44, ((kotlin.jvm.functions.Function1) (_a0) -> ((VoidgloomLandingPlanner.Candidate) (candidate)).resolveJump(((Integer) _a0).intValue())), null, 16, null);
+        VoidgloomLandingPlanner.StateSnapshot stateSnapshot = VoidgloomLandingPlanner.invokeWithDefaults(VoidgloomLandingPlanner.INSTANCE, playerPhysicsSimulator, vec, 44, ((kotlin.jvm.functions.Function1) (_a0) -> ((VoidgloomLandingPlanner.Candidate) (candidate)).resolveJump(KotlinReflectBridge.unboxInt(_a0))), null, 16, null);
         String text2 = stateSnapshot.getText();
         if (text2 != null) {
             return new SlayerVoidgloomLaserTracker.AltStateSnapshot(candidate, null, null, text2);
@@ -669,7 +670,7 @@ public final class SlayerVoidgloomLaserTracker {
 
     private boolean canHandlePosition(PlayerPhysicsSimulator playerPhysicsSimulator, Vec3 vec, List list, VoidgloomLandingPlanner.Candidate candidate, int idx) {
         int index = this.resolveCountAlt(candidate) - idx;
-        VoidgloomLandingPlanner.StateSnapshot stateSnapshot = VoidgloomLandingPlanner.INSTANCE.resolveEntry(playerPhysicsSimulator, vec, index, ((kotlin.jvm.functions.Function1) number -> SlayerVoidgloomLaserTracker.resolveEntry(candidate, idx, ((java.lang.Number) number).intValue())), ((kotlin.jvm.functions.Function1) (_a0) -> SlayerVoidgloomLaserTracker.canHandleVoidgloomLaser((SlayerVoidgloomLaserTracker) (this), ((zip.nebula.client.util.pathfinding.physics.PlayerPhysicsSimulator) _a0))));
+        VoidgloomLandingPlanner.StateSnapshot stateSnapshot = VoidgloomLandingPlanner.INSTANCE.resolveEntry(playerPhysicsSimulator, vec, index, ((kotlin.jvm.functions.Function1) number -> SlayerVoidgloomLaserTracker.resolveEntry(candidate, idx, KotlinReflectBridge.unboxInt(number))), ((kotlin.jvm.functions.Function1) (_a0) -> SlayerVoidgloomLaserTracker.canHandleVoidgloomLaser((SlayerVoidgloomLaserTracker) (this), ((zip.nebula.client.util.pathfinding.physics.PlayerPhysicsSimulator) _a0))));
         return stateSnapshot.getText() == null && this.resolveCount(list, stateSnapshot, index) == 0;
     }
 
@@ -700,7 +701,7 @@ public final class SlayerVoidgloomLaserTracker {
 
     private SlayerVoidgloomLaserTracker.FallbackStateSnapshot resolveEntryExtra(PlayerPhysicsSimulator playerPhysicsSimulator, Vec3 vec, List list, VoidgloomLaserTracker.PrimaryStateData primaryStateData, VoidgloomLandingPlanner.Candidate candidate, SlayerVoidgloomLaserTracker.SecondaryStage secondaryStage) {
         boolean flag = secondaryStage == SlayerVoidgloomLaserTracker.SecondaryStage.STATION;
-        VoidgloomLandingPlanner.StateSnapshot stateSnapshot = VoidgloomLandingPlanner.INSTANCE.resolveEntry(playerPhysicsSimulator, vec, this.resolveCountAlt(candidate), ((kotlin.jvm.functions.Function1) (_a0) -> ((VoidgloomLandingPlanner.Candidate) (candidate)).resolveJump(((Integer) _a0).intValue())), ((kotlin.jvm.functions.Function1) (_a0) -> SlayerVoidgloomLaserTracker.canHandleVoidgloomLaser((SlayerVoidgloomLaserTracker) (this), ((zip.nebula.client.util.pathfinding.physics.PlayerPhysicsSimulator) _a0))));
+        VoidgloomLandingPlanner.StateSnapshot stateSnapshot = VoidgloomLandingPlanner.INSTANCE.resolveEntry(playerPhysicsSimulator, vec, this.resolveCountAlt(candidate), ((kotlin.jvm.functions.Function1) (_a0) -> ((VoidgloomLandingPlanner.Candidate) (candidate)).resolveJump(KotlinReflectBridge.unboxInt(_a0))), ((kotlin.jvm.functions.Function1) (_a0) -> SlayerVoidgloomLaserTracker.canHandleVoidgloomLaser((SlayerVoidgloomLaserTracker) (this), ((zip.nebula.client.util.pathfinding.physics.PlayerPhysicsSimulator) _a0))));
         if (stateSnapshot.getText() != null) {
             return null;
         } else {

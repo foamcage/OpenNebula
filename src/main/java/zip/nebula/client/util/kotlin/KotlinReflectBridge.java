@@ -38,8 +38,20 @@ public final class KotlinReflectBridge {
       try {
          Class<?> ownerCls = Class.forName(owner, false, LOADER);
          MethodType mt = MethodType.fromMethodDescriptorString(desc, LOADER);
-         MethodHandles.Lookup priv = MethodHandles.privateLookupIn(receiver.getClass(), MethodHandles.lookup());
-         MethodHandle mh = priv.findSpecial(ownerCls, name, mt, receiver.getClass());
+         Class<?> specialCaller = receiver.getClass();
+         if (ownerCls.isInterface()) {
+            outer:
+            for (Class<?> c = receiver.getClass(); c != null; c = c.getSuperclass()) {
+               for (Class<?> iface : c.getInterfaces()) {
+                  if (iface == ownerCls) {
+                     specialCaller = c;
+                     break outer;
+                  }
+               }
+            }
+         }
+         MethodHandles.Lookup priv = MethodHandles.privateLookupIn(specialCaller, MethodHandles.lookup());
+         MethodHandle mh = priv.findSpecial(ownerCls, name, mt, specialCaller);
          Object[] full = new Object[args.length + 1];
          full[0] = receiver;
          System.arraycopy(args, 0, full, 1, args.length);
@@ -53,6 +65,120 @@ public final class KotlinReflectBridge {
       if (t instanceof RuntimeException re) return re;
       if (t instanceof Error err) throw err;
       return new RuntimeException(t);
+   }
+
+   private static MethodHandle resolveUnboxHandle(Class<?> cls, Class<?> targetPrimitive, String fallbackName) {
+      try {
+         java.lang.reflect.Method m;
+         try {
+            m = cls.getMethod("unbox-impl");
+         } catch (NoSuchMethodException e) {
+            m = cls.getDeclaredMethod("unbox-impl");
+            m.setAccessible(true);
+         }
+         MethodHandle mh = MethodHandles.lookup().unreflect(m);
+         MethodType targetType = MethodType.methodType(targetPrimitive, Object.class);
+         if (mh.type().returnType().isPrimitive()) {
+            try {
+               return mh.asType(targetType);
+            } catch (java.lang.invoke.WrongMethodTypeException ignored) {
+               // Narrowing primitive conversion via boxed Number fallback
+            }
+         }
+         MethodHandle boxed = mh.asType(MethodType.methodType(Object.class, Object.class));
+         MethodHandle fallback = MethodHandles.lookup().findStatic(KotlinReflectBridge.class, fallbackName, targetType);
+         return MethodHandles.filterReturnValue(boxed, fallback);
+      } catch (Throwable t) {
+         return null;
+      }
+   }
+
+   private static final ClassValue<MethodHandle> UNBOX_LONG = new ClassValue<>() {
+      @Override
+      protected MethodHandle computeValue(Class<?> type) {
+         return resolveUnboxHandle(type, long.class, "unboxLong");
+      }
+   };
+
+   private static final ClassValue<MethodHandle> UNBOX_FLOAT = new ClassValue<>() {
+      @Override
+      protected MethodHandle computeValue(Class<?> type) {
+         return resolveUnboxHandle(type, float.class, "unboxFloat");
+      }
+   };
+
+   private static final ClassValue<MethodHandle> UNBOX_INT = new ClassValue<>() {
+      @Override
+      protected MethodHandle computeValue(Class<?> type) {
+         return resolveUnboxHandle(type, int.class, "unboxInt");
+      }
+   };
+
+   private static final ClassValue<MethodHandle> UNBOX_DOUBLE = new ClassValue<>() {
+      @Override
+      protected MethodHandle computeValue(Class<?> type) {
+         return resolveUnboxHandle(type, double.class, "unboxDouble");
+      }
+   };
+
+   /** Unboxes a {@link Number} or Kotlin {@code @JvmInline value class} (via {@code unbox-impl()}) to {@code long}. */
+   public static long unboxLong(Object value) {
+      if (value instanceof Number n) return n.longValue();
+      if (value == null) throw new NullPointerException("Cannot unbox null to long");
+      MethodHandle mh = UNBOX_LONG.get(value.getClass());
+      if (mh != null) {
+         try {
+            return (long) mh.invokeExact(value);
+         } catch (Throwable t) {
+            throw rethrow(t);
+         }
+      }
+      throw new ClassCastException("Cannot unbox " + value.getClass().getName() + " to long");
+   }
+
+   /** Unboxes a {@link Number} or Kotlin {@code @JvmInline value class} (via {@code unbox-impl()}) to {@code float}. */
+   public static float unboxFloat(Object value) {
+      if (value instanceof Number n) return n.floatValue();
+      if (value == null) throw new NullPointerException("Cannot unbox null to float");
+      MethodHandle mh = UNBOX_FLOAT.get(value.getClass());
+      if (mh != null) {
+         try {
+            return (float) mh.invokeExact(value);
+         } catch (Throwable t) {
+            throw rethrow(t);
+         }
+      }
+      throw new ClassCastException("Cannot unbox " + value.getClass().getName() + " to float");
+   }
+
+   /** Unboxes a {@link Number} or Kotlin {@code @JvmInline value class} (via {@code unbox-impl()}) to {@code int}. */
+   public static int unboxInt(Object value) {
+      if (value instanceof Number n) return n.intValue();
+      if (value == null) throw new NullPointerException("Cannot unbox null to int");
+      MethodHandle mh = UNBOX_INT.get(value.getClass());
+      if (mh != null) {
+         try {
+            return (int) mh.invokeExact(value);
+         } catch (Throwable t) {
+            throw rethrow(t);
+         }
+      }
+      throw new ClassCastException("Cannot unbox " + value.getClass().getName() + " to int");
+   }
+
+   /** Unboxes a {@link Number} or Kotlin {@code @JvmInline value class} (via {@code unbox-impl()}) to {@code double}. */
+   public static double unboxDouble(Object value) {
+      if (value instanceof Number n) return n.doubleValue();
+      if (value == null) throw new NullPointerException("Cannot unbox null to double");
+      MethodHandle mh = UNBOX_DOUBLE.get(value.getClass());
+      if (mh != null) {
+         try {
+            return (double) mh.invokeExact(value);
+         } catch (Throwable t) {
+            throw rethrow(t);
+         }
+      }
+      throw new ClassCastException("Cannot unbox " + value.getClass().getName() + " to double");
    }
 
    @SuppressWarnings("unchecked")

@@ -52,10 +52,10 @@ public final class ClientGuiScreen extends ComposeScreen {
 
       for (Object item : registered_modules) {
          ModuleBase moduleBase = (ModuleBase)item;
-         moduleBase.getConfigManager().loadConfig();
+         moduleBase.getConfigManager().saveConfig();
       }
 
-      ClientGeneralSettings.INSTANCE.getClient().loadConfig();
+      ClientGeneralSettings.INSTANCE.getClient().saveConfig();
       super.onClose();
    }
 

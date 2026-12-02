@@ -1,4 +1,5 @@
 package zip.nebula.client.ui.widget.input;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.kotlin.ComposeTextUnitReflectBridge;
 import zip.nebula.client.util.kotlin.ComposeGraphicsReflectBridge;
@@ -130,7 +131,7 @@ public final class NebulaDropdownMenu {
     }
 
     private static final float getFactor(androidx.compose.runtime.State state) {
-        return ((Number) state.getValue()).floatValue();
+        return KotlinReflectBridge.unboxFloat(state.getValue());
     }
 
     public static final Unit resolveStateHolder(androidx.compose.runtime.State state, GraphicsLayerScope graphicsLayerScope) {
@@ -139,7 +140,7 @@ public final class NebulaDropdownMenu {
     }
 
     private static final float getFactorPrimary(androidx.compose.runtime.State state) {
-        return ((Number) state.getValue()).floatValue();
+        return KotlinReflectBridge.unboxFloat(state.getValue());
     }
 
     public static final Unit renderContent(boolean flag, Function0 action, float floatVal, float floatVal2, long longVal, Shape shape, Function2 block, Function3 content, int idx, int index, Composer composer, int changed) {
@@ -316,7 +317,7 @@ public final class NebulaDropdownMenu {
                 composer2.updateRememberedValue(mutableTransitionState);
                 item = mutableTransitionState;
             } else {
-                item = (ScopeUpdateScope) obj;
+                item = obj;
             }
             MutableTransitionState mutableTransitionState2 = (MutableTransitionState) item;
             matched = composer2.changedInstance(mutableTransitionState2) | (index & 14) == 4;
@@ -342,7 +343,7 @@ public final class NebulaDropdownMenu {
                 return;
             }
             Transition transition = TransitionKt.rememberTransition(mutableTransitionState2, "NebulaDropdownMenu", composer2, 48 | MutableTransitionState.$stable, 0);
-            obj = ((kotlin.jvm.functions.Function3) (segment, composer, number) -> NebulaDropdownMenu.rememberUiValue((androidx.compose.animation.core.Transition.Segment) segment, (androidx.compose.runtime.Composer) composer, ((java.lang.Number) number).intValue()));
+            obj = ((kotlin.jvm.functions.Function3) (segment, composer, number) -> NebulaDropdownMenu.rememberUiValue((androidx.compose.animation.core.Transition.Segment) segment, (androidx.compose.runtime.Composer) composer, KotlinReflectBridge.unboxInt(number)));
             String str = "NebulaDropdownMenuProgress";
             short mask = 384;
             Transition transition2 = transition;
@@ -352,13 +353,13 @@ public final class NebulaDropdownMenu {
             if (transition.isSeeking()) {
                 composer2.startReplaceGroup(1666827533);
                 composer2.endReplaceGroup();
-                item = (ScopeUpdateScope) transition.getCurrentState();
+                item = transition.getCurrentState();
             } else {
                 composer2.startReplaceGroup(1666573488);
                 boolean matched2 = (index2 & 14 ^ 6) > 4 && composer2.changed(transition) || (index2 & 6) == 4;
                 Object cachedValue = composer2.rememberedValue();
                 if (!matched2 && cachedValue != Composer.Companion.getEmpty()) {
-                    item = (ScopeUpdateScope) cachedValue;
+                    item = cachedValue;
                 } else {
                     Companion Companion = Snapshot.Companion;
                     Snapshot currentThreadSnapshot = Companion.getCurrentThreadSnapshot();
@@ -371,11 +372,11 @@ public final class NebulaDropdownMenu {
                         Companion.restoreNonObservable(currentThreadSnapshot, snapshot, callback);
                     }
                     composer2.updateRememberedValue(item2);
-                    item = (ScopeUpdateScope) item2;
+                    item = item2;
                 }
                 Object item3 = item;
                 composer2.endReplaceGroup();
-                item = (ScopeUpdateScope) item3;
+                item = item3;
             }
             Object item4 = item;
             boolean matched3 = (Boolean) item4;
@@ -387,14 +388,14 @@ public final class NebulaDropdownMenu {
             boolean matched5 = false;
             Object cachedValue2 = composer2.rememberedValue();
             if (!matched4 && cachedValue2 != Composer.Companion.getEmpty()) {
-                item = (ScopeUpdateScope) cachedValue2;
+                item = cachedValue2;
             } else {
                 androidx.compose.runtime.State state = SnapshotStateKt.derivedStateOf(new NebulaDropdownMenu.PrimaryHolder(transition));
                 composer2.updateRememberedValue(state);
                 item = state;
             }
             androidx.compose.runtime.State state2 = (androidx.compose.runtime.State) item;
-            item = (ScopeUpdateScope) state2.getValue();
+            item = state2.getValue();
             matched3 = (Boolean) item;
             composer2.startReplaceGroup(-1084408400);
             amount = matched3 ? 1.0F : 0.0F;
@@ -424,14 +425,14 @@ public final class NebulaDropdownMenu {
             matched6 = composer2.changed(density) | (index & 57344) == 16384;
             Object cachedValue4 = composer2.rememberedValue();
             if (!matched6 && cachedValue4 != Composer.Companion.getEmpty()) {
-                item = (ScopeUpdateScope) cachedValue4;
+                item = cachedValue4;
             } else {
                 index2 = ComposeTextUnitReflectBridge.Density_roundToPx_0680j_4(density, ComposeTextUnitReflectBridge.DpOffset_getX_D9Ej5fM(longVal));
                 index3 = ComposeTextUnitReflectBridge.Density_roundToPx_0680j_4(density, ComposeTextUnitReflectBridge.DpOffset_getY_D9Ej5fM(longVal));
                 matched5 = false;
                 cachedValue2 = new DropdownPopupPositionProvider(ComposeUnits.intOffset((long) index2 << 32 | (long) index3 & 4294967295L), ComposeTextUnitReflectBridge.Density_roundToPx_0680j_4(density, FALLBACK_FACTOR), null);
                 composer2.updateRememberedValue(cachedValue2);
-                item = (ScopeUpdateScope) cachedValue2;
+                item = cachedValue2;
             }
             DropdownPopupPositionProvider dropdownPopupPositionProvider = (DropdownPopupPositionProvider) item;
             final float captured6 = floatVal;
@@ -440,7 +441,7 @@ public final class NebulaDropdownMenu {
             final kotlin.jvm.functions.Function2 captured9 = block;
             final float captured10 = floatVal2;
             final androidx.compose.foundation.ScrollState captured11 = (ScrollState) obj;
-            Popup_skikoKt.Popup(dropdownPopupPositionProvider, action, new PopupProperties(true, false, false, false, false, ((30) != 0), ((Boolean)(null)).booleanValue()), (((kotlin.jvm.functions.Function2) ComposableLambdaKt.rememberComposableLambda(-1783992469, true, ((kotlin.jvm.functions.Function2) (composer, number) -> NebulaDropdownMenu.renderContent(captured6, dropdownPopupPositionProvider, captured7, captured8, captured9, captured10, captured11, content, (androidx.compose.runtime.Composer) composer, ((java.lang.Number) number).intValue())), composer2, 54))), composer2, 3456 | 112 & index, 0);
+            Popup_skikoKt.Popup(dropdownPopupPositionProvider, action, new PopupProperties(true, true, true, true, false), (((kotlin.jvm.functions.Function2) ComposableLambdaKt.rememberComposableLambda(-1783992469, true, ((kotlin.jvm.functions.Function2) (composer, number) -> NebulaDropdownMenu.renderContent(captured6, dropdownPopupPositionProvider, captured7, captured8, captured9, captured10, captured11, content, (androidx.compose.runtime.Composer) composer, ((java.lang.Number) number).intValue())), composer2, 54))), composer2, 3456 | 112 & index, 0);
         } else {
             composer2.skipToGroupEnd();
         }
@@ -600,7 +601,7 @@ public final class NebulaDropdownMenu {
     }
 
     private static final float getFactorSecondary(androidx.compose.runtime.State state) {
-        return ((Number) state.getValue()).floatValue();
+        return KotlinReflectBridge.unboxFloat(state.getValue());
     }
 
     public static final class Holder implements Function0 {

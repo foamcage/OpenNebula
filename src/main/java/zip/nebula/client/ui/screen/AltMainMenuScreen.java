@@ -27,6 +27,19 @@ public final class AltMainMenuScreen extends ComposeScreen {
       return false;
    }
 
+   @Override
+   public boolean keyPressed(net.minecraft.client.input.KeyEvent keyEvent) {
+      try {
+         zip.nebula.client.config.setting.Keybind kb = (zip.nebula.client.config.setting.Keybind) zip.nebula.client.config.ClientGeneralSettings.openGuiKeybindSetting.getValue();
+         if (kb != null && kb.getKey() != null && kb.getKey().getValue() >= 0 && keyEvent.key() == kb.getKey().getValue()) {
+            this.minecraft.gui.setScreen(ClientGuiScreen.INSTANCE);
+            return true;
+         }
+      } catch (Throwable ignored) {
+      }
+      return super.keyPressed(keyEvent);
+   }
+
    private void openAccessibilityOptions() {
       this.minecraft.gui.setScreen(new AccessibilityOptionsScreen(this, this.minecraft.options));
    }

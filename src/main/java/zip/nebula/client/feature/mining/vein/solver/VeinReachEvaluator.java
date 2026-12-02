@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.mining.vein.solver;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.runtime.internal.StabilityInferred;
 import java.util.ArrayList;
@@ -82,7 +83,7 @@ public final class VeinReachEvaluator {
 
          for (BlockPos pos3 : BlockPos.betweenClosed(pos2.offset(-2, -2, -2), pos2.offset(3, 3, 3))) {
             BlockPos pos4 = pos3.immutable();
-            map.merge(pos4, blockWeight, ((java.util.function.BiFunction) (arg, obj) -> VeinReachEvaluator.resolveScoreForFunction(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (((Number)objVal).doubleValue()) + (((Number)obj2).doubleValue())), arg, obj)));
+            map.merge(pos4, blockWeight, ((java.util.function.BiFunction) (arg, obj) -> VeinReachEvaluator.resolveScoreForFunction(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (KotlinReflectBridge.unboxDouble(objVal)) + (KotlinReflectBridge.unboxDouble(obj2))), arg, obj)));
          }
       }
 

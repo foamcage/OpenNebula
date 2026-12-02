@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.dungeonsolvers.terminal;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.kotlin.ComposeTextUnitReflectBridge;
 import androidx.compose.foundation.layout.BoxKt;
@@ -189,7 +190,7 @@ public final class TerminalOverlayState {
 
    public final static class TerminalCompactSlotContent {
       public static final TerminalOverlayState.TerminalCompactSlotContent INSTANCE = new TerminalOverlayState.TerminalCompactSlotContent();
-      public static Function4 composableContent = ComposableLambdaKt.composableLambdaInstance(-1310472073, false, ((kotlin.jvm.functions.Function4) (number, modifier, composer, number2) -> TerminalOverlayState.TerminalCompactSlotContent.renderSlotContent(((java.lang.Number) number).intValue(), (androidx.compose.ui.Modifier) modifier, (androidx.compose.runtime.Composer) composer, ((java.lang.Number) number2).intValue())));
+      public static Function4 composableContent = ComposableLambdaKt.composableLambdaInstance(-1310472073, false, ((kotlin.jvm.functions.Function4) (number, modifier, composer, number2) -> TerminalOverlayState.TerminalCompactSlotContent.renderSlotContent(((java.lang.Number) number).intValue(), (androidx.compose.ui.Modifier) modifier, (androidx.compose.runtime.Composer) composer, KotlinReflectBridge.unboxInt(number2))));
       public static Function2 activeComposableContent = ComposableLambdaKt.composableLambdaInstance(-291463371, false, ((kotlin.jvm.functions.Function2) (composer, number) -> TerminalOverlayState.TerminalCompactSlotContent.renderSlotContent((androidx.compose.runtime.Composer) composer, ((java.lang.Number) number).intValue())));
       public static Function2 currentComposableContent = ComposableLambdaKt.composableLambdaInstance(1353606713, false, ((kotlin.jvm.functions.Function2) (composer, number) -> TerminalOverlayState.TerminalCompactSlotContent.renderSlotContentNow((androidx.compose.runtime.Composer) composer, ((java.lang.Number) number).intValue())));
 

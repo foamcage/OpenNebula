@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.combat;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.foundation.layout.ColumnScope;
 import androidx.compose.runtime.Composable;
@@ -829,7 +830,7 @@ String[] strs = new String[]{"Custom"};
       Collection items = SlayerAreaRegistry.INSTANCE.getItems();
       stateTokens = (String[])ArraysKt.plus(strs, items.toArray(new String[0]));
       presetSelectorDelegate = FeatureBase.selectorSettingWithDefaults(
-         INSTANCE, 0, "Preset", "Select a combat preset or use custom settings", stateTokens, null, ((kotlin.jvm.functions.Function1) number -> CombatMacroFeature.resolveCount(((java.lang.Number) number).intValue())), 16, null
+         INSTANCE, 0, "Preset", "Select a combat preset or use custom settings", stateTokens, null, ((kotlin.jvm.functions.Function1) number -> CombatMacroFeature.resolveCount(KotlinReflectBridge.unboxInt(number))), 16, null
       );
       Map presetsById = HypixelEntityData.COMPANION.getPresetsById();
       LinkedHashMap map = new LinkedHashMap();

@@ -127,19 +127,16 @@ public final class AssetRepository {
             default:
                 throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
         }
-        byte[] byteVals = (byte[]) obj;
+        byte[] byteVals = obj instanceof byte[] ? (byte[]) obj : new byte[0];
         return new ByteArrayInputStream(byteVals) {
 
-            public final byte[] backingBuffer;
-
-            {
-                Object item = null;
-                this.backingBuffer = ((byte[])(item));
-            }
+            public final byte[] backingBuffer = byteVals;
 
             @Override
             public void close() {
-                KotlinStdlib.fillBytes(this.backingBuffer, (byte) 0, 0, 0, 6);
+                if (this.backingBuffer.length > 0) {
+                    KotlinStdlib.fillBytes(this.backingBuffer, (byte) 0, 0, 0, 6);
+                }
             }
         };
     }
@@ -431,7 +428,7 @@ public final class AssetRepository {
             extendedAsyncContinuation = new AssetRepository.ExtendedAsyncContinuation(this, continuation);
         }
         ObjectRef objectRef;
-        Throwable ex;
+        Object ex;
         label49: {
             Object result = extendedAsyncContinuation.result;
             Object coroutineSuspended = IntrinsicsKt.getCOROUTINE_SUSPENDED();
@@ -459,7 +456,7 @@ public final class AssetRepository {
                         extendedAsyncContinuation.extraState = SpillingKt.nullOutSpilledVariable(byteVals2);
                         extendedAsyncContinuation.auxState = objectRef;
                         extendedAsyncContinuation.count = 1;
-                        ex = (Throwable) httpStatement.execute(vineflowerDecompilationTask, extendedAsyncContinuation);
+                        ex = httpStatement.execute(vineflowerDecompilationTask, extendedAsyncContinuation);
                     } catch (Throwable throwable) {
                         ex = throwable;
                         break label49;
@@ -491,7 +488,7 @@ public final class AssetRepository {
                 ex = throwable3;
             }
         }
-        Throwable ex2 = ex;
+        Throwable ex2 = (Throwable) ex;
         byte[] element = (byte[]) objectRef.element;
         if ((byte[]) objectRef.element != null) {
             KotlinStdlib.fillBytes(element, (byte) 0, 0, 0, 6);

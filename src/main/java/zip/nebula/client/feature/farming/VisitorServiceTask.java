@@ -1043,14 +1043,14 @@ private void updateStateFallback() {
                   VisitorRewardModel visitorRewardModel2 = VisitorServiceTask.INSTANCE.getVisitorRewardModel();
                   Continuation continuation = this;
                   this.label = 1;
-                  item = (VisitorMenuParser)((VisitorMenuParser)(item)).computeNativeVisitorRewardModel(visitorRewardModel2, continuation);
+                  item = ((VisitorMenuParser)(item)).computeNativeVisitorRewardModel(visitorRewardModel2, continuation);
                   if (item == coroutineSuspended) {
                      return coroutineSuspended;
                   }
                   break;
                case 1:
                   ResultKt.throwOnFailure(obj);
-                  item = (VisitorMenuParser)obj;
+                  item = obj;
                   break;
                default:
                   throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");

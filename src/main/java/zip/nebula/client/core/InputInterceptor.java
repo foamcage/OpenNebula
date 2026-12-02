@@ -1,4 +1,5 @@
 package zip.nebula.client.core;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.InputConstants.Key;
@@ -111,7 +112,7 @@ public final class InputInterceptor {
       if (intercepting != flag) {
          if (flag) {
             wasMouseGrabbed = MinecraftAccessor.getInstance().mouseHandler.isMouseGrabbed();
-            virtualKeyState.drainAndApply(((kotlin.jvm.functions.Function1) keyMapping -> InputInterceptor.releasePhysicalMapping((KeyMapping) keyMapping)), ((kotlin.jvm.functions.Function2) (keyMapping, number) -> InputInterceptor.subtractMappingClicks((KeyMapping) keyMapping, ((java.lang.Number) number).intValue())));
+            virtualKeyState.drainAndApply(((kotlin.jvm.functions.Function1) keyMapping -> InputInterceptor.releasePhysicalMapping((KeyMapping) keyMapping)), ((kotlin.jvm.functions.Function2) (keyMapping, number) -> InputInterceptor.subtractMappingClicks((KeyMapping) keyMapping, KotlinReflectBridge.unboxInt(number))));
             Collection collection = suppressedKeys;
             CollectionsKt.addAll(collection, physicalKeysDown);
             collection = suppressedMouseButtons;

@@ -641,7 +641,7 @@ public final class RescueCaptureFeature implements FeatureBase {
    private void handleHotbar(Player player) {
       this.applyLabel(
          "hotbar",
-         KotlinStringUtils.joinToString(new IntRange(0, 8), " ", ((kotlin.jvm.functions.Function1) number -> RescueCaptureFeature.resolveTextForPlayer(player, ((java.lang.Number) number).intValue())))
+         KotlinStringUtils.joinToString(new IntRange(0, 8), " ", ((kotlin.jvm.functions.Function1) number -> RescueCaptureFeature.resolveTextForPlayer(player, KotlinReflectBridge.unboxInt(number))))
       );
       this.applyLabel(
          "effects",

@@ -182,6 +182,7 @@ public final class NebulaTelemetryClient {
     }
 
     public final void sendTelemetryPayload(String str, JsonObject jsonObj) {
+        LocalStatisticsStore.INSTANCE.recordTelemetryPayload(str, jsonObj);
     }
 
     public final void updateText(String str, String str2) {
@@ -633,7 +634,7 @@ public final class NebulaTelemetryClient {
         // $VF: Inserted dummy exception handlers to handle obfuscated exceptions
         @Override
         public final Object invokeSuspend(Object obj) {
-            Throwable ex;
+            Object ex;
             label36: {
                 CoroutineScope receiver2 = (CoroutineScope) this.receiver;
                 Object coroutineSuspended = IntrinsicsKt.getCOROUTINE_SUSPENDED();
@@ -651,7 +652,7 @@ public final class NebulaTelemetryClient {
                             this.receiver = SpillingKt.nullOutSpilledVariable(receiver2);
                             this.state = SpillingKt.nullOutSpilledVariable(scope);
                             this.label = 1;
-                            ex = (Throwable) NebulaTelemetryClient.executeAsync(NebulaTelemetryClient.INSTANCE, rawReason, reason, duration, banId, secondaryEntry2, this);
+                            ex = NebulaTelemetryClient.executeAsync(NebulaTelemetryClient.INSTANCE, rawReason, reason, duration, banId, secondaryEntry2, this);
                         } catch (Throwable throwable) {
                             ex = throwable;
                             break label36;
@@ -680,7 +681,7 @@ public final class NebulaTelemetryClient {
                     ex = throwable3;
                 }
             }
-            Throwable ex2 = ex;
+            Throwable ex2 = (Throwable) ex;
             Object item2 = KotlinResultUtils.of(ResultKt.createFailure(ex2));
             return Unit.INSTANCE;
         }

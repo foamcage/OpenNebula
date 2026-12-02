@@ -346,10 +346,10 @@ public final class ProxyManagerPanel {
             ComposeUiReflectBridge.TextKt_Text_Nvy7gAk("Use proxy", null, color, null, sp, null, null, null, 0L, null, null, 0L, 0, false, 0, 0, null, body_style, composer2, 24582, 0, 131050);
             boolean isState = proxyListViewModel.isState();
             matched = composer2.changedInstance(proxyListViewModel);
-            modifier4 = (Modifier) composer2.rememberedValue();
+            Object cachedToggle = composer2.rememberedValue();
             Object obj;
-            if (!matched && modifier4 != Composer.Companion.getEmpty()) {
-                obj = modifier4;
+            if (!matched && cachedToggle != Composer.Companion.getEmpty()) {
+                obj = cachedToggle;
             } else {
                 boolean matched2 = isState;
                 kotlin.jvm.functions.Function1 setProxiesEnabledRef = ((kotlin.jvm.functions.Function1) objVal -> { ((ProxyListViewModel) proxyListViewModel).applyEnabled(((Boolean) objVal)); return kotlin.Unit.INSTANCE; });
@@ -782,7 +782,7 @@ public final class ProxyManagerPanel {
     }
 
     static final float resolveFactor(androidx.compose.runtime.State state) {
-        return ((Number) state.getValue()).floatValue();
+        return KotlinReflectBridge.unboxFloat(state.getValue());
     }
 
     static final boolean canHandleUiState(MutableState state) {
@@ -850,8 +850,7 @@ public final class ProxyManagerPanel {
             ButtonStyleVariant Primary = ButtonStyleVariant.Primary;
             boolean flag = composer.changedInstance(proxyListViewModel);
             Object remembered = ComposeStateUtils.remember(composer, flag, () -> ((kotlin.jvm.functions.Function0) () -> { ((ProxyListViewModel) proxyListViewModel).processProxy(); return kotlin.Unit.INSTANCE; }));
-            KFunction kFunction = (KFunction) remembered;
-            NebulaUiPrimitives.renderSection("Add proxy", (Function0) kFunction, null, "plus", Primary, false, composer, 27654, 36);
+            NebulaUiPrimitives.renderSection("Add proxy", (Function0) remembered, null, "plus", Primary, false, composer, 27654, 36);
         } else {
             composer.skipToGroupEnd();
         }
@@ -1541,14 +1540,14 @@ public final class ProxyManagerPanel {
                     ProxyEntry proxyEntry2 = this.proxyEntry;
                     Continuation continuation = this;
                     this.label = 1;
-                    item = (ProxyStore) ((ProxyStore)(item)).executeAsync(proxyEntry2, continuation);
+                    item = ProxyStore.INSTANCE.executeAsync(proxyEntry2, continuation);
                     if (item == coroutineSuspended) {
                         return coroutineSuspended;
                     }
                     break;
                 case 1:
                     ResultKt.throwOnFailure(obj);
-                    item = (ProxyStore) obj;
+                    item = obj;
                     break;
                 default:
                     throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");

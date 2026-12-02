@@ -645,7 +645,7 @@ public final class DiggingState extends NucleusTaskStep {
                .merge(
                   BlockPos.asLong(pos.getX(), 0, pos.getZ()),
                   pos.getY(),
-                  ((java.util.function.BiFunction) (arg, obj) -> DiggingState.resolveCount(((kotlin.jvm.functions.Function2) (objVal, obj2) -> Math.max((((Number)objVal).intValue()), (((Number)obj2).intValue()))), arg, obj))
+                  ((java.util.function.BiFunction) (arg, obj) -> DiggingState.resolveCount(((kotlin.jvm.functions.Function2) (objVal, obj2) -> Math.max((KotlinReflectBridge.unboxInt(objVal)), (KotlinReflectBridge.unboxInt(obj2)))), arg, obj))
                );
             BlocksNotBreakingFailsafeFeature.INSTANCE.resetDetector();
             if (this.altEnabled && this.secondaryEntries.contains(pos)) {
@@ -680,7 +680,7 @@ public final class DiggingState extends NucleusTaskStep {
          this.extraCount = 0;
          this.updateEntry();
          if (!Objects.equals(this.extraBlockPos, secondaryPositionState.getBlockPos())) {
-            if (((Number)this.altLookupMap.merge(secondaryPositionState.getBlockPos(), 1, ((java.util.function.BiFunction) (arg, obj) -> DiggingState.resolveCountAlt(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (((Number)objVal).intValue()) + (((Number)obj2).intValue())), arg, obj)))).intValue() > 6) {
+            if (KotlinReflectBridge.unboxInt(this.altLookupMap.merge(secondaryPositionState.getBlockPos(), 1, ((java.util.function.BiFunction) (arg, obj) -> DiggingState.resolveCountAlt(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (KotlinReflectBridge.unboxInt(objVal)) + (KotlinReflectBridge.unboxInt(obj2))), arg, obj)))) > 6) {
                invokeWithDefaults(this, secondaryPositionState.getBlockPos(), "kept starting over on", false, 4, null);
                return;
             }
@@ -755,7 +755,7 @@ public final class DiggingState extends NucleusTaskStep {
                   && blockHitResult.getDirection() == positionState.getDirection()
                   && HotbarSlotStack.INSTANCE.isState()
                   && this.extraCooldownTimer.hasElapsed(true)) {
-                  idx = ((Number)this.lookupMap.merge(secondaryPositionState.getBlockPos(), 1, ((java.util.function.BiFunction) (arg, obj3) -> DiggingState.resolveCountFallback(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (((Number)objVal).intValue()) + (((Number)obj2).intValue())), arg, obj3))))
+                  idx = ((Number)this.lookupMap.merge(secondaryPositionState.getBlockPos(), 1, ((java.util.function.BiFunction) (arg, obj3) -> DiggingState.resolveCountFallback(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (KotlinReflectBridge.unboxInt(objVal)) + (KotlinReflectBridge.unboxInt(obj2))), arg, obj3))))
                      .intValue();
                   if (idx > 3) {
                      if (secondaryPositionState.isAltEnabled()) {

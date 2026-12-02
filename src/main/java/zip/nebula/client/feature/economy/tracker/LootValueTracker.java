@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.economy.tracker;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.runtime.SnapshotStateKt;
 import androidx.compose.runtime.internal.StabilityInferred;
@@ -265,7 +266,7 @@ public final class LootValueTracker {
             String name = itemDelta.getName();
             ProfitTrackerLogger.INSTANCE.logProfitPrimary("Skipped sack " + name + " " + amount + " (" + value + "), counted by the gemstone tracker");
          } else {
-            map2.merge(value, itemDelta.getAmount(), ((java.util.function.BiFunction) (arg, obj) -> LootValueTracker.resolveIndexForFunction(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (((Number)objVal).intValue()) + (((Number)obj2).intValue())), arg, obj)));
+            map2.merge(value, itemDelta.getAmount(), ((java.util.function.BiFunction) (arg, obj) -> LootValueTracker.resolveIndexForFunction(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (KotlinReflectBridge.unboxInt(objVal)) + (KotlinReflectBridge.unboxInt(obj2))), arg, obj)));
          }
       }
 
@@ -971,7 +972,7 @@ public final class LootValueTracker {
                         if (str != null) {
                            String text = str;
                            SkyBlockItemIconResolver.INSTANCE.processText(text, itemStack);
-                           map.merge(text, itemStack.getCount(), ((java.util.function.BiFunction) (arg, obj) -> LootValueTracker.InventoryBaselineTracker.resolveIndex(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (((Number)objVal).intValue()) + (((Number)obj2).intValue())), arg, obj)));
+                           map.merge(text, itemStack.getCount(), ((java.util.function.BiFunction) (arg, obj) -> LootValueTracker.InventoryBaselineTracker.resolveIndex(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (KotlinReflectBridge.unboxInt(objVal)) + (KotlinReflectBridge.unboxInt(obj2))), arg, obj)));
                         }
                      }
                   }

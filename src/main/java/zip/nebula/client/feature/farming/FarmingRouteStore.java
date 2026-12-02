@@ -918,7 +918,7 @@ private static final void processRenderDEvent(Render3DEvent render3DEvent, Farmi
 
    public final String transformLabel(String str) {
       Sequence sequence = SequencesKt.map(
-         SequencesKt.generateSequence(Integer.valueOf(1), ((kotlin.jvm.functions.Function1) number -> FarmingRouteStore.resolveIndexForCount(((java.lang.Number) number).intValue()))), ((kotlin.jvm.functions.Function1) number -> FarmingRouteStore.transformLabel(str, ((java.lang.Number) number).intValue()))
+         SequencesKt.generateSequence(Integer.valueOf(1), ((kotlin.jvm.functions.Function1) number -> FarmingRouteStore.resolveIndexForCount(KotlinReflectBridge.unboxInt(number)))), ((kotlin.jvm.functions.Function1) number -> FarmingRouteStore.transformLabel(str, KotlinReflectBridge.unboxInt(number)))
       );
 
       for (Object item : KotlinResultUtils.iterable(sequence)) {

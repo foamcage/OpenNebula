@@ -144,7 +144,7 @@ public final class MinecraftTextRenderer {
             item = obj;
          } else {
             Modifier modifier3 = modifier2;
-            Function3 content = (graphics, number, number2) -> MinecraftTextRenderer.drawMinecraftLineCanvas(minecraftLine, (GuiGraphicsExtractor) graphics, ((java.lang.Number) number).floatValue(), ((java.lang.Number) number2).floatValue());
+            Function3 content = (graphics, number, number2) -> MinecraftTextRenderer.drawMinecraftLineCanvas(minecraftLine, (GuiGraphicsExtractor) graphics, KotlinReflectBridge.unboxFloat(number), KotlinReflectBridge.unboxFloat(number2));
             modifier2 = modifier3;
             Function3 content2 = content;
             composer2.updateRememberedValue(content2);

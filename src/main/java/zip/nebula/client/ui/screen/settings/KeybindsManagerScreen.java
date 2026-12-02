@@ -1,4 +1,5 @@
 package zip.nebula.client.ui.screen.settings;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.kotlin.ComposeUiReflectBridge;
 import androidx.compose.foundation.OverscrollEffect;
@@ -702,7 +703,7 @@ public final class KeybindsManagerScreen {
                 composer.updateRememberedValue(blockingConflictRef);
                 item = blockingConflictRef;
             }
-            KFunction kFunction = (KFunction) item;
+            Function1 conflictChecker = (Function1) item;
             item = Modifier.Companion;
             sizeDp2 = 4;
             flag = false;
@@ -723,7 +724,7 @@ public final class KeybindsManagerScreen {
             item2 = (Function1) item2;
             Modifier modifier3 = modifier2;
             ConflictInfo conflictInfo3 = conflictInfo2;
-            Function1 callback3 = (Function1) kFunction;
+            Function1 callback3 = conflictChecker;
             flag = false;
             Object cachedValue2 = composer.rememberedValue();
             Object item3;
@@ -1459,7 +1460,7 @@ public final class KeybindsManagerScreen {
                     throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
             }
             while (this.enabled && CoroutineScopeKt.isActive(receiver2)) {
-                Function1 callback = number -> KeybindsManagerScreen.SecondaryAsyncTask.resolveTimestamp(((java.lang.Number) number).longValue());
+                Function1 callback = number -> KeybindsManagerScreen.SecondaryAsyncTask.resolveTimestamp(KotlinReflectBridge.unboxLong(number));
                 Continuation continuation = this;
                 this.receiver = receiver2;
                 this.label = 1;

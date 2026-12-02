@@ -1,4 +1,5 @@
 package zip.nebula.client.ui.shader;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import com.mojang.blaze3d.GpuFormat;
 import com.mojang.blaze3d.buffers.GpuBuffer;
@@ -196,8 +197,8 @@ public final class CustomSkyRenderer {
                      float amount4 = INSTANCE.resolveFactor(vector3f2) * 0.85F;
                      yield vector3f2.lerp(new Vector3f(amount4), directFactor * 0.65F).mul(1.0F - directFactor * 0.35F);
                   }
-                  case END -> INSTANCE.createVector3f(((Number)colors.get(1)).intValue());
-                  case NONE -> INSTANCE.createVector3f(((Number)colors.get(4)).intValue())
+                  case END -> INSTANCE.createVector3f(KotlinReflectBridge.unboxInt(colors.get(1)));
+                  case NONE -> INSTANCE.createVector3f(KotlinReflectBridge.unboxInt(colors.get(4)))
                   .mul(0.3F)
                   .add(INSTANCE.createVector3f(((Number)colors.get(1)).intValue()))
                   .lerp(INSTANCE.createVector3f(((Number)colors.get(1)).intValue()), customSkyStyle2.getHaze() * 0.7F);
@@ -346,14 +347,14 @@ public final class CustomSkyRenderer {
 
                Map map = entryMap;
                Integer preset = customSkyStyle.getPreset();
-               ex = (Throwable)map.get(preset);
+               Object cachedSky = map.get(preset);
                Object obj;
-               if (ex == null) {
+               if (cachedSky == null) {
                   CustomSkyRenderer.CustomSky customSky = new CustomSkyRenderer.CustomSky(customSkyStyle.getPreset());
                   map.put(preset, customSky);
                   obj = customSky;
                } else {
-                  obj = ex;
+                  obj = cachedSky;
                }
 
                CustomSkyRenderer.CustomSky customSky2 = (CustomSkyRenderer.CustomSky)obj;

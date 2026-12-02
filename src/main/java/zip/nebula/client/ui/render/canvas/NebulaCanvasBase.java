@@ -169,7 +169,7 @@ public abstract class NebulaCanvasBase extends CanvasAdapter {
    }
 
    public void clipRect_mtrdD_E(Rect rect, int idx) {
-      KotlinReflectBridge.super_Canvas_clipRect_mtrdD_E(this, rect, idx);
+      super.clipRect_mtrdD_E(rect, idx);
    }
 
    public void drawVertices_TPEHhCM(Vertices vertices, int idx, Paint paint) {

@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.dojo;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import com.mojang.blaze3d.platform.InputConstants.Key;
 import java.awt.Color;
@@ -642,7 +643,7 @@ Double[] doubleVals = new Double[] { 0.92, 1.06 };
     }
 
 public static final CharSequence resolveTextForIntRange(IntRange intRange2, DataHolderFallback dataHolderFallback, int idx) {
-        return KotlinStringUtils.joinToString(intRange2, "", ((kotlin.jvm.functions.Function1) number -> StaminaChallengeFeature.computeText(dataHolderFallback, idx, ((java.lang.Number) number).intValue())));
+        return KotlinStringUtils.joinToString(intRange2, "", ((kotlin.jvm.functions.Function1) number -> StaminaChallengeFeature.computeText(dataHolderFallback, idx, KotlinReflectBridge.unboxInt(number))));
     }
 
     @Subscribe

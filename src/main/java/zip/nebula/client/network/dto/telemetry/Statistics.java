@@ -118,6 +118,48 @@ public final class Statistics {
    }
 
    public Statistics(
+      Map timeMacroed2,
+      long totalTimeMacroed2,
+      Map macroStarts2,
+      int totalMacroStarts2,
+      Map failsafes2,
+      int totalFailsafes2,
+      Map expGained2,
+      double totalExpGained2,
+      Map profit2,
+      double totalProfit2,
+      Map dailyTimeMacroed2
+   ) {
+      this.timeMacroed = timeMacroed2 != null ? timeMacroed2 : new java.util.LinkedHashMap();
+      this.totalTimeMacroed = totalTimeMacroed2;
+      this.macroStarts = macroStarts2 != null ? macroStarts2 : new java.util.LinkedHashMap();
+      this.totalMacroStarts = totalMacroStarts2;
+      this.failsafes = failsafes2 != null ? failsafes2 : new java.util.LinkedHashMap();
+      this.totalFailsafes = totalFailsafes2;
+      this.expGained = expGained2 != null ? expGained2 : new java.util.LinkedHashMap();
+      this.totalExpGained = totalExpGained2;
+      this.profit = profit2 != null ? profit2 : new java.util.LinkedHashMap();
+      this.totalProfit = totalProfit2;
+      this.dailyTimeMacroed = dailyTimeMacroed2 != null ? dailyTimeMacroed2 : new java.util.LinkedHashMap();
+   }
+
+   public static Statistics empty() {
+      return new Statistics(
+         new java.util.LinkedHashMap(),
+         0L,
+         new java.util.LinkedHashMap(),
+         0,
+         new java.util.LinkedHashMap(),
+         0,
+         new java.util.LinkedHashMap(),
+         0.0,
+         new java.util.LinkedHashMap(),
+         0.0,
+         new java.util.LinkedHashMap()
+      );
+   }
+
+   public Statistics(
       int idx,
       Map timeMacroed2,
       long totalTimeMacroed2,
@@ -132,22 +174,18 @@ public final class Statistics {
       Map dailyTimeMacroed2,
       SerializationConstructorMarker serializationMarker
    ) {
-      if (2047 != (2047 & idx)) {
-         PluginExceptionsKt.throwMissingFieldException(idx, 2047, Statistics.Serializer.INSTANCE.getDescriptor());
-      }
-
       super();
-      this.timeMacroed = timeMacroed2;
+      this.timeMacroed = timeMacroed2 != null ? timeMacroed2 : new java.util.LinkedHashMap();
       this.totalTimeMacroed = totalTimeMacroed2;
-      this.macroStarts = macroStarts2;
+      this.macroStarts = macroStarts2 != null ? macroStarts2 : new java.util.LinkedHashMap();
       this.totalMacroStarts = totalMacroStarts2;
-      this.failsafes = failsafes2;
+      this.failsafes = failsafes2 != null ? failsafes2 : new java.util.LinkedHashMap();
       this.totalFailsafes = totalFailsafes2;
-      this.expGained = expGained2;
+      this.expGained = expGained2 != null ? expGained2 : new java.util.LinkedHashMap();
       this.totalExpGained = totalExpGained2;
-      this.profit = profit2;
+      this.profit = profit2 != null ? profit2 : new java.util.LinkedHashMap();
       this.totalProfit = totalProfit2;
-      this.dailyTimeMacroed = dailyTimeMacroed2;
+      this.dailyTimeMacroed = dailyTimeMacroed2 != null ? dailyTimeMacroed2 : new java.util.LinkedHashMap();
    }
 
    static {

@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.slayer;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -124,7 +125,7 @@ public final class InfernoMover {
    }
 
    public static final Sequence expandGridRow(LivingEntity livingEntity, int idx) {
-      return SequencesKt.map(CollectionsKt.asSequence(new IntRange(-4, 4)), ((kotlin.jvm.functions.Function1) number -> InfernoMover.offsetBlockCenter(livingEntity, idx, ((java.lang.Number) number).intValue())));
+      return SequencesKt.map(CollectionsKt.asSequence(new IntRange(-4, 4)), ((kotlin.jvm.functions.Function1) number -> InfernoMover.offsetBlockCenter(livingEntity, idx, KotlinReflectBridge.unboxInt(number))));
    }
 
    boolean planWalkToBestSpot(InfernoMover.MovePriority movePriority, List list) {

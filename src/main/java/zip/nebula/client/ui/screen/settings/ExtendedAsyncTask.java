@@ -1,4 +1,5 @@
 package zip.nebula.client.ui.screen.settings;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.kotlin.ComposeGraphicsReflectBridge;
 import zip.nebula.client.util.kotlin.ComposeUiReflectBridge;
@@ -181,8 +182,8 @@ public final class ExtendedAsyncTask extends SuspendLambda implements Function2<
                                 return Unit.INSTANCE;
                             }
                             Pair pair2 = this.pair;
-                            amount = ((Number) pair2.component1()).floatValue();
-                            amount2 = ((Number) pair2.component2()).floatValue();
+                            amount = KotlinReflectBridge.unboxFloat(pair2.component1());
+                            amount2 = KotlinReflectBridge.unboxFloat(pair2.component2());
                             if (ModuleSettingsListUi.isUiStatePrimary(this.uiState)) {
                                 SpringSpec springSpec = ComposeUiReflectBridge.AnimationSpecKt_spring$default(0.8F, 400.0F, null, 4, null);
                                 CoroutineUtils.launch(scope, new ExtendedAsyncTask.AsyncTask(this.animatable, amount, springSpec, null));

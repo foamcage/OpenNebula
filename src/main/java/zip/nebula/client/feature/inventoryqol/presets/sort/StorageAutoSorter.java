@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.inventoryqol.presets.sort;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 
 import zip.nebula.client.feature.inventoryqol.presets.PresetDiffPlan;
@@ -155,7 +156,7 @@ public final class StorageAutoSorter {
 
       for (StorageAutoSorter.DataHolder dataHolder : ((Iterable<StorageAutoSorter.DataHolder>)(list2))) {
          map3.merge(
-            dataHolder.getContextPrimary(), Integer.valueOf(dataHolder.getItemStack().getCount()), ((java.util.function.BiFunction) (arg, obj) -> StorageAutoSorter.resolveIndexForFunction(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (((Number)objVal).intValue()) + (((Number)obj2).intValue())), arg, obj))
+            dataHolder.getContextPrimary(), Integer.valueOf(dataHolder.getItemStack().getCount()), ((java.util.function.BiFunction) (arg, obj) -> StorageAutoSorter.resolveIndexForFunction(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (KotlinReflectBridge.unboxInt(objVal)) + (KotlinReflectBridge.unboxInt(obj2))), arg, obj))
          );
       }
 
@@ -312,7 +313,7 @@ public final class StorageAutoSorter {
 
       for (StorageAutoSorter.DataHolder dataHolder5 : ((Iterable<StorageAutoSorter.DataHolder>)(list2))) {
          if (CollectionsKt.contains(set2, dataHolder5.getContext())) {
-            map5.merge(dataHolder5.getContextPrimary(), dataHolder5.getItemStack().getCount(), ((java.util.function.BiFunction) (arg, obj3) -> StorageAutoSorter.resolveIndexForFunctionPrimary(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (((Number)objVal).intValue()) + (((Number)obj2).intValue())), arg, obj3)));
+            map5.merge(dataHolder5.getContextPrimary(), dataHolder5.getItemStack().getCount(), ((java.util.function.BiFunction) (arg, obj3) -> StorageAutoSorter.resolveIndexForFunctionPrimary(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (KotlinReflectBridge.unboxInt(objVal)) + (KotlinReflectBridge.unboxInt(obj2))), arg, obj3)));
          }
       }
 
@@ -452,7 +453,7 @@ public final class StorageAutoSorter {
          HashMap map9 = new HashMap();
 
          for (StorageAutoSorter.DataHolderPrimary dataHolderPrimary3 : ((Iterable<StorageAutoSorter.DataHolderPrimary>)(CollectionsKt.drop(list15, list14.size())))) {
-            map9.merge(dataHolderPrimary3.getContext(), dataHolderPrimary3.getCount(), ((java.util.function.BiFunction) (arg, obj4) -> StorageAutoSorter.resolveIndexForFunctionSecondary(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (((Number)objVal).intValue()) + (((Number)obj2).intValue())), arg, obj4)));
+            map9.merge(dataHolderPrimary3.getContext(), dataHolderPrimary3.getCount(), ((java.util.function.BiFunction) (arg, obj4) -> StorageAutoSorter.resolveIndexForFunctionSecondary(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (KotlinReflectBridge.unboxInt(objVal)) + (KotlinReflectBridge.unboxInt(obj2))), arg, obj4)));
          }
 
          Iterable iterable5 = list2;

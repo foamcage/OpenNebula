@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.dojo;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import com.mojang.blaze3d.platform.InputConstants.Key;
 import java.awt.Color;
@@ -768,7 +769,7 @@ public final class TenacityChallengeFeature implements FeatureBase {
             + Math.hypot(((Vec3)list.get(idx)).x - ((Vec3)list.get(idx - 1)).x, ((Vec3)list.get(idx)).z - ((Vec3)list.get(idx - 1)).z);
       }
 
-      return ((kotlin.jvm.functions.Function1) number -> TenacityChallengeFeature.resolveVecForItems(list, doubleVals, ((java.lang.Number) number).intValue()));
+      return ((kotlin.jvm.functions.Function1) number -> TenacityChallengeFeature.resolveVecForItems(list, doubleVals, KotlinReflectBridge.unboxInt(number)));
    }
 
    void applyPlayer(LocalPlayer player, int idx, int index, boolean flag) {

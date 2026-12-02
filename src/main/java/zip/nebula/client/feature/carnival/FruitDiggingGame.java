@@ -530,7 +530,7 @@ public final class FruitDiggingGame implements CarnivalMinigame {
         int index3 = boardVersion++;
         String text = this.formatCellIndex(idx);
         Long val = lastDigCompletedAt != null ? KotlinStdlib.durationInWholeMillis(KotlinStdlib.timeMarkElapsedNow(lastDigCompletedAt)) : null;
-        String text2 = KotlinReflectBridge.ArraysKt_joinToString$default_3(boardCell.getClueNeighborIndices(), " ", null, null, 0, null, ((kotlin.jvm.functions.Function1) number -> FruitDiggingGame.formatCellCoordForLog(((java.lang.Number) number).intValue())), 30, null);
+        String text2 = KotlinReflectBridge.ArraysKt_joinToString$default_3(boardCell.getClueNeighborIndices(), " ", null, null, 0, null, ((kotlin.jvm.functions.Function1) number -> FruitDiggingGame.formatCellCoordForLog(KotlinReflectBridge.unboxInt(number))), 30, null);
         Long val2 = val;
         String text3 = text;
         this.logDebug("Clue for " + text3 + " " + val2 + " ms after the dig: " + str + ", about " + text2);
@@ -813,8 +813,8 @@ private void logBombDetonation() {
                 List list4 = (List) list3;
                 String str = this.formatCellIndex(idx);
                 String text = coconutShieldActive ? " held by a Coconut" : "";
-                String formatted = KotlinStringUtils.joinToString(list2, " ", ((kotlin.jvm.functions.Function1) number -> FruitDiggingGame.formatBombCellCoord(((java.lang.Number) number).intValue())));
-                String formatted2 = KotlinStringUtils.joinToString(list4, " ", ((kotlin.jvm.functions.Function1) number -> FruitDiggingGame.formatNeighborCoord(((java.lang.Number) number).intValue())));
+                String formatted = KotlinStringUtils.joinToString(list2, " ", ((kotlin.jvm.functions.Function1) number -> FruitDiggingGame.formatBombCellCoord(KotlinReflectBridge.unboxInt(number))));
+                String formatted2 = KotlinStringUtils.joinToString(list4, " ", ((kotlin.jvm.functions.Function1) number -> FruitDiggingGame.formatNeighborCoord(KotlinReflectBridge.unboxInt(number))));
                 String text2 = formatted;
                 String text3 = text;
                 String text4 = str;

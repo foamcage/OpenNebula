@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.dojo;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.runtime.internal.StabilityInferred;
 import java.util.ArrayList;
@@ -202,7 +203,7 @@ public final class ControlAimPredictor {
       if ((java.lang.Double)(list2) == null) {
          return 0.0;
       } else {
-         double value3 = ((Double) value2).doubleValue();
+         double value3 = KotlinReflectBridge.unboxDouble(value2);
          double value4 = Math.signum(value3);
          Iterable iterable2 = list4;
          Collection list5 = new ArrayList(CollectionsKt.collectionSizeOrDefault(iterable2, 10));

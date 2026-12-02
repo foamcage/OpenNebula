@@ -500,7 +500,7 @@ public final class RouteDropdownMenu {
     }
 
     private static final float resolveFactor(androidx.compose.runtime.State state) {
-        return ((Number) state.getValue()).floatValue();
+        return KotlinReflectBridge.unboxFloat(state.getValue());
     }
 
     private static final long resolveTimestampFallback(androidx.compose.runtime.State state) {

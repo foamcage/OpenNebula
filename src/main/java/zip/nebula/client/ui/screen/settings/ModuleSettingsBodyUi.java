@@ -1,4 +1,5 @@
 package zip.nebula.client.ui.screen.settings;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.kotlin.ComposeGraphicsReflectBridge;
 import zip.nebula.client.util.kotlin.ComposeUiReflectBridge;
@@ -299,7 +300,7 @@ public final class ModuleSettingsBodyUi {
     }
 
     private static final float getFactor(androidx.compose.runtime.State state) {
-        return ((Number) state.getValue()).floatValue();
+        return KotlinReflectBridge.unboxFloat(state.getValue());
     }
 
     private static final boolean isUiState(MutableState state) {
@@ -397,8 +398,8 @@ public final class ModuleSettingsBodyUi {
 
     public static final Unit resolveAnimatable(Animatable animatable, GraphicsLayerScope graphicsLayerScope) {
         byte sizeDp = 56;
-        graphicsLayerScope.setTranslationX(ComposeGraphicsReflectBridge.GraphicsLayerScope_toPx_0680j_4(graphicsLayerScope, ComposeUnits.dp((float) sizeDp)) * (1.0F - ((Number) animatable.getValue()).floatValue()));
-        graphicsLayerScope.setAlpha(((Number) animatable.getValue()).floatValue());
+        graphicsLayerScope.setTranslationX(ComposeGraphicsReflectBridge.GraphicsLayerScope_toPx_0680j_4(graphicsLayerScope, ComposeUnits.dp((float) sizeDp)) * (1.0F - KotlinReflectBridge.unboxFloat(animatable.getValue())));
+        graphicsLayerScope.setAlpha(KotlinReflectBridge.unboxFloat(animatable.getValue()));
         return Unit.INSTANCE;
     }
 
@@ -550,7 +551,7 @@ public final class ModuleSettingsBodyUi {
     }
 
     private static final float getFactorPrimary(androidx.compose.runtime.State state) {
-        return ((Number) state.getValue()).floatValue();
+        return KotlinReflectBridge.unboxFloat(state.getValue());
     }
 
     private static final void renderSection(ModuleBase moduleBase, List list, Function1 callback, Modifier modifier, Composer composer2, int idx, int defaultFlags) {
@@ -914,7 +915,7 @@ public final class ModuleSettingsBodyUi {
 
     public static final ContentTransform resolveContentTransform(List list, AnimatedContentTransitionScope animatedContentTransitionScope) {
         int idx = list.indexOf(animatedContentTransitionScope.getTargetState()) >= list.indexOf(animatedContentTransitionScope.getInitialState()) ? 1 : -1;
-        return AnimatedContentKt.togetherWith(EnterExitTransitionKt.slideInHorizontally(ComposeInteraction.tween(380, 0, ModuleSettingsView.getEASING_CURVE(), 2), ((kotlin.jvm.functions.Function1) number -> ModuleSettingsBodyUi.resolveCountPrimary(idx, ((java.lang.Number) number).intValue()))).plus(ComposeInteraction.fadeIn(ComposeInteraction.tween(260, 60, null, 4), 0.0F, 2)), EnterExitTransitionKt.slideOutHorizontally(ComposeInteraction.tween(260, 0, ModuleSettingsView.getEASING_CURVE(), 2), ((kotlin.jvm.functions.Function1) number -> ModuleSettingsBodyUi.resolveCount(idx, ((java.lang.Number) number).intValue()))).plus(ComposeInteraction.fadeOut(ComposeInteraction.tween(160, 0, null, 6), 0.0F, 2)));
+        return AnimatedContentKt.togetherWith(EnterExitTransitionKt.slideInHorizontally(ComposeInteraction.tween(380, 0, ModuleSettingsView.getEASING_CURVE(), 2), ((kotlin.jvm.functions.Function1) number -> ModuleSettingsBodyUi.resolveCountPrimary(idx, KotlinReflectBridge.unboxInt(number)))).plus(ComposeInteraction.fadeIn(ComposeInteraction.tween(260, 60, null, 4), 0.0F, 2)), EnterExitTransitionKt.slideOutHorizontally(ComposeInteraction.tween(260, 0, ModuleSettingsView.getEASING_CURVE(), 2), ((kotlin.jvm.functions.Function1) number -> ModuleSettingsBodyUi.resolveCount(idx, KotlinReflectBridge.unboxInt(number)))).plus(ComposeInteraction.fadeOut(ComposeInteraction.tween(160, 0, null, 6), 0.0F, 2)));
     }
 
     public static final Unit renderContentPrimary(ModuleBase moduleBase, List list, Function1 callback, Function0 action, int idx, Composer composer, int changed) {

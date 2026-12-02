@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.rift.sungecko;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.runtime.internal.StabilityInferred;
 import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
@@ -149,7 +150,7 @@ public final class SunGeckoArenaMap {
 
     public final BlockPos resolveBlockPosAlt(Vec3 vec, double doubleVal) {
         BlockPos pos = BlockPos.containing(vec.x, doubleVal + 0.01, vec.z);
-        Sequence sequence = SequencesKt.map(CollectionsKt.asSequence(RangesKt.downTo(1, -1)), ((kotlin.jvm.functions.Function1) number -> SunGeckoArenaMap.resolveBlockPos(pos, ((java.lang.Number) number).intValue())));
+        Sequence sequence = SequencesKt.map(CollectionsKt.asSequence(RangesKt.downTo(1, -1)), ((kotlin.jvm.functions.Function1) number -> SunGeckoArenaMap.resolveBlockPos(pos, KotlinReflectBridge.unboxInt(number))));
         Iterator it = sequence.iterator();
         Object obj;
         obj = null;
@@ -177,7 +178,7 @@ public final class SunGeckoArenaMap {
             int index = ((Number) pair.component2()).intValue();
             boolean matched = idx != 0 && index != 0;
             label99: if (!matched || this.canBlockPos(pos.offset(idx, 0, 0)) && this.canBlockPos(pos.offset(0, 0, index))) {
-                Sequence sequence = SequencesKt.map(CollectionsKt.asSequence(RangesKt.downTo(1, -3)), ((kotlin.jvm.functions.Function1) number -> SunGeckoArenaMap.resolveBlockPos(pos, idx, index, ((java.lang.Number) number).intValue())));
+                Sequence sequence = SequencesKt.map(CollectionsKt.asSequence(RangesKt.downTo(1, -3)), ((kotlin.jvm.functions.Function1) number -> SunGeckoArenaMap.resolveBlockPos(pos, idx, index, KotlinReflectBridge.unboxInt(number))));
                 Iterator it = sequence.iterator();
                 edge = null;
                 while (it.hasNext()) {
@@ -260,7 +261,7 @@ public final class SunGeckoArenaMap {
 
     private BlockPos resolveBlockPosExtra(Vec3 vec, int idx) {
         BlockPos pos = BlockPos.containing(vec.x, vec.y + 0.01, vec.z);
-        Sequence sequence = SequencesKt.map(CollectionsKt.asSequence(RangesKt.downTo(1, -idx)), ((kotlin.jvm.functions.Function1) number -> SunGeckoArenaMap.resolveBlockPosNow(pos, ((java.lang.Number) number).intValue())));
+        Sequence sequence = SequencesKt.map(CollectionsKt.asSequence(RangesKt.downTo(1, -idx)), ((kotlin.jvm.functions.Function1) number -> SunGeckoArenaMap.resolveBlockPosNow(pos, KotlinReflectBridge.unboxInt(number))));
         Iterator it = sequence.iterator();
         Object obj;
         obj = null;

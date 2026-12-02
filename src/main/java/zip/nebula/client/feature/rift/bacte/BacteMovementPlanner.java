@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.rift.bacte;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.runtime.internal.StabilityInferred;
 import java.util.ArrayList;
@@ -160,7 +161,7 @@ public final class BacteMovementPlanner {
                         nestedState = alternateStateData3;
                         CollectionsKt.removeAll(pendingQueue, ((kotlin.jvm.functions.Function1) alternateStateData -> BacteMovementPlanner.isTimestamp(longVal, (BacteMovementPlanner.AlternateStateData) alternateStateData)));
                         stateValue = null;
-                        secondaryStateValue.getEntryMap().merge("recertify", 1, ((java.util.function.BiFunction) (arg, obj) -> BacteMovementPlanner.resolveIndex(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (((Number) objVal).intValue()) + (((Number) obj2).intValue())), arg, obj)));
+                        secondaryStateValue.getEntryMap().merge("recertify", 1, ((java.util.function.BiFunction) (arg, obj) -> BacteMovementPlanner.resolveIndex(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (KotlinReflectBridge.unboxInt(objVal)) + (KotlinReflectBridge.unboxInt(obj2))), arg, obj)));
                         str = "Bacte Planner";
                         text2 = alternateStateData3.getStill().getLabel();
                         text3 = moveRollout.getLabel();
@@ -201,7 +202,7 @@ public final class BacteMovementPlanner {
             str = "hazards";
         }
         String text = str;
-        secondaryStateValue.getEntryMap().merge(text, 1, ((java.util.function.BiFunction) (arg, obj) -> BacteMovementPlanner.resolveIndexPrimary(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (((Number) objVal).intValue()) + (((Number) obj2).intValue())), arg, obj)));
+        secondaryStateValue.getEntryMap().merge(text, 1, ((java.util.function.BiFunction) (arg, obj) -> BacteMovementPlanner.resolveIndexPrimary(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (KotlinReflectBridge.unboxInt(objVal)) + (KotlinReflectBridge.unboxInt(obj2))), arg, obj)));
         return false;
     }
 
@@ -788,11 +789,11 @@ public final class BacteMovementPlanner {
         }
 
         public final void processTarget(BacteMovementPlanner.PrimaryStateData primaryStateData, BacteMovementPlanner.AlternateStateData alternateStateData) {
-            this.primaryEntryMap.merge(alternateStateData.getNestedState(), 1, ((java.util.function.BiFunction) (arg, obj) -> BacteMovementPlanner.Residual.resolveIndex(((kotlin.jvm.functions.Function2) (objVal, obj2Val) -> (((Number) objVal).intValue()) + (((Number) obj2Val).intValue())), arg, obj)));
+            this.primaryEntryMap.merge(alternateStateData.getNestedState(), 1, ((java.util.function.BiFunction) (arg, obj) -> BacteMovementPlanner.Residual.resolveIndex(((kotlin.jvm.functions.Function2) (objVal, obj2Val) -> (KotlinReflectBridge.unboxInt(objVal)) + (KotlinReflectBridge.unboxInt(obj2Val))), arg, obj)));
             Iterable primaryEntries2 = primaryStateData.getPrimaryEntries();
             for (Object item : primaryEntries2) {
                 BacteMoveSimulator.MoveRollout moveRollout = (BacteMoveSimulator.MoveRollout) item;
-                this.secondaryEntryMap.merge(moveRollout.getLabel(), 1, ((java.util.function.BiFunction) (arg, obj2) -> BacteMovementPlanner.Residual.resolveIndexPrimary(((kotlin.jvm.functions.Function2) (objVal, obj2Val) -> (((Number) objVal).intValue()) + (((Number) obj2Val).intValue())), arg, obj2)));
+                this.secondaryEntryMap.merge(moveRollout.getLabel(), 1, ((java.util.function.BiFunction) (arg, obj2) -> BacteMovementPlanner.Residual.resolveIndexPrimary(((kotlin.jvm.functions.Function2) (objVal, obj2Val) -> (KotlinReflectBridge.unboxInt(objVal)) + (KotlinReflectBridge.unboxInt(obj2Val))), arg, obj2)));
             }
             this.timestamp = this.timestamp + (long) primaryStateData.getSecondaryCount();
             this.primaryTimestamp = this.primaryTimestamp + primaryStateData.getSecondaryTimestamp();

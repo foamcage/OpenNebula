@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.inventoryqol.presets.ui;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.kotlin.ComposeTextUnitReflectBridge;
 import zip.nebula.client.util.kotlin.ComposeGraphicsReflectBridge;
@@ -298,7 +299,7 @@ final class InventoryPresetsViewSections {
                 } else {
                     byte sizeDp6 = 0;
                     final StoragePresetsFeature captured6 = presetsInfoFeature;
-                    Function2 block = (number, offset) -> InventoryPresetsView.onPresetsInfoFeature(captured6, list, ((java.lang.Number) number).intValue(), (androidx.compose.ui.geometry.Offset) offset);
+                    Function2 block = (number, offset) -> InventoryPresetsView.onPresetsInfoFeature(captured6, list, KotlinReflectBridge.unboxInt(number), (androidx.compose.ui.geometry.Offset) offset);
                     list9 = list5;
                     sizeDp4 = sizeDp3;
                     pair2 = pair3;
@@ -341,7 +342,7 @@ final class InventoryPresetsViewSections {
                     sizeDp3 = sizeDp4;
                     list5 = list9;
                     final StoragePresetsFeature captured7 = presetsInfoFeature;
-                    Function2 block3 = (number, boolVal) -> InventoryPresetsView.onPresetsInfoFeatureAlt(captured7, list, ((java.lang.Number) number).intValue(), ((java.lang.Boolean) boolVal).booleanValue());
+                    Function2 block3 = (number, boolVal) -> InventoryPresetsView.onPresetsInfoFeatureAlt(captured7, list, KotlinReflectBridge.unboxInt(number), ((java.lang.Boolean) boolVal).booleanValue());
                     list9 = list5;
                     sizeDp4 = sizeDp3;
                     pair2 = pair3;
@@ -534,7 +535,7 @@ final class InventoryPresetsViewSections {
                     Object item23 = null;
                     Object item24 = null;
                     Object item25 = null;
-                    Function2 block = (number, boolVal) -> InventoryPresetsView.onPresetsInfoFeature(StoragePresetsFeature.INSTANCE, inventoryPreset, list2, ((java.lang.Number) number).intValue(), ((java.lang.Boolean) boolVal).booleanValue());
+                    Function2 block = (number, boolVal) -> InventoryPresetsView.onPresetsInfoFeature(StoragePresetsFeature.INSTANCE, inventoryPreset, list2, KotlinReflectBridge.unboxInt(number), ((java.lang.Boolean) boolVal).booleanValue());
                     list6 = list5;
                     sizeDp8 = sizeDp7;
                     pair = pair2;
@@ -1231,9 +1232,9 @@ final class InventoryPresetsViewSections {
                 String text = "Category settings";
                 Pair pair = TuplesKt.to("settings", presetCategory.getId());
                 matched = (index & 112) == 32 || (index & 64) != 0 && composer2.changedInstance(presetCategory);
-                textStyleSecondary = (TextStyle) composer2.rememberedValue();
-                if (!matched && textStyleSecondary != Composer.Companion.getEmpty()) {
-                    textStylePrimary = textStyleSecondary;
+                Object rememberedCatSettings = composer2.rememberedValue();
+                if (!matched && rememberedCatSettings != Composer.Companion.getEmpty()) {
+                    textStylePrimary = rememberedCatSettings;
                 } else {
                     Pair pair2 = pair;
                     String text2 = "Category settings";

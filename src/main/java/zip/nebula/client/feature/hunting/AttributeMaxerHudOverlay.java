@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.hunting;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.kotlin.ComposeUiReflectBridge;
 import androidx.compose.animation.AnimatedContentKt;
@@ -61,7 +62,7 @@ public final class AttributeMaxerHudOverlay {
     }
 
     public static final ContentTransform resolveContentTransform(AnimatedContentTransitionScope animatedContentTransitionScope) {
-        return AnimatedContentKt.togetherWith(ComposeUiReflectBridge.EnterExitTransitionKt_slideInVertically$default(null, ((kotlin.jvm.functions.Function1) number -> AttributeMaxerHudOverlay.resolveMaxerHud(((java.lang.Number) number).intValue())), 1, null).plus(ComposeInteraction.fadeIn(null, 0.0F, 3)), ComposeUiReflectBridge.EnterExitTransitionKt_slideOutVertically$default(null, ((kotlin.jvm.functions.Function1) number -> AttributeMaxerHudOverlay.resolveMaxerHudNow(((java.lang.Number) number).intValue())), 1, null).plus(ComposeInteraction.fadeOut(null, 0.0F, 3)));
+        return AnimatedContentKt.togetherWith(ComposeUiReflectBridge.EnterExitTransitionKt_slideInVertically$default(null, ((kotlin.jvm.functions.Function1) number -> AttributeMaxerHudOverlay.resolveMaxerHud(KotlinReflectBridge.unboxInt(number))), 1, null).plus(ComposeInteraction.fadeIn(null, 0.0F, 3)), ComposeUiReflectBridge.EnterExitTransitionKt_slideOutVertically$default(null, ((kotlin.jvm.functions.Function1) number -> AttributeMaxerHudOverlay.resolveMaxerHudNow(KotlinReflectBridge.unboxInt(number))), 1, null).plus(ComposeInteraction.fadeOut(null, 0.0F, 3)));
     }
 
     @Composable

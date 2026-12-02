@@ -722,14 +722,14 @@ public final AttributeMaxerFeature.ShardItem getShardItem() {
                item3 = BazaarPriceService.INSTANCE;
                Continuation continuation = this;
                this.label = 1;
-               item3 = (BazaarPriceService)((BazaarPriceService)(item3)).executeAsync(continuation);
+               item3 = ((BazaarPriceService)(item3)).executeAsync(continuation);
                if (item3 == coroutineSuspended) {
                   return coroutineSuspended;
                }
                break;
             case 1:
                ResultKt.throwOnFailure(obj);
-               item3 = (BazaarPriceService)obj;
+               item3 = obj;
                break;
             default:
                throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");

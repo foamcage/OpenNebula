@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.dungeonsolvers.terminal;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -35,7 +36,7 @@ public final class TerminalAutoClicker {
       MelodyState melody = terminalSolution.getMelody();
       if (melody != null) {
          int row = melody.getRow();
-         CollectionsKt.removeAll(this.slot.keySet(), ((kotlin.jvm.functions.Function1) number -> TerminalAutoClicker.canAutoClicker(row, ((java.lang.Number) number).intValue())));
+         CollectionsKt.removeAll(this.slot.keySet(), ((kotlin.jvm.functions.Function1) number -> TerminalAutoClicker.canAutoClicker(row, KotlinReflectBridge.unboxInt(number))));
       }
    }
 

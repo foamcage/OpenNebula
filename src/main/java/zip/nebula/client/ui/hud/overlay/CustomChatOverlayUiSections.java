@@ -1,4 +1,5 @@
 package zip.nebula.client.ui.hud.overlay;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.kotlin.ComposeTextUnitReflectBridge;
 import zip.nebula.client.util.kotlin.ComposeGraphicsReflectBridge;
@@ -183,7 +184,7 @@ final class CustomChatOverlayUiSections {
                 return;
             }
             Transition transition = TransitionKt.rememberTransition(mutableTransitionState2, "ChatFilterMenu", composer2, 48 | MutableTransitionState.$stable, 0);
-            obj = ((kotlin.jvm.functions.Function3) (segment, composer, number) -> CustomChatOverlayUi.rememberUiValue((androidx.compose.animation.core.Transition.Segment) segment, (androidx.compose.runtime.Composer) composer, ((java.lang.Number) number).intValue()));
+            obj = ((kotlin.jvm.functions.Function3) (segment, composer, number) -> CustomChatOverlayUi.rememberUiValue((androidx.compose.animation.core.Transition.Segment) segment, (androidx.compose.runtime.Composer) composer, KotlinReflectBridge.unboxInt(number)));
             String str = "ChatFilterMenuProgress";
             short mask = 384;
             byte sizeDp = 0;
@@ -387,7 +388,7 @@ final class CustomChatOverlayUiSections {
                 item2 = cachedValue3;
             } else {
                 DynamicTextContext dynamicTextContext = flag ? new DynamicTextContext(val) : null;
-                Function2 kFunction = minecraftTextRenderer2.getLookupMap().isEmpty() ? null : ((kotlin.jvm.functions.Function2) (_a0, _a1) -> ((MinecraftTextRenderer) (minecraftTextRenderer2)).resolveLabelForTextRun(((zip.nebula.client.util.text.TextRun) _a0), ((Integer) _a1).intValue()));
+                Function2 kFunction = minecraftTextRenderer2.getLookupMap().isEmpty() ? null : ((kotlin.jvm.functions.Function2) (_a0, _a1) -> ((MinecraftTextRenderer) (minecraftTextRenderer2)).resolveLabelForTextRun(((zip.nebula.client.util.text.TextRun) _a0), KotlinReflectBridge.unboxInt(_a1)));
                 AnnotatedString annotatedString = zip.nebula.client.ui.compose.runtime.MinecraftTextRenderer.toAnnotatedString(chatTextLayoutCache.getItemsPrimary(), FontWeight.Companion.getSemiBold(), kFunction, new CustomChatOverlayUi.StateData(dynamicTextContext, color));
                 composer2.updateRememberedValue(annotatedString);
                 item2 = annotatedString;

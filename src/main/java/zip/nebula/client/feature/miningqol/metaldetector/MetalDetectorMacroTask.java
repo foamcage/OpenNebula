@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.miningqol.metaldetector;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.pathfinding.settings.PathRotationSettings;
 import zip.nebula.client.util.pathfinding.settings.WalkSettings;
@@ -720,7 +721,7 @@ public final class MetalDetectorMacroTask extends SubTaskBase {
          }
 
          if ((idx & 8) != 0) {
-            block = ((kotlin.jvm.functions.Function2) (str, number) -> MetalDetectorMacroTask.Settings.handleText((java.lang.String) str, ((java.lang.Number) number).doubleValue()));
+            block = ((kotlin.jvm.functions.Function2) (str, number) -> MetalDetectorMacroTask.Settings.handleText((java.lang.String) str, KotlinReflectBridge.unboxDouble(number)));
          }
 
          this(macroTravelSettings, doubleVal, list, block, callback);

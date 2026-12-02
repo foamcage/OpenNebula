@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.combat.weapons;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.runtime.internal.StabilityInferred;
 import java.util.ArrayList;
@@ -627,7 +628,7 @@ public final class MeleeMovementPlanner {
          && !searchSession.getRequest().isForceSneak()
          && !searchSession.getRequest().isPreferSneak()
          && this.currentTick >= this.sneakHoldUntilTick) {
-         this.sneakHoldUntilTick = this.currentTick + ((Number)this.sneakHoldTicksSupplier.invoke()).longValue();
+         this.sneakHoldUntilTick = this.currentTick + KotlinReflectBridge.unboxLong(this.sneakHoldTicksSupplier.invoke());
       }
 
       this.scheduledPlans.addLast(new MeleeMovementPlanner.ScheduledCandidate(candidate2, searchSession.getCommitTick()));

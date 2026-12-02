@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.pelthunter;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.kotlin.ComposeUiReflectBridge;
 import androidx.compose.animation.AnimatedContentKt;
@@ -1460,9 +1461,9 @@ FeatureBase featureBase = INSTANCE;
 
        public static final ContentTransform resolveContentTransform(AnimatedContentTransitionScope animatedContentTransitionScope) {
           return AnimatedContentKt.togetherWith(
-             ComposeUiReflectBridge.EnterExitTransitionKt_slideInVertically$default(null, ((kotlin.jvm.functions.Function1) number -> PeltHunterHudOverlay.resolveHunterHud(((java.lang.Number) number).intValue())), 1, null)
+             ComposeUiReflectBridge.EnterExitTransitionKt_slideInVertically$default(null, ((kotlin.jvm.functions.Function1) number -> PeltHunterHudOverlay.resolveHunterHud(KotlinReflectBridge.unboxInt(number))), 1, null)
                 .plus(ComposeInteraction.fadeIn(null, 0.0F, 3)),
-             ComposeUiReflectBridge.EnterExitTransitionKt_slideOutVertically$default(null, ((kotlin.jvm.functions.Function1) number -> PeltHunterHudOverlay.resolveHunterHudNow(((java.lang.Number) number).intValue())), 1, null)
+             ComposeUiReflectBridge.EnterExitTransitionKt_slideOutVertically$default(null, ((kotlin.jvm.functions.Function1) number -> PeltHunterHudOverlay.resolveHunterHudNow(KotlinReflectBridge.unboxInt(number))), 1, null)
                 .plus(ComposeInteraction.fadeOut(null, 0.0F, 3))
           );
        }

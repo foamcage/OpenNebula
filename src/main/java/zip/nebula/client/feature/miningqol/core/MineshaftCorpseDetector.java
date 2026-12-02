@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.miningqol.core;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.runtime.internal.StabilityInferred;
 import java.io.BufferedReader;
@@ -854,7 +855,7 @@ public final class MineshaftCorpseDetector {
                     }
                     FrozenCorpseTier frozenCorpseTier7 = frozenCorpseTier2;
                     if (frozenCorpseTier7 != null) {
-                        Integer intVal3 = (Integer) cacheMap.merge(frozenCorpseTier7, 1, ((java.util.function.BiFunction) (arg, obj3) -> MineshaftCorpseDetector.resolveIndexForFunction(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (((Number) objVal).intValue()) + (((Number) obj2).intValue())), arg, obj3)));
+                        Integer intVal3 = (Integer) cacheMap.merge(frozenCorpseTier7, 1, ((java.util.function.BiFunction) (arg, obj3) -> MineshaftCorpseDetector.resolveIndexForFunction(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (KotlinReflectBridge.unboxInt(objVal)) + (KotlinReflectBridge.unboxInt(obj2))), arg, obj3)));
                     }
                 } else {
                     FrozenCorpseTier frozenCorpseTier8 = MineshaftStateTracker.INSTANCE.parseText(text2);
@@ -988,7 +989,7 @@ public final class MineshaftCorpseDetector {
             ArmorStand armorStand4 = (ArmorStand) item4;
             contextPrimary.recordObservation(armorStand4.getId(), MineshaftVectorUtil.toPointDto(armorStand4.position()), !armorStand4.getItemBySlot(EquipmentSlot.HEAD).isEmpty(), armorStand4.tickCount);
         }
-        contextPrimary.pruneMissingEntities(((kotlin.jvm.functions.Function1) number -> MineshaftCorpseDetector.matchesCount(((java.lang.Number) number).intValue())));
+        contextPrimary.pruneMissingEntities(((kotlin.jvm.functions.Function1) number -> MineshaftCorpseDetector.matchesCount(KotlinReflectBridge.unboxInt(number))));
         Iterable iterable4 = list2;
         Collection list4 = new ArrayList();
         for (Object item5 : iterable4) {

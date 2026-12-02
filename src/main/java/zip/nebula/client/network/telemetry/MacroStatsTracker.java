@@ -280,6 +280,16 @@ public final class MacroStatsTracker {
          if (doubleVal != 0.0) {
             int idx = this.count++;
             this.primaryTimestamp = MacroStatsTracker.resolveTimestamp(this.this$0);
+            if (doubleVal > 0.0 && this.text != null) {
+               String lower = this.text.toLowerCase(java.util.Locale.ROOT);
+               MacroBase active = MacroLifecycleManager.INSTANCE.getActiveMacro();
+               String source = active != null ? active.getMacroName() : this.text;
+               if (lower.contains("profit") || lower.contains("coin")) {
+                  LocalStatisticsStore.INSTANCE.recordProfit(source, doubleVal);
+               } else if (lower.contains("xp") || lower.contains("exp")) {
+                  LocalStatisticsStore.INSTANCE.recordExp(this.text, doubleVal);
+               }
+            }
          }
       }
 

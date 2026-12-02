@@ -973,7 +973,7 @@ public final class DashboardCalendarPanel {
                     Continuation continuation = this;
                     this.state = state2;
                     this.label = 1;
-                    item = (NebulaDashboardApiClient) ((NebulaDashboardApiClient)(item)).executeAsyncExtra(flag, continuation);
+                    item = NebulaDashboardApiClient.INSTANCE.executeAsyncExtra(flag, continuation);
                     if (item == coroutineSuspended) {
                         return coroutineSuspended;
                     }
@@ -981,7 +981,7 @@ public final class DashboardCalendarPanel {
                 case 1:
                     state2 = (MutableState) this.state;
                     ResultKt.throwOnFailure(obj);
-                    item = (NebulaDashboardApiClient) obj;
+                    item = obj;
                     break;
                 default:
                     throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");

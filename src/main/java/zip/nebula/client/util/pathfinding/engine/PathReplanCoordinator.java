@@ -1,4 +1,5 @@
 package zip.nebula.client.util.pathfinding.engine;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.runtime.internal.StabilityInferred;
 import java.util.Arrays;
@@ -68,7 +69,7 @@ public final class PathReplanCoordinator {
             PathSearchExecutor.SearchHandle searchHandle = PathSearchExecutor.resolveSearchHandle(
                PathSearchExecutor.INSTANCE,
                "plan " + text,
-               ((kotlin.jvm.functions.Function1) number -> PathReplanCoordinator.resolvePlan(searchBudget, flag, counter2, vec, replanContext, ((java.lang.Number) number).intValue())),
+               ((kotlin.jvm.functions.Function1) number -> PathReplanCoordinator.resolvePlan(searchBudget, flag, counter2, vec, replanContext, KotlinReflectBridge.unboxInt(number))),
                null,
                searchBudget.getTimeoutMs(),
                ((kotlin.jvm.functions.Function0) () -> PathReplanCoordinator.formatText(this, text, flag, vec, replanContext)),
@@ -105,7 +106,7 @@ public final class PathReplanCoordinator {
             PathSearchExecutor.SearchHandle searchHandle2 = PathSearchExecutor.resolveSearchHandle(
                PathSearchExecutor.INSTANCE,
                "plan to " + this.formatText(target.getGoal()),
-               ((kotlin.jvm.functions.Function1) number -> PathReplanCoordinator.resolvePairValue(planRequest2, ((java.lang.Number) number).intValue())),
+               ((kotlin.jvm.functions.Function1) number -> PathReplanCoordinator.resolvePairValue(planRequest2, KotlinReflectBridge.unboxInt(number))),
                ((kotlin.jvm.functions.Function1) pair -> PathReplanCoordinator.handlePairValue((kotlin.Pair) pair)),
                planRequest2.getBudget().getTimeoutMs(),
                ((kotlin.jvm.functions.Function0) () -> PathReplanCoordinator.formatTextAlt(planRequest2)),
@@ -132,7 +133,7 @@ public final class PathReplanCoordinator {
       PathSearchExecutor.SearchHandle searchHandle = PathSearchExecutor.INSTANCE
          .resolveSearchHandle(
             "plan ahead to " + this.formatText(target.getGoal()),
-            ((kotlin.jvm.functions.Function1) number -> PathReplanCoordinator.resolvePairValueNow(planRequest2, ((java.lang.Number) number).intValue())),
+            ((kotlin.jvm.functions.Function1) number -> PathReplanCoordinator.resolvePairValueNow(planRequest2, KotlinReflectBridge.unboxInt(number))),
             ((kotlin.jvm.functions.Function1) pair -> PathReplanCoordinator.handlePairValueNow((kotlin.Pair) pair)),
             planRequest2.getBudget().getTimeoutMs(),
             ((kotlin.jvm.functions.Function0) () -> PathReplanCoordinator.formatTextNow(planRequest2)),
@@ -180,7 +181,7 @@ public final class PathReplanCoordinator {
             this.handleTargetAlt(target, target.getGoal(), str, replanContext);
             val = System.nanoTime();
             SearchBudget searchBudget = PathPlanner.INSTANCE.buildSearchBudget(settings);
-            pathPlan = (PathPlan)PathSearchExecutor.INSTANCE.dispatchText("plan replan in the air", ((kotlin.jvm.functions.Function1) number -> PathReplanCoordinator.resolvePlanAlt(index, replanContext, searchBudget, ((java.lang.Number) number).intValue())));
+            pathPlan = (PathPlan)PathSearchExecutor.INSTANCE.dispatchText("plan replan in the air", ((kotlin.jvm.functions.Function1) number -> PathReplanCoordinator.resolvePlanAlt(index, replanContext, searchBudget, KotlinReflectBridge.unboxInt(number))));
             obj = PathfinderSessionLogger.INSTANCE;
             pathSearchStatus = pathPlan != null ? pathPlan.getStop() : null;
             if (pathPlan != null) {

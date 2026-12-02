@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.dungeonsolvers.terminal;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import com.mojang.blaze3d.platform.InputConstants.Key;
 import java.awt.Color;
@@ -342,7 +343,7 @@ public final class SimonSaysDeviceFeature implements FeatureBase {
                   }
                }
 
-               String str = KotlinStringUtils.joinToString((List)list2, ", ", ((kotlin.jvm.functions.Function1) number -> SimonSaysDeviceFeature.formatCharSequence(idx, ((java.lang.Number) number).intValue())));
+               String str = KotlinStringUtils.joinToString((List)list2, ", ", ((kotlin.jvm.functions.Function1) number -> SimonSaysDeviceFeature.formatCharSequence(idx, KotlinReflectBridge.unboxInt(number))));
                WorldRender3D.handleWorldRender(
                   WorldRender3D.INSTANCE,
                   render3DEvent,
@@ -605,7 +606,7 @@ public final class SimonSaysDeviceFeature implements FeatureBase {
 FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"Legit", "Silent"};
       modeDelegate = FeatureBase.selectorSettingWithDefaults(
-         featureBase, 0, "Auto Mode", null, strs, ((kotlin.jvm.functions.Function0) SimonSaysDeviceFeature::shouldSaysDeviceSafe), ((kotlin.jvm.functions.Function1) number -> SimonSaysDeviceFeature.handleSaysDeviceAlt(((java.lang.Number) number).intValue())), 4, null
+         featureBase, 0, "Auto Mode", null, strs, ((kotlin.jvm.functions.Function0) SimonSaysDeviceFeature::shouldSaysDeviceSafe), ((kotlin.jvm.functions.Function1) number -> SimonSaysDeviceFeature.handleSaysDeviceAlt(KotlinReflectBridge.unboxInt(number))), 4, null
       );
       Iterable intRange = new IntRange(120, 123);
       Collection list = new ArrayList();

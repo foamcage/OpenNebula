@@ -935,7 +935,7 @@ public final class CustomChatFeature implements FeatureBase {
       this.setUiStateActive(false);
       if (this.getFilterIndex() != chatChannelTab.ordinal()) {
          this.setFilterIndex(chatChannelTab.ordinal());
-         VisualsModule.INSTANCE.getConfigManager().loadConfig();
+         VisualsModule.INSTANCE.getConfigManager().saveConfig();
       }
    }
 

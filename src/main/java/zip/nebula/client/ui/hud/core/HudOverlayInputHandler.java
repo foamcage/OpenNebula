@@ -1,4 +1,5 @@
 package zip.nebula.client.ui.hud.core;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.kotlin.ComposeTextUnitReflectBridge;
 import androidx.compose.ui.geometry.Rect;
@@ -22,7 +23,7 @@ public final class HudOverlayInputHandler {
    public static final HudOverlayInputHandler INSTANCE = new HudOverlayInputHandler();
    public static final MutableComponent HUD_TITLE = Component.literal("HUD");
    public static final ComposeOverlayWidget defaultBridge = new ComposeOverlayWidget(
-      HUD_TITLE, ((kotlin.jvm.functions.Function0) HudOverlayInputHandler::provideDefaultScene), ((kotlin.jvm.functions.Function2) (number, number2) -> HudOverlayInputHandler.isPointerOverInteractiveHud(((java.lang.Number) number).doubleValue(), ((java.lang.Number) number2).doubleValue()))
+      HUD_TITLE, ((kotlin.jvm.functions.Function0) HudOverlayInputHandler::provideDefaultScene), ((kotlin.jvm.functions.Function2) (number, number2) -> HudOverlayInputHandler.isPointerOverInteractiveHud(KotlinReflectBridge.unboxDouble(number), KotlinReflectBridge.unboxDouble(number2)))
    );
    public static final ComposeInputBridge debugLogsScrollRouter = new ComposeInputBridge(((kotlin.jvm.functions.Function0) HudOverlayInputHandler::provideScopedScene));
 
@@ -122,7 +123,7 @@ public final class HudOverlayInputHandler {
    }
 
    public final ComposeOverlayWidget createScopedBridge(Function1 callback) {
-      return new ComposeOverlayWidget(HUD_TITLE, ((kotlin.jvm.functions.Function0) HudOverlayInputHandler::provideScrollScene), ((kotlin.jvm.functions.Function2) (number, number2) -> HudOverlayInputHandler.evaluateScopedHitTest(callback, ((java.lang.Number) number).doubleValue(), ((java.lang.Number) number2).doubleValue())));
+      return new ComposeOverlayWidget(HUD_TITLE, ((kotlin.jvm.functions.Function0) HudOverlayInputHandler::provideScrollScene), ((kotlin.jvm.functions.Function2) (number, number2) -> HudOverlayInputHandler.evaluateScopedHitTest(callback, KotlinReflectBridge.unboxDouble(number), KotlinReflectBridge.unboxDouble(number2))));
    }
 
    public static final ComposeScene provideScopedScene() {

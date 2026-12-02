@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.autonucleus.setup;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.runtime.Composer;
 import androidx.compose.runtime.IntState;
@@ -588,7 +589,7 @@ public final class LobbySetupFeature implements FeatureBase, SettingsOwner {
       public final long timestamp = System.currentTimeMillis();
       public boolean enabled = LobbySetupFeature.INSTANCE.isColor();
       public final ComposeOverlayWidget entry = new ComposeOverlayWidget(
-         this.title, ((kotlin.jvm.functions.Function0) LobbySetupFeature.NucleusSetupScreen::resolveComposeScene), ((kotlin.jvm.functions.Function2) (_a0, _a1) -> ((LobbySetupFeature)(LobbySetupFeature.INSTANCE)).canHandleAmount(((Double) _a0).doubleValue(), ((Double) _a1).doubleValue()))
+         this.title, ((kotlin.jvm.functions.Function0) LobbySetupFeature.NucleusSetupScreen::resolveComposeScene), ((kotlin.jvm.functions.Function2) (_a0, _a1) -> ((LobbySetupFeature)(LobbySetupFeature.INSTANCE)).canHandleAmount(KotlinReflectBridge.unboxDouble(_a0), KotlinReflectBridge.unboxDouble(_a1)))
       );
 
       public NucleusSetupScreen() {

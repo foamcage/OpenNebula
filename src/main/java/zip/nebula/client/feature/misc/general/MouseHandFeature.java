@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.misc.general;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.runtime.Composer;
 import androidx.compose.runtime.MutableState;
@@ -447,7 +448,7 @@ public final class MouseHandFeature implements FeatureBase, SettingsOwner {
 
    private void updateMouseHandFast() {
       recordedHandSetting.setValue("");
-      MiscModule.INSTANCE.getConfigManager().loadConfig();
+      MiscModule.INSTANCE.getConfigManager().saveConfig();
       NebulaChatLogger.processText("Mouse Hand", "Forgot the recorded hand. Macro rotations use the values you set again.");
    }
 
@@ -571,7 +572,7 @@ public final class MouseHandFeature implements FeatureBase, SettingsOwner {
          "Fills in the values below. Changing any of them switches back to Custom.",
          strs,
          ((kotlin.jvm.functions.Function0) MouseHandFeature::hasMouseHandSafe),
-         ((kotlin.jvm.functions.Function1) number -> MouseHandFeature.handleMouseHand(((java.lang.Number) number).intValue()))
+         ((kotlin.jvm.functions.Function1) number -> MouseHandFeature.handleMouseHand(KotlinReflectBridge.unboxInt(number)))
       );
       SliderSetting[] sliderSettings = new SliderSetting[]{
          speedSetting, precisionSetting, overshootSetting, reactionTimeSetting, steadinessSetting, curveSetting, holdActivitySetting
@@ -899,7 +900,7 @@ public final class MouseHandFeature implements FeatureBase, SettingsOwner {
             MeasuredHand measuredHand = (MeasuredHand)obj;
             MouseHandFeature.getRecordedHand()
                .setValue(MouseHandFeature.formatText(MouseHandFeature.INSTANCE, new MouseHandFeature.CalibrationStorage(mouseTrajectoryProfile, measuredHand)));
-            MiscModule.INSTANCE.getConfigManager().loadConfig();
+            MiscModule.INSTANCE.getConfigManager().saveConfig();
             if (mouseTrajectoryProfile.getMovements() < 300) {
                NebulaChatLogger.processText(
                   "Mouse Hand",

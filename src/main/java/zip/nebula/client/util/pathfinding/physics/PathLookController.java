@@ -1,4 +1,5 @@
 package zip.nebula.client.util.pathfinding.physics;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.pathfinding.settings.PathRotationSettings;
 import androidx.compose.runtime.internal.StabilityInferred;
@@ -574,7 +575,7 @@ public final class PathLookController {
             } else {
                 value7 = groundProjection.getDistance();
             }
-            spline2.forEachSampledSegment(groundProjection, value7, 20.0, this.ignoredIndices, this.airborneReferenceY, ((kotlin.jvm.functions.Function3) (number, vec, number2) -> PathLookController.accumulateMaxPitchDelta(value5, value6, doubleRef, ((java.lang.Number) number).doubleValue(), (Vec3) vec, ((java.lang.Number) number2).doubleValue())));
+            spline2.forEachSampledSegment(groundProjection, value7, 20.0, this.ignoredIndices, this.airborneReferenceY, ((kotlin.jvm.functions.Function3) (number, vec, number2) -> PathLookController.accumulateMaxPitchDelta(value5, value6, doubleRef, KotlinReflectBridge.unboxDouble(number), (Vec3) vec, KotlinReflectBridge.unboxDouble(number2))));
             double value9 = 0.0;
             value9 = this.computeSlopeBasePitch(groundProjection) + doubleRef.element;
             Pair pair;

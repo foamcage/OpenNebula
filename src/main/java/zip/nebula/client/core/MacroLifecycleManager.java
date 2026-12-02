@@ -239,6 +239,20 @@ public final class MacroLifecycleManager {
    }
 
    public final void stopActiveMacro(MacroBase macroBase, RestartTriggerSource restartTriggerSource) {
+      if (macroBase == null) {
+         return;
+      }
+
+      if (Objects.equals(activeMacro, macroBase)) {
+         this.scheduleMacroTransition(macroBase, MacroLifecycleManager.Mode.USER);
+         return;
+      }
+
+      if (activeMacro != null) {
+         this.scheduleMacroTransition(activeMacro, MacroLifecycleManager.Mode.USER);
+      }
+
+      this.startMacroWithContext(macroBase, new HardRestartRequest(restartTriggerSource, false, null, null));
    }
 
 
@@ -248,6 +262,36 @@ public final class MacroLifecycleManager {
    }
 
    public final void scheduleMacroTransition(MacroBase macroBase, MacroLifecycleManager.Mode mode) {
+      if (macroBase == null || !Objects.equals(activeMacro, macroBase)) {
+         return;
+      }
+
+      try {
+         ClientEventBus.processPayload(macroBase);
+      } catch (Throwable ignored) {
+      }
+
+      for (Object item : macroBase.getEventSubscribers()) {
+         try {
+            ClientEventBus.processPayload(item);
+         } catch (Throwable ignored) {
+         }
+      }
+
+      try {
+         macroBase.onDisable();
+      } catch (Throwable t) {
+         zip.nebula.client.NebulaClient.LOGGER.warn("Error disabling macro {}", macroBase.getMacroName(), t);
+      }
+
+      activeMacro = null;
+      primaryLastUpdateInstant = System.INSTANCE.now();
+      macroBase.setPauseReason(null);
+      if (mode != MacroLifecycleManager.Mode.START_FAILED) {
+         NebulaChatLogger.processTextSecondary(macroBase.getMacroName(), "Disabled");
+      }
+
+      new MacroLifecycleEvent.Stopped(macroBase, mode != null ? mode : MacroLifecycleManager.Mode.USER).postEvent();
    }
 
    public final void applyTarget(MacroTimeWarningPacket macroTimeWarningPacket) {
@@ -299,6 +343,27 @@ public final class MacroLifecycleManager {
    }
 
    public final void startMacroWithContext(MacroBase macroBase, HardRestartRequest hardRestartRequest) {
+      if (macroBase == null) {
+         return;
+      }
+
+      if (activeMacro != null && !Objects.equals(activeMacro, macroBase)) {
+         this.scheduleMacroTransition(activeMacro, MacroLifecycleManager.Mode.USER);
+      }
+
+      if (!this.hasActiveMacro(macroBase)) {
+         if (hardRestartRequest != null && hardRestartRequest.getHandlerCallback() != null) {
+            hardRestartRequest.getHandlerCallback().invoke("Failed to enable macro");
+         }
+
+         return;
+      }
+
+      this.processActiveMacro(macroBase, false);
+      NebulaChatLogger.processTextAlternate(macroBase.getMacroName(), "Enabled");
+      if (hardRestartRequest != null && hardRestartRequest.getActionCallback() != null) {
+         hardRestartRequest.getActionCallback().invoke();
+      }
    }
 
 

@@ -399,7 +399,7 @@ public final class ItemChangeFailsafeFeature implements FailsafeDetector, Featur
       // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
       @Override
       public final Object invokeSuspend(Object obj) {
-         Throwable ex;
+         Object ex;
          label407: {
             BooleanRef booleanRef;
             label402: {
@@ -461,7 +461,7 @@ public final class ItemChangeFailsafeFeature implements FailsafeDetector, Featur
                      this.state = booleanRef;
                      this.count = idx;
                      this.label = 1;
-                     ex = (Throwable)KotlinStdlib.delayDuration(val, continuation);
+                     ex = KotlinStdlib.delayDuration(val, continuation);
                   } catch (Throwable throwable4) {
                      ex = throwable4;
                      break label407;
@@ -523,7 +523,7 @@ public final class ItemChangeFailsafeFeature implements FailsafeDetector, Featur
             return Unit.INSTANCE;
          }
 
-         Throwable ex2 = ex;
+         Throwable ex2 = (Throwable)ex;
          ItemChangeFailsafeFeature.setActive(false);
          HotbarSlotStack.INSTANCE.setENABLED(false);
          MacroBase activeMacro2 = MacroLifecycleManager.INSTANCE.getActiveMacro();

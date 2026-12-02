@@ -1,4 +1,5 @@
 package zip.nebula.client.ui.screen.core;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.kotlin.ComposeTextUnitReflectBridge;
 import zip.nebula.client.util.kotlin.ComposeUiReflectBridge;
@@ -288,9 +289,9 @@ public final class SidebarNavigation {
             String text3 = "grid-edit";
             String text4 = "Customize";
             boolean matched4 = false;
-            iterable = (Iterable) composer2.rememberedValue();
+            Object cachedCustomize = composer2.rememberedValue();
             Object item5;
-            if (iterable == Composer.Companion.getEmpty()) {
+            if (cachedCustomize == Composer.Companion.getEmpty()) {
                 boolean matched5 = false;
                 String text5 = "Customize";
                 String text6 = "grid-edit";
@@ -301,7 +302,7 @@ public final class SidebarNavigation {
                 composer2.updateRememberedValue(action2);
                 item5 = action2;
             } else {
-                item5 = iterable;
+                item5 = cachedCustomize;
             }
             renderNavItem(text3, text4, matched4, (Function0) item5, composer2, 3510);
             composer2.endNode();
@@ -609,7 +610,7 @@ public final class SidebarNavigation {
 
    public final static class HudEditorScreen extends ComposeScreen {
       public static final SidebarNavigation.HudEditorScreen INSTANCE = new SidebarNavigation.HudEditorScreen();
-      public static final ComposeOverlayWidget composeWidget = HudOverlayInputHandler.INSTANCE.createScopedBridge(((kotlin.jvm.functions.Function1) (_a0) -> ((HudEditorState)(HudEditorState.INSTANCE)).isOverInspectorPanel(((Long) _a0).longValue())));
+      public static final ComposeOverlayWidget composeWidget = HudOverlayInputHandler.INSTANCE.createScopedBridge(((kotlin.jvm.functions.Function1) (_a0) -> ((HudEditorState)(HudEditorState.INSTANCE)).isOverInspectorPanel(KotlinReflectBridge.unboxLong(_a0))));
 
       public HudEditorScreen() {
          super("hud-gui", false);

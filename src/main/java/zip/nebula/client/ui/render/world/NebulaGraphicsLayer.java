@@ -1,4 +1,5 @@
 package zip.nebula.client.ui.render.world;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.kotlin.ComposeTextUnitReflectBridge;
 import zip.nebula.client.util.kotlin.ComposeGraphicsReflectBridge;
@@ -142,7 +143,7 @@ public final class NebulaGraphicsLayer extends PlatformGraphicsLayerAdapter {
 
    @Override
    public float getScaleY() {
-      return ((Number)this.scaleYDelegate.getValue(this, DELEGATED_PROPERTIES[4])).floatValue();
+      return KotlinReflectBridge.unboxFloat(this.scaleYDelegate.getValue(this, DELEGATED_PROPERTIES[4]));
    }
 
    @Override
@@ -152,7 +153,7 @@ public final class NebulaGraphicsLayer extends PlatformGraphicsLayerAdapter {
 
    @Override
    public float getShadowElevation() {
-      return ((Number)this.shadowElevationDelegate.getValue(this, DELEGATED_PROPERTIES[7])).floatValue();
+      return KotlinReflectBridge.unboxFloat(this.shadowElevationDelegate.getValue(this, DELEGATED_PROPERTIES[7]));
    }
 
    @Override
@@ -162,7 +163,7 @@ public final class NebulaGraphicsLayer extends PlatformGraphicsLayerAdapter {
 
    @Override
    public float getRotationZ() {
-      return ((Number)this.rotationZDelegate.getValue(this, DELEGATED_PROPERTIES[14])).floatValue();
+      return KotlinReflectBridge.unboxFloat(this.rotationZDelegate.getValue(this, DELEGATED_PROPERTIES[14]));
    }
 
    @Override
@@ -176,7 +177,7 @@ public final class NebulaGraphicsLayer extends PlatformGraphicsLayerAdapter {
 
    @Override
    public float getRotationY() {
-      return ((Number)this.rotationYDelegate.getValue(this, DELEGATED_PROPERTIES[13])).floatValue();
+      return KotlinReflectBridge.unboxFloat(this.rotationYDelegate.getValue(this, DELEGATED_PROPERTIES[13]));
    }
 
    @Override
@@ -195,17 +196,17 @@ public final class NebulaGraphicsLayer extends PlatformGraphicsLayerAdapter {
 
    @Override
    public float getTranslationY() {
-      return ((Number)this.translationYDelegate.getValue(this, DELEGATED_PROPERTIES[6])).floatValue();
+      return KotlinReflectBridge.unboxFloat(this.translationYDelegate.getValue(this, DELEGATED_PROPERTIES[6]));
    }
 
    @Override
    public float getRotationX() {
-      return ((Number)this.rotationXDelegate.getValue(this, DELEGATED_PROPERTIES[12])).floatValue();
+      return KotlinReflectBridge.unboxFloat(this.rotationXDelegate.getValue(this, DELEGATED_PROPERTIES[12]));
    }
 
    @Override
    public float getTranslationX() {
-      return ((Number)this.translationXDelegate.getValue(this, DELEGATED_PROPERTIES[5])).floatValue();
+      return KotlinReflectBridge.unboxFloat(this.translationXDelegate.getValue(this, DELEGATED_PROPERTIES[5]));
    }
 
    @Override
@@ -238,7 +239,7 @@ public final class NebulaGraphicsLayer extends PlatformGraphicsLayerAdapter {
 
    @Override
    public float getCameraDistance() {
-      return ((Number)this.cameraDistanceDelegate.getValue(this, DELEGATED_PROPERTIES[15])).floatValue();
+      return KotlinReflectBridge.unboxFloat(this.cameraDistanceDelegate.getValue(this, DELEGATED_PROPERTIES[15]));
    }
 
    @Override
@@ -253,7 +254,7 @@ public final class NebulaGraphicsLayer extends PlatformGraphicsLayerAdapter {
 
    @Override
    public float getScaleX() {
-      return ((Number)this.scaleXDelegate.getValue(this, DELEGATED_PROPERTIES[3])).floatValue();
+      return KotlinReflectBridge.unboxFloat(this.scaleXDelegate.getValue(this, DELEGATED_PROPERTIES[3]));
    }
 
    public final Outline getOutline() {
@@ -443,7 +444,7 @@ public final class NebulaGraphicsLayer extends PlatformGraphicsLayerAdapter {
 
    @Override
    public float getAlpha() {
-      return ((Number)this.alphaDelegate.getValue(this, DELEGATED_PROPERTIES[2])).floatValue();
+      return KotlinReflectBridge.unboxFloat(this.alphaDelegate.getValue(this, DELEGATED_PROPERTIES[2]));
    }
 
    public final ResolvedRenderEffect getComponent() {

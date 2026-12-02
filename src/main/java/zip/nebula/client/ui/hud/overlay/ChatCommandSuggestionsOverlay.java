@@ -1,4 +1,5 @@
 package zip.nebula.client.ui.hud.overlay;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.kotlin.ComposeTextUnitReflectBridge;
 import zip.nebula.client.util.kotlin.ComposeGraphicsReflectBridge;
@@ -262,7 +263,7 @@ public final class ChatCommandSuggestionsOverlay {
                     if (!matched3 && cachedValue != Composer.Companion.getEmpty()) {
                         item2 = cachedValue;
                     } else {
-                        Function3 content = (graphics, number, number2) -> ChatCommandSuggestionsOverlay.drawMinecraftSuggestionText(str, index2, (GuiGraphicsExtractor) graphics, ((java.lang.Number) number).floatValue(), ((java.lang.Number) number2).floatValue());
+                        Function3 content = (graphics, number, number2) -> ChatCommandSuggestionsOverlay.drawMinecraftSuggestionText(str, index2, (GuiGraphicsExtractor) graphics, KotlinReflectBridge.unboxFloat(number), KotlinReflectBridge.unboxFloat(number2));
                         modifier5 = modifier4;
                         Function3 content2 = content;
                         composer2.updateRememberedValue(content2);
@@ -407,7 +408,7 @@ public final class ChatCommandSuggestionsOverlay {
                         item = cachedValue2;
                     } else {
                         Modifier modifier2 = ((Modifier) Companion);
-                        item = ((kotlin.jvm.functions.Function3) (graphics, number, number2) -> ChatCommandSuggestionsOverlay.drawMinecraftUsageLine(formattedCharSequence, (GuiGraphicsExtractor) graphics, ((java.lang.Number) number).floatValue(), ((java.lang.Number) number2).floatValue()));
+                        item = ((kotlin.jvm.functions.Function3) (graphics, number, number2) -> ChatCommandSuggestionsOverlay.drawMinecraftUsageLine(formattedCharSequence, (GuiGraphicsExtractor) graphics, KotlinReflectBridge.unboxFloat(number), KotlinReflectBridge.unboxFloat(number2)));
                         Companion = modifier2;
                         Function3 content = (Function3) item;
                         composer2.updateRememberedValue(content);

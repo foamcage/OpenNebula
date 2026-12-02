@@ -294,10 +294,10 @@ final class StorageOverlayViewComponents {
                 SpacerKt.Spacer(ComposeLayout.width(modifier, ComposeUnits.dp((float) sizeDp4)), composer2, 6);
                 modifier = Modifier.Companion;
                 boolean matched = false;
-                textStyle3 = (TextStyle) composer2.rememberedValue();
+                Object rememberedPresets = composer2.rememberedValue();
                 byte sizeDp5 = 0;
                 Object obj;
-                if (textStyle3 == Composer.Companion.getEmpty()) {
+                if (rememberedPresets == Composer.Companion.getEmpty()) {
                     Modifier modifier5 = modifier;
                     obj = ((kotlin.jvm.functions.Function0) () -> StorageOverlayView.onPresetsInfoFeaturePrimary(StoragePresetsFeature.INSTANCE));
                     modifier = modifier5;
@@ -305,7 +305,7 @@ final class StorageOverlayViewComponents {
                     composer2.updateRememberedValue(action);
                     obj = action;
                 } else {
-                    obj = textStyle3;
+                    obj = rememberedPresets;
                 }
                 Modifier modifier6 = StorageOverlayView.transformModifier(modifier, (Function0) obj);
                 sizeDp5 = 0;

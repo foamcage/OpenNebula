@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.farming.pest;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import java.awt.Color;
 import java.util.ArrayList;
@@ -502,7 +503,7 @@ public final class PestVacuumController extends SubTaskBase {
                label79: {
                   intVal = (instant);
                   if (intVal != null) {
-                     int index5 = ((Integer) intVal).intValue();
+                     int index5 = KotlinReflectBridge.unboxInt(intVal);
                      text = "Plot " + index5;
                      if ("Plot " + index5 != null) {
                         break label79;
@@ -795,7 +796,7 @@ public final class PestVacuumController extends SubTaskBase {
       if (!INSTANCE.isStateSecondary()) {
          INSTANCE.processText(pestType.getDisplayName(), true);
       } else {
-         Integer intVal = (Integer)lookupMap.merge(armorStand2.getId(), 1, ((java.util.function.BiFunction) (arg, obj) -> PestVacuumController.resolveIndex(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (((Number)objVal).intValue()) + (((Number)obj2).intValue())), arg, obj)));
+         Integer intVal = (Integer)lookupMap.merge(armorStand2.getId(), 1, ((java.util.function.BiFunction) (arg, obj) -> PestVacuumController.resolveIndex(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (KotlinReflectBridge.unboxInt(objVal)) + (KotlinReflectBridge.unboxInt(obj2))), arg, obj)));
          String displayName = pestType.getDisplayName();
          int id = armorStand2.getId();
          String text = displayName;

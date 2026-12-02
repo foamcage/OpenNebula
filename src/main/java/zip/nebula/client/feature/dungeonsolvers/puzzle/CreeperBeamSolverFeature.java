@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.dungeonsolvers.puzzle;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import com.mojang.blaze3d.platform.InputConstants.Key;
 import java.awt.Color;
@@ -451,7 +452,7 @@ public final class CreeperBeamSolverFeature implements FeatureBase {
 FeatureBase featureBase = INSTANCE;
       String[] strs = new String[]{"Legit", "Silent"};
       autoModeDelegate = FeatureBase.selectorSettingWithDefaults(
-         featureBase, 0, "Auto Mode", null, strs, ((kotlin.jvm.functions.Function0) CreeperBeamSolverFeature::shouldBeamSolverActive), ((kotlin.jvm.functions.Function1) number -> CreeperBeamSolverFeature.handleBeamSolverAlt(((java.lang.Number) number).intValue())), 4, null
+         featureBase, 0, "Auto Mode", null, strs, ((kotlin.jvm.functions.Function0) CreeperBeamSolverFeature::shouldBeamSolverActive), ((kotlin.jvm.functions.Function1) number -> CreeperBeamSolverFeature.handleBeamSolverAlt(KotlinReflectBridge.unboxInt(number))), 4, null
       );
       Color[] colors = new Color[]{
          new Color(255, 170, 0),

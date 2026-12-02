@@ -276,7 +276,7 @@ public final class ConfigShareDialog {
                 composer2.updateRememberedValue(animatable);
                 item4 = animatable;
             } else {
-                item4 = (Modifier) obj;
+                item4 = obj;
             }
             Animatable animatable2 = (Animatable) item4;
             item4 = Unit.INSTANCE;
@@ -601,7 +601,7 @@ public final class ConfigShareDialog {
                             map2.put(text4, list4);
                             item4 = list4;
                         } else {
-                            item4 = (Modifier) item14;
+                            item4 = item14;
                         }
                         List list5 = (List) item4;
                         list5.add(item3);
@@ -1262,16 +1262,16 @@ public final class ConfigShareDialog {
     }
 
     public static final Unit resolveAnimatable(Animatable animatable, GraphicsLayerScope graphicsLayerScope) {
-        graphicsLayerScope.setAlpha(((Number) animatable.getValue()).floatValue());
+        graphicsLayerScope.setAlpha(KotlinReflectBridge.unboxFloat(animatable.getValue()));
         return Unit.INSTANCE;
     }
 
     public static final Unit resolveAnimatable(Animatable animatable, boolean flag, GraphicsLayerScope graphicsLayerScope) {
-        float amount = 0.97F + 0.03F * ((Number) animatable.getValue()).floatValue();
+        float amount = 0.97F + 0.03F * KotlinReflectBridge.unboxFloat(animatable.getValue());
         graphicsLayerScope.setScaleX(amount);
         graphicsLayerScope.setScaleY(amount);
         if (!flag) {
-            graphicsLayerScope.setAlpha(((Number) animatable.getValue()).floatValue());
+            graphicsLayerScope.setAlpha(KotlinReflectBridge.unboxFloat(animatable.getValue()));
         }
         return Unit.INSTANCE;
     }

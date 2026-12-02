@@ -222,9 +222,9 @@ final class AutoForgeTasks {
                 }
                 long val3 = (Long) comparable3 != null ? (Long) comparable3 : Long.MAX_VALUE;
                 if (val3 < val2) {
-                    return TuplesKt.to(val3, "retrying " + KotlinStdlib.joinToString(list7, null, null, null, 0, null, ((kotlin.jvm.functions.Function1) number -> AutoForgeFeature.formatSlotAlt(((java.lang.Number) number).intValue())), 31));
+                    return TuplesKt.to(val3, "retrying " + KotlinStdlib.joinToString(list7, null, null, null, 0, null, ((kotlin.jvm.functions.Function1) number -> AutoForgeFeature.formatSlotAlt(KotlinReflectBridge.unboxInt(number))), 31));
                 }
-                return TuplesKt.to(val2, list11.isEmpty() ? "nothing running" : KotlinStdlib.joinToString(list11, null, null, null, 0, null, ((kotlin.jvm.functions.Function1) number -> AutoForgeFeature.formatSlot(list, ((java.lang.Number) number).intValue())), 31) + " ending");
+                return TuplesKt.to(val2, list11.isEmpty() ? "nothing running" : KotlinStdlib.joinToString(list11, null, null, null, 0, null, ((kotlin.jvm.functions.Function1) number -> AutoForgeFeature.formatSlot(list, KotlinReflectBridge.unboxInt(number))), 31) + " ending");
             }
         }
         return TuplesKt.to(0L, "forge state unknown for this profile");
@@ -242,7 +242,7 @@ final class AutoForgeTasks {
         List list2 = (List) list;
         int countSecondary = SkyBlockMenuHelper.INSTANCE.getCountSecondary();
         String activeLabel2 = forgeRecipe2.getActiveLabel();
-        String str = KotlinStdlib.joinToString(CollectionsKt.getIndices(activeItems), null, null, null, 0, null, ((kotlin.jvm.functions.Function1) number -> AutoForgeFeature.formatCharSequence(list2, activeItems, ((java.lang.Number) number).intValue())), 31);
+        String str = KotlinStdlib.joinToString(CollectionsKt.getIndices(activeItems), null, null, null, 0, null, ((kotlin.jvm.functions.Function1) number -> AutoForgeFeature.formatCharSequence(list2, activeItems, KotlinReflectBridge.unboxInt(number))), 31);
         String text = NebulaRuntime.computeText(AutoForgeFeature.threshold);
         String text2 = str;
         NebulaChatLogger.logText("Auto Forge", activeLabel2 + ": have " + text2 + ", " + countSecondary + " free slots, purse " + text);
@@ -289,7 +289,7 @@ final class AutoForgeTasks {
             String text6 = "Auto Forge";
             activeLabel2 = forgeRecipe2.getActiveLabel();
             int index5 = i;
-            String formatted = KotlinStdlib.joinToString(CollectionsKt.getIndices(activeItems), null, null, null, 0, null, ((kotlin.jvm.functions.Function1) number -> AutoForgeFeature.formatCharSequenceNow(list4, activeItems, ((java.lang.Number) number).intValue())), 31);
+            String formatted = KotlinStdlib.joinToString(CollectionsKt.getIndices(activeItems), null, null, null, 0, null, ((kotlin.jvm.functions.Function1) number -> AutoForgeFeature.formatCharSequenceNow(list4, activeItems, KotlinReflectBridge.unboxInt(number))), 31);
             String text7 = NebulaRuntime.computeText(value3);
             String text8 = NebulaRuntime.computeText(value4);
             int index6 = index2;

@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.mining.vein.solver;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.runtime.internal.StabilityInferred;
 import java.util.ArrayList;
@@ -98,8 +99,8 @@ public final class VeinMiningPlanner {
             set = new HashSet();
             Function1 callback2 = pos -> VeinMiningPlanner.cachedStandSurfaceY(map7, block, block2, (BlockPos) pos);
             final java.util.HashSet captured1 = set;
-            Function3 content2 = (number, number2, number3) -> VeinMiningPlanner.findStandableColumnY(callback2, captured1, ((java.lang.Number) number).intValue(), ((java.lang.Number) number2).intValue(), ((java.lang.Number) number3).doubleValue());
-            content = ((kotlin.jvm.functions.Function3) (number, number2, number3) -> VeinMiningPlanner.resolveStandCell(content2, ((java.lang.Number) number).intValue(), ((java.lang.Number) number2).intValue(), ((java.lang.Number) number3).doubleValue()));
+            Function3 content2 = (number, number2, number3) -> VeinMiningPlanner.findStandableColumnY(callback2, captured1, KotlinReflectBridge.unboxInt(number), KotlinReflectBridge.unboxInt(number2), KotlinReflectBridge.unboxDouble(number3));
+            content = ((kotlin.jvm.functions.Function3) (number, number2, number3) -> VeinMiningPlanner.resolveStandCell(content2, KotlinReflectBridge.unboxInt(number), KotlinReflectBridge.unboxInt(number2), KotlinReflectBridge.unboxDouble(number3)));
             Function1 callback3 = pos -> VeinMiningPlanner.cachedIsFullBlock(map8, (BlockPos) pos);
             callback = ((kotlin.jvm.functions.Function1) vec -> VeinMiningPlanner.measureWallClearanceWithCache(callback3, (Vec3) vec));
             val = this.packGridCell(vec2);
@@ -288,7 +289,7 @@ public final class VeinMiningPlanner {
          Comparable cmpComparable = cmpFirst;
          return ComparisonsKt.compareValues(cmpComparable, (Comparable)cmpPair.getFirst());
       }));
-        Function3 content = (number, number2, number3) -> VeinMiningPlanner.resolveNeighborCell(miningNavigationGrid, ((java.lang.Number) number).longValue(), ((java.lang.Number) number2).intValue(), ((java.lang.Number) number3).intValue());
+        Function3 content = (number, number2, number3) -> VeinMiningPlanner.resolveNeighborCell(miningNavigationGrid, KotlinReflectBridge.unboxLong(number), KotlinReflectBridge.unboxInt(number2), KotlinReflectBridge.unboxInt(number3));
         map.put(longVal, 0.0);
         priorityQueue.add(TuplesKt.to(0.0, longVal));
         while (!priorityQueue.isEmpty()) {
@@ -361,7 +362,7 @@ public final class VeinMiningPlanner {
     }
 
     public final List reconstructSmoothedPath(MiningNavigationGrid miningNavigationGrid, VeinMiningPlanner.ShortestPathTree shortestPathTree, long longVal) {
-        List list = CollectionsKt.asReversed(SequencesKt.toList(SequencesKt.generateSequence(Long.valueOf(longVal), ((kotlin.jvm.functions.Function1) number -> VeinMiningPlanner.previousPathCell(shortestPathTree, ((java.lang.Number) number).longValue())))));
+        List list = CollectionsKt.asReversed(SequencesKt.toList(SequencesKt.generateSequence(Long.valueOf(longVal), ((kotlin.jvm.functions.Function1) number -> VeinMiningPlanner.previousPathCell(shortestPathTree, KotlinReflectBridge.unboxLong(number))))));
         ArrayList list2 = new ArrayList();
         int idx = 0;
         while (idx < CollectionsKt.getLastIndex(list)) {
@@ -783,7 +784,7 @@ public final class VeinMiningPlanner {
                                 blockTargetCandidate2 = blockTargetCandidate3;
                                 break;
                             }
-                            if (((Number) map4.merge(blockTargetCandidate3.getBlockPos(), 1, ((java.util.function.BiFunction) (arg, obj3) -> VeinMiningPlanner.applyMergeFunction(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (((Number) objVal).intValue()) + (((Number) obj2).intValue())), arg, obj3)))).intValue() > 20) {
+                            if (KotlinReflectBridge.unboxInt(map4.merge(blockTargetCandidate3.getBlockPos(), 1, ((java.util.function.BiFunction) (arg, obj3) -> VeinMiningPlanner.applyMergeFunction(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (KotlinReflectBridge.unboxInt(objVal)) + (KotlinReflectBridge.unboxInt(obj2))), arg, obj3)))) > 20) {
                                 set2.remove(blockTargetCandidate3.getBlockPos());
                                 matched4 = true;
                             }

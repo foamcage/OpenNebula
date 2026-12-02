@@ -414,7 +414,7 @@ public final class MultiSelectDropdownWidget {
                 composer2.updateRememberedValue(mutableInteractionSource);
                 item = mutableInteractionSource;
             } else {
-                item = (HypixelEntityData) obj;
+                item = obj;
             }
             MutableInteractionSource mutableInteractionSource2 = (MutableInteractionSource) item;
             androidx.compose.runtime.State state = HoverInteractionKt.collectIsHoveredAsState(mutableInteractionSource2, composer2, 6);
@@ -879,7 +879,7 @@ public final class MultiSelectDropdownWidget {
     }
 
     private static final float getFactor(androidx.compose.runtime.State state) {
-        return ((Number) state.getValue()).floatValue();
+        return KotlinReflectBridge.unboxFloat(state.getValue());
     }
 
     public static final Unit renderContentEntry(String str, Function1 callback, Modifier modifier, int idx, int index, Composer composer, int changed) {
@@ -948,7 +948,7 @@ public final class MultiSelectDropdownWidget {
             Object obj = composer2.rememberedValue();
             Object item;
             if (!flag && obj != Composer.Companion.getEmpty()) {
-                item = (ScopeUpdateScope) obj;
+                item = obj;
             } else {
                 Set set = ArraysKt.toSet(getCount(state));
                 composer2.updateRememberedValue(set);
@@ -972,7 +972,7 @@ public final class MultiSelectDropdownWidget {
             if (!matched && cachedValue != Composer.Companion.getEmpty()) {
                 item = cachedValue;
             } else {
-                Function1 callback4 = number -> MultiSelectDropdownWidget.resolveTransformCallbackSecondary(callback3, ((java.lang.Number) number).intValue());
+                Function1 callback4 = number -> MultiSelectDropdownWidget.resolveTransformCallbackSecondary(callback3, KotlinReflectBridge.unboxInt(number));
                 composer2.updateRememberedValue(callback4);
                 item = callback4;
             }
@@ -996,16 +996,16 @@ public final class MultiSelectDropdownWidget {
                 composer2.updateRememberedValue(state2);
                 item = state2;
             } else {
-                item = (ScopeUpdateScope) cachedValue2;
+                item = cachedValue2;
             }
             MutableState state3 = (MutableState) item;
             obj = ArraysKt.toList(getCount(state));
             matched2 = composer2.changed(obj);
             Object cachedValue3 = composer2.rememberedValue();
             if (!matched2 && cachedValue3 != Composer.Companion.getEmpty()) {
-                item = (ScopeUpdateScope) cachedValue3;
+                item = cachedValue3;
             } else {
-                String str = KotlinReflectBridge.ArraysKt_joinToString$default_3(getCount(state), ", ", null, null, 0, null, ((kotlin.jvm.functions.Function1) number -> MultiSelectDropdownWidget.resolveCharSequence(optionLabels, ((java.lang.Number) number).intValue())), 30, null);
+                String str = KotlinReflectBridge.ArraysKt_joinToString$default_3(getCount(state), ", ", null, null, 0, null, ((kotlin.jvm.functions.Function1) number -> MultiSelectDropdownWidget.resolveCharSequence(optionLabels, KotlinReflectBridge.unboxInt(number))), 30, null);
                 composer2.updateRememberedValue(str);
                 item = str;
             }

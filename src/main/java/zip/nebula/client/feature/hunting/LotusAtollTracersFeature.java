@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.hunting;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import com.mojang.blaze3d.platform.InputConstants.Key;
 import java.awt.Color;
@@ -237,7 +238,7 @@ String[] strs = new String[]{"Lotusfish", "Flipflopper", "Seashine", "Lotum", "T
          return switch ((Object) (entity)) {
          case TropicalFish _ -> "Lotusfish";
          case Dolphin _ -> "Flipflopper";
-         case GlowSquid _ -> MobHeadTextureUtil.resolveDistanceForEntity((LivingEntity)entity) == ((Number)MapsKt.getValue(ENTRIES_BY_KEY, "Seashine")).doubleValue() ? "Seashine" : null;
+         case GlowSquid _ -> MobHeadTextureUtil.resolveDistanceForEntity((LivingEntity)entity) == KotlinReflectBridge.unboxDouble(MapsKt.getValue(ENTRIES_BY_KEY, "Seashine")) ? "Seashine" : null;
          case Frog _ -> {
                String str = "Lotum";
                yield MobHeadTextureUtil.resolveDistanceForEntity((LivingEntity)entity) == ((Number)MapsKt.getValue(ENTRIES_BY_KEY, "Lotum")).doubleValue() ? str : null;

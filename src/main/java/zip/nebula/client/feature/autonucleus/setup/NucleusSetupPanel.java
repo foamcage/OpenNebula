@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.autonucleus.setup;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.kotlin.ComposeUiReflectBridge;
 import androidx.compose.foundation.Indication;
@@ -923,7 +924,7 @@ public final class NucleusSetupPanel {
 
     private static final NucleusRouteValidator resolveMini() {
         NucleusRouteValidator nucleusRouteValidator = new NucleusRouteValidator("mini12A");
-        Function2 block = (number, number2) -> NucleusSetupPanel.resolveEntry(((java.lang.Number) number).intValue(), ((java.lang.Number) number2).intValue());
+        Function2 block = (number, number2) -> NucleusSetupPanel.resolveEntry(KotlinReflectBridge.unboxInt(number), KotlinReflectBridge.unboxInt(number2));
         nucleusRouteValidator.computeAutoNucleus(NucleusCrystalStage.KING_YOLKAR).recordSpot(NucleusWaypointRole.NPC, (ZoneSpot) block.invoke(226, 665));
         nucleusRouteValidator.computeAutoNucleus(NucleusCrystalStage.GOBLIN_QUEENS_DEN).recordSpot(NucleusWaypointRole.CRYSTAL, (ZoneSpot) block.invoke(300, 700));
         nucleusRouteValidator.applyCount(nucleusRouteValidator.computeCount(NucleusCrystalStage.GOBLIN_QUEENS_DEN), new NucleusLeg(NucleusTravelMode.DIRECT, new NucleusRouteSource.Recorded(new SimpleRoute("Auto Nucleus/queen tunnel", CollectionsKt.emptyList()))));

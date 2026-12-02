@@ -676,7 +676,7 @@ public final class AuctionHelperModule extends FeatureModule {
       public final Object invokeSuspend(Object obj) {
          Object item;
          label42: {
-            Throwable ex;
+            Object ex;
             label41: {
                CoroutineScope receiver2 = (CoroutineScope)this.receiver;
                Object coroutineSuspended = IntrinsicsKt.getCOROUTINE_SUSPENDED();
@@ -692,7 +692,7 @@ public final class AuctionHelperModule extends FeatureModule {
                         this.receiver = SpillingKt.nullOutSpilledVariable(receiver2);
                         this.spilledState = SpillingKt.nullOutSpilledVariable(scope);
                         this.label = 1;
-                        ex = (Throwable)session2.send(text, this);
+                        ex = session2.send(text, this);
                      } catch (Throwable throwable) {
                         ex = throwable;
                         break label41;
@@ -725,7 +725,7 @@ public final class AuctionHelperModule extends FeatureModule {
                }
             }
 
-            Throwable ex2 = ex;
+            Throwable ex2 = (Throwable)ex;
             item = KotlinResultUtils.of(ResultKt.createFailure(ex2));
          }
 
@@ -776,7 +776,7 @@ public final class AuctionHelperModule extends FeatureModule {
       public final Object invokeSuspend(Object obj) {
          Object item;
          label42: {
-            Throwable ex;
+            Object ex;
             label41: {
                CoroutineScope receiver2 = (CoroutineScope)this.receiver;
                Object coroutineSuspended = IntrinsicsKt.getCOROUTINE_SUSPENDED();
@@ -792,7 +792,7 @@ public final class AuctionHelperModule extends FeatureModule {
                         this.receiver = SpillingKt.nullOutSpilledVariable(receiver2);
                         this.spilledState = SpillingKt.nullOutSpilledVariable(scope);
                         this.label = 1;
-                        ex = (Throwable)session2.send(text, this);
+                        ex = session2.send(text, this);
                      } catch (Throwable throwable) {
                         ex = throwable;
                         break label41;
@@ -825,7 +825,7 @@ public final class AuctionHelperModule extends FeatureModule {
                }
             }
 
-            Throwable ex2 = ex;
+            Throwable ex2 = (Throwable)ex;
             item = KotlinResultUtils.of(ResultKt.createFailure(ex2));
          }
 

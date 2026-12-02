@@ -306,7 +306,7 @@ public final class StateSnapshot implements PointerInputEventHandler {
                                 List items2 = this.items;
                                 index3 = 0;
                                 for (Object item : items2) {
-                                    float amount9 = ((Number) item).floatValue();
+                                    float amount9 = KotlinReflectBridge.unboxFloat(item);
                                     amount8 += amount9;
                                     if (amount7 < amount8) {
                                         Function1 callback = DashboardCalendarPanel.resolveHandlerAlt(this.snakeMessage);

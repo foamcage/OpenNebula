@@ -392,7 +392,7 @@ public final class BoardGameCanvas {
                 ComposeGraphics.drawLine(drawScope, longVal, val42, val44, ComposeGraphics.drawScopeToPx(drawScope, ComposeUnits.dp((float) sizeDp4)), 0, null, 0.0F, null, 0, 496);
             }
         }
-        drawWinningOverlay(drawScope, boardGameAnimator, longVal4, duelMatchState.getCountSecondary(), ((kotlin.jvm.functions.Function1) number -> BoardGameCanvas.gridCellCenter(tictactoe, amount, amount2, ((java.lang.Number) number).intValue())));
+        drawWinningOverlay(drawScope, boardGameAnimator, longVal4, duelMatchState.getCountSecondary(), ((kotlin.jvm.functions.Function1) number -> BoardGameCanvas.gridCellCenter(tictactoe, amount, amount2, KotlinReflectBridge.unboxInt(number))));
     }
 
     private static final void drawConnectFourBoard(DrawScope drawScope, DuelMatchState duelMatchState, long longVal, long longVal2, BoardGameAnimator boardGameAnimator, long longVal3) {
@@ -560,7 +560,7 @@ public final class BoardGameCanvas {
                 }
             }
         }
-        drawWinningOverlay(drawScope, boardGameAnimator, longVal3, duelMatchState.getCountSecondary(), ((kotlin.jvm.functions.Function1) number -> BoardGameCanvas.hexCellCenter(hexGridLayout, tictactoe, ((java.lang.Number) number).intValue())));
+        drawWinningOverlay(drawScope, boardGameAnimator, longVal3, duelMatchState.getCountSecondary(), ((kotlin.jvm.functions.Function1) number -> BoardGameCanvas.hexCellCenter(hexGridLayout, tictactoe, KotlinReflectBridge.unboxInt(number))));
     }
 
     private static final void drawAnimatedStrikeSegment(DrawScope drawScope, long longVal, long longVal2, long longVal3, float floatVal, float floatVal2) {
@@ -796,14 +796,14 @@ public final class BoardGameCanvas {
                 case 1:
                     MutableLongState spilledScope2 = (MutableLongState) this.spilledScope;
                     ResultKt.throwOnFailure(obj);
-                    BoardGameCanvas.writeFrameTimeMsBridge(spilledScope2, ((Number) obj).longValue());
+                    BoardGameCanvas.writeFrameTimeMsBridge(spilledScope2, KotlinReflectBridge.unboxLong(obj));
                     break;
                 default:
                     throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
             }
             while (this.animationTracker.hasActiveAnimations(BoardGameCanvas.readFrameTimeMsBridge(this.frameTimeMsState))) {
                 MutableLongState frameTimeMsState2 = this.frameTimeMsState;
-                Function1 callback = number -> BoardGameCanvas.BoardAnimationLoop.nanosToMillis(((java.lang.Number) number).longValue());
+                Function1 callback = number -> BoardGameCanvas.BoardAnimationLoop.nanosToMillis(KotlinReflectBridge.unboxLong(number));
                 Continuation continuation = this;
                 this.spilledScope = frameTimeMsState2;
                 this.label = 1;
@@ -811,7 +811,7 @@ public final class BoardGameCanvas {
                 if (callback == coroutineSuspended) {
                     return coroutineSuspended;
                 }
-                BoardGameCanvas.writeFrameTimeMsBridge(frameTimeMsState2, ((Number) callback).longValue());
+                BoardGameCanvas.writeFrameTimeMsBridge(frameTimeMsState2, KotlinReflectBridge.unboxLong(callback));
             }
             return Unit.INSTANCE;
         }

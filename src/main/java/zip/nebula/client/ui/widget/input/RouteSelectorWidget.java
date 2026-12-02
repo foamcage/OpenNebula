@@ -1,4 +1,5 @@
 package zip.nebula.client.ui.widget.input;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.kotlin.ComposeUiReflectBridge;
 import androidx.compose.animation.core.AnimateAsStateKt;
@@ -466,9 +467,9 @@ public final class RouteSelectorWidget {
             boolean matched6 = false;
             item3 = ComposeLayout.size((Modifier) item3, ComposeUnits.dp((float) sizeDp5));
             matched6 = composer2.changed(state6);
-            modifier8 = (Modifier) composer2.rememberedValue();
-            if (!matched6 && modifier8 != Composer.Companion.getEmpty()) {
-                item4 = modifier8;
+            Object cachedIconMod = composer2.rememberedValue();
+            if (!matched6 && cachedIconMod != Composer.Companion.getEmpty()) {
+                item4 = cachedIconMod;
             } else {
                 Modifier modifier9 = (Modifier) item3;
                 item4 = ((kotlin.jvm.functions.Function1) graphicsLayerScope -> RouteSelectorWidget.resolveStateHolder(state6, (androidx.compose.ui.graphics.GraphicsLayerScope) graphicsLayerScope));
@@ -743,7 +744,7 @@ public final class RouteSelectorWidget {
     }
 
     private static final float getFactor(androidx.compose.runtime.State state) {
-        return ((Number) state.getValue()).floatValue();
+        return KotlinReflectBridge.unboxFloat(state.getValue());
     }
 
     public static final Unit resolveCounterState(MutableIntState intState) {

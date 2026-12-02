@@ -359,7 +359,7 @@ public final class BackendConnectionManager {
                this.primaryPayload = str;
                this.secondaryPayload = boolVal;
                this.label = 1;
-               item = (NebulaTelemetryClient)((NebulaTelemetryClient)(item)).sendHeartbeatAsync(continuation);
+               item = NebulaTelemetryClient.INSTANCE.sendHeartbeatAsync(continuation);
                if (item == coroutineSuspended) {
                   return coroutineSuspended;
                }
@@ -369,7 +369,7 @@ public final class BackendConnectionManager {
                str = (String)this.primaryPayload;
                backendConnectionManager = (BackendConnectionManager)this.payload;
                ResultKt.throwOnFailure(obj);
-               item = (NebulaTelemetryClient)obj;
+               item = obj;
                break;
             default:
                throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");

@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.combat.crimson;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 
 import zip.nebula.client.feature.combat.crimson.rescue.FactionRescueTask;
@@ -839,7 +840,7 @@ public final class CrimsonReputationMacroFeature extends SkyblockMacroBase imple
         }
         list2 = (List) list3;
         NebulaChatLogger.logText(text4, "Saved: kit " + stashedKit + ", toy mob " + text3 + ", NPC waits " + text2 + ", bosses paid today " + list2);
-        NebulaChatLogger.logText(this.getMacroName(), "Hotbar: " + KotlinStdlib.joinToString(new IntRange(0, 8), null, null, null, 0, null, ((kotlin.jvm.functions.Function1) number -> CrimsonReputationMacroFeature.formatCharSequence(player, ((java.lang.Number) number).intValue())), 31));
+        NebulaChatLogger.logText(this.getMacroName(), "Hotbar: " + KotlinStdlib.joinToString(new IntRange(0, 8), null, null, null, 0, null, ((kotlin.jvm.functions.Function1) number -> CrimsonReputationMacroFeature.formatCharSequence(player, KotlinReflectBridge.unboxInt(number))), 31));
         NebulaChatLogger.logText(this.getMacroName(), "Armor: " + KotlinStdlib.joinToString(ACTIVE_ITEMS, null, null, null, 0, null, ((kotlin.jvm.functions.Function1) equipmentSlot -> CrimsonReputationMacroFeature.formatCharSequenceAlt(player, (EquipmentSlot) equipmentSlot)), 31));
     }
 

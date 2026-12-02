@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.routes.engine;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import dev.rollczi.litecommands.annotations.argument.Arg;
 import dev.rollczi.litecommands.annotations.command.Command;
@@ -339,12 +340,12 @@ public final class RouteBuilderCommand {
                         break;
                     case WaitTime:
                         final kotlin.jvm.functions.Function1 captured1 = str -> RouteBuilderCommand.resolveTimestamp((java.lang.String) str);
-                        routeWaypoint = new WaitTimeWaypoint(pos, DurationKt.toDuration(((Number) optional.map(((java.util.function.Function) arg -> RouteBuilderCommand.resolveTimestampPrimary(captured1, arg))).orElse(0L)).longValue(), DurationUnit.MILLISECONDS), null);
+                        routeWaypoint = new WaitTimeWaypoint(pos, DurationKt.toDuration(KotlinReflectBridge.unboxLong(optional.map(((java.util.function.Function) arg -> RouteBuilderCommand.resolveTimestampPrimary(captured1, arg))).orElse(0L)), DurationUnit.MILLISECONDS), null);
                         break;
                     case WaitForPosition:
                         final kotlin.jvm.functions.Function1 captured2 = str -> RouteBuilderCommand.resolveValue((java.lang.String) str);
                         final kotlin.jvm.functions.Function1 captured3 = str -> RouteBuilderCommand.resolveTimestampPrimary((java.lang.String) str);
-                        routeWaypoint = new WaitForPositionWaypoint(pos, ((Number) optional.map(((java.util.function.Function) arg -> RouteBuilderCommand.resolveValue(captured2, arg))).orElse(5.0)).doubleValue(), DurationKt.toDuration(((Number) optional.map(((java.util.function.Function) arg -> RouteBuilderCommand.resolveTimestamp(captured3, arg))).orElse(10000L)).longValue(), DurationUnit.MILLISECONDS));
+                        routeWaypoint = new WaitForPositionWaypoint(pos, KotlinReflectBridge.unboxDouble(optional.map(((java.util.function.Function) arg -> RouteBuilderCommand.resolveValue(captured2, arg))).orElse(5.0)), DurationKt.toDuration(KotlinReflectBridge.unboxLong(optional.map(((java.util.function.Function) arg -> RouteBuilderCommand.resolveTimestamp(captured3, arg))).orElse(10000L)), DurationUnit.MILLISECONDS));
                         break;
                     case ItemPlace:
                         HitResult hitResult = MinecraftAccessor.getInstance().hitResult;

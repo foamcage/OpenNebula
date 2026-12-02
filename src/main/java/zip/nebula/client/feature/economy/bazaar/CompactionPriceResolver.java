@@ -534,14 +534,14 @@ public final class CompactionPriceResolver {
                item = BazaarPriceService.INSTANCE;
                Continuation continuation = this;
                this.label = 1;
-               item = (BazaarPriceService)((BazaarPriceService)(item)).executeAsyncAlt(continuation);
+               item = ((BazaarPriceService)(item)).executeAsyncAlt(continuation);
                if (item == coroutineSuspended) {
                   return coroutineSuspended;
                }
                break;
             case 1:
                ResultKt.throwOnFailure(obj);
-               item = (BazaarPriceService)obj;
+               item = obj;
                break;
             default:
                throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");

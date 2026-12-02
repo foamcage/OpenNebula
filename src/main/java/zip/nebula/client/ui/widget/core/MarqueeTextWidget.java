@@ -1,4 +1,5 @@
 package zip.nebula.client.ui.widget.core;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.kotlin.ComposeTextUnitReflectBridge;
 import zip.nebula.client.util.kotlin.ComposeGraphicsReflectBridge;
@@ -69,7 +70,7 @@ public final class MarqueeTextWidget {
     }
 
     public static final Unit getAnimatable(Animatable animatable, GraphicsLayerScope graphicsLayerScope) {
-        graphicsLayerScope.setTranslationX(((Number) animatable.getValue()).floatValue());
+        graphicsLayerScope.setTranslationX(KotlinReflectBridge.unboxFloat(animatable.getValue()));
         return Unit.INSTANCE;
     }
 
@@ -312,8 +313,8 @@ public final class MarqueeTextWidget {
             long val = ComposeGraphics.contentDrawScopeSize(contentDrawScope);
             int idx = (int) (val >> 32);
             float amount2 = RangesKt.coerceAtMost(amount, Float.intBitsToFloat(idx) / 2.0F);
-            float amount3 = RangesKt.coerceIn(-((Number) animatable.getValue()).floatValue() / amount2, 0.0F, 1.0F);
-            float amount4 = RangesKt.coerceIn((floatVal + ((Number) animatable.getValue()).floatValue()) / amount2, 0.0F, 1.0F);
+            float amount3 = RangesKt.coerceIn(-KotlinReflectBridge.unboxFloat(animatable.getValue()) / amount2, 0.0F, 1.0F);
+            float amount4 = RangesKt.coerceIn((floatVal + KotlinReflectBridge.unboxFloat(animatable.getValue())) / amount2, 0.0F, 1.0F);
             if (amount3 > 0.0F) {
                 DrawScope drawScope = contentDrawScope;
                 Companion Companion = androidx.compose.ui.graphics.Brush.Companion;

@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.dungeonsolvers.terminal;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.runtime.internal.StabilityInferred;
 import com.mojang.blaze3d.platform.InputConstants.Key;
@@ -478,7 +479,7 @@ public final class TerminalSolverFeature implements FeatureBase {
                             FloorSevenTerminalType floorSevenTerminalType = terminalType;
                             NebulaChatLogger.logText("Terminals", "Opened " + floorSevenTerminalType + " container=" + idx + " slots=" + index + " generation=" + val);
                             if (terminalStateTracker.getTerminalType() == FloorSevenTerminalType.MELODY) {
-                                String str = KotlinStdlib.joinToString(new IntRange(1, terminalBoard.getCells().size() / 9 - 2), null, null, null, 0, null, ((kotlin.jvm.functions.Function1) number -> TerminalSolverFeature.formatCharSequence(terminalBoard, ((java.lang.Number) number).intValue())), 31);
+                                String str = KotlinStdlib.joinToString(new IntRange(1, terminalBoard.getCells().size() / 9 - 2), null, null, null, 0, null, ((kotlin.jvm.functions.Function1) number -> TerminalSolverFeature.formatCharSequence(terminalBoard, KotlinReflectBridge.unboxInt(number))), 31);
                                 NebulaChatLogger.logText("Terminals", "Melody rows=" + TerminalPuzzleSolver.INSTANCE.resolveTerminalBoard(terminalBoard) + " buttons=[" + str + "]");
                             }
                             TerminalHudFeature.INSTANCE.setTerminalSession(terminalStateTracker);
@@ -630,7 +631,7 @@ FeatureBase featureBase = INSTANCE;
         melodyFirstDelayDelegate = FeatureBase.booleanSettingWithDefaults(INSTANCE, true, "Melody First Click Delay", null, ((kotlin.jvm.functions.Function0) TerminalSolverFeature::shouldTerminalSolverLocal), null, 20, null);
         featureBase = INSTANCE;
         String[] strs3 = new String[] { "Off", "Edges Only", "Any Column" };
-        melodySkipDelegate = FeatureBase.selectorSettingWithDefaults(featureBase, 0, "Melody Skipping", null, strs3, ((kotlin.jvm.functions.Function0) TerminalSolverFeature::shouldTerminalSolverSafe), ((kotlin.jvm.functions.Function1) number -> TerminalSolverFeature.handleTerminalSolverAlt(((java.lang.Number) number).intValue())), 4, null);
+        melodySkipDelegate = FeatureBase.selectorSettingWithDefaults(featureBase, 0, "Melody Skipping", null, strs3, ((kotlin.jvm.functions.Function0) TerminalSolverFeature::shouldTerminalSolverSafe), ((kotlin.jvm.functions.Function1) number -> TerminalSolverFeature.handleTerminalSolverAlt(KotlinReflectBridge.unboxInt(number))), 4, null);
         melodySkipFirstDelegate = FeatureBase.booleanSettingWithDefaults(INSTANCE, false, "Skip From First Melody Row", null, ((kotlin.jvm.functions.Function0) TerminalSolverFeature::isTerminalSolver), ((kotlin.jvm.functions.Function1) boolVal -> TerminalSolverFeature.handleTerminalSolver(((java.lang.Boolean) boolVal).booleanValue())), 4, null);
         items = CollectionsKt.emptyList();
         terminalAutoClicker = new TerminalAutoClicker();

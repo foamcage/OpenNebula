@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.dungeonutils.route;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.kotlin.ComposeUiReflectBridge;
 import androidx.compose.animation.AnimatedVisibilityKt;
@@ -166,7 +167,7 @@ public final class RouteEditorFieldWidgets {
                 Object item6 = null;
                 Object item7 = null;
                 boolean matched4 = matched3;
-                Function1 callback = number -> RouteEditorFieldWidgets.resolveCount(((java.lang.Number) number).intValue());
+                Function1 callback = number -> RouteEditorFieldWidgets.resolveCount(KotlinReflectBridge.unboxInt(number));
                 item = rowScope;
                 matched3 = matched4;
                 item3 = item7;
@@ -186,7 +187,7 @@ public final class RouteEditorFieldWidgets {
                 Object item10 = item3;
                 boolean matched5 = matched3;
                 RowScope rowScope2 = (RowScope) item;
-                Function1 callback2 = number -> RouteEditorFieldWidgets.resolveCountSecondary(((java.lang.Number) number).intValue());
+                Function1 callback2 = number -> RouteEditorFieldWidgets.resolveCountSecondary(KotlinReflectBridge.unboxInt(number));
                 item = rowScope2;
                 matched3 = matched5;
                 item3 = item10;

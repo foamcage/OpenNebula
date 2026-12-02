@@ -1,4 +1,5 @@
 package zip.nebula.client.util.world;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.runtime.internal.StabilityInferred;
 import java.util.List;
@@ -30,7 +31,7 @@ public final class InteractionSpotFinder {
    public final Sequence findCandidateSpots(Vec3 vec2, Vec3 vec3, float floatVal) {
       return SequencesKt.filter(
          SequencesKt.mapNotNull(
-            SequencesKt.flatMap(CollectionsKt.asSequence(SEARCH_RADII), ((kotlin.jvm.functions.Function1) number -> InteractionSpotFinder.generateRingCandidates(vec2, floatVal, ((java.lang.Number) number).doubleValue()))), ((kotlin.jvm.functions.Function1) vec -> InteractionSpotFinder.snapToStandableFloor((Vec3) vec))
+            SequencesKt.flatMap(CollectionsKt.asSequence(SEARCH_RADII), ((kotlin.jvm.functions.Function1) number -> InteractionSpotFinder.generateRingCandidates(vec2, floatVal, KotlinReflectBridge.unboxDouble(number)))), ((kotlin.jvm.functions.Function1) vec -> InteractionSpotFinder.snapToStandableFloor((Vec3) vec))
          ),
          ((kotlin.jvm.functions.Function1) vec -> InteractionSpotFinder.hasEyeLineOfSight(vec3, (Vec3) vec))
       );
@@ -49,7 +50,7 @@ public final class InteractionSpotFinder {
    }
 
    public static final Sequence generateRingCandidates(Vec3 vec, float floatVal, double doubleVal) {
-      return SequencesKt.map(CollectionsKt.asSequence(SEARCH_YAW_OFFSETS), ((kotlin.jvm.functions.Function1) number -> InteractionSpotFinder.offsetPointByAngle(vec, floatVal, doubleVal, ((java.lang.Number) number).floatValue())));
+      return SequencesKt.map(CollectionsKt.asSequence(SEARCH_YAW_OFFSETS), ((kotlin.jvm.functions.Function1) number -> InteractionSpotFinder.offsetPointByAngle(vec, floatVal, doubleVal, KotlinReflectBridge.unboxFloat(number))));
    }
 
    public static final Vec3 snapToStandableFloor(Vec3 vec) {

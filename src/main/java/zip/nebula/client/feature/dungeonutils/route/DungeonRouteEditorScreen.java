@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.dungeonutils.route;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.kotlin.ComposeUiReflectBridge;
 import androidx.compose.animation.AnimatedContentKt;
@@ -584,7 +585,7 @@ public final class DungeonRouteEditorScreen extends ComposeScreen {
 
     public static final ContentTransform resolveContentTransform(AnimatedContentTransitionScope animatedContentTransitionScope) {
         int idx = ((Pair) animatedContentTransitionScope.getTargetState()).getFirst() != null ? 1 : -1;
-        return AnimatedContentKt.togetherWith(EnterExitTransitionKt.slideInHorizontally(ComposeInteraction.tween(220, 0, null, 6), ((kotlin.jvm.functions.Function1) number -> DungeonRouteEditorScreen.resolveCountSecondary(idx, ((java.lang.Number) number).intValue()))).plus(ComposeInteraction.fadeIn(ComposeInteraction.tween(180, 0, null, 6), 0.0F, 2)), EnterExitTransitionKt.slideOutHorizontally(ComposeInteraction.tween(220, 0, null, 6), ((kotlin.jvm.functions.Function1) number -> DungeonRouteEditorScreen.resolveCount(idx, ((java.lang.Number) number).intValue()))).plus(ComposeInteraction.fadeOut(ComposeInteraction.tween(180, 0, null, 6), 0.0F, 2)));
+        return AnimatedContentKt.togetherWith(EnterExitTransitionKt.slideInHorizontally(ComposeInteraction.tween(220, 0, null, 6), ((kotlin.jvm.functions.Function1) number -> DungeonRouteEditorScreen.resolveCountSecondary(idx, KotlinReflectBridge.unboxInt(number)))).plus(ComposeInteraction.fadeIn(ComposeInteraction.tween(180, 0, null, 6), 0.0F, 2)), EnterExitTransitionKt.slideOutHorizontally(ComposeInteraction.tween(220, 0, null, 6), ((kotlin.jvm.functions.Function1) number -> DungeonRouteEditorScreen.resolveCount(idx, KotlinReflectBridge.unboxInt(number)))).plus(ComposeInteraction.fadeOut(ComposeInteraction.tween(180, 0, null, 6), 0.0F, 2)));
     }
 
     public static final void updateDungeonRouteSecondary(DungeonRouteEditorScreen dungeonRouteEditorScreen) {

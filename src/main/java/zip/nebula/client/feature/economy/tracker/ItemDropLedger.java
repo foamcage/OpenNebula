@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.economy.tracker;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.runtime.internal.StabilityInferred;
 import java.util.ArrayList;
@@ -161,7 +162,7 @@ public final class ItemDropLedger {
             map2.merge(
                str,
                val * ((RecipeCompressionGraph.Family)this.transformCallback.invoke(str)).getFactor(),
-               ((java.util.function.BiFunction) (arg, obj3) -> ItemDropLedger.resolveTimestamp(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (((Number)objVal).longValue()) + (((Number)obj2).longValue())), arg, obj3))
+               ((java.util.function.BiFunction) (arg, obj3) -> ItemDropLedger.resolveTimestamp(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (KotlinReflectBridge.unboxLong(objVal)) + (KotlinReflectBridge.unboxLong(obj2))), arg, obj3))
             );
          }
 

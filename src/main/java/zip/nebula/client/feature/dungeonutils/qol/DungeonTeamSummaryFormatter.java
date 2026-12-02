@@ -318,7 +318,7 @@ public final class DungeonTeamSummaryFormatter {
         // $VF: Inserted dummy exception handlers to handle obfuscated exceptions
         @Override
         public final Object invokeSuspend(Object obj) {
-            Exception ex;
+            Object ex;
             label33: {
                 Object coroutineSuspended = IntrinsicsKt.getCOROUTINE_SUSPENDED();
                 switch(this.label) {
@@ -330,7 +330,7 @@ public final class DungeonTeamSummaryFormatter {
                             Function2 asyncTask = new DungeonTeamSummaryFormatter.FailedGetTask.AsyncTask(null);
                             Continuation continuation = this;
                             this.label = 1;
-                            ex = (Exception) KotlinReflectBridge.TimeoutKt_withTimeout_KLykuaI(val, asyncTask, continuation);
+                            ex = KotlinReflectBridge.TimeoutKt_withTimeout_KLykuaI(val, asyncTask, continuation);
                         } catch (Exception ex2) {
                             ex = ex2;
                             break label33;
@@ -356,7 +356,7 @@ public final class DungeonTeamSummaryFormatter {
                     ex = ex4;
                 }
             }
-            Exception ex5 = ex;
+            Exception ex5 = (Exception) ex;
             NebulaRuntime.resetText("Failed to get players run stats!", ex5);
             return Unit.INSTANCE;
         }

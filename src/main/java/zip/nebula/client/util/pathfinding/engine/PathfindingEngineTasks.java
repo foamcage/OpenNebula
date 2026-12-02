@@ -342,7 +342,7 @@ final class PathfindingEngineTasks {
             PathSearchExecutor.resolveSearchHandle(
                PathSearchExecutor.INSTANCE,
                "plan preview",
-               ((kotlin.jvm.functions.Function1) number -> PathfindingEngine.resolvePlan(planRequest, doubleRef, ((java.lang.Number) number).intValue())),
+               ((kotlin.jvm.functions.Function1) number -> PathfindingEngine.resolvePlan(planRequest, doubleRef, KotlinReflectBridge.unboxInt(number))),
                null,
                planRequest.getBudget().getTimeoutMs(),
                ((kotlin.jvm.functions.Function0) () -> PathfindingEngine.formatText(planRequest)),

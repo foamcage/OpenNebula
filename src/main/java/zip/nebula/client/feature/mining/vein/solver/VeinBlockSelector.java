@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.mining.vein.solver;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.runtime.internal.StabilityInferred;
 import java.util.ArrayList;
@@ -120,7 +121,7 @@ public final class VeinBlockSelector {
         for (VeinBlockSelector.TimestampHolder timestampHolder4 : ((Iterable<VeinBlockSelector.TimestampHolder>)(list8))) {
             for (BlockPos pos9 : ((Iterable<BlockPos>)(timestampHolder4.getItems()))) {
                 if (this.resolveVecForBlockPos(pos9, timestampHolder4.getVecPrimary()).y <= 0.866 && this.resolveScoreForBlockPos(pos9, (List) MapsKt.getValue(map3, pos9), timestampHolder4.getVecPrimary()) != null) {
-                    map4.merge(pos9, 1, ((java.util.function.BiFunction) (arg, obj) -> VeinBlockSelector.resolveIndexForFunction(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (((Number) objVal).intValue()) + (((Number) obj2).intValue())), arg, obj)));
+                    map4.merge(pos9, 1, ((java.util.function.BiFunction) (arg, obj) -> VeinBlockSelector.resolveIndexForFunction(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (KotlinReflectBridge.unboxInt(objVal)) + (KotlinReflectBridge.unboxInt(obj2))), arg, obj)));
                 }
             }
         }
@@ -343,7 +344,7 @@ public final class VeinBlockSelector {
                                 priorityQueue.add(blockPosHolder2);
                             } else {
                                 set3.add(TuplesKt.to(blockPosHolder2.getTimestampHolder().getTimestamp(), blockPos));
-                                int index6 = ((Number) map11.merge(blockPos, 1, ((java.util.function.BiFunction) (arg, obj5) -> VeinBlockSelector.resolveIndexForFunctionPrimary(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (((Number) objVal).intValue()) + (((Number) obj2).intValue())), arg, obj5)))).intValue();
+                                int index6 = KotlinReflectBridge.unboxInt(map11.merge(blockPos, 1, ((java.util.function.BiFunction) (arg, obj5) -> VeinBlockSelector.resolveIndexForFunctionPrimary(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (KotlinReflectBridge.unboxInt(objVal)) + (KotlinReflectBridge.unboxInt(obj2))), arg, obj5))));
                                 if (index6 >= ((Number) MapsKt.getValue(map4, blockPos)).intValue() || index6 > 20) {
                                     if (index6 > 20) {
                                         set5.add(blockPos);

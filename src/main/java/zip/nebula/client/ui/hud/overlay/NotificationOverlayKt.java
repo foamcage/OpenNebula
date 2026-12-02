@@ -1,4 +1,5 @@
 package zip.nebula.client.ui.hud.overlay;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.kotlin.ComposeUiReflectBridge;
 import androidx.compose.animation.AnimatedVisibilityKt;
@@ -200,7 +201,7 @@ public final class NotificationOverlayKt {
          if (cachedValue == Composer.Companion.getEmpty()) {
             FiniteAnimationSpec finiteAnimationSpec2 = finiteAnimationSpec;
             boolean matched = isToastVisible;
-            Function1 callback = number -> NotificationOverlayKt.slideInInitialOffset(((java.lang.Number) number).intValue());
+            Function1 callback = number -> NotificationOverlayKt.slideInInitialOffset(KotlinReflectBridge.unboxInt(number));
             isToastVisible = matched;
             remembered2 = modifier;
             finiteAnimationSpec = finiteAnimationSpec2;
@@ -212,7 +213,7 @@ public final class NotificationOverlayKt {
 
          EnterTransition enterTransition = EnterExitTransitionKt.slideInHorizontally(finiteAnimationSpec, (Function1)item);
          item = ComposeInteraction.tween(200, 0, null, 6);
-         Object remembered3 = ComposeStateUtils.remember(composer2, () -> (Function1) (number -> NotificationOverlayKt.slideOutTargetOffset(((java.lang.Number) number).intValue())));
+         Object remembered3 = ComposeStateUtils.remember(composer2, () -> (Function1) (number -> NotificationOverlayKt.slideOutTargetOffset(KotlinReflectBridge.unboxInt(number))));
 
          AnimatedVisibilityKt.AnimatedVisibility(
             isToastVisible,

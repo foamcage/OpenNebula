@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.combat.core;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import java.util.Iterator;
 import java.util.Objects;
@@ -137,7 +138,7 @@ public final class ShurikenThrowTask {
 
     private double resolveBounds(AABB bounds, Vec3 vec2) {
         final kotlin.jvm.functions.Function1 captured1 = vec -> ShurikenThrowTask.computePosition(vec2, (Vec3) vec);
-        return ((Number) bounds.clip(vec2, bounds.getCenter()).map(((java.util.function.Function) arg -> ShurikenThrowTask.dispatchHandlerCallback(captured1, arg))).orElse(0.0)).doubleValue();
+        return KotlinReflectBridge.unboxDouble(bounds.clip(vec2, bounds.getCenter()).map(((java.util.function.Function) arg -> ShurikenThrowTask.dispatchHandlerCallback(captured1, arg))).orElse(0.0));
     }
 
     public final Integer getShurikenThrow() {

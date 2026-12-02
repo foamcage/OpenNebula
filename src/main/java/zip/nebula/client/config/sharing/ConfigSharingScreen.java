@@ -148,7 +148,7 @@ public final class ConfigSharingScreen extends ComposeScreen {
             composer2.updateRememberedValue(state);
             item = state;
          } else {
-            item = (ScopeUpdateScope)obj;
+            item = obj;
          }
 
          MutableState state2 = (MutableState)item;
@@ -208,7 +208,7 @@ public final class ConfigSharingScreen extends ComposeScreen {
             composer2.updateRememberedValue(focusRequester);
             item = focusRequester;
          } else {
-            item = (ScopeUpdateScope)cachedValue2;
+            item = cachedValue2;
          }
 
          FocusRequester focusRequester2 = (FocusRequester)item;
@@ -230,7 +230,7 @@ public final class ConfigSharingScreen extends ComposeScreen {
          boolean changed = composer2.changedInstance(scope2);
          Object cachedValue4 = composer2.rememberedValue();
          if (!changed && cachedValue4 != Composer.Companion.getEmpty()) {
-            item = (ScopeUpdateScope)cachedValue4;
+            item = cachedValue4;
          } else {
             Function0 action4 = () -> ConfigSharingScreen.resolveCoroutineScope(scope2, state2, state6, state4, state8);
             composer2.updateRememberedValue(action4);

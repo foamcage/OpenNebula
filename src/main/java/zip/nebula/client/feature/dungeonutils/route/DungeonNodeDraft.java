@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.dungeonutils.route;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.runtime.internal.StabilityInferred;
 import java.util.ArrayList;
@@ -210,7 +211,7 @@ public final class DungeonNodeDraft {
 
       label413: {
          this.altNumberSetting = SettingCategory.invokeWithDefaults(
-            settingGroup2, ((Rotation.Companion)(obj)).resolveFactorAlt(((Number)(item4)).floatValue()), "Yaw", null, -180, 180, 2, null, ((kotlin.jvm.functions.Function0) () -> DungeonNodeDraft.shouldExtendedToggle(this)), null, 324, null
+            settingGroup2, ((Rotation.Companion)(obj)).resolveFactorAlt(KotlinReflectBridge.unboxFloat(item4)), "Yaw", null, -180, 180, 2, null, ((kotlin.jvm.functions.Function0) () -> DungeonNodeDraft.shouldExtendedToggle(this)), null, 324, null
          );
          settingGroup2 = this.secondarySettingGroup;
          EtherwarpDungeonNode etherwarpDungeonNode3 = dungeonNode instanceof EtherwarpDungeonNode ? (EtherwarpDungeonNode)dungeonNode : null;
@@ -255,7 +256,7 @@ public final class DungeonNodeDraft {
 
       label401: {
          this.extraNumberSetting = SettingCategory.invokeWithDefaults(
-            settingGroup2, ((Rotation.Companion)(item6)).resolveFactorAlt(((Number)(item7)).floatValue()), "Yaw", null, -180, 180, 2, null, ((kotlin.jvm.functions.Function0) () -> DungeonNodeDraft.shouldSelectSetting(this)), null, 324, null
+            settingGroup2, ((Rotation.Companion)(item6)).resolveFactorAlt(KotlinReflectBridge.unboxFloat(item7)), "Yaw", null, -180, 180, 2, null, ((kotlin.jvm.functions.Function0) () -> DungeonNodeDraft.shouldSelectSetting(this)), null, 324, null
          );
          settingGroup2 = this.altSettingGroup;
          RotateDungeonNode rotateDungeonNode2 = dungeonNode instanceof RotateDungeonNode ? (RotateDungeonNode)dungeonNode : null;

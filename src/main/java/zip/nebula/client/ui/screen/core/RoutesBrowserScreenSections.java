@@ -1,4 +1,5 @@
 package zip.nebula.client.ui.screen.core;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.kotlin.ComposeUiReflectBridge;
 import androidx.compose.animation.AnimatedVisibilityKt;
@@ -415,7 +416,7 @@ final class RoutesBrowserScreenSections {
                     Object item15 = null;
                     Object item16 = null;
                     boolean matched12 = matched11;
-                    Function1 callback7 = number -> RoutesBrowserScreen.resolveCountPrimary(((java.lang.Number) number).intValue());
+                    Function1 callback7 = number -> RoutesBrowserScreen.resolveCountPrimary(KotlinReflectBridge.unboxInt(number));
                     item2 = rowScope;
                     matched11 = matched12;
                     item3 = item16;
@@ -435,7 +436,7 @@ final class RoutesBrowserScreenSections {
                     Object item18 = item3;
                     boolean matched13 = matched11;
                     RowScope rowScope2 = (RowScope) item2;
-                    Function1 callback8 = number -> RoutesBrowserScreen.resolveCount(((java.lang.Number) number).intValue());
+                    Function1 callback8 = number -> RoutesBrowserScreen.resolveCount(KotlinReflectBridge.unboxInt(number));
                     item2 = rowScope2;
                     matched11 = matched13;
                     item3 = item18;

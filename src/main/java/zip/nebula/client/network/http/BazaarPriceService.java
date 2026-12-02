@@ -149,14 +149,14 @@ public final class BazaarPriceService {
             ResultKt.throwOnFailure(result);
             obj = entry;
             altAsyncContinuation.count = 1;
-            obj = (StateSnapshot)((StateSnapshot)(obj)).executeAsync(altAsyncContinuation);
+            obj = ((StateSnapshot)(obj)).executeAsync(altAsyncContinuation);
             if (obj == coroutineSuspended) {
                return coroutineSuspended;
             }
             break;
          case 1:
             ResultKt.throwOnFailure(result);
-            obj = (StateSnapshot)result;
+            obj = result;
             break;
          default:
             throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
@@ -187,14 +187,14 @@ public final class BazaarPriceService {
             ResultKt.throwOnFailure(result);
             obj = secondaryEntry;
             secondaryAsyncContinuation.count = 1;
-            obj = (StateSnapshot)((StateSnapshot)(obj)).executeAsync(secondaryAsyncContinuation);
+            obj = ((StateSnapshot)(obj)).executeAsync(secondaryAsyncContinuation);
             if (obj == coroutineSuspended) {
                return coroutineSuspended;
             }
             break;
          case 1:
             ResultKt.throwOnFailure(result);
-            obj = (StateSnapshot)result;
+            obj = result;
             break;
          default:
             throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
@@ -614,7 +614,7 @@ public final class BazaarPriceService {
                this.receiver = SpillingKt.nullOutSpilledVariable(receiver2);
                this.state = deferred;
                this.label = 1;
-               item = (BazaarPriceService)((BazaarPriceService)(item)).executeAsyncSecondary(continuation);
+               item = ((BazaarPriceService)(item)).executeAsyncSecondary(continuation);
                if (item == coroutineSuspended) {
                   return coroutineSuspended;
                }
@@ -622,7 +622,7 @@ public final class BazaarPriceService {
             case 1:
                deferred = (Deferred)this.state;
                ResultKt.throwOnFailure(obj);
-               item = (BazaarPriceService)obj;
+               item = obj;
                break;
             case 2:
                boolean enabled2 = this.enabled;
@@ -676,14 +676,14 @@ public final class BazaarPriceService {
                   item = BazaarPriceService.INSTANCE;
                   Continuation continuation = this;
                   this.label = 1;
-                  item = (BazaarPriceService)((BazaarPriceService)(item)).executeAsync(continuation);
+                  item = ((BazaarPriceService)(item)).executeAsync(continuation);
                   if (item == coroutineSuspended) {
                      return coroutineSuspended;
                   }
                   break;
                case 1:
                   ResultKt.throwOnFailure(obj);
-                  item = (BazaarPriceService)obj;
+                  item = obj;
                   break;
                default:
                   throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");

@@ -441,7 +441,7 @@ public final class RouteEditorOverlayUi {
     }
 
     static final String formatWarpTo(Map map) {
-        return "Can't warp to " + KotlinStringUtils.joinToString(CollectionsKt.sorted(map.keySet()), ", ", ((kotlin.jvm.functions.Function1) number -> RouteEditorOverlayUi.resolveCharSequence(((java.lang.Number) number).intValue()))) + " from the waypoint before.";
+        return "Can't warp to " + KotlinStringUtils.joinToString(CollectionsKt.sorted(map.keySet()), ", ", ((kotlin.jvm.functions.Function1) number -> RouteEditorOverlayUi.resolveCharSequence(KotlinReflectBridge.unboxInt(number)))) + " from the waypoint before.";
     }
 
     static final boolean isUiState(MutableState state) {

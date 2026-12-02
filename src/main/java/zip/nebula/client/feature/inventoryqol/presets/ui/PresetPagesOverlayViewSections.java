@@ -630,7 +630,7 @@ final class PresetPagesOverlayViewSections {
                         modifier = cachedValue2;
                     } else {
                         Modifier modifier5 = ((androidx.compose.ui.Modifier)(item));
-                        Function3 content = (graphics, number, number2) -> PresetPagesOverlayView.onResourceId(slotPlaceholderIcon, (GuiGraphicsExtractor) graphics, ((java.lang.Number) number).floatValue(), ((java.lang.Number) number2).floatValue());
+                        Function3 content = (graphics, number, number2) -> PresetPagesOverlayView.onResourceId(slotPlaceholderIcon, (GuiGraphicsExtractor) graphics, KotlinReflectBridge.unboxFloat(number), KotlinReflectBridge.unboxFloat(number2));
                         item = modifier5;
                         Object content2 = content;
                         composer2.updateRememberedValue(content2);

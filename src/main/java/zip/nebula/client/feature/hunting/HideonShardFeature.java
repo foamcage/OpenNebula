@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.hunting;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.foundation.layout.ColumnScope;
 import androidx.compose.runtime.Composable;
@@ -1007,7 +1008,7 @@ FeatureBase featureBase = INSTANCE;
                            return;
                         }
 
-                        int index17 = ((Number)ENTRIES_BY_KEY.merge(entry7.getKey(), 1, ((java.util.function.BiFunction) (arg, obj5) -> HideonShardFeature.dispatchComposeContent(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (((Number)objVal).intValue()) + (((Number)obj2).intValue())), arg, obj5))))
+                        int index17 = ((Number)ENTRIES_BY_KEY.merge(entry7.getKey(), 1, ((java.util.function.BiFunction) (arg, obj5) -> HideonShardFeature.dispatchComposeContent(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (KotlinReflectBridge.unboxInt(objVal)) + (KotlinReflectBridge.unboxInt(obj2))), arg, obj5))))
                            .intValue();
                         this.handleMacroState(HideonShardFeature.MacroState.RETREATING);
                         NebulaChatLogger.logText(this.getMacroName(), "Retreating (attempt #" + index17 + ")");

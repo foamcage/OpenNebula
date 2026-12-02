@@ -86,7 +86,7 @@ public final class AssetTempExtractor {
                 suspendContinuation.payload = str;
                 suspendContinuation.primaryPayload = str2;
                 suspendContinuation.count = 1;
-                obj = (AssetRepository) ((AssetRepository)(obj)).executeAsyncAlt(str, suspendContinuation);
+                obj = ((AssetRepository)(obj)).executeAsyncAlt(str, suspendContinuation);
                 if (obj == coroutineSuspended) {
                     return coroutineSuspended;
                 }
@@ -95,7 +95,7 @@ public final class AssetTempExtractor {
                 str2 = (String) suspendContinuation.primaryPayload;
                 str = (String) suspendContinuation.payload;
                 ResultKt.throwOnFailure(result);
-                obj = (AssetRepository) result;
+                obj = result;
                 break;
             default:
                 throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
@@ -247,7 +247,7 @@ public final class AssetTempExtractor {
                 obj = AssetRepository.INSTANCE;
                 primarySuspendContinuation.payload = str;
                 primarySuspendContinuation.count = 1;
-                obj = (AssetRepository) ((AssetRepository)(obj)).executeAsyncAlt(str, primarySuspendContinuation);
+                obj = ((AssetRepository)(obj)).executeAsyncAlt(str, primarySuspendContinuation);
                 if (obj == coroutineSuspended) {
                     return coroutineSuspended;
                 }
@@ -255,7 +255,7 @@ public final class AssetTempExtractor {
             case 1:
                 str = (String) primarySuspendContinuation.payload;
                 ResultKt.throwOnFailure(result);
-                obj = (AssetRepository) result;
+                obj = result;
                 break;
             default:
                 throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");

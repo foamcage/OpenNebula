@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.mining.mineshaft.step;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.runtime.internal.StabilityInferred;
 import java.util.ArrayList;
@@ -367,7 +368,7 @@ public final class MineshaftFetchKeysStep extends AbstractMineshaftStep {
             FrozenCorpseTier key = (FrozenCorpseTier) entry3.getKey();
             int index = ((Number) entry3.getValue()).intValue();
             StoragePageKey value = (StoragePageKey) MapsKt.getValue(this.secondaryOrderedMap, key);
-            this.mineshaftSessionTracker.getEntriesMap().merge(key, index, ((java.util.function.BiFunction) (arg, obj) -> MineshaftFetchKeysStep.resolveCount(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (((Number) objVal).intValue()) + (((Number) obj2).intValue())), arg, obj)));
+            this.mineshaftSessionTracker.getEntriesMap().merge(key, index, ((java.util.function.BiFunction) (arg, obj) -> MineshaftFetchKeysStep.resolveCount(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (KotlinReflectBridge.unboxInt(objVal)) + (KotlinReflectBridge.unboxInt(obj2))), arg, obj)));
             this.mineshaftSessionTracker.getSecondaryTrackedSet().add(value.getDisplayName());
             if (value.getType() == StorageContainerKind.BACKPACK) {
                 this.mineshaftSessionTracker.getAltEntriesMap().put(key, value.getNumber());

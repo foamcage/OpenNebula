@@ -1,4 +1,5 @@
 package zip.nebula.client.ui.render.canvas;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.runtime.internal.StabilityInferred;
 import java.util.Arrays;
@@ -129,8 +130,8 @@ public final class PathContourMeasure {
          Pair pairValue = nebulaPath.getPairValue();
          if (pairValue != null) {
             Pair pair = pairValue;
-            float amount = ((Number)pair.component1()).floatValue();
-            float amount2 = ((Number)pair.component2()).floatValue();
+            float amount = KotlinReflectBridge.unboxFloat(pair.component1());
+            float amount2 = KotlinReflectBridge.unboxFloat(pair.component2());
             nebulaPath.lineTo(amount, amount2);
          }
       } else {

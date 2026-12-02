@@ -1,4 +1,5 @@
 package zip.nebula.client.ui.screen.core;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.animation.AnimatedVisibilityKt;
 import androidx.compose.animation.AnimatedVisibilityScope;
@@ -143,7 +144,7 @@ public final class SpotlightScreen extends ComposeScreen {
                 EnterTransition enterTransition2 = enterTransition;
                 Object item2 = null;
                 MutableTransitionState mutableTransitionState2 = mutableTransitionState;
-                Function1 callback = number -> SpotlightScreenContent.computeSlideInOffset(((java.lang.Number) number).intValue());
+                Function1 callback = number -> SpotlightScreenContent.computeSlideInOffset(KotlinReflectBridge.unboxInt(number));
                 mutableTransitionState = mutableTransitionState2;
                 obj = item2;
                 enterTransition = enterTransition2;

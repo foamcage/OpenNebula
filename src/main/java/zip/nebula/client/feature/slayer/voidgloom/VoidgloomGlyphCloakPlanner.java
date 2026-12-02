@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.slayer.voidgloom;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.pathfinding.settings.WalkSettings;
 import androidx.compose.runtime.internal.StabilityInferred;
@@ -299,7 +300,7 @@ public final class VoidgloomGlyphCloakPlanner {
             VoidgloomLandingPlanner.INSTANCE.getPosition(),
             WorldUtils.centerOf(blockPosHolder.getBlockPos()),
             20,
-            ((kotlin.jvm.functions.Function1) number -> VoidgloomGlyphCloakPlanner.resolveAltEntry(((java.lang.Number) number).intValue())),
+            ((kotlin.jvm.functions.Function1) number -> VoidgloomGlyphCloakPlanner.resolveAltEntry(KotlinReflectBridge.unboxInt(number))),
             ((kotlin.jvm.functions.Function1) playerPhysicsSimulator -> VoidgloomGlyphCloakPlanner.matchesBounds(bounds, (PlayerPhysicsSimulator) playerPhysicsSimulator))
          );
       return stateSnapshot.getText() == null
@@ -313,7 +314,7 @@ public final class VoidgloomGlyphCloakPlanner {
          VoidgloomLandingPlanner.INSTANCE.getPosition(),
          WorldUtils.centerOf(blockPosHolder.getBlockPos()),
          10,
-         ((kotlin.jvm.functions.Function1) number -> VoidgloomGlyphCloakPlanner.resolveFallbackEntry(((java.lang.Number) number).intValue())),
+         ((kotlin.jvm.functions.Function1) number -> VoidgloomGlyphCloakPlanner.resolveFallbackEntry(KotlinReflectBridge.unboxInt(number))),
          null,
          16,
          null

@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.dungeonsolvers.puzzle;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.runtime.internal.StabilityInferred;
 import java.util.ArrayList;
@@ -162,7 +163,7 @@ public final class ShortbowBallisticsSolver {
                            list,
                            idx,
                            callback,
-                           ((kotlin.jvm.functions.Function1) number -> ShortbowBallisticsSolver.resolveSideArrows(sideArrows2, ((java.lang.Number) number).intValue()))
+                           ((kotlin.jvm.functions.Function1) number -> ShortbowBallisticsSolver.resolveSideArrows(sideArrows2, KotlinReflectBridge.unboxInt(number)))
                         )
                   );
                }
@@ -190,7 +191,7 @@ public final class ShortbowBallisticsSolver {
       MouseGcdGrid mouseGcdGrid = MouseGcdGrid.Companion.forRotationDefault(MouseGcdGrid.COMPANION, null, 1, null);
 
       for (Vec3 vec3 : ((Iterable<Vec3>)(list))) {
-         BowTrajectorySolver.AimSolution aimSolution = BowTrajectorySolver.INSTANCE.solveLeadingAim(vec2, bowStats.getSpeed(), ((kotlin.jvm.functions.Function1) number -> ShortbowBallisticsSolver.resolvePosition(vec3, ((java.lang.Number) number).doubleValue())));
+         BowTrajectorySolver.AimSolution aimSolution = BowTrajectorySolver.INSTANCE.solveLeadingAim(vec2, bowStats.getSpeed(), ((kotlin.jvm.functions.Function1) number -> ShortbowBallisticsSolver.resolvePosition(vec3, KotlinReflectBridge.unboxDouble(number))));
          if (aimSolution != null) {
             Rotation rotation2 = aimSolution.getRotation();
             if (rotation2 != null) {

@@ -105,7 +105,7 @@ public final class AnimatedGlowBorder {
       Transition transition = TransitionKt.rememberTransition(transitionState, "animatedGlowBorder", composer2, 48 | TransitionState.$stable | 14 & offset >> 3, 0);
       final int captured1 = idx;
       final androidx.compose.animation.core.Easing captured2 = easing;
-      Function3 content = (segment, composer, number) -> AnimatedGlowBorder.renderGlowBorder(captured1, captured2, (androidx.compose.animation.core.Transition.Segment) segment, (androidx.compose.runtime.Composer) composer, ((java.lang.Number) number).intValue());
+      Function3 content = (segment, composer, number) -> AnimatedGlowBorder.renderGlowBorder(captured1, captured2, (androidx.compose.animation.core.Transition.Segment) segment, (androidx.compose.runtime.Composer) composer, KotlinReflectBridge.unboxInt(number));
       String str = "glowProgress";
       short mask = 384;
       Transition transition2 = transition;
@@ -137,11 +137,11 @@ public final class AnimatedGlowBorder {
 
          Object item2 = obj;
          composer2.endReplaceGroup();
-         obj = (Function3)item2;
+         obj = item2;
       } else {
          composer2.startReplaceGroup(1666827533);
          composer2.endReplaceGroup();
-         obj = (Function3)transition.getCurrentState();
+         obj = transition.getCurrentState();
       }
 
       Object item3 = obj;
@@ -198,7 +198,7 @@ public final class AnimatedGlowBorder {
          composer2.updateRememberedValue(nebulaPaint);
          obj = nebulaPaint;
       } else {
-         obj = (Function3)cachedValue4;
+         obj = cachedValue4;
       }
 
       NebulaPaint nebulaPaint2 = (NebulaPaint)obj;
@@ -208,7 +208,7 @@ public final class AnimatedGlowBorder {
          composer2.updateRememberedValue(pathMeasure);
          obj = pathMeasure;
       } else {
-         obj = (Function3)cachedValue5;
+         obj = cachedValue5;
       }
 
       PathMeasure pathMeasure2 = (PathMeasure)obj;
@@ -218,7 +218,7 @@ public final class AnimatedGlowBorder {
          composer2.updateRememberedValue(path);
          obj = path;
       } else {
-         obj = (Function3)cachedValue6;
+         obj = cachedValue6;
       }
 
       Path path2 = (Path)obj;
@@ -228,7 +228,7 @@ public final class AnimatedGlowBorder {
          composer2.updateRememberedValue(path3);
          obj = path3;
       } else {
-         obj = (Function3)cachedValue7;
+         obj = cachedValue7;
       }
 
       Path path4 = (Path)obj;
@@ -239,19 +239,19 @@ public final class AnimatedGlowBorder {
          composer2.updateRememberedValue(path5);
          obj = path5;
       } else {
-         obj = (Function3)cachedValue8;
+         obj = cachedValue8;
       }
 
       cachedValue4 = (Path)obj;
-      state4 = (androidx.compose.runtime.State)composer2.rememberedValue();
+      Object cachedState6 = composer2.rememberedValue();
       matched3 = false;
-      if (state4 == Composer.Companion.getEmpty()) {
+      if (cachedState6 == Composer.Companion.getEmpty()) {
          matched4 = false;
          MutableState state5 = ComposeStateUtils.mutableStateOf(null);
          composer2.updateRememberedValue(state5);
          obj = state5;
       } else {
-         obj = state4;
+         obj = cachedState6;
       }
 
       MutableState state6 = (MutableState)obj;
@@ -260,9 +260,9 @@ public final class AnimatedGlowBorder {
       if (cachedValue9 == Composer.Companion.getEmpty()) {
          cachedValue2 = ComposeStateUtils.mutableStateOf(ComposeUnits.sizeBox(ComposeUnits.sizeZero()));
          composer2.updateRememberedValue(cachedValue2);
-         obj = (Function3)cachedValue2;
+         obj = cachedValue2;
       } else {
-         obj = (Function3)cachedValue9;
+         obj = cachedValue9;
       }
 
       MutableState state7 = (MutableState)obj;
@@ -300,7 +300,7 @@ public final class AnimatedGlowBorder {
    }
 
    private static final float resolveUiState(androidx.compose.runtime.State state) {
-      return ((Number)state.getValue()).floatValue();
+      return KotlinReflectBridge.unboxFloat(state.getValue());
    }
 
    private static final Path resolvePath(MutableState state) {

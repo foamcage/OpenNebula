@@ -736,7 +736,7 @@ public final class ClientNavigationShell {
                 Object item3 = null;
                 EnterTransition enterTransition2 = enterTransition;
                 Object item4 = null;
-                Function1 callback = number -> ClientNavigationShell.resolveCount(((java.lang.Number) number).intValue());
+                Function1 callback = number -> ClientNavigationShell.resolveCount(KotlinReflectBridge.unboxInt(number));
                 mutableTransitionState4 = mutableTransitionState3;
                 remembered = item4;
                 enterTransition = enterTransition2;

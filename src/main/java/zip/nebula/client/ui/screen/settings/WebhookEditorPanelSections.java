@@ -822,7 +822,7 @@ final class WebhookEditorPanelSections {
                 composer2.updateRememberedValue(mutableInteractionSource);
                 item = mutableInteractionSource;
             } else {
-                item = (WebhookEmbed) obj;
+                item = obj;
             }
             MutableInteractionSource mutableInteractionSource2;
             androidx.compose.runtime.State state;
@@ -1357,7 +1357,7 @@ final class WebhookEditorPanelSections {
                 Object item16 = null;
                 Object item17 = null;
                 boolean matched9 = matched8;
-                Function1 callback2 = number -> WebhookEditorPanel.resolveCountAlt(((java.lang.Number) number).intValue());
+                Function1 callback2 = number -> WebhookEditorPanel.resolveCountAlt(KotlinReflectBridge.unboxInt(number));
                 item2 = rowScope2;
                 matched8 = matched9;
                 item13 = item17;
@@ -1378,7 +1378,7 @@ final class WebhookEditorPanelSections {
                 Object item20 = item13;
                 boolean matched10 = matched8;
                 RowScope rowScope3 = (RowScope) item2;
-                Function1 callback3 = number -> WebhookEditorPanel.resolveCountSecondaryAlt(((java.lang.Number) number).intValue());
+                Function1 callback3 = number -> WebhookEditorPanel.resolveCountSecondaryAlt(KotlinReflectBridge.unboxInt(number));
                 item2 = rowScope3;
                 matched8 = matched10;
                 item13 = item20;
@@ -1458,7 +1458,7 @@ final class WebhookEditorPanelSections {
                 composer2.updateRememberedValue(mutableInteractionSource);
                 item = mutableInteractionSource;
             } else {
-                item = (Modifier) obj;
+                item = obj;
             }
             MutableInteractionSource mutableInteractionSource2 = (MutableInteractionSource) item;
             androidx.compose.runtime.State state = FocusInteractionKt.collectIsFocusedAsState(mutableInteractionSource2, composer2, 6);

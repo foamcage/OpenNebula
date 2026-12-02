@@ -1,4 +1,5 @@
 package zip.nebula.client.util.pathfinding.engine;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.kotlin.ComposeUiReflectBridge;
 import androidx.compose.animation.AnimatedVisibilityKt;
@@ -219,7 +220,7 @@ public final class PathfindingHudOverlay {
             FiniteAnimationSpec finiteAnimationSpec2 = finiteAnimationSpec;
             EnterTransition enterTransition2 = enterTransition;
             Object item2 = null;
-            Function1 callback = number -> PathfindingHudOverlay.resolvePathfindingHud(((java.lang.Number) number).intValue());
+            Function1 callback = number -> PathfindingHudOverlay.resolvePathfindingHud(KotlinReflectBridge.unboxInt(number));
             mutableTransitionState2 = mutableTransitionState;
             obj = item2;
             enterTransition = enterTransition2;
@@ -233,7 +234,7 @@ public final class PathfindingHudOverlay {
          enterTransition = enterTransition.plus(EnterExitTransitionKt.slideInHorizontally(finiteAnimationSpec, (Function1)item));
          ExitTransition exitTransition = ComposeInteraction.fadeOut(ComposeInteraction.tween(300, 0, null, 6), 0.0F, 2);
          item = ComposeInteraction.tween(400, 0, EasingKt.getFastOutSlowInEasing(), 2);
-         Object remembered = ComposeStateUtils.remember(composer2, () -> (Function1) (number -> PathfindingHudOverlay.resolvePathfindingHudNow(((java.lang.Number) number).intValue())));
+         Object remembered = ComposeStateUtils.remember(composer2, () -> (Function1) (number -> PathfindingHudOverlay.resolvePathfindingHudNow(KotlinReflectBridge.unboxInt(number))));
 
          AnimatedVisibilityKt.AnimatedVisibility(
             mutableTransitionState2,

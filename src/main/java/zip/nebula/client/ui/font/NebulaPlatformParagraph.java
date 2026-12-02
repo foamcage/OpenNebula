@@ -780,12 +780,12 @@ public final class NebulaPlatformParagraph extends PlatformParagraphAdapter {
          Comparable cmpComparable = cmpFirst;
          return ComparisonsKt.compareValues(cmpComparable, (Float)cmpPair.getFirst());
       }));
-               float amount = ((Number)((Pair)list2.get(0)).getFirst()).floatValue();
-               float amount2 = ((Number)((Pair)list2.get(0)).getSecond()).floatValue();
+               float amount = KotlinReflectBridge.unboxFloat(((Pair)list2.get(0)).getFirst());
+               float amount2 = KotlinReflectBridge.unboxFloat(((Pair)list2.get(0)).getSecond());
 
                for (Pair pair : ((Iterable<kotlin.Pair>)(CollectionsKt.drop(list2, 1)))) {
-                  float amount3 = ((Number)pair.component1()).floatValue();
-                  float amount4 = ((Number)pair.component2()).floatValue();
+                  float amount3 = KotlinReflectBridge.unboxFloat(pair.component1());
+                  float amount4 = KotlinReflectBridge.unboxFloat(pair.component2());
                   if (amount3 > amount2 + 0.01F) {
                      nebulaPath.addRect(new Rect(amount, measuredLine.getThreshold(), amount2, measuredLine.getActiveThreshold()));
                      amount = amount3;

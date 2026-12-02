@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.slayer;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -619,7 +620,7 @@ final class InfernoMoverTasks {
          LocalPlayer player = MinecraftAccessor.getPlayer();
          double timestamp = (double)InfernoBossController.INSTANCE.getTimestamp();
          Sequence sequence = SequencesKt.mapNotNull(
-            SequencesKt.flatMap(CollectionsKt.asSequence(new IntRange(-4, 4)), ((kotlin.jvm.functions.Function1) number -> InfernoMover.expandGridRow(livingEntity, ((java.lang.Number) number).intValue()))),
+            SequencesKt.flatMap(CollectionsKt.asSequence(new IntRange(-4, 4)), ((kotlin.jvm.functions.Function1) number -> InfernoMover.expandGridRow(livingEntity, KotlinReflectBridge.unboxInt(number)))),
             ((kotlin.jvm.functions.Function1) pair -> InfernoMover.projectGridPointToFloor(livingEntity, (kotlin.Pair) pair))
          );
          sequence = SequencesKt.sortedWith(sequence, ((java.util.Comparator) (_cmpA2, _cmpB2) -> {

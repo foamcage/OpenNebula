@@ -359,7 +359,7 @@ public final class NebulaUiPrimitives {
     }
 
     public static final Unit getAnimatable(Animatable animatable, GraphicsLayerScope graphicsLayerScope) {
-        graphicsLayerScope.setAlpha(((Number) animatable.getValue()).floatValue());
+        graphicsLayerScope.setAlpha(KotlinReflectBridge.unboxFloat(animatable.getValue()));
         return Unit.INSTANCE;
     }
 
@@ -953,7 +953,7 @@ public final class NebulaUiPrimitives {
     }
 
     public static final Unit getAnimatablePrimary(Animatable animatable, GraphicsLayerScope graphicsLayerScope) {
-        float amount = 0.96F + 0.04F * ((Number) animatable.getValue()).floatValue();
+        float amount = 0.96F + 0.04F * KotlinReflectBridge.unboxFloat(animatable.getValue());
         graphicsLayerScope.setScaleX(amount);
         graphicsLayerScope.setScaleY(amount);
         return Unit.INSTANCE;
@@ -969,7 +969,7 @@ public final class NebulaUiPrimitives {
     }
 
     static final float getFactor(androidx.compose.runtime.State state) {
-        return ((Number) state.getValue()).floatValue();
+        return KotlinReflectBridge.unboxFloat(state.getValue());
     }
 
     public static final RoundedCornerShape getPRIMARY_CORNER_SHAPE() {

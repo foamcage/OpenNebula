@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.visuals.hud;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.kotlin.ComposeUiReflectBridge;
 import androidx.compose.foundation.layout.Arrangement;
@@ -358,7 +359,7 @@ public final class InventoryHudView {
             modifier3 = ComposeLayout.paddingHVDefault(modifier3, 0.0F, ComposeUnits.dp((float)value2 + 0.0F), 1);
             byte sizeDp8 = 36;
             modifier3 = ComposeLayout.fillMaxHeight(ComposeLayout.width(modifier3, ComposeUnits.dp((float)sizeDp8)), 0.0F, 1);
-            Object remembered2 = ComposeStateUtils.remember(composer, () -> ((kotlin.jvm.functions.Function3) (graphics, number, number2) -> InventoryHudView.onGuiGraphicsExtractor((GuiGraphicsExtractor) graphics, ((java.lang.Number) number).floatValue(), ((java.lang.Number) number2).floatValue())));
+            Object remembered2 = ComposeStateUtils.remember(composer, () -> ((kotlin.jvm.functions.Function3) (graphics, number, number2) -> InventoryHudView.onGuiGraphicsExtractor((GuiGraphicsExtractor) graphics, KotlinReflectBridge.unboxFloat(number), KotlinReflectBridge.unboxFloat(number2))));
 
             BoxKt.Box(ComposeGuiBridge.resolveModifierAlt(modifier3, (Function3)remembered2), composer, 0);
             composer.endReplaceGroup();

@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.routes.editor;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.kotlin.ComposeTextUnitReflectBridge;
 import androidx.compose.runtime.Composer;
@@ -1533,7 +1534,7 @@ public final class RouteEditorFeature implements FeatureBase, SettingsOwner {
       public final long timestamp = System.currentTimeMillis();
       public boolean enabled = RouteEditorFeature.INSTANCE.isStateFallback();
       public final ComposeOverlayWidget composeWidget = new ComposeOverlayWidget(
-         this.title, ((kotlin.jvm.functions.Function0) RouteEditorFeature.RouteEditorScreen::resolveComposeScene), ((kotlin.jvm.functions.Function2) (_a0, _a1) -> ((RouteEditorFeature)(RouteEditorFeature.INSTANCE)).isDistance(((Double) _a0).doubleValue(), ((Double) _a1).doubleValue()))
+         this.title, ((kotlin.jvm.functions.Function0) RouteEditorFeature.RouteEditorScreen::resolveComposeScene), ((kotlin.jvm.functions.Function2) (_a0, _a1) -> ((RouteEditorFeature)(RouteEditorFeature.INSTANCE)).isDistance(KotlinReflectBridge.unboxDouble(_a0), KotlinReflectBridge.unboxDouble(_a1)))
       );
       public final ComposeInputBridge editorState = new ComposeInputBridge(((kotlin.jvm.functions.Function0) RouteEditorFeature.RouteEditorScreen::resolveComposeScenePrimary));
 

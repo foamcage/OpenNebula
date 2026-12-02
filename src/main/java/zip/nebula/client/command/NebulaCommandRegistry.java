@@ -635,12 +635,16 @@ public final void initializeCommands() {
          name = "export"
       )
       public final void executeExport() {
+         zip.nebula.client.config.sharing.ConfigSharingScreen.INSTANCE.stopTarget();
+         NebulaRuntime.processGui(MinecraftAccessor.getInstance().gui, zip.nebula.client.config.sharing.ConfigSharingScreen.INSTANCE);
       }
 
       @dev.rollczi.litecommands.annotations.execute.Execute(
          name = "import"
       )
       public final void executeImport() {
+         zip.nebula.client.config.sharing.ConfigSharingScreen.INSTANCE.stopTargetPrimary();
+         NebulaRuntime.processGui(MinecraftAccessor.getInstance().gui, zip.nebula.client.config.sharing.ConfigSharingScreen.INSTANCE);
       }
 
 }

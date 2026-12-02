@@ -383,12 +383,12 @@ public final class SettingPanelRenderer {
          SettingUiState settingUiState2 = (SettingUiState)item;
          String name = settingUiState2.getSetting().getName();
          list2.add(
-            new SettingPanelRenderer.SettingItemKey(str, name, ((Number)map.merge(name, 1, ((java.util.function.BiFunction) (arg, obj) -> SettingPanelRenderer.mergeDuplicateKeyCount(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (((Number)objVal).intValue()) + (((Number)obj2).intValue())), arg, obj)))).intValue())
+            new SettingPanelRenderer.SettingItemKey(str, name, KotlinReflectBridge.unboxInt(map.merge(name, 1, ((java.util.function.BiFunction) (arg, obj) -> SettingPanelRenderer.mergeDuplicateKeyCount(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (KotlinReflectBridge.unboxInt(objVal)) + (KotlinReflectBridge.unboxInt(obj2))), arg, obj)))))
          );
       }
 
       List list3 = (List)list2;
-      Function2 block = (number, settingUiState) -> SettingPanelRenderer.getItemKey(list3, ((java.lang.Number) number).intValue(), (SettingUiState) settingUiState);
+      Function2 block = (number, settingUiState) -> SettingPanelRenderer.getItemKey(list3, KotlinReflectBridge.unboxInt(number), (SettingUiState) settingUiState);
       lazyListScope.items(
          list.size(),
          block != null ? new SettingPanelRenderer.SettingItemKeyLambda(block, list) : null,

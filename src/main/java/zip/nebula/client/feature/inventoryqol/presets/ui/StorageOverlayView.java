@@ -1226,7 +1226,7 @@ public final class StorageOverlayView {
                 if (!flag) {
                     return Unit.INSTANCE;
                 }
-                callback = ((kotlin.jvm.functions.Function1) number -> StorageOverlayView.ItemsTask.onMutableLongState(this.mutableLongState, ((java.lang.Number) number).longValue()));
+                callback = ((kotlin.jvm.functions.Function1) number -> StorageOverlayView.ItemsTask.onMutableLongState(this.mutableLongState, KotlinReflectBridge.unboxLong(number)));
                 continuation = this;
                 this.label = 1;
             } while (MonotonicFrameClockKt.withFrameNanos(callback, continuation) != coroutineSuspended);

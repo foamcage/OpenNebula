@@ -395,7 +395,7 @@ final class RouteEditorOverlayUiSections {
                         String text12 = "blocks";
                         double value7 = reachDistance;
                         String text13 = "Reach";
-                        Function1 callback = number -> RouteEditorOverlayUi.resolveCount(idx, orNull, ((java.lang.Number) number).doubleValue());
+                        Function1 callback = number -> RouteEditorOverlayUi.resolveCount(idx, orNull, KotlinReflectBridge.unboxDouble(number));
                         item = text13;
                         reachDistance = value7;
                         text11 = text12;
@@ -445,7 +445,7 @@ final class RouteEditorOverlayUiSections {
                         String text15 = "blocks";
                         double value14 = reachDistance2;
                         String text16 = "Reach";
-                        Function1 callback2 = number -> RouteEditorOverlayUi.resolveCountPrimary(idx, orNull, ((java.lang.Number) number).doubleValue());
+                        Function1 callback2 = number -> RouteEditorOverlayUi.resolveCountPrimary(idx, orNull, KotlinReflectBridge.unboxDouble(number));
                         item = text16;
                         reachDistance2 = value14;
                         text14 = text15;
@@ -525,7 +525,7 @@ final class RouteEditorOverlayUiSections {
                         String text19 = "blocks";
                         double value21 = distance;
                         String text20 = "Distance";
-                        Function1 callback4 = number -> RouteEditorOverlayUi.resolveCountSecondary(idx, orNull, ((java.lang.Number) number).doubleValue());
+                        Function1 callback4 = number -> RouteEditorOverlayUi.resolveCountSecondary(idx, orNull, KotlinReflectBridge.unboxDouble(number));
                         item = text20;
                         distance = value21;
                         text18 = text19;

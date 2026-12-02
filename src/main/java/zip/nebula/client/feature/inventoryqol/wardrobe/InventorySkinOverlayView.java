@@ -471,7 +471,7 @@ public final class InventorySkinOverlayView {
             if (!changed && cachedValue != Composer.Companion.getEmpty()) {
                 item = cachedValue;
             } else {
-                AnnotatedString annotatedString = zip.nebula.client.ui.compose.runtime.MinecraftTextRenderer.toAnnotatedStringDefault(skinLabel.getRuns(), null, ((kotlin.jvm.functions.Function2) (_a0, _a1) -> ((MinecraftTextRenderer) (minecraftTextRenderer2)).resolveLabelForTextRun(((zip.nebula.client.util.text.TextRun) _a0), ((Integer) _a1).intValue())), callback, 1, null);
+                AnnotatedString annotatedString = zip.nebula.client.ui.compose.runtime.MinecraftTextRenderer.toAnnotatedStringDefault(skinLabel.getRuns(), null, ((kotlin.jvm.functions.Function2) (_a0, _a1) -> ((MinecraftTextRenderer) (minecraftTextRenderer2)).resolveLabelForTextRun(((zip.nebula.client.util.text.TextRun) _a0), KotlinReflectBridge.unboxInt(_a1))), callback, 1, null);
                 composer2.updateRememberedValue(annotatedString);
                 item = annotatedString;
             }

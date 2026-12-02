@@ -362,10 +362,10 @@ final class DashboardCalendarPanelSections {
             item3 = ComposeLayout.fillMaxSize(Modifier.Companion, 0.0F, 1);
             boolean matched7 = composer2.changed(pxValue) | composer2.changed(pxValue2) | ((index & 14) == 4 || (index & 8) != 0 && composer2.changedInstance(list)) | composer2.changedInstance(list4) | composer2.changedInstance(obj) | composer2.changedInstance(map2) | composer2.changedInstance(animatable3) | composer2.changed(amount);
             byte sizeDp4 = 0;
-            Iterator it = (Iterator) composer2.rememberedValue();
+            Object cachedCanvasCb = composer2.rememberedValue();
             byte sizeDp5 = 0;
-            if (!matched7 && it != Composer.Companion.getEmpty()) {
-                item4 = it;
+            if (!matched7 && cachedCanvasCb != Composer.Companion.getEmpty()) {
+                item4 = cachedCanvasCb;
             } else {
                 Modifier modifier3 = (Modifier) item3;
                 final androidx.compose.animation.core.Animatable captured3 = (Animatable) obj;
@@ -378,7 +378,7 @@ final class DashboardCalendarPanelSections {
             CanvasKt.Canvas((Modifier) item3, (Function1) item4, composer2, 6);
             Iterable iterable3 = list;
             sizeDp4 = 0;
-            it = iterable3.iterator();
+            Iterator it = iterable3.iterator();
             item3 = null;
             while (it.hasNext()) {
                 Object item7 = it.next();
@@ -579,10 +579,10 @@ final class DashboardCalendarPanelSections {
                 item2 = DashboardCalendarPanel.resolveFactor(state);
                 if (item2 != null) {
                     cachedValue3 = item2;
-                    float amount3 = ((Number) cachedValue3).floatValue();
+                    float amount3 = KotlinReflectBridge.unboxFloat(cachedValue3);
                     item2 = !ComposeTextUnitReflectBridge.IntSize_equals_impl0(DashboardCalendarPanel.resolveTimestamp(state3), ComposeUnits.intSizeZero()) ? cachedValue3 : null;
                     if (item2 != null) {
-                        float amount4 = ((Number) item2).floatValue();
+                        float amount4 = KotlinReflectBridge.unboxFloat(item2);
                         item2 = chartPlotBounds2.resolveCount(amount4);
                         break label170;
                     }
@@ -759,7 +759,7 @@ final class DashboardCalendarPanelSections {
                     float left3 = boundsRect.getLeft();
                     float amount11 = boundsRect.getRight() - boundsRect.getLeft();
                     byte sizeDp3 = 4;
-                    float amount12 = left3 + (amount11 + ComposeGraphics.drawScopeToPx(drawScope, ComposeUnits.dp((float) sizeDp3))) * ((Number) animatable.getValue()).floatValue();
+                    float amount12 = left3 + (amount11 + ComposeGraphics.drawScopeToPx(drawScope, ComposeUnits.dp((float) sizeDp3))) * KotlinReflectBridge.unboxFloat(animatable.getValue());
                     float amount13 = 0.0F;
                     float amount14 = 0.0F;
                     long val18 = ComposeGraphics.drawScopeSize(drawScope);
@@ -835,7 +835,7 @@ final class DashboardCalendarPanelSections {
                 Map byMacro = dailyActivity.getByMacro();
                 LinkedHashMap map = new LinkedHashMap();
                 for (Entry entry : ((Iterable<java.util.Map.Entry>)(byMacro.entrySet()))) {
-                    long val = ((Number) entry.getValue()).longValue();
+                    long val = KotlinReflectBridge.unboxLong(entry.getValue());
                     if (val > 0L) {
                         map.put(entry.getKey(), entry.getValue());
                     }
@@ -928,7 +928,7 @@ final class DashboardCalendarPanelSections {
                 for (Object item : iterable) {
                     Entry entry2 = (Entry) item;
                     String key = (String) entry2.getKey();
-                    long val6 = ((Number) entry2.getValue()).longValue();
+                    long val6 = KotlinReflectBridge.unboxLong(entry2.getValue());
                     DashboardCalendarPanel.renderPanelRef((Color) callback.invoke(key), DashboardCalendarPanel.extractText(key), DashboardCalendarPanel.resolveText(val6), composer4, 0);
                 }
                 composer4.endReplaceGroup();
@@ -941,7 +941,7 @@ final class DashboardCalendarPanelSections {
                     long val7 = 0L;
                     for (Object item2 : iterable2) {
                         Entry entry3 = (Entry) item2;
-                        long val8 = ((Number) entry3.getValue()).longValue();
+                        long val8 = KotlinReflectBridge.unboxLong(entry3.getValue());
                         val7 += val8;
                     }
                     DashboardCalendarPanel.renderPanelRef((Color) item4, text2, DashboardCalendarPanel.resolveText(val7), composer4, 6);
@@ -1203,7 +1203,7 @@ final class DashboardCalendarPanelSections {
                 composer2.updateRememberedValue(state);
                 item = state;
             } else {
-                item = (ProfileDashboardData) obj;
+                item = obj;
             }
             MutableState state2 = (MutableState) item;
             Object cachedValue = composer2.rememberedValue();
@@ -1226,7 +1226,7 @@ final class DashboardCalendarPanelSections {
             matched = composer2.changed(statistics);
             Object cachedValue2 = composer2.rememberedValue();
             if (!matched && cachedValue2 != Composer.Companion.getEmpty()) {
-                item = (ProfileDashboardData) cachedValue2;
+                item = cachedValue2;
             } else {
                 List list = statistics != null ? DashboardCalendarPanel.resolveItems(statistics) : null;
                 if (list == null) {
@@ -1454,11 +1454,11 @@ final class DashboardCalendarPanelSections {
                         modifier = ((semiBold));
                     } else {
                         Object entry = (semiBold);
-                        long val2 = ((Number) ((Entry) entry).getValue()).longValue();
+                        long val2 = KotlinReflectBridge.unboxLong(((Entry) entry).getValue());
                         do {
                             Object obj = it.next();
                             Entry entry2 = (Entry) obj;
-                            long val3 = ((Number) entry2.getValue()).longValue();
+                            long val3 = KotlinReflectBridge.unboxLong(entry2.getValue());
                             if (val2 < val3) {
                                 semiBold = obj;
                                 val2 = val3;

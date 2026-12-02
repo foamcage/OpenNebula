@@ -306,9 +306,9 @@ final class FarmRouteEditorViewSections {
             byte sizeDp11 = 108;
             amount = ComposeUnits.dp((float) sizeDp11);
             boolean changed2 = composer2.changedInstance(farmingInput);
-            Companion5 = (Modifier) composer2.rememberedValue();
-            if (!changed2 && Companion5 != Composer.Companion.getEmpty()) {
-                item = Companion5;
+            Object rememberedJump = composer2.rememberedValue();
+            if (!changed2 && rememberedJump != Composer.Companion.getEmpty()) {
+                item = rememberedJump;
             } else {
                 float amount8 = amount;
                 boolean matched8 = isForward;

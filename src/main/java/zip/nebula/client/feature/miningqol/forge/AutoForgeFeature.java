@@ -433,7 +433,7 @@ public final class AutoForgeFeature implements FeatureBase {
     }
 
     String formatSlot(List list) {
-        return (list.size() == 1 ? "slot " : "slots ") + KotlinStdlib.joinToString(list, null, null, null, 0, null, ((kotlin.jvm.functions.Function1) number -> AutoForgeFeature.formatCharSequence(((java.lang.Number) number).intValue())), 31);
+        return (list.size() == 1 ? "slot " : "slots ") + KotlinStdlib.joinToString(list, null, null, null, 0, null, ((kotlin.jvm.functions.Function1) number -> AutoForgeFeature.formatCharSequence(KotlinReflectBridge.unboxInt(number))), 31);
     }
 
     void handleNamedEntry(ScreenSyncTracker.NamedEntry namedEntry) {
@@ -650,7 +650,7 @@ public final class AutoForgeFeature implements FeatureBase {
         Iterable activeItems = recipeCraftPlan2.getActiveItems();
         for (Object item : activeItems) {
             AutoForgeFeature.IngredientQuote ingredientQuote2 = (AutoForgeFeature.IngredientQuote) item;
-            CURRENT_ENTRIES_BY_KEY.merge(ingredientQuote2.getLabel(), ingredientQuote2.getForgeIngredient().getCounter() * recipeCraftPlan2.getActiveCounter(), ((java.util.function.BiFunction) (arg, obj) -> AutoForgeFeature.dispatchComposeContent(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (((Number) objVal).intValue()) + (((Number) obj2).intValue())), arg, obj)));
+            CURRENT_ENTRIES_BY_KEY.merge(ingredientQuote2.getLabel(), ingredientQuote2.getForgeIngredient().getCounter() * recipeCraftPlan2.getActiveCounter(), ((java.util.function.BiFunction) (arg, obj) -> AutoForgeFeature.dispatchComposeContent(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (KotlinReflectBridge.unboxInt(objVal)) + (KotlinReflectBridge.unboxInt(obj2))), arg, obj)));
         }
         threshold = threshold - (double) (recipeCraftPlan2.getForgeRecipe().getActiveLastTimestamp() * (long) recipeCraftPlan2.getActiveCounter());
         CURRENT_ITEMS.addAll(list);

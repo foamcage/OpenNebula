@@ -1,4 +1,5 @@
 package zip.nebula.client.config.setting;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import com.mojang.blaze3d.platform.InputConstants.Key;
 import java.awt.Color;
@@ -16,7 +17,9 @@ import kotlin.jvm.internal.DefaultConstructorMarker;
 import kotlin.jvm.internal.Reflection;
 import kotlin.reflect.KClass;
 import kotlin.time.DurationUnit;
+import kotlinx.serialization.json.JsonElement;
 import kotlinx.serialization.json.JsonObject;
+import zip.nebula.client.NebulaClient;
 import zip.nebula.client.config.ConfigManager;
 import zip.nebula.client.feature.mining.commissions.ForgeSetup;
 import zip.nebula.client.feature.mining.hotm.HotmPlannerConfig;
@@ -231,7 +234,7 @@ public final class SettingCategory {
       }
 
       if ((index & 32) != 0) {
-         callback = ((kotlin.jvm.functions.Function1) number -> SettingCategory.resolveCount(((java.lang.Number) number).intValue()));
+         callback = ((kotlin.jvm.functions.Function1) number -> SettingCategory.resolveCount(KotlinReflectBridge.unboxInt(number)));
       }
 
       return settingCategory.createNone(idx, str, str2, strs, action, callback);
@@ -345,6 +348,21 @@ public final class SettingCategory {
    }
 
    public final void deserializeSettingsJson(JsonObject jsonObj) {
+      if (jsonObj == null) {
+         return;
+      }
+
+      for (Object item : this.settings) {
+         Setting setting = (Setting)item;
+         JsonElement elem = jsonObj.get(setting.getName());
+         if (elem != null) {
+            try {
+               setting.decodeFromJson(elem);
+            } catch (Throwable t) {
+               NebulaClient.LOGGER.warn("Failed to deserialize setting '{}/{}'", this.categoryName, setting.getName(), t);
+            }
+         }
+      }
    }
 
    public static final boolean isStateCached() {
@@ -494,7 +512,21 @@ public final class SettingCategory {
    }
 
    public final JsonObject serializeSettingsJson() {
-      return null;
+      java.util.LinkedHashMap<String, JsonElement> map = new java.util.LinkedHashMap<>();
+
+      for (Object item : this.settings) {
+         Setting setting = (Setting)item;
+         try {
+            JsonElement encoded = setting.encodeToJson();
+            if (encoded != null) {
+               map.put(setting.getName(), encoded);
+            }
+         } catch (Throwable t) {
+            NebulaClient.LOGGER.warn("Failed to serialize setting '{}/{}'", this.categoryName, setting.getName(), t);
+         }
+      }
+
+      return new JsonObject(map);
    }
 
    public final RangeSliderSetting createNumberAlt(

@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.miningqol.metaldetector;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.runtime.internal.StabilityInferred;
 import java.util.ArrayList;
@@ -111,7 +112,7 @@ public final class MetalDetectorTriangulator {
                                 BlockPos key = (BlockPos) entry.getKey();
                                 int index2 = ((Number) entry.getValue()).intValue();
                                 long val = (long) key.getX() << 32 | (long) key.getZ() & 4294967295L;
-                                map5.merge(val, index2, ((java.util.function.BiFunction) (arg, obj3) -> MetalDetectorTriangulator.dispatchComposeContent(((kotlin.jvm.functions.Function2) (objVal, obj2) -> Math.min((((Number) objVal).intValue()), (((Number) obj2).intValue()))), arg, obj3)));
+                                map5.merge(val, index2, ((java.util.function.BiFunction) (arg, obj3) -> MetalDetectorTriangulator.dispatchComposeContent(((kotlin.jvm.functions.Function2) (objVal, obj2) -> Math.min((KotlinReflectBridge.unboxInt(objVal)), (KotlinReflectBridge.unboxInt(obj2)))), arg, obj3)));
                                 if (index2 == idx) {
                                     Map map6 = map4;
                                     Long val2 = val;

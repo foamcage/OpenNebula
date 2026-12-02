@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.misc.duel;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.runtime.internal.StabilityInferred;
 import java.util.LinkedHashMap;
@@ -75,7 +76,7 @@ public final class MinigameDuelController {
    }
 
    private void recordPeerActivity(MinigameDuelController.ActiveMatch activeMatch2) {
-      activeMatch2.setLastActivityAtMs(((Number)this.clockMsProvider.invoke()).longValue());
+      activeMatch2.setLastActivityAtMs(KotlinReflectBridge.unboxLong(this.clockMsProvider.invoke()));
       activeMatch2.setDisconnectStartedAtMs(null);
    }
 
@@ -92,7 +93,7 @@ public final class MinigameDuelController {
 
    private void startMatchFromInvitation(MinigameDuelController.Invitation invitation, int idx) {
       MinigameDuelController.ActiveMatch activeMatch2 = new MinigameDuelController.ActiveMatch(invitation.getId(), invitation.getPeer(), invitation.getName(), invitation.getGame(), idx);
-      activeMatch2.setLastActivityAtMs(((Number)this.clockMsProvider.invoke()).longValue());
+      activeMatch2.setLastActivityAtMs(KotlinReflectBridge.unboxLong(this.clockMsProvider.invoke()));
       activeMatch2.setDisconnectStartedAtMs((Long)this.clockMsProvider.invoke());
       this.activeMatch = activeMatch2;
       this.pendingInvitation = null;
@@ -179,7 +180,7 @@ public final class MinigameDuelController {
       } else if (Objects.equals(str, this.localPlayerId)) {
          this.statusNotifier.invoke("You cannot duel yourself.");
       } else if (this.activeMatch == null && this.pendingInvitation == null) {
-         this.pendingInvitation = new MinigameDuelController.Invitation(java.util.UUID.randomUUID().toString(), str, str2, ircMinigameType, true, ((Number)this.clockMsProvider.invoke()).longValue() + (long)30000);
+         this.pendingInvitation = new MinigameDuelController.Invitation(java.util.UUID.randomUUID().toString(), str, str2, ircMinigameType, true, KotlinReflectBridge.unboxLong(this.clockMsProvider.invoke()) + (long)30000);
          this.resendPendingInvitationSignal();
          this.statusNotifier.invoke("Challenged " + str2 + " to " + ircMinigameType.getLabelPrimary() + ". Waiting for a response...");
       } else {
@@ -232,7 +233,7 @@ public final class MinigameDuelController {
          MinigameDuelController.Invitation pendingInvitation2 = this.pendingInvitation;
          if (pendingInvitation2.isOutgoing()) {
             this.statusNotifier.invoke("Waiting for " + pendingInvitation2.getName() + " to accept.");
-         } else if (this.backendConnected && ((Number)this.clockMsProvider.invoke()).longValue() < pendingInvitation2.getExpires()) {
+         } else if (this.backendConnected && KotlinReflectBridge.unboxLong(this.clockMsProvider.invoke()) < pendingInvitation2.getExpires()) {
             pendingInvitation2.setAccepted(true);
             pendingInvitation2.setAcceptedSince((Long)this.clockMsProvider.invoke());
             this.messageSender.invoke(pendingInvitation2.getPeer(), new DuelMessage("accept", pendingInvitation2.getId()));
@@ -255,7 +256,7 @@ public final class MinigameDuelController {
          } else {
             MinigameDuelController.Invitation pendingInvitation2 = this.pendingInvitation;
             if (pendingInvitation2 != null && Objects.equals(pendingInvitation2.getId(), duelMessage.getDuelId()) && Objects.equals(pendingInvitation2.getPeer(), str)) {
-               if (((Number)this.clockMsProvider.invoke()).longValue() >= pendingInvitation2.getExpires()) {
+               if (KotlinReflectBridge.unboxLong(this.clockMsProvider.invoke()) >= pendingInvitation2.getExpires()) {
                   this.tick();
                } else {
                   String type = duelMessage.getType();
@@ -450,7 +451,7 @@ public final class MinigameDuelController {
    }
 
    public final void tick() {
-      long val = ((Number)this.clockMsProvider.invoke()).longValue();
+      long val = KotlinReflectBridge.unboxLong(this.clockMsProvider.invoke());
       if (this.pendingInvitation != null) {
          MinigameDuelController.Invitation pendingInvitation2 = this.pendingInvitation;
          if (val >= pendingInvitation2.getExpires()) {
@@ -585,7 +586,7 @@ public final class MinigameDuelController {
                }
 
                obj = (String)obj;
-               long val = ((Number)this.clockMsProvider.invoke()).longValue() + (long)30000;
+               long val = KotlinReflectBridge.unboxLong(this.clockMsProvider.invoke()) + (long)30000;
                Object item = null;
                short mask = 448;
                Object item2 = null;
@@ -626,7 +627,7 @@ public final class MinigameDuelController {
                }
 
                item3 = (String)item3;
-               long val3 = ((Number)this.clockMsProvider.invoke()).longValue() + (long)30000;
+               long val3 = KotlinReflectBridge.unboxLong(this.clockMsProvider.invoke()) + (long)30000;
                Object item4 = null;
                short mask2 = 448;
                Object item5 = null;

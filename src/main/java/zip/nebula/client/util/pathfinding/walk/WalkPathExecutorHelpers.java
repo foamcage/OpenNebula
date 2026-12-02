@@ -1,4 +1,5 @@
 package zip.nebula.client.util.pathfinding.walk;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.pathfinding.settings.PathRotationSettings;
 import java.util.ArrayList;
@@ -193,7 +194,7 @@ final class WalkPathExecutorHelpers {
          double value3 = Math.abs(vec2.x * vec.z - vec2.z * vec.x);
          Vec3 vec3 = routeJump.getJump().getTakeoff().subtract(vec.scale(runway));
          Vec3 vec4 = new Vec3(vec3.x, playerPhysicsSimulator.getDistanceAlternate(), vec3.z);
-         Sequence sequence = SequencesKt.takeWhile(SequencesKt.generateSequence(0.5, ((kotlin.jvm.functions.Function1) number -> WalkPathExecutor.resolveValue(((java.lang.Number) number).doubleValue()))), ((kotlin.jvm.functions.Function1) number -> WalkPathExecutor.isDistance(((java.lang.Number) number).doubleValue())));
+         Sequence sequence = SequencesKt.takeWhile(SequencesKt.generateSequence(0.5, ((kotlin.jvm.functions.Function1) number -> WalkPathExecutor.resolveValue(KotlinReflectBridge.unboxDouble(number)))), ((kotlin.jvm.functions.Function1) number -> WalkPathExecutor.isDistance(KotlinReflectBridge.unboxDouble(number))));
          Iterator it = sequence.iterator();
 
          Object obj = null;
@@ -405,7 +406,7 @@ final class WalkPathExecutorHelpers {
          SmoothRules smoothRules = PathSearchDiagnostics.INSTANCE.findTarget();
          if (!smoothRules.isSlimeGuard()) {
             List jumps = self.walkConfig.getWalkRouteComponent().getJumps();
-            int idx = self.secondaryClientClass.findWalkableRunEnd(pathIndex, simPlayerState.getPosition(), 16.0, ((kotlin.jvm.functions.Function1) number -> WalkPathExecutor.isItemsPrimary(jumps, ((java.lang.Number) number).intValue())));
+            int idx = self.secondaryClientClass.findWalkableRunEnd(pathIndex, simPlayerState.getPosition(), 16.0, ((kotlin.jvm.functions.Function1) number -> WalkPathExecutor.isItemsPrimary(jumps, KotlinReflectBridge.unboxInt(number))));
             int index = RangesKt.coerceAtLeast((idx - pathIndex + 4 - 1) / 4, 1);
             int index2 = pathIndex + 1;
             if (index <= 0) {

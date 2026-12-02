@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.inventoryqol.presets.ui;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.kotlin.ComposeTextUnitReflectBridge;
 import zip.nebula.client.util.kotlin.ComposeGraphicsReflectBridge;
@@ -628,7 +629,7 @@ public final class InventoryPresetsView {
     public static final ContentTransform computeContentTransform(AnimatedContentTransitionScope animatedContentTransitionScope) {
         boolean flag = animatedContentTransitionScope.getTargetState() != null;
         TweenSpec tweenSpec = ComposeInteraction.tween(180, 0, null, 6);
-        return animatedContentTransitionScope.using(AnimatedContentKt.togetherWith(EnterExitTransitionKt.slideInHorizontally(tweenSpec, ((kotlin.jvm.functions.Function1) number -> InventoryPresetsView.resolveCountForEnabled(flag, ((java.lang.Number) number).intValue()))), EnterExitTransitionKt.slideOutHorizontally(tweenSpec, ((kotlin.jvm.functions.Function1) number -> InventoryPresetsView.resolveCountForEnabledPrimary(flag, ((java.lang.Number) number).intValue())))), ComposeUiReflectBridge.AnimatedContentKt_SizeTransform$default(true, null, 2, null));
+        return animatedContentTransitionScope.using(AnimatedContentKt.togetherWith(EnterExitTransitionKt.slideInHorizontally(tweenSpec, ((kotlin.jvm.functions.Function1) number -> InventoryPresetsView.resolveCountForEnabled(flag, KotlinReflectBridge.unboxInt(number)))), EnterExitTransitionKt.slideOutHorizontally(tweenSpec, ((kotlin.jvm.functions.Function1) number -> InventoryPresetsView.resolveCountForEnabledPrimary(flag, KotlinReflectBridge.unboxInt(number))))), ComposeUiReflectBridge.AnimatedContentKt_SizeTransform$default(true, null, 2, null));
     }
 
     @Composable

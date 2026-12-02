@@ -1,4 +1,5 @@
 package zip.nebula.client.config;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.runtime.Composable;
 import androidx.compose.runtime.ComposableTarget;
@@ -33,7 +34,9 @@ import zip.nebula.client.config.setting.SliderSetting;
 import zip.nebula.client.config.setting.TextSetting;
 import zip.nebula.client.config.setting.ToggleSetting;
 import zip.nebula.client.core.NebulaRuntime;
+import zip.nebula.client.core.ShutdownHookManager;
 import zip.nebula.client.feature.visuals.NickProtectFormatter;
+import zip.nebula.client.ui.screen.AltMainMenuScreen;
 import zip.nebula.client.ui.screen.ClientGuiScreen;
 import zip.nebula.client.ui.screen.core.ComposeScreen;
 import zip.nebula.client.ui.screen.settings.CustomBackgroundManager;
@@ -118,7 +121,7 @@ public final class ClientGeneralSettings {
    public static final SettingCategory guiCategory = ConfigManager.getOrCreateCategoryWithDefaults(client, "GUI", null, 2, null);
    public static final KeybindSetting openGuiKeybindSetting = SettingCategory.invokeWithDefaultsItem(
       guiCategory,
-      InputController.INSTANCE.getKeyFromCode(-1),
+      InputController.INSTANCE.getKeyFromCode(344),
       "Open GUI Keybind",
       "Keybind to open the client GUI",
       ((kotlin.jvm.functions.Function1) boolVal -> ClientGeneralSettings.onEnabledPrimary(((java.lang.Boolean) boolVal).booleanValue())),
@@ -257,6 +260,7 @@ public final class ClientGeneralSettings {
    public static final Unit onNumber(Number number) {
       if (ENABLED) {
          CustomBackgroundManager.INSTANCE.applyNumber(number);
+         client.saveConfig();
       }
 
       return Unit.INSTANCE;
@@ -265,6 +269,7 @@ public final class ClientGeneralSettings {
    public static final Unit onEnabled(boolean flag) {
       if (ENABLED) {
          CustomBackgroundManager.INSTANCE.applyEnabled(flag);
+         client.saveConfig();
       }
 
       return Unit.INSTANCE;
@@ -420,8 +425,11 @@ public final class ClientGeneralSettings {
    }
 
    public static final Unit onEnabledPrimary(boolean flag) {
-      if (flag && MinecraftAccessor.getInstance().gui.screen() == null) {
-         MinecraftAccessor.getInstance().gui.setScreen(ClientGuiScreen.INSTANCE);
+      if (flag) {
+         net.minecraft.client.gui.screens.Screen current = MinecraftAccessor.getInstance().gui.screen();
+         if (current == null || current instanceof AltMainMenuScreen) {
+            MinecraftAccessor.getInstance().gui.setScreen(ClientGuiScreen.INSTANCE);
+         }
       }
 
       return Unit.INSTANCE;
@@ -528,6 +536,7 @@ public final class ClientGeneralSettings {
    public static final Unit onEnabledNext(boolean flag) {
       if (ENABLED) {
          CustomBackgroundManager.INSTANCE.processEnabled(flag, INSTANCE.getCustomBackgroundSource());
+         client.saveConfig();
       }
 
       return Unit.INSTANCE;
@@ -557,6 +566,7 @@ public final class ClientGeneralSettings {
    public static final Unit onLabel(String str) {
       if (ENABLED) {
          CustomBackgroundManager.INSTANCE.applyText(str);
+         client.saveConfig();
       }
 
       return Unit.INSTANCE;
@@ -597,7 +607,7 @@ SettingCategory settingCategory = guiCategory;
       List list2 = (List)list;
       Collection collection = list2;
       guiThemeDelegate = SettingCategory.invokeWithDefaultsExtra(
-         settingCategory2, index, str2, str, (String[])collection.toArray(new String[0]), null, ((kotlin.jvm.functions.Function1) (_a0) -> { ((UiThemePreferences)(UiThemePreferences.INSTANCE)).applyCount(((Integer) _a0).intValue()); return kotlin.Unit.INSTANCE; }), 16, null
+         settingCategory2, index, str2, str, (String[])collection.toArray(new String[0]), null, ((kotlin.jvm.functions.Function1) (_a0) -> { ((UiThemePreferences)(UiThemePreferences.INSTANCE)).applyCount(KotlinReflectBridge.unboxInt(_a0)); return kotlin.Unit.INSTANCE; }), 16, null
       );
       settingCategory = themeCategory;
       idx = UiThemeMode.Dark.ordinal();
@@ -616,7 +626,7 @@ SettingCategory settingCategory = guiCategory;
       list2 = (List)list;
       Collection collection2 = list2;
       nonePrimary = SettingCategory.invokeWithDefaultsExtra(
-         settingCategory2, index, str2, str, (String[])collection2.toArray(new String[0]), null, ((kotlin.jvm.functions.Function1) (_a0) -> { ((UiThemePreferences)(UiThemePreferences.INSTANCE)).applyCountPrimary(((Integer) _a0).intValue()); return kotlin.Unit.INSTANCE; }), 16, null
+         settingCategory2, index, str2, str, (String[])collection2.toArray(new String[0]), null, ((kotlin.jvm.functions.Function1) (_a0) -> { ((UiThemePreferences)(UiThemePreferences.INSTANCE)).applyCountPrimary(KotlinReflectBridge.unboxInt(_a0)); return kotlin.Unit.INSTANCE; }), 16, null
       );
       customThemeSelectionDelegate = themeCategory.createNone(
          0,
@@ -624,7 +634,7 @@ SettingCategory settingCategory = guiCategory;
          "Selects a theme saved in Nebula/themes",
          CustomThemeRepository.INSTANCE.getText(),
          ((kotlin.jvm.functions.Function0) ClientGeneralSettings::isReadyAux),
-         ((kotlin.jvm.functions.Function1) (_a0) -> { ((CustomThemeRepository)(CustomThemeRepository.INSTANCE)).applyCount(((Integer) _a0).intValue()); return kotlin.Unit.INSTANCE; })
+         ((kotlin.jvm.functions.Function1) (_a0) -> { ((CustomThemeRepository)(CustomThemeRepository.INSTANCE)).applyCount(KotlinReflectBridge.unboxInt(_a0)); return kotlin.Unit.INSTANCE; })
       );
       contextPrimary = SettingCategory.invokeWithDefaultsAlt(
          themeCategory,
@@ -727,6 +737,26 @@ public static final boolean isInactiveExtra() {
    }
 
    public final void runNativeAction() {
+      client.loadConfig();
+      try {
+         UiThemePreferences.INSTANCE.applyCount(this.getGuiTheme());
+         UiThemePreferences.INSTANCE.applyCountPrimary(((Number) nonePrimary.getValue()).intValue());
+         this.applyLabel(null);
+      } catch (Throwable t) {
+         NebulaClient.LOGGER.warn("Failed to apply saved theme preferences", t);
+      }
+
+      ENABLED = true;
+
+      try {
+         CustomBackgroundManager.INSTANCE.applyNumber(this.getCustomBackgroundDim());
+         CustomBackgroundManager.INSTANCE.applyEnabled(this.getCustomBackgroundBlur2());
+         CustomBackgroundManager.INSTANCE.processEnabled(this.getCustomBackgroundEnabled2(), this.getCustomBackgroundSource());
+      } catch (Throwable t) {
+         NebulaClient.LOGGER.warn("Failed to initialize custom background manager", t);
+      }
+
+      ShutdownHookManager.INSTANCE.registerShutdownHook(new ClientGeneralSettings.AsyncTask(null));
    }
 
 
@@ -741,7 +771,7 @@ public static final boolean isInactiveExtra() {
             case 0:
                ResultKt.throwOnFailure(obj);
                CustomBackgroundManager.INSTANCE.processTarget();
-               ClientGeneralSettings.INSTANCE.getClient().loadConfig();
+               ClientGeneralSettings.INSTANCE.getClient().saveConfig();
                return Unit.INSTANCE;
             default:
                throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");

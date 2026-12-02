@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.mining.mineshaft.nav;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.runtime.internal.StabilityInferred;
 import java.util.ArrayList;
@@ -1568,7 +1569,7 @@ public final class MineshaftLeapPlanner {
                return mineshaftSessionState2;
             } else {
                CachedBlockAccessor cachedBlockAccessor = new CachedBlockAccessor(level);
-               mineshaftSessionState2.isTimestamp(longVal, ((kotlin.jvm.functions.Function3) (number, number2, number3) -> MineshaftLeapPlanner.MineshaftVoxelSync.classifyBlockVoxel(mineshaftSessionState2, cachedBlockAccessor, ((java.lang.Number) number).intValue(), ((java.lang.Number) number2).intValue(), ((java.lang.Number) number3).intValue())));
+               mineshaftSessionState2.isTimestamp(longVal, ((kotlin.jvm.functions.Function3) (number, number2, number3) -> MineshaftLeapPlanner.MineshaftVoxelSync.classifyBlockVoxel(mineshaftSessionState2, cachedBlockAccessor, KotlinReflectBridge.unboxInt(number), KotlinReflectBridge.unboxInt(number2), KotlinReflectBridge.unboxInt(number3))));
                return mineshaftSessionState2;
             }
          }

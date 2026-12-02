@@ -1,4 +1,5 @@
 package zip.nebula.client.util.pathfinding.search;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -538,7 +539,7 @@ final class PathPlanExecutorTasks {
          delayMillis,
          list3,
          matched2,
-         ((kotlin.jvm.functions.Function2) (number, boolVal) -> PathPlanExecutor.handlePlanExecutor(offset, ((java.lang.Number) number).intValue(), ((java.lang.Boolean) boolVal).booleanValue())),
+         ((kotlin.jvm.functions.Function2) (number, boolVal) -> PathPlanExecutor.handlePlanExecutor(offset, KotlinReflectBridge.unboxInt(number), ((java.lang.Boolean) boolVal).booleanValue())),
          ((kotlin.jvm.functions.Function1) str -> PathPlanExecutor.handleText(offset, (java.lang.String) str)),
          ((kotlin.jvm.functions.Function1) vec -> PathPlanExecutor.handlePosition(offset, (Vec3) vec)),
          ((kotlin.jvm.functions.Function3) (vec, str, boolVal) -> PathPlanExecutor.collectItems(offset, (Vec3) vec, (java.lang.String) str, ((java.lang.Boolean) boolVal).booleanValue()))

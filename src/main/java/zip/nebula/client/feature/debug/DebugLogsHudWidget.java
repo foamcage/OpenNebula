@@ -463,7 +463,7 @@ public final class DebugLogsHudWidget {
                     if (this.count <= 0) {
                         return Unit.INSTANCE;
                     }
-                    Function1 callback = number -> DebugLogsHudWidget.AsyncTask.resolveTimestamp(((java.lang.Number) number).longValue());
+                    Function1 callback = number -> DebugLogsHudWidget.AsyncTask.resolveTimestamp(KotlinReflectBridge.unboxLong(number));
                     Continuation continuation = this;
                     this.label = 1;
                     if (MonotonicFrameClockKt.withFrameNanos(callback, continuation) == coroutineSuspended) {

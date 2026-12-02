@@ -459,7 +459,7 @@ public static final Deferred resolvePendingTask(FailsafeReactionEngine failsafeR
       // $VF: Inserted dummy exception handlers to handle obfuscated exceptions
       @Override
       public final Object invokeSuspend(Object obj) {
-         Exception ex;
+         Object ex;
          label128: {
             label116: {
                CoroutineScope scope;
@@ -477,7 +477,7 @@ public static final Deferred resolvePendingTask(FailsafeReactionEngine failsafeR
                               Continuation continuation = this;
                               this.receiver = scope;
                               this.label = 1;
-                              ex = (Exception)KotlinStdlib.delayDuration(val, continuation);
+                              ex = KotlinStdlib.delayDuration(val, continuation);
                            } catch (Exception ex2) {
                               ex = ex2;
                               break label128;
@@ -531,7 +531,7 @@ public static final Deferred resolvePendingTask(FailsafeReactionEngine failsafeR
                         Continuation continuation2 = this;
                         this.receiver = scope;
                         this.label = 2;
-                        ex = (Exception)KotlinStdlib.delayDuration(val2, continuation2);
+                        ex = KotlinStdlib.delayDuration(val2, continuation2);
                      } catch (Exception ex6) {
                         ex = ex6;
                         break label128;
@@ -569,7 +569,7 @@ public static final Deferred resolvePendingTask(FailsafeReactionEngine failsafeR
                   this.receiver = SpillingKt.nullOutSpilledVariable(scope);
                   this.state = SpillingKt.nullOutSpilledVariable(rotation2);
                   this.label = 3;
-                  ex = (Exception)FailsafeReactionEngine.executeAsync(FailsafeReactionEngine.INSTANCE, pendingTask2, continuation3);
+                  ex = FailsafeReactionEngine.executeAsync(FailsafeReactionEngine.INSTANCE, pendingTask2, continuation3);
                } catch (Exception ex8) {
                   ex = ex8;
                   break label128;
@@ -587,7 +587,7 @@ public static final Deferred resolvePendingTask(FailsafeReactionEngine failsafeR
             }
          }
 
-         Exception ex10 = ex;
+         Exception ex10 = (Exception)ex;
          if (!(ex10 instanceof CancellationException)) {
             NebulaChatLogger.logText("Reactions", "Failed to prepare failsafe reaction: " + ExceptionsKt.stackTraceToString(ex10));
             FailsafeReactionEngine.updateFailsafeReactionSecondary(FailsafeReactionEngine.INSTANCE);

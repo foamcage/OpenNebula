@@ -834,7 +834,7 @@ public final class SunGeckoCombatController {
 
     private void handleRemotePlayerCached(RemotePlayer remotePlayer) {
         combatPhase = SunGeckoCombatController.CombatPhase.APPROACH;
-        SunGeckoArenaNavigator.moveToTargetRangeDefault(SunGeckoArenaNavigator.INSTANCE, remotePlayer.position(), DOUBLE_RANGE, null, !active, ((kotlin.jvm.functions.Function2) (pos, number) -> SunGeckoCombatController.resolveRemotePlayer(remotePlayer, (BlockPos) pos, ((java.lang.Number) number).doubleValue())), 4, null);
+        SunGeckoArenaNavigator.moveToTargetRangeDefault(SunGeckoArenaNavigator.INSTANCE, remotePlayer.position(), DOUBLE_RANGE, null, !active, ((kotlin.jvm.functions.Function2) (pos, number) -> SunGeckoCombatController.resolveRemotePlayer(remotePlayer, (BlockPos) pos, KotlinReflectBridge.unboxDouble(number))), 4, null);
     }
 
     private boolean collectBlockPos(BlockPos pos, RemotePlayer remotePlayer) {

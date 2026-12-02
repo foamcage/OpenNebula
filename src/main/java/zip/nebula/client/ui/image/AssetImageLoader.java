@@ -101,15 +101,15 @@ public final class AssetImageLoader {
          return null;
       } else {
          Triple triple2 = triple;
-         int idx = ((Number)triple2.component1()).intValue();
-         obj = (int[])triple2.component3();
+         int width = ((Number)triple2.component1()).intValue();
+         int[] srcPixels = (int[])triple2.component3();
          int[] idxs = new int[64];
 
          for (int i = 0; i < 8; i++) {
             for (int j = 0; j < 8; j++) {
-               idxs[i * 8 + j] = (int)((Object[])obj)[(8 + i) * idx + 8 + j];
-               if (idx >= 48) {
-                  idxs[i * 8 + j] = ImagePixelBlender.blendArgbOver((int)((Object[])obj)[(8 + i) * idx + 40 + j], idxs[i * 8 + j]);
+               idxs[i * 8 + j] = srcPixels[(8 + i) * width + 8 + j];
+               if (width >= 48) {
+                  idxs[i * 8 + j] = ImagePixelBlender.blendArgbOver(srcPixels[(8 + i) * width + 40 + j], idxs[i * 8 + j]);
                }
             }
          }

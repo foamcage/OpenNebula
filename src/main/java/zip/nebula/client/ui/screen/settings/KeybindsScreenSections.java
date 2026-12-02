@@ -165,7 +165,7 @@ final class KeybindsScreenSections {
                 composer2.updateRememberedValue(keybindEditorState);
                 item6 = keybindEditorState;
             } else {
-                item6 = (KeybindConflictSummary) obj;
+                item6 = obj;
             }
             KeybindEditorState keybindEditorState2 = (KeybindEditorState) item6;
             item6 = keybindEditorState2;
@@ -173,7 +173,7 @@ final class KeybindsScreenSections {
             obj = composer2.rememberedValue();
             Object item7;
             if (!flag && obj != Composer.Companion.getEmpty()) {
-                item7 = (KeybindsManagerScreen.BindDrag) obj;
+                item7 = obj;
             } else {
                 Function1 callback = disposableEffectScope -> KeybindsManagerScreen.createDisposableEffectResult(keybindEditorState2, (androidx.compose.runtime.DisposableEffectScope) disposableEffectScope);
                 item6 = keybindEditorState2;
@@ -505,7 +505,7 @@ final class KeybindsScreenSections {
                 composer2.updateRememberedValue(action);
                 item14 = action;
             } else {
-                item14 = (Keybind) cachedValue14;
+                item14 = cachedValue14;
             }
             label363: {
                 KeybindsManagerScreen.renderSection((String) item6, text2, index3, ((KeybindsManagerScreen.KeybindValidationError) keybindValidationError2), (Function0) item14, composer2, 24576 | ConflictInfo.COMPOSE_STABILITY << 9);
@@ -623,7 +623,7 @@ final class KeybindsScreenSections {
             matched7 = composer2.changedInstance(keybindEditorState2);
             cachedValue14 = composer2.rememberedValue();
             if (!matched7 && cachedValue14 != Composer.Companion.getEmpty()) {
-                item14 = (Keybind) cachedValue14;
+                item14 = cachedValue14;
             } else {
                 Function1 callback5 = ((Function1) callback4);
                 Function2 block3 = block;

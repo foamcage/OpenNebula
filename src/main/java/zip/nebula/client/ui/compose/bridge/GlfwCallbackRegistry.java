@@ -1,4 +1,5 @@
 package zip.nebula.client.ui.compose.bridge;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.runtime.internal.StabilityInferred;
 import java.util.HashMap;
@@ -106,9 +107,9 @@ public final class GlfwCallbackRegistry {
          longVal,
          glfwKeyCallbackI,
          ((kotlin.jvm.functions.Function1) stateData -> GlfwCallbackRegistry.resolveGLFWKeyCallback((GlfwCallbackRegistry.StateData) stateData)),
-         ((kotlin.jvm.functions.Function1) obj -> GLFWKeyCallback.createSafe((((Number)obj).longValue()))),
+         ((kotlin.jvm.functions.Function1) obj -> GLFWKeyCallback.createSafe((KotlinReflectBridge.unboxLong(obj)))),
          ((kotlin.jvm.functions.Function1) obj -> GLFWKeyCallback.create(((GLFWKeyCallbackI)obj))),
-         ((kotlin.jvm.functions.Function2) (obj, obj2) -> GLFW.nglfwSetKeyCallback((((Number)obj).longValue()), (((Number)obj2).longValue()))),
+         ((kotlin.jvm.functions.Function2) (obj, obj2) -> GLFW.nglfwSetKeyCallback((KotlinReflectBridge.unboxLong(obj)), (KotlinReflectBridge.unboxLong(obj2)))),
          false,
          128,
          null
@@ -122,9 +123,9 @@ public final class GlfwCallbackRegistry {
          longVal,
          glfwCursorPosCallbackI,
          ((kotlin.jvm.functions.Function1) stateData -> GlfwCallbackRegistry.resolveGLFWCursorPosCallback((GlfwCallbackRegistry.StateData) stateData)),
-         ((kotlin.jvm.functions.Function1) obj -> GLFWCursorPosCallback.createSafe((((Number)obj).longValue()))),
+         ((kotlin.jvm.functions.Function1) obj -> GLFWCursorPosCallback.createSafe((KotlinReflectBridge.unboxLong(obj)))),
          ((kotlin.jvm.functions.Function1) obj -> GLFWCursorPosCallback.create(((GLFWCursorPosCallbackI)obj))),
-         ((kotlin.jvm.functions.Function2) (obj, obj2) -> GLFW.nglfwSetCursorPosCallback((((Number)obj).longValue()), (((Number)obj2).longValue()))),
+         ((kotlin.jvm.functions.Function2) (obj, obj2) -> GLFW.nglfwSetCursorPosCallback((KotlinReflectBridge.unboxLong(obj)), (KotlinReflectBridge.unboxLong(obj2)))),
          true
       );
    }
@@ -137,9 +138,9 @@ public final class GlfwCallbackRegistry {
          longVal,
          glfwMouseButtonCallbackI,
          ((kotlin.jvm.functions.Function1) stateData -> GlfwCallbackRegistry.resolveGLFWMouseButtonCallback((GlfwCallbackRegistry.StateData) stateData)),
-         ((kotlin.jvm.functions.Function1) obj -> GLFWMouseButtonCallback.createSafe((((Number)obj).longValue()))),
+         ((kotlin.jvm.functions.Function1) obj -> GLFWMouseButtonCallback.createSafe((KotlinReflectBridge.unboxLong(obj)))),
          ((kotlin.jvm.functions.Function1) obj -> GLFWMouseButtonCallback.create(((GLFWMouseButtonCallbackI)obj))),
-         ((kotlin.jvm.functions.Function2) (obj, obj2) -> GLFW.nglfwSetMouseButtonCallback((((Number)obj).longValue()), (((Number)obj2).longValue()))),
+         ((kotlin.jvm.functions.Function2) (obj, obj2) -> GLFW.nglfwSetMouseButtonCallback((KotlinReflectBridge.unboxLong(obj)), (KotlinReflectBridge.unboxLong(obj2)))),
          false,
          128,
          null
@@ -154,9 +155,9 @@ public final class GlfwCallbackRegistry {
          longVal,
          glfwWindowCloseCallbackI,
          ((kotlin.jvm.functions.Function1) stateData -> GlfwCallbackRegistry.resolveGLFWWindowCloseCallback((GlfwCallbackRegistry.StateData) stateData)),
-         ((kotlin.jvm.functions.Function1) obj -> GLFWWindowCloseCallback.createSafe((((Number)obj).longValue()))),
+         ((kotlin.jvm.functions.Function1) obj -> GLFWWindowCloseCallback.createSafe((KotlinReflectBridge.unboxLong(obj)))),
          ((kotlin.jvm.functions.Function1) obj -> GLFWWindowCloseCallback.create(((GLFWWindowCloseCallbackI)obj))),
-         ((kotlin.jvm.functions.Function2) (obj, obj2) -> GLFW.nglfwSetWindowCloseCallback((((Number)obj).longValue()), (((Number)obj2).longValue()))),
+         ((kotlin.jvm.functions.Function2) (obj, obj2) -> GLFW.nglfwSetWindowCloseCallback((KotlinReflectBridge.unboxLong(obj)), (KotlinReflectBridge.unboxLong(obj2)))),
          false,
          128,
          null
@@ -170,9 +171,9 @@ public final class GlfwCallbackRegistry {
          longVal,
          glfwFramebufferSizeCallbackI,
          ((kotlin.jvm.functions.Function1) stateData -> GlfwCallbackRegistry.resolveGLFWFramebufferSizeCallback((GlfwCallbackRegistry.StateData) stateData)),
-         ((kotlin.jvm.functions.Function1) obj -> GLFWFramebufferSizeCallback.createSafe((((Number)obj).longValue()))),
+         ((kotlin.jvm.functions.Function1) obj -> GLFWFramebufferSizeCallback.createSafe((KotlinReflectBridge.unboxLong(obj)))),
          ((kotlin.jvm.functions.Function1) obj -> GLFWFramebufferSizeCallback.create(((GLFWFramebufferSizeCallbackI)obj))),
-         ((kotlin.jvm.functions.Function2) (obj, obj2) -> GLFW.nglfwSetFramebufferSizeCallback((((Number)obj).longValue()), (((Number)obj2).longValue()))),
+         ((kotlin.jvm.functions.Function2) (obj, obj2) -> GLFW.nglfwSetFramebufferSizeCallback((KotlinReflectBridge.unboxLong(obj)), (KotlinReflectBridge.unboxLong(obj2)))),
          true
       );
    }
@@ -184,9 +185,9 @@ public final class GlfwCallbackRegistry {
          longVal,
          glfwWindowPosCallbackI,
          ((kotlin.jvm.functions.Function1) stateData -> GlfwCallbackRegistry.resolveGLFWWindowPosCallback((GlfwCallbackRegistry.StateData) stateData)),
-         ((kotlin.jvm.functions.Function1) obj -> GLFWWindowPosCallback.createSafe((((Number)obj).longValue()))),
+         ((kotlin.jvm.functions.Function1) obj -> GLFWWindowPosCallback.createSafe((KotlinReflectBridge.unboxLong(obj)))),
          ((kotlin.jvm.functions.Function1) obj -> GLFWWindowPosCallback.create(((GLFWWindowPosCallbackI)obj))),
-         ((kotlin.jvm.functions.Function2) (obj, obj2) -> GLFW.nglfwSetWindowPosCallback((((Number)obj).longValue()), (((Number)obj2).longValue()))),
+         ((kotlin.jvm.functions.Function2) (obj, obj2) -> GLFW.nglfwSetWindowPosCallback((KotlinReflectBridge.unboxLong(obj)), (KotlinReflectBridge.unboxLong(obj2)))),
          true
       );
    }
@@ -198,9 +199,9 @@ public final class GlfwCallbackRegistry {
          longVal,
          glfwWindowSizeCallbackI,
          ((kotlin.jvm.functions.Function1) stateData -> GlfwCallbackRegistry.resolveGLFWWindowSizeCallback((GlfwCallbackRegistry.StateData) stateData)),
-         ((kotlin.jvm.functions.Function1) obj -> GLFWWindowSizeCallback.createSafe((((Number)obj).longValue()))),
+         ((kotlin.jvm.functions.Function1) obj -> GLFWWindowSizeCallback.createSafe((KotlinReflectBridge.unboxLong(obj)))),
          ((kotlin.jvm.functions.Function1) obj -> GLFWWindowSizeCallback.create(((GLFWWindowSizeCallbackI)obj))),
-         ((kotlin.jvm.functions.Function2) (obj, obj2) -> GLFW.nglfwSetWindowSizeCallback((((Number)obj).longValue()), (((Number)obj2).longValue()))),
+         ((kotlin.jvm.functions.Function2) (obj, obj2) -> GLFW.nglfwSetWindowSizeCallback((KotlinReflectBridge.unboxLong(obj)), (KotlinReflectBridge.unboxLong(obj2)))),
          true
       );
    }
@@ -212,9 +213,9 @@ public final class GlfwCallbackRegistry {
          longVal,
          glfwWindowContentScaleCallbackI,
          ((kotlin.jvm.functions.Function1) stateData -> GlfwCallbackRegistry.resolveGLFWWindowContentScaleCallback((GlfwCallbackRegistry.StateData) stateData)),
-         ((kotlin.jvm.functions.Function1) obj -> GLFWWindowContentScaleCallback.createSafe((((Number)obj).longValue()))),
+         ((kotlin.jvm.functions.Function1) obj -> GLFWWindowContentScaleCallback.createSafe((KotlinReflectBridge.unboxLong(obj)))),
          ((kotlin.jvm.functions.Function1) obj -> GLFWWindowContentScaleCallback.create(((GLFWWindowContentScaleCallbackI)obj))),
-         ((kotlin.jvm.functions.Function2) (obj, obj2) -> GLFW.nglfwSetWindowContentScaleCallback((((Number)obj).longValue()), (((Number)obj2).longValue()))),
+         ((kotlin.jvm.functions.Function2) (obj, obj2) -> GLFW.nglfwSetWindowContentScaleCallback((KotlinReflectBridge.unboxLong(obj)), (KotlinReflectBridge.unboxLong(obj2)))),
          true
       );
    }
@@ -227,9 +228,9 @@ public final class GlfwCallbackRegistry {
          longVal,
          glfwWindowFocusCallbackI,
          ((kotlin.jvm.functions.Function1) stateData -> GlfwCallbackRegistry.resolveGLFWWindowFocusCallback((GlfwCallbackRegistry.StateData) stateData)),
-         ((kotlin.jvm.functions.Function1) obj -> GLFWWindowFocusCallback.createSafe((((Number)obj).longValue()))),
+         ((kotlin.jvm.functions.Function1) obj -> GLFWWindowFocusCallback.createSafe((KotlinReflectBridge.unboxLong(obj)))),
          ((kotlin.jvm.functions.Function1) obj -> GLFWWindowFocusCallback.create(((GLFWWindowFocusCallbackI)obj))),
-         ((kotlin.jvm.functions.Function2) (obj, obj2) -> GLFW.nglfwSetWindowFocusCallback((((Number)obj).longValue()), (((Number)obj2).longValue()))),
+         ((kotlin.jvm.functions.Function2) (obj, obj2) -> GLFW.nglfwSetWindowFocusCallback((KotlinReflectBridge.unboxLong(obj)), (KotlinReflectBridge.unboxLong(obj2)))),
          false,
          128,
          null
@@ -244,9 +245,9 @@ public final class GlfwCallbackRegistry {
          longVal,
          glfwCursorEnterCallbackI,
          ((kotlin.jvm.functions.Function1) stateData -> GlfwCallbackRegistry.resolveGLFWCursorEnterCallback((GlfwCallbackRegistry.StateData) stateData)),
-         ((kotlin.jvm.functions.Function1) obj -> GLFWCursorEnterCallback.createSafe((((Number)obj).longValue()))),
+         ((kotlin.jvm.functions.Function1) obj -> GLFWCursorEnterCallback.createSafe((KotlinReflectBridge.unboxLong(obj)))),
          ((kotlin.jvm.functions.Function1) obj -> GLFWCursorEnterCallback.create(((GLFWCursorEnterCallbackI)obj))),
-         ((kotlin.jvm.functions.Function2) (obj, obj2) -> GLFW.nglfwSetCursorEnterCallback((((Number)obj).longValue()), (((Number)obj2).longValue()))),
+         ((kotlin.jvm.functions.Function2) (obj, obj2) -> GLFW.nglfwSetCursorEnterCallback((KotlinReflectBridge.unboxLong(obj)), (KotlinReflectBridge.unboxLong(obj2)))),
          false,
          128,
          null
@@ -261,9 +262,9 @@ public final class GlfwCallbackRegistry {
          longVal,
          glfwWindowIconifyCallbackI,
          ((kotlin.jvm.functions.Function1) stateData -> GlfwCallbackRegistry.resolveGLFWWindowIconifyCallback((GlfwCallbackRegistry.StateData) stateData)),
-         ((kotlin.jvm.functions.Function1) obj -> GLFWWindowIconifyCallback.createSafe((((Number)obj).longValue()))),
+         ((kotlin.jvm.functions.Function1) obj -> GLFWWindowIconifyCallback.createSafe((KotlinReflectBridge.unboxLong(obj)))),
          ((kotlin.jvm.functions.Function1) obj -> GLFWWindowIconifyCallback.create(((GLFWWindowIconifyCallbackI)obj))),
-         ((kotlin.jvm.functions.Function2) (obj, obj2) -> GLFW.nglfwSetWindowIconifyCallback((((Number)obj).longValue()), (((Number)obj2).longValue()))),
+         ((kotlin.jvm.functions.Function2) (obj, obj2) -> GLFW.nglfwSetWindowIconifyCallback((KotlinReflectBridge.unboxLong(obj)), (KotlinReflectBridge.unboxLong(obj2)))),
          false,
          128,
          null

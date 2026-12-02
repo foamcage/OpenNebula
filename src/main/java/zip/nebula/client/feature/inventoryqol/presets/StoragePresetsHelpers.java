@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.inventoryqol.presets;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 
 import zip.nebula.client.feature.inventoryqol.presets.sort.StorageSortAction;
@@ -375,7 +376,7 @@ final class StoragePresetsHelpers {
 
          Set set = CollectionsKt.toSet((List)list);
          Sequence sequence = SequencesKt.map(
-            SequencesKt.generateSequence(Integer.valueOf(1), ((kotlin.jvm.functions.Function1) number -> StoragePresetsFeature.resolveIndexForCountPrimary(((java.lang.Number) number).intValue()))), ((kotlin.jvm.functions.Function1) number -> StoragePresetsFeature.resolvePreset(((java.lang.Number) number).intValue()))
+            SequencesKt.generateSequence(Integer.valueOf(1), ((kotlin.jvm.functions.Function1) number -> StoragePresetsFeature.resolveIndexForCountPrimary(KotlinReflectBridge.unboxInt(number)))), ((kotlin.jvm.functions.Function1) number -> StoragePresetsFeature.resolvePreset(KotlinReflectBridge.unboxInt(number)))
          );
 
          for (Object item2 : KotlinResultUtils.iterable(sequence)) {
@@ -1576,7 +1577,7 @@ final class StoragePresetsHelpers {
 
          Set set = CollectionsKt.toSet((List)list);
          Sequence sequence = SequencesKt.map(
-            SequencesKt.generateSequence(Integer.valueOf(1), ((kotlin.jvm.functions.Function1) number -> StoragePresetsFeature.resolveIndexForCount(((java.lang.Number) number).intValue()))), ((kotlin.jvm.functions.Function1) number -> StoragePresetsFeature.resolveCategory(((java.lang.Number) number).intValue()))
+            SequencesKt.generateSequence(Integer.valueOf(1), ((kotlin.jvm.functions.Function1) number -> StoragePresetsFeature.resolveIndexForCount(KotlinReflectBridge.unboxInt(number)))), ((kotlin.jvm.functions.Function1) number -> StoragePresetsFeature.resolveCategory(KotlinReflectBridge.unboxInt(number)))
          );
 
          for (Object item2 : KotlinResultUtils.iterable(sequence)) {

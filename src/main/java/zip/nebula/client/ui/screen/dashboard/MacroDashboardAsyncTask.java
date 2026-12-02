@@ -230,7 +230,7 @@ public final class MacroDashboardAsyncTask extends SuspendLambda implements Func
                     LazyListLayoutInfo secondaryState3 = (LazyListLayoutInfo) this.secondaryState;
                     lazyListState2 = (LazyListState) this.state;
                     ResultKt.throwOnFailure(obj);
-                    Function1 callback = number -> MacroDashboardAsyncTask.resolveTimestampSecondary(((java.lang.Number) number).longValue());
+                    Function1 callback = number -> MacroDashboardAsyncTask.resolveTimestampSecondary(KotlinReflectBridge.unboxLong(number));
                     this.state = lazyListState2;
                     this.secondaryState = SpillingKt.nullOutSpilledVariable(secondaryState3);
                     this.altState = SpillingKt.nullOutSpilledVariable(altState3);
@@ -278,7 +278,7 @@ public final class MacroDashboardAsyncTask extends SuspendLambda implements Func
                 List visibleItemsInfo = layoutInfo.getVisibleItemsInfo();
                 if (visibleItemsInfo.isEmpty()) {
                     ComposeUiReflectBridge.LazyListState_requestScrollToItem$default(lazyListState2, index, 0, 2, null);
-                    Function1 callback2 = number -> MacroDashboardAsyncTask.resolveTimestamp(((java.lang.Number) number).longValue());
+                    Function1 callback2 = number -> MacroDashboardAsyncTask.resolveTimestamp(KotlinReflectBridge.unboxLong(number));
                     this.state = lazyListState2;
                     this.secondaryState = SpillingKt.nullOutSpilledVariable(layoutInfo);
                     this.altState = SpillingKt.nullOutSpilledVariable(visibleItemsInfo);
@@ -362,7 +362,7 @@ public final class MacroDashboardAsyncTask extends SuspendLambda implements Func
                     if (ComposeUiReflectBridge.ScrollExtensionsKt_animateScrollBy$default((ScrollableState) item, amount, null, this, 2, null) == coroutineSuspended) {
                         return coroutineSuspended;
                     }
-                    item = ((kotlin.jvm.functions.Function1) number -> MacroDashboardAsyncTask.resolveTimestampSecondary(((java.lang.Number) number).longValue()));
+                    item = ((kotlin.jvm.functions.Function1) number -> MacroDashboardAsyncTask.resolveTimestampSecondary(KotlinReflectBridge.unboxLong(number)));
                     this.state = lazyListState2;
                     this.secondaryState = SpillingKt.nullOutSpilledVariable(layoutInfo);
                     this.altState = SpillingKt.nullOutSpilledVariable(visibleItemsInfo);

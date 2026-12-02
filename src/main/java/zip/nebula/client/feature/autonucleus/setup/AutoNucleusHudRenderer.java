@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.autonucleus.setup;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.kotlin.ComposeGraphicsReflectBridge;
 import androidx.compose.foundation.ImageKt;
@@ -74,7 +75,7 @@ public final class AutoNucleusHudRenderer {
             boolean matched = false;
             Object item3;
             if (cachedValue == Composer.Companion.getEmpty()) {
-                Function1 callback = number -> AutoNucleusHudRenderer.resolveText(((java.lang.Number) number).longValue());
+                Function1 callback = number -> AutoNucleusHudRenderer.resolveText(KotlinReflectBridge.unboxLong(number));
                 composer2.updateRememberedValue(callback);
                 item3 = callback;
             } else {

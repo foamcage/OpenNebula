@@ -452,7 +452,7 @@ final class DashboardCalendarPanelComponents {
             MeasurePolicy measurePolicy3 = RowKt.rowMeasurePolicy(horizontal2, centerVertically2, composer2, 14 & mask2 >> 3 | 112 & mask2 >> 3);
             ComposeLayoutHelpers.beginLayoutNode(composer2, measurePolicy3, Companion);
             RowScope rowScope2 = RowScopeInstance.INSTANCE;
-            String text = "Welcome back, " + userProfile.getActiveLabel() + "!";
+            String text = "Welcome " + userProfile.getActiveLabel();
             long color = ThemeColors.INSTANCE.onBackground(composer2, 6);
             TextStyle textStyle = ComposeTextUnitReflectBridge.TextStyle_copy_p1EtxEg$default(NebulaTypography.INSTANCE.getTITLE_STYLE(), 0L, TextUnitKt.getSp(21), null, null, null, null, null, 0L, null, null, null, 0L, null, null, null, 0, 0, TextUnitKt.getSp(26), null, null, null, 0, 0, null, 16646141, null);
             int index2 = ComposeGraphics.textOverflowEllipsis();
@@ -553,10 +553,10 @@ final class DashboardCalendarPanelComponents {
                 CollectionsKt.throwIndexOverflow();
             }
             DashboardCalendarPanel.MacroSlice macroSlice = (DashboardCalendarPanel.MacroSlice) item;
-            float amount7 = ((Number) list2.get(index5)).floatValue() * ((Number) animatable.getValue()).floatValue();
+            float amount7 = KotlinReflectBridge.unboxFloat(list2.get(index5)) * KotlinReflectBridge.unboxFloat(animatable.getValue());
             Animatable animatable3 = (Animatable) map.get(macroSlice.getText());
-            float amount8 = animatable3 != null ? ((Number) animatable3.getValue()).floatValue() : 0.0F;
-            float amount9 = 1.0F - 0.55F * ((Number) animatable2.getValue()).floatValue() * (1.0F - amount8);
+            float amount8 = animatable3 != null ? KotlinReflectBridge.unboxFloat(animatable3.getValue()) : 0.0F;
+            float amount9 = 1.0F - 0.55F * KotlinReflectBridge.unboxFloat(animatable2.getValue()) * (1.0F - amount8);
             if (amount7 > floatVal3) {
                 long color = ComposeGraphics.colorWithAlpha(macroSlice.getColor(), amount9);
                 float amount10 = amount6 + floatVal3 / 2.0F;
@@ -650,7 +650,7 @@ final class DashboardCalendarPanelComponents {
                 composer2.updateRememberedValue(val2);
                 remembered = val2;
             }
-            long val3 = ((Number) remembered).longValue();
+            long val3 = KotlinReflectBridge.unboxLong(remembered);
             DashboardCalendarPanel.renderPanelEntry(modifier, ComposableLambdaKt.rememberComposableLambda(1804617407, true, ((kotlin.jvm.functions.Function3) (boxScope, composer, number) -> DashboardCalendarPanel.renderContentExtra(list, val3, state2, (androidx.compose.foundation.layout.BoxScope) boxScope, (androidx.compose.runtime.Composer) composer, ((java.lang.Number) number).intValue())), composer2, 54), composer2, 48 | 14 & index >> 3, 0);
         } else {
             composer2.skipToGroupEnd();
@@ -665,7 +665,7 @@ final class DashboardCalendarPanelComponents {
     static List collectItems(Map map) {
         LinkedHashMap map2 = new LinkedHashMap();
         for (Entry entry : ((Iterable<java.util.Map.Entry>)(map.entrySet()))) {
-            long val = ((Number) entry.getValue()).longValue();
+            long val = KotlinReflectBridge.unboxLong(entry.getValue());
             if (val > 0L) {
                 map2.put(entry.getKey(), entry.getValue());
             }
@@ -690,14 +690,14 @@ final class DashboardCalendarPanelComponents {
                     CollectionsKt.throwIndexOverflow();
                 }
                 Entry entry2 = (Entry) item;
-                list2.add(new DashboardCalendarPanel.MacroSlice((String) entry2.getKey(), ((Number) entry2.getValue()).longValue(), ComposeGraphics.colorUnbox((Color) DashboardCalendarPanel.items.get(index)), null));
+                list2.add(new DashboardCalendarPanel.MacroSlice((String) entry2.getKey(), KotlinReflectBridge.unboxLong(entry2.getValue()), ComposeGraphics.colorUnbox((Color) DashboardCalendarPanel.items.get(index)), null));
             }
             List list3 = (List) list2;
             Iterable iterable2 = CollectionsKt.drop(list, 6);
             long val2 = 0L;
             for (Object item2 : iterable2) {
                 Entry entry3 = (Entry) item2;
-                long val3 = ((Number) entry3.getValue()).longValue();
+                long val3 = KotlinReflectBridge.unboxLong(entry3.getValue());
                 val2 += val3;
             }
             return val2 > 0L ? CollectionsKt.plus(list3, new DashboardCalendarPanel.MacroSlice("Other", val2, ComposeGraphics.colorUnbox((Color) CollectionsKt.last(DashboardCalendarPanel.items)), null)) : list3;
@@ -1180,7 +1180,7 @@ final class DashboardCalendarPanelComponents {
                 if (!Objects.equals(((LocalDate) entry.getKey()).toString(), str)) {
                     continue;
                 }
-                obj = (Map) item;
+                obj = item;
                 break;
             }
         obj = (Entry) obj != null ? (Map) ((Entry) obj).getValue() : null;

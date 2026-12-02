@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.miningqol;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.foundation.layout.ColumnScope;
 import androidx.compose.runtime.Composable;
@@ -762,7 +763,7 @@ private void updateFossilExcavatorDirect() {
                             }
                             List list3 = (List) list2;
                             for (FossilTile fossilTile2 : ((Iterable<FossilTile>)(list3))) {
-                                map.merge(fossilTile2, 1, ((java.util.function.BiFunction) (arg, obj) -> FossilExcavatorFeature.dispatchComposeContent(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (((Number) objVal).intValue()) + (((Number) obj2).intValue())), arg, obj)));
+                                map.merge(fossilTile2, 1, ((java.util.function.BiFunction) (arg, obj) -> FossilExcavatorFeature.dispatchComposeContent(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (KotlinReflectBridge.unboxInt(objVal)) + (KotlinReflectBridge.unboxInt(obj2))), arg, obj)));
                             }
                             FossilTile fossilTile3 = (FossilTile) CollectionsKt.singleOrNull(list3);
                             if (fossilTile3 != null) {

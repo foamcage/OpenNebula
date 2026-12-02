@@ -186,10 +186,10 @@ public final class RouteEditorItemPicker {
             int index4 = offset;
             boolean isEmpty = list.isEmpty();
             boolean matched3 = composer.changed(callback) | composer.changed(idx);
-            text = (String) composer.rememberedValue();
+            Object remembered0 = composer.rememberedValue();
             Object item;
-            if (!matched3 && text != Composer.Companion.getEmpty()) {
-                item = text;
+            if (!matched3 && remembered0 != Composer.Companion.getEmpty()) {
+                item = remembered0;
             } else {
                 boolean matched4 = isEmpty;
                 Function1 callback2 = str -> RouteEditorItemPicker.resolveHandlerSecondary(callback, idx, (java.lang.String) str);
@@ -558,7 +558,7 @@ public final class RouteEditorItemPicker {
                 }
                 item2 = (Function1) item2;
                 matched3 = composer2.changedInstance(focusManager) | (index & 7168) == 2048 | composer2.changed(index4);
-                Object remembered = ComposeStateUtils.remember(composer5, matched3, () -> (Function1) (number -> RouteEditorItemPicker.resolveFocusManager(focusManager, callback, index4, ((java.lang.Number) number).intValue())));
+                Object remembered = ComposeStateUtils.remember(composer5, matched3, () -> (Function1) (number -> RouteEditorItemPicker.resolveFocusManager(focusManager, callback, index4, KotlinReflectBridge.unboxInt(number))));
                 remembered = (Function1) remembered;
                 matched3 = composer2.changedInstance(focusManager) | (index & 7168) == 2048 | composer2.changed(index4);
                 Object remembered2 = ComposeStateUtils.remember(composer5, matched3, () -> (Function0) (() -> RouteEditorItemPicker.resolveFocusManager(focusManager, callback, index4)));
@@ -1030,9 +1030,9 @@ public final class RouteEditorItemPicker {
             SolidColor solidColor = KotlinReflectBridge.newSynthetic(SolidColor.class, "(JLkotlin/jvm/internal/DefaultConstructorMarker;)V", ThemeColors.INSTANCE.primary(composer2, 6), null);
             item = FocusRequesterModifierKt.focusRequester(ComposeLayout.fillMaxHeight(ComposeLayout.rowWeight(rowScope, Modifier.Companion, 1.0F, false, 2), 0.0F, 1), focusRequester2);
             boolean matched6 = composer2.changed(state3) | composer2.changed(state4) | composer2.changed(state5);
-            modifier5 = (Modifier) composer2.rememberedValue();
-            if (!matched6 && modifier5 != Composer.Companion.getEmpty()) {
-                item2 = modifier5;
+            Object remembered1 = composer2.rememberedValue();
+            if (!matched6 && remembered1 != Composer.Companion.getEmpty()) {
+                item2 = remembered1;
             } else {
                 Modifier modifier6 = (Modifier) item;
                 matched3 = false;
@@ -1044,9 +1044,9 @@ public final class RouteEditorItemPicker {
             }
             item = FocusChangedModifierKt.onFocusChanged((Modifier) item, (Function1) item2);
             matched6 = composer2.changedInstance(focusManager);
-            modifier5 = (Modifier) composer2.rememberedValue();
-            if (!matched6 && modifier5 != Composer.Companion.getEmpty()) {
-                item2 = modifier5;
+            Object remembered2 = composer2.rememberedValue();
+            if (!matched6 && remembered2 != Composer.Companion.getEmpty()) {
+                item2 = remembered2;
             } else {
                 Modifier modifier7 = (Modifier) item;
                 matched3 = false;
@@ -1059,9 +1059,9 @@ public final class RouteEditorItemPicker {
             Modifier modifier8 = resolveModifier((Modifier) item, (Function0) item2);
             item = textFieldValue2;
             matched6 = (index & 896) == 256 | composer2.changed(state3);
-            modifier5 = (Modifier) composer2.rememberedValue();
-            if (!matched6 && modifier5 != Composer.Companion.getEmpty()) {
-                item2 = modifier5;
+            Object remembered3 = composer2.rememberedValue();
+            if (!matched6 && remembered3 != Composer.Companion.getEmpty()) {
+                item2 = remembered3;
             } else {
                 matched3 = false;
                 item2 = ((kotlin.jvm.functions.Function1) textFieldValue -> RouteEditorItemPicker.resolveCountAlt(offset, state3, (androidx.compose.ui.text.input.TextFieldValue) textFieldValue));
@@ -1593,7 +1593,7 @@ public final class RouteEditorItemPicker {
                     if (idx == 0) {
                         return Unit.INSTANCE;
                     }
-                    Function1 callback = number -> RouteEditorItemPicker.AltAsyncTask.resolveTimestamp(((java.lang.Number) number).longValue());
+                    Function1 callback = number -> RouteEditorItemPicker.AltAsyncTask.resolveTimestamp(KotlinReflectBridge.unboxLong(number));
                     Continuation continuation = this;
                     this.count = idx;
                     this.label = 1;

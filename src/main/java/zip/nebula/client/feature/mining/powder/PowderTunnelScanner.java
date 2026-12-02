@@ -584,7 +584,7 @@ public final class PowderTunnelScanner {
          while (it.hasNext()) {
             int index = ((IntIterator)it).nextInt();
             list2.add(
-               KotlinStringUtils.joinToString(new IntRange(-idx, idx), "", ((kotlin.jvm.functions.Function1) number -> PowderTunnelScanner.formatCrossSectionCell(value3, value, value4, x, cachedBlockAccessor, y, index, idx, ((java.lang.Number) number).intValue())))
+               KotlinStringUtils.joinToString(new IntRange(-idx, idx), "", ((kotlin.jvm.functions.Function1) number -> PowderTunnelScanner.formatCrossSectionCell(value3, value, value4, x, cachedBlockAccessor, y, index, idx, KotlinReflectBridge.unboxInt(number))))
             );
          }
 

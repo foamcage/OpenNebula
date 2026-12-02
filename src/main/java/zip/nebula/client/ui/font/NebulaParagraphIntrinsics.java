@@ -101,13 +101,13 @@ public final class NebulaParagraphIntrinsics implements ParagraphIntrinsics {
    @Override
    public float getMaxIntrinsicWidth() {
       Lazy lazyValue2 = this.lazyValue;
-      return ((Number)lazyValue2.getValue()).floatValue();
+      return KotlinReflectBridge.unboxFloat(lazyValue2.getValue());
    }
 
    @Override
    public float getMinIntrinsicWidth() {
       Lazy activeLazyValue2 = this.activeLazyValue;
-      return ((Number)activeLazyValue2.getValue()).floatValue();
+      return KotlinReflectBridge.unboxFloat(activeLazyValue2.getValue());
    }
 
    public NebulaParagraphIntrinsics(String label2, TextStyle textStyle2, List items2, Density density2, Resolver resolver2, List list) {

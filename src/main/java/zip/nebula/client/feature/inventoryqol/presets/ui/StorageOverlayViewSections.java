@@ -468,7 +468,7 @@ final class StorageOverlayViewSections {
                     Object item30 = null;
                     byte sizeDp16 = -1;
                     String text5 = "index cells";
-                    Function2 block = (number, boolVal) -> StorageOverlayView.onPresetsInfoFeaturePrimaryAlt(StoragePresetsFeature.INSTANCE, ((java.lang.Number) number).intValue(), ((java.lang.Boolean) boolVal).booleanValue());
+                    Function2 block = (number, boolVal) -> StorageOverlayView.onPresetsInfoFeaturePrimaryAlt(StoragePresetsFeature.INSTANCE, KotlinReflectBridge.unboxInt(number), ((java.lang.Boolean) boolVal).booleanValue());
                     list3 = list2;
                     sizeDp12 = sizeDp2;
                     text4 = text5;
@@ -877,7 +877,7 @@ final class StorageOverlayViewSections {
                 list4 = null;
             }
             if ((defaultFlags & 128) != 0) {
-                Object remembered = ComposeStateUtils.remember(composer2, () -> (Function1) (number -> StorageOverlayView.resolveLabelForCount(((java.lang.Number) number).intValue())));
+                Object remembered = ComposeStateUtils.remember(composer2, () -> (Function1) (number -> StorageOverlayView.resolveLabelForCount(KotlinReflectBridge.unboxInt(number))));
                 callback = (Function1) remembered;
             }
             if ((defaultFlags & 256) != 0) {
@@ -986,7 +986,7 @@ final class StorageOverlayViewSections {
                 int index7 = count;
                 Modifier modifier2 = (Modifier) remembered2;
                 final kotlin.jvm.functions.Function2 captured5 = block;
-                Function2 block4 = (number, boolVal) -> StorageOverlayView.onFunction(captured5, density, offsets2, block2, idx, ((java.lang.Number) number).intValue(), ((java.lang.Boolean) boolVal).booleanValue());
+                Function2 block4 = (number, boolVal) -> StorageOverlayView.onFunction(captured5, density, offsets2, block2, idx, KotlinReflectBridge.unboxInt(number), ((java.lang.Boolean) boolVal).booleanValue());
                 remembered2 = modifier2;
                 item3 = obj;
                 count = index7;
@@ -1021,7 +1021,7 @@ final class StorageOverlayViewSections {
                 final java.util.List captured7 = list4;
                 final java.util.List captured8 = list5;
                 final kotlin.jvm.functions.Function1 captured9 = callback;
-                item3 = ((kotlin.jvm.functions.Function3) (graphics, number, number2) -> StorageOverlayView.onItems(list, idx, index5, captured7, captured8, intState2, captured9, (GuiGraphicsExtractor) graphics, ((java.lang.Number) number).floatValue(), ((java.lang.Number) number2).floatValue()));
+                item3 = ((kotlin.jvm.functions.Function3) (graphics, number, number2) -> StorageOverlayView.onItems(list, idx, index5, captured7, captured8, intState2, captured9, (GuiGraphicsExtractor) graphics, KotlinReflectBridge.unboxFloat(number), KotlinReflectBridge.unboxFloat(number2)));
                 remembered2 = modifier4;
                 Function3 content = (Function3) item3;
                 composer2.updateRememberedValue(content);
@@ -1348,7 +1348,7 @@ final class StorageOverlayViewSections {
             if (!matched && collection != Composer.Companion.getEmpty()) {
                 list2 = ((collection));
             } else {
-                Object overlayActionCallbacks = new OverlayActionCallbacks(((kotlin.jvm.functions.Function2) (number, boolVal) -> StorageOverlayView.matchesPresetsInfoFeature(StoragePresetsFeature.INSTANCE, storagePageKey, ((java.lang.Number) number).intValue(), ((java.lang.Boolean) boolVal).booleanValue())), ((kotlin.jvm.functions.Function1) (_a0) -> { ((StoragePresetsFeature) (StoragePresetsFeature.INSTANCE)).applyCountPrimary(((Integer) _a0).intValue()); return kotlin.Unit.INSTANCE; }), ((kotlin.jvm.functions.Function0) () -> { ((StoragePresetsFeature) (StoragePresetsFeature.INSTANCE)).updateStateInitial(); return kotlin.Unit.INSTANCE; }));
+                Object overlayActionCallbacks = new OverlayActionCallbacks(((kotlin.jvm.functions.Function2) (number, boolVal) -> StorageOverlayView.matchesPresetsInfoFeature(StoragePresetsFeature.INSTANCE, storagePageKey, KotlinReflectBridge.unboxInt(number), ((java.lang.Boolean) boolVal).booleanValue())), ((kotlin.jvm.functions.Function1) (_a0) -> { ((StoragePresetsFeature) (StoragePresetsFeature.INSTANCE)).applyCountPrimary(KotlinReflectBridge.unboxInt(_a0)); return kotlin.Unit.INSTANCE; }), ((kotlin.jvm.functions.Function0) () -> { ((StoragePresetsFeature) (StoragePresetsFeature.INSTANCE)).updateStateInitial(); return kotlin.Unit.INSTANCE; }));
                 composer2.updateRememberedValue(overlayActionCallbacks);
                 list2 = ((overlayActionCallbacks));
             }
@@ -1381,7 +1381,7 @@ final class StorageOverlayViewSections {
                 list13 = list14;
             }
             matched = composer2.changedInstance(list10);
-            Object obj = ComposeStateUtils.remember(composer2, matched, () -> (Function1) (number -> StorageOverlayView.resolveLabelForItems(list10, StoragePresetsFeature.INSTANCE, ((java.lang.Number) number).intValue())));
+            Object obj = ComposeStateUtils.remember(composer2, matched, () -> (Function1) (number -> StorageOverlayView.resolveLabelForItems(list10, StoragePresetsFeature.INSTANCE, KotlinReflectBridge.unboxInt(number))));
             Collection collection2;
             Object item5;
             Object item6;
@@ -1440,10 +1440,10 @@ final class StorageOverlayViewSections {
                 collection2 = CollectionsKt.emptyList();
             }
             matched = (index2 & 14) == 4 || (index2 & 8) != 0 && composer2.changedInstance(storagePageKey);
-            Object remembered = ComposeStateUtils.remember(composer2, matched, () -> (Function1) (number -> StorageOverlayView.onPresetsInfoFeatureExtra(StoragePresetsFeature.INSTANCE, storagePageKey, ((java.lang.Number) number).intValue())));
+            Object remembered = ComposeStateUtils.remember(composer2, matched, () -> (Function1) (number -> StorageOverlayView.onPresetsInfoFeatureExtra(StoragePresetsFeature.INSTANCE, storagePageKey, KotlinReflectBridge.unboxInt(number))));
             remembered = (Function1) remembered;
             matched = (index2 & 14) == 4 || (index2 & 8) != 0 && composer2.changedInstance(storagePageKey);
-            Object remembered2 = ComposeStateUtils.remember(composer2, matched, () -> (Function2) ((number, boolVal) -> StorageOverlayView.onPresetsInfoFeaturePrimary(StoragePresetsFeature.INSTANCE, storagePageKey, ((java.lang.Number) number).intValue(), ((java.lang.Boolean) boolVal).booleanValue())));
+            Object remembered2 = ComposeStateUtils.remember(composer2, matched, () -> (Function2) ((number, boolVal) -> StorageOverlayView.onPresetsInfoFeaturePrimary(StoragePresetsFeature.INSTANCE, storagePageKey, KotlinReflectBridge.unboxInt(number), ((java.lang.Boolean) boolVal).booleanValue())));
             StorageOverlayView.renderSection(((List) list2), sizeDp, storagePageKey2, index5, list11, list12, list13, (Function1) obj, (List) item5, (List) item6, (List) item7, sizeDp3, (Function2) item8, overlayActionCallbacks3, collection2, (Function1) remembered, (Function2) remembered2, composer2, 48 | 14 & index2 >> 3 | StoragePageKey.COMPOSE_STABILITY << 6 | 896 & index2 << 6, 0, 7936);
         } else {
             composer2.skipToGroupEnd();
@@ -1556,7 +1556,7 @@ final class StorageOverlayViewSections {
                 byte sizeDp4 = 0;
                 Object item15 = null;
                 Object item16 = null;
-                Function2 block = (number, offset) -> StorageOverlayView.onPresetsInfoFeature(StoragePresetsFeature.INSTANCE, storagePageKey, ((java.lang.Number) number).intValue(), (androidx.compose.ui.geometry.Offset) offset);
+                Function2 block = (number, offset) -> StorageOverlayView.onPresetsInfoFeature(StoragePresetsFeature.INSTANCE, storagePageKey, KotlinReflectBridge.unboxInt(number), (androidx.compose.ui.geometry.Offset) offset);
                 list = list6;
                 sizeDp2 = sizeDp;
                 pair = pair2;
@@ -1598,7 +1598,7 @@ final class StorageOverlayViewSections {
                 pair2 = pair;
                 sizeDp = sizeDp2;
                 list6 = list;
-                Function2 block3 = (number, boolVal) -> StorageOverlayView.onPresetsInfoFeatureAlt(StoragePresetsFeature.INSTANCE, storagePageKey, ((java.lang.Number) number).intValue(), ((java.lang.Boolean) boolVal).booleanValue());
+                Function2 block3 = (number, boolVal) -> StorageOverlayView.onPresetsInfoFeatureAlt(StoragePresetsFeature.INSTANCE, storagePageKey, KotlinReflectBridge.unboxInt(number), ((java.lang.Boolean) boolVal).booleanValue());
                 list = list6;
                 sizeDp2 = sizeDp;
                 pair = pair2;

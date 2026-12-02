@@ -1,4 +1,5 @@
 package zip.nebula.client.ui.widget.input;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.kotlin.ComposeUiReflectBridge;
 import androidx.compose.animation.AnimatedVisibilityKt;
@@ -115,7 +116,7 @@ public final class SliderSettingWidget {
          if (!matched && item4 != Composer.Companion.getEmpty()) {
             item3 = item4;
          } else {
-            Function2 block = (number, intVal) -> SliderSettingWidget.resolveTarget(slotListSettingState, ((java.lang.Number) number).intValue(), (java.lang.Integer) intVal);
+            Function2 block = (number, intVal) -> SliderSettingWidget.resolveTarget(slotListSettingState, KotlinReflectBridge.unboxInt(number), (java.lang.Integer) intVal);
             composer2.updateRememberedValue(block);
             item3 = block;
          }
@@ -518,7 +519,7 @@ public final class SliderSettingWidget {
             double value2 = maxSlotIndex;
             double value3 = minSlotIndex;
             double value4 = value;
-            Function1 callback = number -> SliderSettingWidget.resolveComposableContent(block, intState, ((java.lang.Number) number).doubleValue());
+            Function1 callback = number -> SliderSettingWidget.resolveComposableContent(block, intState, KotlinReflectBridge.unboxDouble(number));
             value = value4;
             minSlotIndex = value3;
             maxSlotIndex = value2;

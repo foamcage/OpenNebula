@@ -1,4 +1,5 @@
 package zip.nebula.client.ui.widget.core;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.kotlin.ComposeGraphicsReflectBridge;
 import zip.nebula.client.util.kotlin.ComposeUiReflectBridge;
@@ -310,7 +311,7 @@ public final class PriorityListSettingWidget {
             } else {
                 item2 = cachedValue;
             }
-            AnimatedContentKt.AnimatedContent(remembered, (Modifier) item, (Function1) item2, null, null, null, ((kotlin.jvm.functions.Function4)(ComposableLambdaKt.rememberComposableLambda(-2098779925, true, ((kotlin.jvm.functions.Function4) (animatedContentScope, number, composer, number2) -> PriorityListSettingWidget.renderRankNumber(color, (androidx.compose.animation.AnimatedContentScope) animatedContentScope, ((java.lang.Number) number).intValue(), (androidx.compose.runtime.Composer) composer, ((java.lang.Number) number2).intValue())), composer2, 54))), composer2, 1573248, 58);
+            AnimatedContentKt.AnimatedContent(remembered, (Modifier) item, (Function1) item2, null, null, null, ((kotlin.jvm.functions.Function4)(ComposableLambdaKt.rememberComposableLambda(-2098779925, true, ((kotlin.jvm.functions.Function4) (animatedContentScope, number, composer, number2) -> PriorityListSettingWidget.renderRankNumber(color, (androidx.compose.animation.AnimatedContentScope) animatedContentScope, ((java.lang.Number) number).intValue(), (androidx.compose.runtime.Composer) composer, KotlinReflectBridge.unboxInt(number2))), composer2, 54))), composer2, 1573248, 58);
             composer2.endNode();
             if (str2 != null) {
                 composer2.startReplaceGroup(-1149952072);
@@ -586,7 +587,7 @@ public final class PriorityListSettingWidget {
     }
 
     private static final float readChipPressScale(androidx.compose.runtime.State state) {
-        return ((Number) state.getValue()).floatValue();
+        return KotlinReflectBridge.unboxFloat(state.getValue());
     }
 
     public static final Unit mutateSelection(PriorityListSettingState priorityListSettingState, Function1 callback) {
@@ -818,7 +819,7 @@ public final class PriorityListSettingWidget {
     }
 
     public static final Unit populatePriorityLazyList(List list, String[] strs, List list2, Function1 callback, LazyListScope lazyListScope) {
-        Function2 block = (number, number2) -> PriorityListSettingWidget.extractItemKey(((java.lang.Number) number).intValue(), ((java.lang.Number) number2).intValue());
+        Function2 block = (number, number2) -> PriorityListSettingWidget.extractItemKey(KotlinReflectBridge.unboxInt(number), KotlinReflectBridge.unboxInt(number2));
         lazyListScope.items(list.size(), block != null ? new PriorityListSettingWidget.IndexedKeyAdapter(block, list) : null, new PriorityListSettingWidget.DefaultContentTypeAdapter(list), (((kotlin.jvm.functions.Function4) ComposableLambdaKt.composableLambdaInstance(2039820996, true, new PriorityListSettingWidget.PriorityItemContent(list, strs, list2, list, callback)))));
         return Unit.INSTANCE;
     }
@@ -838,7 +839,7 @@ public final class PriorityListSettingWidget {
 
     public static final ContentTransform buildRankTransition(AnimatedContentTransitionScope animatedContentTransitionScope) {
         int idx = ((Number) animatedContentTransitionScope.getTargetState()).intValue() < ((Number) animatedContentTransitionScope.getInitialState()).intValue() ? -1 : 1;
-        return AnimatedContentKt.togetherWith(ComposeUiReflectBridge.EnterExitTransitionKt_slideInVertically$default(null, ((kotlin.jvm.functions.Function1) number -> PriorityListSettingWidget.computeSlideInOffset(idx, ((java.lang.Number) number).intValue())), 1, null).plus(ComposeInteraction.fadeIn(null, 0.0F, 3)), ComposeUiReflectBridge.EnterExitTransitionKt_slideOutVertically$default(null, ((kotlin.jvm.functions.Function1) number -> PriorityListSettingWidget.computeSlideOutOffset(idx, ((java.lang.Number) number).intValue())), 1, null).plus(ComposeInteraction.fadeOut(null, 0.0F, 3)));
+        return AnimatedContentKt.togetherWith(ComposeUiReflectBridge.EnterExitTransitionKt_slideInVertically$default(null, ((kotlin.jvm.functions.Function1) number -> PriorityListSettingWidget.computeSlideInOffset(idx, KotlinReflectBridge.unboxInt(number))), 1, null).plus(ComposeInteraction.fadeIn(null, 0.0F, 3)), ComposeUiReflectBridge.EnterExitTransitionKt_slideOutVertically$default(null, ((kotlin.jvm.functions.Function1) number -> PriorityListSettingWidget.computeSlideOutOffset(idx, KotlinReflectBridge.unboxInt(number))), 1, null).plus(ComposeInteraction.fadeOut(null, 0.0F, 3)));
     }
 
     @Composable

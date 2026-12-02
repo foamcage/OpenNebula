@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.inventoryqol.presets;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 
 import zip.nebula.client.feature.inventoryqol.presets.sort.StorageAutoSorter;
@@ -1347,7 +1348,7 @@ final class StoragePresetsTasks {
 
                Object intVal = (pair2);
                if ((java.lang.Integer)(pair2) != null) {
-                  idx = ((Integer) intVal).intValue();
+                  idx = KotlinReflectBridge.unboxInt(intVal);
                   pair2 = TuplesKt.to(idx, inventoryPreset2.getSlotOrAny(idx).getItem());
                } else {
                   pair2 = null;

@@ -165,14 +165,14 @@ public final class CustomImageHudController {
                File baseDir = VisualsModule.INSTANCE.getConfigManager().getBaseDir();
                Continuation continuation = this;
                this.label = 1;
-               item = (RemoteImageFetcher)((RemoteImageFetcher)(item)).executeAsync(labelPrimary2, baseDir, continuation);
+               item = ((RemoteImageFetcher)(item)).executeAsync(labelPrimary2, baseDir, continuation);
                if (item == coroutineSuspended) {
                   return coroutineSuspended;
                }
                break;
             case 1:
                ResultKt.throwOnFailure(obj);
-               item = (RemoteImageFetcher)KotlinReflectBridge.Result_unbox_impl((Result)obj);
+               item = KotlinReflectBridge.Result_unbox_impl((Result)obj);
                break;
             default:
                throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");

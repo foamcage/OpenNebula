@@ -786,7 +786,7 @@ public final class MacroDashboardPanel {
     }
 
     static final float resolveFactor(androidx.compose.runtime.State state) {
-        return ((Number) state.getValue()).floatValue();
+        return KotlinReflectBridge.unboxFloat(state.getValue());
     }
 
     public static final Unit resolveMacroDashboard() {
@@ -932,15 +932,15 @@ public final class MacroDashboardPanel {
         if (flag) {
             ComposeUiReflectBridge.LazyListScope_item$default(lazyListScope, "recent-macros-header", null, MacroDashboardPanel.RecentMacrosHeader.INSTANCE.getComposableLambda(), 2, null);
             List list3 = CollectionsKt.take(list, idx);
-            Function2 block = (number, spotlightEntry) -> MacroDashboardPanel.resolveCount(((java.lang.Number) number).intValue(), (SpotlightEntry) spotlightEntry);
+            Function2 block = (number, spotlightEntry) -> MacroDashboardPanel.resolveCount(KotlinReflectBridge.unboxInt(number), (SpotlightEntry) spotlightEntry);
             lazyListScope.items(list3.size(), block != null ? new MacroDashboardPanel.ActionCallback(block, list3) : null, new MacroDashboardPanel.SecondaryActionCallback(list3), (((kotlin.jvm.functions.Function4) ComposableLambdaKt.composableLambdaInstance(2039820996, true, new MacroDashboardPanel.CachedActionCallback(list3, intVal, callback)))));
             if (!list2.isEmpty()) {
                 ComposeUiReflectBridge.LazyListScope_item$default(lazyListScope, "remaining-keybinds-header", null, ComposableLambdaKt.composableLambdaInstance(1587864938, true, ((kotlin.jvm.functions.Function3) (lazyItemScope, composer, number) -> MacroDashboardPanel.renderContentAlt(str, (androidx.compose.foundation.lazy.LazyItemScope) lazyItemScope, (androidx.compose.runtime.Composer) composer, ((java.lang.Number) number).intValue()))), 2, null);
-                block = ((kotlin.jvm.functions.Function2) (number, spotlightEntry) -> MacroDashboardPanel.resolveCountSecondary(((java.lang.Number) number).intValue(), (SpotlightEntry) spotlightEntry));
+                block = ((kotlin.jvm.functions.Function2) (number, spotlightEntry) -> MacroDashboardPanel.resolveCountSecondary(KotlinReflectBridge.unboxInt(number), (SpotlightEntry) spotlightEntry));
                 lazyListScope.items(list2.size(), block != null ? new MacroDashboardPanel.DeferredActionCallback(block, list2) : null, new MacroDashboardPanel.LatestActionCallback(list2), (((kotlin.jvm.functions.Function4) ComposableLambdaKt.composableLambdaInstance(2039820996, true, new MacroDashboardPanel.PendingActionCallback(list2, idx, intVal, callback)))));
             }
         } else {
-            Function2 block2 = (number, spotlightEntry) -> MacroDashboardPanel.resolveCountAlt(((java.lang.Number) number).intValue(), (SpotlightEntry) spotlightEntry);
+            Function2 block2 = (number, spotlightEntry) -> MacroDashboardPanel.resolveCountAlt(KotlinReflectBridge.unboxInt(number), (SpotlightEntry) spotlightEntry);
             lazyListScope.items(list.size(), block2 != null ? new MacroDashboardPanel.ExtraActionCallback(block2, list) : null, new MacroDashboardPanel.NextActionCallback(list), (((kotlin.jvm.functions.Function4) ComposableLambdaKt.composableLambdaInstance(2039820996, true, new MacroDashboardPanel.FallbackActionCallback(list, intVal, callback)))));
         }
         return Unit.INSTANCE;

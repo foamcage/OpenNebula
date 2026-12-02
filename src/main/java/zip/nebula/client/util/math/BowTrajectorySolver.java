@@ -1,4 +1,5 @@
 package zip.nebula.client.util.math;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.runtime.internal.StabilityInferred;
 import java.util.List;
@@ -224,7 +225,7 @@ public final class BowTrajectorySolver {
             idx = 100;
         }
         if ((index & 32) != 0) {
-            callback2 = ((kotlin.jvm.functions.Function1) (_a0) -> ((BowTrajectorySolver) (bowTrajectorySolver)).margin(((Integer) _a0).intValue()));
+            callback2 = ((kotlin.jvm.functions.Function1) (_a0) -> ((BowTrajectorySolver) (bowTrajectorySolver)).margin(KotlinReflectBridge.unboxInt(_a0)));
         }
         return bowTrajectorySolver.traceMultipleTargets(vec, vec2, list, idx, callback, callback2);
     }

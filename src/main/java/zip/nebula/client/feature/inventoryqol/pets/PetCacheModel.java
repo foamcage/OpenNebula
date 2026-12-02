@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.inventoryqol.pets;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.runtime.IntState;
 import androidx.compose.runtime.MutableIntState;
@@ -347,7 +348,7 @@ public final class PetCacheModel {
                 list3.add(skyBlockPet2.getUniqueId());
             }
             if (!Objects.equals(list5, (List) list3)) {
-                CollectionsKt.retainAll(this.stateList, ((kotlin.jvm.functions.Function1) number -> PetCacheModel.matchesCount(idx, ((java.lang.Number) number).intValue())));
+                CollectionsKt.retainAll(this.stateList, ((kotlin.jvm.functions.Function1) number -> PetCacheModel.matchesCount(idx, KotlinReflectBridge.unboxInt(number))));
             }
         }
         Iterable iterable2 = list;
@@ -456,7 +457,7 @@ public final class PetCacheModel {
             index3 = ((Number) item6).intValue();
             this.snapshotStateMap.remove(index3);
         }
-        CollectionsKt.removeAll(this.stateList, ((kotlin.jvm.functions.Function1) number -> PetCacheModel.matchesCountPrimary(offset, ((java.lang.Number) number).intValue())));
+        CollectionsKt.removeAll(this.stateList, ((kotlin.jvm.functions.Function1) number -> PetCacheModel.matchesCountPrimary(offset, KotlinReflectBridge.unboxInt(number))));
         this.updateState();
     }
 

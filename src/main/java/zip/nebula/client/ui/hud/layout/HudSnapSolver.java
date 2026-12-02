@@ -1,4 +1,5 @@
 package zip.nebula.client.ui.hud.layout;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.runtime.internal.StabilityInferred;
 import androidx.compose.ui.geometry.Rect;
@@ -60,8 +61,8 @@ public final class HudSnapSolver {
 
       list3 = (List)list4;
       Pair pair2 = this.solveAxisSnap(amount4, amount3, amount2, set2, list3, floatVal, floatVal2);
-      float amount5 = ((Number)pair.getFirst()).floatValue();
-      float amount6 = ((Number)pair2.getFirst()).floatValue();
+      float amount5 = KotlinReflectBridge.unboxFloat(pair.getFirst());
+      float amount6 = KotlinReflectBridge.unboxFloat(pair2.getFirst());
       long val = (long)Float.floatToRawIntBits(amount5);
       long val2 = (long)Float.floatToRawIntBits(amount6);
       return new SnapResult(
@@ -89,7 +90,7 @@ public final class HudSnapSolver {
          Iterable iterable2 = list3;
 
          for (Object item2 : iterable2) {
-            float amount2 = ((Number)item2).floatValue();
+            float amount2 = KotlinReflectBridge.unboxFloat(item2);
             list4.add(new HudSnapSolver.SnapCandidate(floatVal, amount2));
          }
 
@@ -109,7 +110,7 @@ public final class HudSnapSolver {
          Iterable iterable4 = list3;
 
          for (Object item4 : iterable4) {
-            float amount3 = ((Number)item4).floatValue();
+            float amount3 = KotlinReflectBridge.unboxFloat(item4);
             list4.add(new HudSnapSolver.SnapCandidate(floatVal2, amount3));
          }
 

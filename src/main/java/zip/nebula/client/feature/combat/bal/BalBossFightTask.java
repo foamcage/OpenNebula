@@ -333,7 +333,7 @@ public final class BalBossFightTask extends SubTaskBase {
 
          String text11 = text2;
          long nowMs = System.currentTimeMillis();
-         Function1 callback = number -> BalBossFightTask.formatNever(nowMs, ((java.lang.Number) number).longValue());
+         Function1 callback = number -> BalBossFightTask.formatNever(nowMs, KotlinReflectBridge.unboxLong(number));
          AABB bounds = WorldUtils.cubeAround(player2.position(), 48.0);
          Sequence sequence = MobHeadTextureUtil.resolveSequenceForBounds(bounds);
          Object text12 = KotlinReflectBridge.SequencesKt_joinToString$default(

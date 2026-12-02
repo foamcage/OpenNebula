@@ -1,4 +1,5 @@
 package zip.nebula.client.ui.screen.core;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.kotlin.ComposeUiReflectBridge;
 import androidx.compose.animation.AnimatedContentKt;
@@ -266,7 +267,7 @@ public final class NavigationTransitionHost {
          CompositionLocalKt.CompositionLocalProvider(
             providedValues,
             ((kotlin.jvm.functions.Function2)(ComposableLambdaKt.rememberComposableLambda(
-               705998939, true, ((kotlin.jvm.functions.Function2) (composer, number) -> NavigationTransitionHost.renderContent(captured1, captured2, captured3, captured4, captured5, currentRoute, navGraph2, (androidx.compose.runtime.Composer) composer, ((java.lang.Number) number).intValue())), composer2, 54
+               705998939, true, ((kotlin.jvm.functions.Function2) (composer, number) -> NavigationTransitionHost.renderContent(captured1, captured2, captured3, captured4, captured5, currentRoute, navGraph2, (androidx.compose.runtime.Composer) composer, KotlinReflectBridge.unboxInt(number))), composer2, 54
             ))),
             composer2,
             48

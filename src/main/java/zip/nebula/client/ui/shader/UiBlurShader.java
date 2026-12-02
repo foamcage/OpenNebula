@@ -1,4 +1,5 @@
 package zip.nebula.client.ui.shader;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.ui.geometry.Rect;
 import androidx.compose.ui.graphics.BlendMode;
@@ -104,7 +105,7 @@ public final class UiBlurShader {
       Pair[] pairs = new Pair[]{TuplesKt.to(floatVal, true), TuplesKt.to(floatVal2, false)};
 
       for (Pair pair2 : CollectionsKt.listOf(pairs)) {
-         float amount3 = ((Number)pair2.component1()).floatValue();
+         float amount3 = KotlinReflectBridge.unboxFloat(pair2.component1());
          boolean matched = (Boolean)pair2.component2();
          float amount4 = amount3 / (float)index;
          if (!(amount4 <= 0.05F)) {

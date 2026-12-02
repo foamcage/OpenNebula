@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.dungeonutils.room;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.runtime.internal.StabilityInferred;
 import java.awt.Color;
@@ -522,7 +523,7 @@ public final class DungeonRoomTravelController {
     private void updateVisitedRoom() {
         if (visitedRoomTracker != null) {
             DungeonRoomTravelController.VisitedRoomTracker visitedRoomTracker2 = visitedRoomTracker;
-            Integer intVal = (Integer) visitedRoomTracker2.resolveItems(((kotlin.jvm.functions.Function1) number -> DungeonRoomTravelController.canHandleCountSecondary(((java.lang.Number) number).intValue())), ((kotlin.jvm.functions.Function1) number -> DungeonRoomTravelController.canHandleCount(((java.lang.Number) number).intValue())));
+            Integer intVal = (Integer) visitedRoomTracker2.resolveItems(((kotlin.jvm.functions.Function1) number -> DungeonRoomTravelController.canHandleCountSecondary(KotlinReflectBridge.unboxInt(number))), ((kotlin.jvm.functions.Function1) number -> DungeonRoomTravelController.canHandleCount(KotlinReflectBridge.unboxInt(number))));
             if (intVal == null) {
                 int count2 = visitedRoomTracker2.getItemsSecondary().size();
                 String text = count2 == 0 ? "Room queue finished" : "Stopped: " + count2 + " uncleared room(s) remain";

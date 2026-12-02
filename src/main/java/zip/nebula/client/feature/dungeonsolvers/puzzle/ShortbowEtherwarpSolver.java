@@ -1,4 +1,5 @@
 package zip.nebula.client.feature.dungeonsolvers.puzzle;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.runtime.internal.StabilityInferred;
 import java.util.ArrayList;
@@ -163,7 +164,7 @@ public abstract class ShortbowEtherwarpSolver {
                      Object targetKey = shootAction.getTargetKey();
                      CooldownTimer cooldownTimer = new CooldownTimer(DurationKt.toDuration(shootAction.getDistance() / 2.5 * 50.0 + (double)this.getShootDelayMs(), DurationUnit.MILLISECONDS));
                      pendingShots2.put(targetKey, cooldownTimer);
-                     this.shotAttempts.merge(shootAction.getTargetKey(), 1, ((java.util.function.BiFunction) (arg, obj) -> ShortbowEtherwarpSolver.invokeMergeCounter(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (((Number)objVal).intValue()) + (((Number)obj2).intValue())), arg, obj)));
+                     this.shotAttempts.merge(shootAction.getTargetKey(), 1, ((java.util.function.BiFunction) (arg, obj) -> ShortbowEtherwarpSolver.invokeMergeCounter(((kotlin.jvm.functions.Function2) (objVal, obj2) -> (KotlinReflectBridge.unboxInt(objVal)) + (KotlinReflectBridge.unboxInt(obj2))), arg, obj)));
                      this.cachedPlan = null;
                      this.shotCooldown.reset();
                      this.triggerUseItem(rotation);

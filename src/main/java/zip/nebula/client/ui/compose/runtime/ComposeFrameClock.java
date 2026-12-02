@@ -1,4 +1,5 @@
 package zip.nebula.client.ui.compose.runtime;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import androidx.compose.runtime.Composable;
 import androidx.compose.runtime.Composer;
@@ -86,7 +87,7 @@ public final class ComposeFrameClock {
          Function1 callback;
          Continuation continuation;
          do {
-            callback = ((kotlin.jvm.functions.Function1) number -> ComposeFrameClock.FrameSampleEffect.sampleOnFrame(this.sampledState, this.providerState, ((java.lang.Number) number).longValue()));
+            callback = ((kotlin.jvm.functions.Function1) number -> ComposeFrameClock.FrameSampleEffect.sampleOnFrame(this.sampledState, this.providerState, KotlinReflectBridge.unboxLong(number)));
             continuation = this;
             this.label = 1;
          } while (MonotonicFrameClockKt.withFrameNanos(callback, continuation) != coroutineSuspended);
@@ -141,7 +142,7 @@ public final class ComposeFrameClock {
          Function1 callback;
          Continuation continuation;
          do {
-            callback = ((kotlin.jvm.functions.Function1) number -> ComposeFrameClock.FrameClockEffect.updateFrameNanos(this.frameTimeNanos, ((java.lang.Number) number).longValue()));
+            callback = ((kotlin.jvm.functions.Function1) number -> ComposeFrameClock.FrameClockEffect.updateFrameNanos(this.frameTimeNanos, KotlinReflectBridge.unboxLong(number)));
             continuation = this;
             this.label = 1;
          } while (MonotonicFrameClockKt.withFrameNanos(callback, continuation) != coroutineSuspended);

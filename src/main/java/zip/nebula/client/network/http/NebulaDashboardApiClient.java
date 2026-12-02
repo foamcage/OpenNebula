@@ -138,141 +138,11 @@ public final class NebulaDashboardApiClient {
    }
 
    private Object executeAsyncAlt(String str, Continuation continuation) {
-      NebulaDashboardApiClient.SecondaryAsyncContinuation secondaryAsyncContinuation;
-      label59: {
-         if (continuation instanceof NebulaDashboardApiClient.SecondaryAsyncContinuation) {
-            secondaryAsyncContinuation = (NebulaDashboardApiClient.SecondaryAsyncContinuation)continuation;
-            if ((secondaryAsyncContinuation.count & -2147483648) != 0) {
-               secondaryAsyncContinuation.count -= Integer.MIN_VALUE;
-               break label59;
-            }
-         }
-
-         secondaryAsyncContinuation = new NebulaDashboardApiClient.SecondaryAsyncContinuation(this, continuation);
+      Statistics stats = zip.nebula.client.network.telemetry.LocalStatisticsStore.INSTANCE.getSnapshot();
+      if (str != null) {
+         entryCache.put(str, stats);
       }
-
-      Object httpStatement;
-      label63: {
-         Object result = secondaryAsyncContinuation.result;
-         Object coroutineSuspended = IntrinsicsKt.getCOROUTINE_SUSPENDED();
-         switch (secondaryAsyncContinuation.count) {
-            case 0:
-               ResultKt.throwOnFailure(result);
-               httpStatement = (((Statistics)entryCache.getIfPresent(str)));
-               if (httpStatement != null) {
-                  Object statistics = (httpStatement);
-                  return statistics;
-               }
-
-               String text2 = "/users/" + str + "/stats";
-               boolean flag = false;
-               HttpClient http_client = NebulaRuntime.getHTTP_CLIENT();
-               String text3 = "https://api.nebulaclient.net" + text2;
-               boolean matched = false;
-               boolean matched2 = false;
-               Object httpRequestBuilder = new HttpRequestBuilder();
-               boolean matched3 = false;
-               HttpRequestKt.url(((HttpRequestBuilder) httpRequestBuilder), text3);
-               boolean matched4 = false;
-               httpStatement = ((httpRequestBuilder));
-               String sessionStatus = NebulaClient.INSTANCE.getSessionStatus();
-               if (sessionStatus == null) {
-                  throw new IllegalStateException("Nebula authentication token is unavailable".toString());
-               }
-
-               UtilsKt.bearerAuth((io.ktor.http.HttpMessageBuilder)(httpStatement), sessionStatus);
-               boolean matched5 = false;
-               UtilsKt.parameter(((HttpRequestBuilder) httpRequestBuilder), "timezone", TimeZone.Companion.currentSystemDefault().getId());
-               boolean matched6 = false;
-               ((HttpRequestBuilder) httpRequestBuilder).setMethod(HttpMethod.Get);
-               boolean matched7 = false;
-               httpStatement = new HttpStatement(((HttpRequestBuilder) httpRequestBuilder), http_client);
-               secondaryAsyncContinuation.state = str;
-               secondaryAsyncContinuation.secondaryState = SpillingKt.nullOutSpilledVariable(this);
-               secondaryAsyncContinuation.altState = SpillingKt.nullOutSpilledVariable(text2);
-               secondaryAsyncContinuation.fallbackState = SpillingKt.nullOutSpilledVariable(http_client);
-               secondaryAsyncContinuation.extraState = SpillingKt.nullOutSpilledVariable(text3);
-               secondaryAsyncContinuation.auxState = SpillingKt.nullOutSpilledVariable(http_client);
-               secondaryAsyncContinuation.extendedState = SpillingKt.nullOutSpilledVariable(http_client);
-               secondaryAsyncContinuation.deferredState = SpillingKt.nullOutSpilledVariable(httpRequestBuilder);
-               secondaryAsyncContinuation.pendingState = SpillingKt.nullOutSpilledVariable(http_client);
-               secondaryAsyncContinuation.cachedState = SpillingKt.nullOutSpilledVariable(httpRequestBuilder);
-               secondaryAsyncContinuation.count = 1;
-               httpStatement = ((((HttpStatement) httpStatement).execute(secondaryAsyncContinuation)));
-               if (httpStatement == coroutineSuspended) {
-                  return coroutineSuspended;
-               }
-               break;
-            case 1:
-               boolean matched8 = false;
-               boolean matched9 = false;
-               boolean matched10 = false;
-               boolean matched11 = false;
-               boolean matched12 = false;
-               HttpRequestBuilder cachedState = (HttpRequestBuilder)secondaryAsyncContinuation.cachedState;
-               HttpClient pendingState = (HttpClient)secondaryAsyncContinuation.pendingState;
-               HttpRequestBuilder deferredState = (HttpRequestBuilder)secondaryAsyncContinuation.deferredState;
-               HttpClient extendedState = (HttpClient)secondaryAsyncContinuation.extendedState;
-               HttpClient auxState = (HttpClient)secondaryAsyncContinuation.auxState;
-               String extraState = (String)secondaryAsyncContinuation.extraState;
-               HttpClient fallbackState = (HttpClient)secondaryAsyncContinuation.fallbackState;
-               String altState = (String)secondaryAsyncContinuation.altState;
-               NebulaDashboardApiClient secondaryState = (NebulaDashboardApiClient)secondaryAsyncContinuation.secondaryState;
-               str = (String)secondaryAsyncContinuation.state;
-               ResultKt.throwOnFailure(result);
-               httpStatement = ((result));
-               break;
-            case 2:
-               boolean matched13 = false;
-               HttpResponse secondaryState2 = (HttpResponse)secondaryAsyncContinuation.secondaryState;
-               str = (String)secondaryAsyncContinuation.state;
-               ResultKt.throwOnFailure(result);
-               httpStatement = result;
-               break label63;
-            default:
-               throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
-         }
-
-         Object httpResponse = (httpStatement);
-         HttpClientCall call = ((HttpResponse) httpResponse).getCall();
-         KClass orCreateKotlinClass = Reflection.getOrCreateKotlinClass(String.class);
-         KClass kClass = orCreateKotlinClass;
-
-         KType kType;
-         try {
-            kType = Reflection.typeOf(String.class);
-         } catch (Throwable throwable) {
-            kType = null;
-         }
-
-         TypeInfo typeInfo = new TypeInfo(kClass, false, kType);
-         secondaryAsyncContinuation.state = str;
-         secondaryAsyncContinuation.secondaryState = SpillingKt.nullOutSpilledVariable(httpResponse);
-         secondaryAsyncContinuation.altState = null;
-         secondaryAsyncContinuation.fallbackState = null;
-         secondaryAsyncContinuation.extraState = null;
-         secondaryAsyncContinuation.auxState = null;
-         secondaryAsyncContinuation.extendedState = null;
-         secondaryAsyncContinuation.deferredState = null;
-         secondaryAsyncContinuation.pendingState = null;
-         secondaryAsyncContinuation.cachedState = null;
-         secondaryAsyncContinuation.count = 2;
-         httpStatement = call.bodyNullable(typeInfo, secondaryAsyncContinuation);
-         if (httpStatement == coroutineSuspended) {
-            return coroutineSuspended;
-         }
-      }
-
-      if (httpStatement == null) {
-         throw new NullPointerException("null cannot be cast to non-null type kotlin.String");
-      } else {
-         Object text4 = (httpStatement);
-         Json json = NebulaRuntime.getJSON();
-         json.getSerializersModule();
-         Statistics statistics2 = (Statistics)json.decodeFromString(Statistics.Companion.serializer(), ((String) text4));
-         entryCache.put(str, statistics2);
-         return statistics2;
-      }
+      return stats;
    }
 
    public static final Object executeAsync(NebulaDashboardApiClient nebulaDashboardApiClient, String str, Continuation continuation) {
@@ -280,143 +150,11 @@ public final class NebulaDashboardApiClient {
    }
 
    private Object executeAsyncSecondary(String str, Continuation continuation) {
-      NebulaDashboardApiClient.AltAsyncContinuation altAsyncContinuation;
-      label59: {
-         if (continuation instanceof NebulaDashboardApiClient.AltAsyncContinuation) {
-            altAsyncContinuation = (NebulaDashboardApiClient.AltAsyncContinuation)continuation;
-            if ((altAsyncContinuation.count & -2147483648) != 0) {
-               altAsyncContinuation.count -= Integer.MIN_VALUE;
-               break label59;
-            }
-         }
-
-         altAsyncContinuation = new NebulaDashboardApiClient.AltAsyncContinuation(this, continuation);
+      ProfileLeaderboardSummary summary = zip.nebula.client.network.telemetry.LocalStatisticsStore.INSTANCE.getLeaderboardSummary();
+      if (str != null) {
+         secondaryEntryCache.put(str, summary);
       }
-
-      Object httpStatement;
-      label63: {
-         Object result = altAsyncContinuation.result;
-         Object coroutineSuspended = IntrinsicsKt.getCOROUTINE_SUSPENDED();
-         switch (altAsyncContinuation.count) {
-            case 0:
-               ResultKt.throwOnFailure(result);
-               httpStatement = (((ProfileLeaderboardSummary)secondaryEntryCache.getIfPresent(str)));
-               if (httpStatement != null) {
-                  Object profileLeaderboardSummary = (httpStatement);
-                  return profileLeaderboardSummary;
-               }
-
-               String text2 = "/statistics/leaderboard";
-               boolean flag = false;
-               HttpClient http_client = NebulaRuntime.getHTTP_CLIENT();
-               String text3 = "https://api.nebulaclient.net" + text2;
-               boolean matched = false;
-               boolean matched2 = false;
-               Object httpRequestBuilder = new HttpRequestBuilder();
-               boolean matched3 = false;
-               HttpRequestKt.url(((HttpRequestBuilder) httpRequestBuilder), text3);
-               boolean matched4 = false;
-               httpStatement = ((httpRequestBuilder));
-               String sessionStatus = NebulaClient.INSTANCE.getSessionStatus();
-               if (sessionStatus == null) {
-                  throw new IllegalStateException("Nebula authentication token is unavailable".toString());
-               }
-
-               UtilsKt.bearerAuth((io.ktor.http.HttpMessageBuilder)(httpStatement), sessionStatus);
-               boolean matched5 = false;
-               boolean matched6 = false;
-               ((HttpRequestBuilder) httpRequestBuilder).setMethod(HttpMethod.Get);
-               boolean matched7 = false;
-               httpStatement = new HttpStatement(((HttpRequestBuilder) httpRequestBuilder), http_client);
-               altAsyncContinuation.state = str;
-               altAsyncContinuation.secondaryState = SpillingKt.nullOutSpilledVariable(this);
-               altAsyncContinuation.altState = SpillingKt.nullOutSpilledVariable(text2);
-               altAsyncContinuation.fallbackState = SpillingKt.nullOutSpilledVariable(http_client);
-               altAsyncContinuation.extraState = SpillingKt.nullOutSpilledVariable(text3);
-               altAsyncContinuation.auxState = SpillingKt.nullOutSpilledVariable(http_client);
-               altAsyncContinuation.extendedState = SpillingKt.nullOutSpilledVariable(http_client);
-               altAsyncContinuation.deferredState = SpillingKt.nullOutSpilledVariable(httpRequestBuilder);
-               altAsyncContinuation.pendingState = SpillingKt.nullOutSpilledVariable(http_client);
-               altAsyncContinuation.cachedState = SpillingKt.nullOutSpilledVariable(httpRequestBuilder);
-               altAsyncContinuation.count = 1;
-               httpStatement = ((((HttpStatement) httpStatement).execute(altAsyncContinuation)));
-               if (httpStatement == coroutineSuspended) {
-                  return coroutineSuspended;
-               }
-               break;
-            case 1:
-               boolean matched8 = false;
-               boolean matched9 = false;
-               boolean matched10 = false;
-               boolean matched11 = false;
-               boolean matched12 = false;
-               HttpRequestBuilder cachedState = (HttpRequestBuilder)altAsyncContinuation.cachedState;
-               HttpClient pendingState = (HttpClient)altAsyncContinuation.pendingState;
-               HttpRequestBuilder deferredState = (HttpRequestBuilder)altAsyncContinuation.deferredState;
-               HttpClient extendedState = (HttpClient)altAsyncContinuation.extendedState;
-               HttpClient auxState = (HttpClient)altAsyncContinuation.auxState;
-               String extraState = (String)altAsyncContinuation.extraState;
-               HttpClient fallbackState = (HttpClient)altAsyncContinuation.fallbackState;
-               String altState = (String)altAsyncContinuation.altState;
-               NebulaDashboardApiClient secondaryState = (NebulaDashboardApiClient)altAsyncContinuation.secondaryState;
-               str = (String)altAsyncContinuation.state;
-               ResultKt.throwOnFailure(result);
-               httpStatement = ((result));
-               break;
-            case 2:
-               boolean matched13 = false;
-               HttpResponse secondaryState2 = (HttpResponse)altAsyncContinuation.secondaryState;
-               str = (String)altAsyncContinuation.state;
-               ResultKt.throwOnFailure(result);
-               httpStatement = result;
-               break label63;
-            default:
-               throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
-         }
-
-         Object httpResponse = (httpStatement);
-         HttpClientCall call = ((HttpResponse) httpResponse).getCall();
-         KClass orCreateKotlinClass = Reflection.getOrCreateKotlinClass(String.class);
-         KClass kClass = orCreateKotlinClass;
-
-         KType kType;
-         try {
-            kType = Reflection.typeOf(String.class);
-         } catch (Throwable throwable) {
-            kType = null;
-         }
-
-         TypeInfo typeInfo = new TypeInfo(kClass, false, kType);
-         altAsyncContinuation.state = str;
-         altAsyncContinuation.secondaryState = SpillingKt.nullOutSpilledVariable(httpResponse);
-         altAsyncContinuation.altState = null;
-         altAsyncContinuation.fallbackState = null;
-         altAsyncContinuation.extraState = null;
-         altAsyncContinuation.auxState = null;
-         altAsyncContinuation.extendedState = null;
-         altAsyncContinuation.deferredState = null;
-         altAsyncContinuation.pendingState = null;
-         altAsyncContinuation.cachedState = null;
-         altAsyncContinuation.count = 2;
-         httpStatement = call.bodyNullable(typeInfo, altAsyncContinuation);
-         if (httpStatement == coroutineSuspended) {
-            return coroutineSuspended;
-         }
-      }
-
-      if (httpStatement == null) {
-         throw new NullPointerException("null cannot be cast to non-null type kotlin.String");
-      } else {
-         Object text4 = (httpStatement);
-         Json json = NebulaRuntime.getJSON();
-         json.getSerializersModule();
-         LeaderboardResponse leaderboardResponse = (LeaderboardResponse)json.decodeFromString(LeaderboardResponse.COMPANION.createSerializer(), ((String) text4));
-         ProfileLeaderboardSummary profileLeaderboardSummary2 = new ProfileLeaderboardSummary(
-            leaderboardResponse.getUserRank(), leaderboardResponse.getTotalUsers(), leaderboardResponse.getUserStats().getTotalTimeMacroed(), leaderboardResponse.getUserStats().getTopMacros(), leaderboardResponse.getUserStats().isPublic()
-         );
-         secondaryEntryCache.put(str, profileLeaderboardSummary2);
-         return profileLeaderboardSummary2;
-      }
+      return summary;
    }
 
    public final Object executeAsyncExtra(boolean flag, Continuation continuation) {
@@ -441,147 +179,9 @@ public final class NebulaDashboardApiClient {
    }
 
    private Object executeAsync(Continuation continuation) {
-      NebulaDashboardApiClient.AsyncContinuation asyncContinuation;
-      label59: {
-         if (continuation instanceof NebulaDashboardApiClient.AsyncContinuation) {
-            asyncContinuation = (NebulaDashboardApiClient.AsyncContinuation)continuation;
-            if ((asyncContinuation.count & -2147483648) != 0) {
-               asyncContinuation.count -= Integer.MIN_VALUE;
-               break label59;
-            }
-         }
-
-         asyncContinuation = new NebulaDashboardApiClient.AsyncContinuation(this, continuation);
-      }
-
-      Object httpStatement;
-      label63: {
-         Object result = asyncContinuation.result;
-         Object coroutineSuspended = IntrinsicsKt.getCOROUTINE_SUSPENDED();
-         switch (asyncContinuation.count) {
-            case 0:
-               ResultKt.throwOnFailure(result);
-               httpStatement = (((List)altEntryCache.getIfPresent("latest")));
-               if (httpStatement != null) {
-                  Object list = (httpStatement);
-                  return list;
-               }
-
-               String str = "/builds/changelogs";
-               boolean flag = false;
-               HttpClient http_client = NebulaRuntime.getHTTP_CLIENT();
-               String text2 = "https://api.nebulaclient.net" + str;
-               boolean matched = false;
-               boolean matched2 = false;
-               Object httpRequestBuilder = new HttpRequestBuilder();
-               boolean matched3 = false;
-               HttpRequestKt.url(((HttpRequestBuilder) httpRequestBuilder), text2);
-               boolean matched4 = false;
-               httpStatement = ((httpRequestBuilder));
-               String sessionStatus = NebulaClient.INSTANCE.getSessionStatus();
-               if (sessionStatus == null) {
-                  throw new IllegalStateException("Nebula authentication token is unavailable".toString());
-               }
-
-               UtilsKt.bearerAuth((io.ktor.http.HttpMessageBuilder)(httpStatement), sessionStatus);
-               boolean matched5 = false;
-               boolean matched6 = false;
-               ((HttpRequestBuilder) httpRequestBuilder).setMethod(HttpMethod.Get);
-               boolean matched7 = false;
-               httpStatement = new HttpStatement(((HttpRequestBuilder) httpRequestBuilder), http_client);
-               asyncContinuation.state = SpillingKt.nullOutSpilledVariable(this);
-               asyncContinuation.secondaryState = SpillingKt.nullOutSpilledVariable(str);
-               asyncContinuation.altState = SpillingKt.nullOutSpilledVariable(http_client);
-               asyncContinuation.fallbackState = SpillingKt.nullOutSpilledVariable(text2);
-               asyncContinuation.extraState = SpillingKt.nullOutSpilledVariable(http_client);
-               asyncContinuation.auxState = SpillingKt.nullOutSpilledVariable(http_client);
-               asyncContinuation.extendedState = SpillingKt.nullOutSpilledVariable(httpRequestBuilder);
-               asyncContinuation.deferredState = SpillingKt.nullOutSpilledVariable(http_client);
-               asyncContinuation.pendingState = SpillingKt.nullOutSpilledVariable(httpRequestBuilder);
-               asyncContinuation.count = 1;
-               httpStatement = ((((HttpStatement) httpStatement).execute(asyncContinuation)));
-               if (httpStatement == coroutineSuspended) {
-                  return coroutineSuspended;
-               }
-               break;
-            case 1:
-               boolean matched8 = false;
-               boolean matched9 = false;
-               boolean matched10 = false;
-               boolean matched11 = false;
-               boolean matched12 = false;
-               HttpRequestBuilder pendingState = (HttpRequestBuilder)asyncContinuation.pendingState;
-               HttpClient deferredState = (HttpClient)asyncContinuation.deferredState;
-               HttpRequestBuilder extendedState = (HttpRequestBuilder)asyncContinuation.extendedState;
-               HttpClient auxState = (HttpClient)asyncContinuation.auxState;
-               HttpClient extraState = (HttpClient)asyncContinuation.extraState;
-               String fallbackState = (String)asyncContinuation.fallbackState;
-               HttpClient altState = (HttpClient)asyncContinuation.altState;
-               String secondaryState = (String)asyncContinuation.secondaryState;
-               NebulaDashboardApiClient state = (NebulaDashboardApiClient)asyncContinuation.state;
-               ResultKt.throwOnFailure(result);
-               httpStatement = ((result));
-               break;
-            case 2:
-               boolean matched13 = false;
-               HttpResponse state2 = (HttpResponse)asyncContinuation.state;
-               ResultKt.throwOnFailure(result);
-               httpStatement = result;
-               break label63;
-            default:
-               throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
-         }
-
-         Object httpResponse = (httpStatement);
-         HttpClientCall call = ((HttpResponse) httpResponse).getCall();
-         KClass orCreateKotlinClass = Reflection.getOrCreateKotlinClass(String.class);
-         KClass kClass = orCreateKotlinClass;
-
-         KType kType;
-         try {
-            kType = Reflection.typeOf(String.class);
-         } catch (Throwable throwable) {
-            kType = null;
-         }
-
-         TypeInfo typeInfo = new TypeInfo(kClass, false, kType);
-         asyncContinuation.state = SpillingKt.nullOutSpilledVariable(httpResponse);
-         asyncContinuation.secondaryState = null;
-         asyncContinuation.altState = null;
-         asyncContinuation.fallbackState = null;
-         asyncContinuation.extraState = null;
-         asyncContinuation.auxState = null;
-         asyncContinuation.extendedState = null;
-         asyncContinuation.deferredState = null;
-         asyncContinuation.pendingState = null;
-         asyncContinuation.count = 2;
-         httpStatement = call.bodyNullable(typeInfo, asyncContinuation);
-         if (httpStatement == coroutineSuspended) {
-            return coroutineSuspended;
-         }
-      }
-
-      if (httpStatement == null) {
-         throw new NullPointerException("null cannot be cast to non-null type kotlin.String");
-      } else {
-         Object text3 = (httpStatement);
-         Json json = NebulaRuntime.getJSON();
-         json.getSerializersModule();
-         List list2 = SequencesKt.toList(
-            SequencesKt.map(
-               SequencesKt.take(
-                  SequencesKt.filter(
-                     CollectionsKt.asSequence((Iterable)json.decodeFromString(new ArrayListSerializer(ChangelogResponse.COMPANION.createSerializer()), ((String) text3))),
-                     ((kotlin.jvm.functions.Function1) changelogResponse -> NebulaDashboardApiClient.canHandleChangelogResponse((ChangelogResponse) changelogResponse))
-                  ),
-                  5
-               ),
-               ((kotlin.jvm.functions.Function1) changelogResponse -> NebulaDashboardApiClient.resolveEntry((ChangelogResponse) changelogResponse))
-            )
-         );
-         altEntryCache.put("latest", list2);
-         return list2;
-      }
+      List<ProfileChangelog> changelogs = zip.nebula.client.network.telemetry.LocalStatisticsStore.INSTANCE.getChangelogs();
+      altEntryCache.put("latest", changelogs);
+      return changelogs;
    }
 
    public static final Object executeAsyncSecondary(NebulaDashboardApiClient nebulaDashboardApiClient, String str, Continuation continuation) {
@@ -849,7 +449,7 @@ public final class NebulaDashboardApiClient {
          // $VF: Inserted dummy exception handlers to handle obfuscated exceptions
          @Override
          public final Object invokeSuspend(Object obj) {
-            Throwable ex;
+            Object ex;
             label36: {
                CoroutineScope receiver2 = (CoroutineScope)this.receiver;
                Object coroutineSuspended = IntrinsicsKt.getCOROUTINE_SUSPENDED();
@@ -862,7 +462,7 @@ public final class NebulaDashboardApiClient {
                         this.receiver = SpillingKt.nullOutSpilledVariable(receiver2);
                         this.state = SpillingKt.nullOutSpilledVariable(scope);
                         this.label = 1;
-                        ex = (Throwable)NebulaDashboardApiClient.executeAsync(NebulaDashboardApiClient.INSTANCE, this);
+                        ex = NebulaDashboardApiClient.executeAsync(NebulaDashboardApiClient.INSTANCE, this);
                      } catch (Throwable throwable) {
                         ex = throwable;
                         break label36;
@@ -878,7 +478,7 @@ public final class NebulaDashboardApiClient {
 
                      try {
                         ResultKt.throwOnFailure(obj);
-                        ex = (Throwable)obj;
+                        ex = obj;
                         break;
                      } catch (Throwable throwable2) {
                         ex = throwable2;
@@ -896,7 +496,7 @@ public final class NebulaDashboardApiClient {
                }
             }
 
-            Throwable ex2 = ex;
+            Throwable ex2 = (Throwable)ex;
             Object item2 = KotlinResultUtils.of(ResultKt.createFailure(ex2));
             return KotlinStdlib.resultBox(item2);
          }

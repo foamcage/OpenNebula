@@ -1,4 +1,5 @@
 package zip.nebula.client.ui.widget.core;
+import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 
 import zip.nebula.client.util.kotlin.ComposeGraphicsReflectBridge;
 import zip.nebula.client.util.kotlin.ComposeUiReflectBridge;
@@ -75,7 +76,7 @@ public final class ScrollFadeModifiers {
     }
 
     private static final float readTopFadeAlpha(androidx.compose.runtime.State state) {
-        return ((Number) state.getValue()).floatValue();
+        return KotlinReflectBridge.unboxFloat(state.getValue());
     }
 
     public static final Unit drawScrollFadeMasks(float floatVal, androidx.compose.runtime.State state, androidx.compose.runtime.State state2, ContentDrawScope contentDrawScope) {
@@ -129,7 +130,7 @@ public final class ScrollFadeModifiers {
     }
 
     private static final float readBottomFadeAlpha(androidx.compose.runtime.State state) {
-        return ((Number) state.getValue()).floatValue();
+        return KotlinReflectBridge.unboxFloat(state.getValue());
     }
 
     public static final Unit enableOffscreenCompositing(GraphicsLayerScope graphicsLayerScope) {
@@ -376,7 +377,7 @@ public final class ScrollFadeModifiers {
                      ResultKt.throwOnFailure(obj);
                      float factor2 = this.factor;
                      AnimationSpec animationSpec = ComposeInteraction.tween(240, 0, EasingKt.getLinearOutSlowInEasing(), 2);
-                     Function2 block = (number, number2) -> ScrollFadeModifiers.SmoothScrollController.AsyncTask.ScrollAnimationTask.resolveFloatRef(this.floatRef, this.this$0, receiver2, ((java.lang.Number) number).floatValue(), ((java.lang.Number) number2).floatValue());
+                     Function2 block = (number, number2) -> ScrollFadeModifiers.SmoothScrollController.AsyncTask.ScrollAnimationTask.resolveFloatRef(this.floatRef, this.this$0, receiver2, KotlinReflectBridge.unboxFloat(number), KotlinReflectBridge.unboxFloat(number2));
                      Continuation continuation = this;
                      this.receiver = SpillingKt.nullOutSpilledVariable(receiver2);
                      this.label = 1;
