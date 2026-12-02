@@ -59,6 +59,7 @@ import kotlin.collections.CollectionsKt;
 import kotlin.jvm.functions.Function0;
 import kotlin.jvm.functions.Function1;
 import kotlin.jvm.internal.FunctionReferenceImpl;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.KeyEvent;
 import zip.nebula.client.ui.compose.runtime.ComposeOverlayWidget;
 import zip.nebula.client.ui.compose.runtime.NavController;
@@ -67,7 +68,9 @@ import zip.nebula.client.ui.hud.layout.HudEditorState;
 import zip.nebula.client.ui.hud.core.HudGuiComposableSlots;
 import zip.nebula.client.ui.hud.layout.HudLayoutRegistry;
 import zip.nebula.client.ui.hud.core.HudOverlayInputHandler;
+import zip.nebula.client.ui.hud.core.HudOverlayRenderer;
 import zip.nebula.client.ui.image.ComposeImageResources;
+import zip.nebula.client.ui.screen.settings.NebulaMenuBackground;
 import zip.nebula.client.ui.theme.NebulaTheme;
 import zip.nebula.client.ui.theme.ThemeColors;
 import zip.nebula.client.ui.widget.core.MarqueeTextWidget;
@@ -614,6 +617,14 @@ public final class SidebarNavigation {
 
       public HudEditorScreen() {
          super("hud-gui", false);
+      }
+
+      @Override
+      public void renderBackground(GuiGraphicsExtractor graphics) {
+         if (this.minecraft != null && this.minecraft.level == null) {
+            NebulaMenuBackground.INSTANCE.processGuiGraphics(graphics, true);
+            HudOverlayRenderer.renderHudOverlay(graphics);
+         }
       }
 
       @Composable

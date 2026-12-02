@@ -957,8 +957,7 @@ public final class CustomScoreboardView {
             Integer intVal = resolveCountForChatFormatting((ChatFormatting) entry.getKey());
             Entry entry2 = (Entry) item2;
             Integer intVal2 = intVal;
-            entry = (Entry) entry2.getValue();
-            map3.put(intVal2, entry);
+            map3.put(intVal2, entry2.getValue());
         }
         lookupMap = map3;
     }

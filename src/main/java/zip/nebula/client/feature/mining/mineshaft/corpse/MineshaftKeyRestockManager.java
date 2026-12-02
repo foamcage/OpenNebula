@@ -686,8 +686,7 @@ public final class MineshaftKeyRestockManager {
             String str = ((FrozenCorpseTier) entry3.getKey()).getLabel().toLowerCase(Locale.ROOT);
             Entry entry4 = (Entry) item;
             String text2 = str;
-            entry3 = (Entry) entry4.getValue();
-            map5.put(text2, entry3);
+            map5.put(text2, entry4.getValue());
         }
         return map5;
     }

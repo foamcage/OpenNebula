@@ -19,6 +19,7 @@ import net.minecraft.network.chat.Component;
 import zip.nebula.client.ui.compose.bridge.ComposeGuiBridge;
 import zip.nebula.client.ui.compose.input.ComposeInputBridge;
 import zip.nebula.client.ui.compose.bridge.ComposeSceneManager;
+import zip.nebula.client.ui.screen.settings.NebulaMenuBackground;
 import zip.nebula.client.util.kotlin.ComposeStateUtils;
 import zip.nebula.client.util.player.MinecraftAccessor;
 import zip.nebula.client.ui.compose.facade.ComposeUnits;
@@ -88,6 +89,9 @@ public abstract class ComposeScreen extends Screen {
    }
 
    public void renderBackground(GuiGraphicsExtractor graphics) {
+      if (!this.active && this.minecraft != null && this.minecraft.level == null) {
+         NebulaMenuBackground.INSTANCE.processGuiGraphics(graphics, true);
+      }
    }
 
    public static final ComposeScene resolveComposeScene(ComposeScreen composeScreen) {
