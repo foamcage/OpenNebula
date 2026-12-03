@@ -269,7 +269,7 @@ public abstract class MacroBase implements SettingsOwner {
    protected final void stopNavigationAndInputs() {
       InputController.INSTANCE.releaseAllInputs();
       PathfindingEngine.INSTANCE.updatePathfindingEngineNow();
-      MovementController.OverrideClientInput.INSTANCE.stopAllMovement();
+      MovementController.OverrideClientInput.INSTANCE.clearAllOverrides();
    }
 
    private static final void finishTravelOnMainThread(MacroBase macroBase, MacroBase.ActiveTravelSession activeTravelSession2, MacroTravelTask macroTravelTask, Function0 action) {

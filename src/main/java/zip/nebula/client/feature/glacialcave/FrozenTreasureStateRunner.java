@@ -10,13 +10,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import zip.nebula.client.NebulaClient;
 import zip.nebula.client.feature.glacialcave.FrozenTreasureMacroFeature.MacroState;
 import zip.nebula.client.feature.glacialcave.FrozenTreasureScanner.FrozenTreasureTarget;
 import zip.nebula.client.feature.glacialcave.FrozenTreasureScanner.OcclusionResult;
+import zip.nebula.client.feature.mining.BlockMiningController;
 import zip.nebula.client.feature.mining.core.PickaxeAbilityManager;
 import zip.nebula.client.util.inventory.HotbarSwapManager;
 import zip.nebula.client.util.pathfinding.engine.PathfindingEngine;
@@ -24,17 +23,12 @@ import zip.nebula.client.util.pathfinding.engine.SpatialTargetFactory;
 import zip.nebula.client.util.player.InputController;
 import zip.nebula.client.util.player.MinecraftAccessor;
 import zip.nebula.client.util.player.MovementController;
-import zip.nebula.client.util.rotation.core.AimSettings;
-import zip.nebula.client.util.rotation.core.BlockAim;
-import zip.nebula.client.util.rotation.core.RotationController;
-import zip.nebula.client.util.rotation.human.RotationHandle;
 import zip.nebula.client.util.world.WorldUtils;
 
 final class FrozenTreasureStateRunner {
     private static final long COOLDOWN_AFTER_MINE_MS = 1_500L;
     private static final long COOLDOWN_ON_SKIP_MS = 6_000L;
     private static final long COOLDOWN_ON_UNREACHABLE_MS = 8_000L;
-    private static final long AIM_TIMEOUT_MS = 1_800L;
     private static final long PICKAXE_ABILITY_THROTTLE_MS = 2_500L;
 
     private record InReachSelection(FrozenTreasureTarget target, BlockPos blockToMine) {
@@ -53,12 +47,13 @@ final class FrozenTreasureStateRunner {
     private volatile FrozenTreasureTarget activeTarget = null;
     private volatile BlockPos activeBlockToMine = null;
     private volatile BlockPos activeStandPos = null;
-    private volatile RotationHandle rotationHandle = null;
     private volatile long stateEnteredMs = 0L;
     private volatile int recoveryTicksRemaining = 0;
     private volatile int tickCounter = 0;
     private volatile boolean pathingArrived = false;
     private volatile boolean pathingFailed = false;
+    private volatile boolean miningSucceeded = false;
+    private volatile boolean miningFailed = false;
     private volatile long lastAbilityClickMs = 0L;
 
     FrozenTreasureStateRunner(FrozenTreasureMacroFeature owner) {
@@ -149,7 +144,7 @@ final class FrozenTreasureStateRunner {
             return;
         }
         if (mc.gui.screen() != null) {
-            this.releaseAttackKey(mc);
+            this.stopMiningController(true);
             return;
         }
         if (this.owner.isOnlyInGlacialCave() && !FrozenTreasureScanner.isInGlacialCave()) {
@@ -171,8 +166,7 @@ final class FrozenTreasureStateRunner {
         switch (this.state) {
             case SCANNING -> this.tickScanning(level, player, now);
             case PATHFINDING -> this.tickPathfinding(level, player, now);
-            case AIMING -> this.tickAiming(mc, level, player, now);
-            case MINING -> this.tickMining(mc, level, player, now);
+            case MINING, AIMING -> this.tickMining(level, player, now);
             case COOLDOWN_RECOVERY -> this.tickRecovery();
             default -> {
             }
@@ -191,13 +185,10 @@ final class FrozenTreasureStateRunner {
         boolean breakBlocking = this.owner.isBreakBlockingIce();
         InReachSelection inReach = this.selectInReachTarget(level, player, mineReach, breakBlocking, now);
         if (inReach != null) {
-            this.activeTarget = inReach.target();
-            this.activeBlockToMine = inReach.blockToMine();
-            this.activeStandPos = null;
-            this.startAimingAt(inReach.blockToMine());
-            this.transitionState(MacroState.AIMING);
+            this.startMiningBlock(inReach.target(), inReach.blockToMine());
             return;
         }
+        this.stopMiningController(true);
         if (!this.owner.isPathfindToTreasures()) {
             return;
         }
@@ -302,10 +293,7 @@ final class FrozenTreasureStateRunner {
         BlockPos mineableNow = this.resolveMineableBlockInReach(level, player, eyePos, target, mineReach - 0.1, breakBlocking);
         if (mineableNow != null) {
             this.stopPathfinding();
-            this.activeBlockToMine = mineableNow;
-            this.activeStandPos = null;
-            this.startAimingAt(mineableNow);
-            this.transitionState(MacroState.AIMING);
+            this.startMiningBlock(target, mineableNow);
             return;
         }
         if (this.pathingArrived) {
@@ -329,10 +317,7 @@ final class FrozenTreasureStateRunner {
         this.stopPathfinding();
         BlockPos refreshedBlock = this.resolveMineableBlockInReach(level, player, eyePos, target, mineReach, breakBlocking);
         if (refreshedBlock != null) {
-            this.activeBlockToMine = refreshedBlock;
-            this.activeStandPos = null;
-            this.startAimingAt(refreshedBlock);
-            this.transitionState(MacroState.AIMING);
+            this.startMiningBlock(target, refreshedBlock);
             return;
         }
         this.abortUnreachablePathTarget(target, now);
@@ -359,82 +344,68 @@ final class FrozenTreasureStateRunner {
         this.transitionState(MacroState.SCANNING);
     }
 
-    private void tickAiming(Minecraft mc, ClientLevel level, LocalPlayer player, long now) {
-        FrozenTreasureTarget target = this.activeTarget;
-        BlockPos mineBlock = this.activeBlockToMine;
-        if (target == null
-            || mineBlock == null
-            || !FrozenTreasureScanner.isTargetStillValid(level, target)
-            || !FrozenTreasureScanner.isTreasureIce(level.getBlockState(mineBlock))) {
-            this.cancelRotation();
-            this.resetActiveSelection();
-            this.transitionState(MacroState.SCANNING);
-            return;
-        }
+    private void startMiningBlock(FrozenTreasureTarget target, BlockPos blockToMine) {
+        this.activeTarget = target;
+        this.activeBlockToMine = blockToMine.immutable();
+        this.activeStandPos = null;
+        this.miningSucceeded = false;
+        this.miningFailed = false;
 
-        double maxReach = this.owner.getMineReach() + 0.25;
-        if (player.getEyePosition().distanceToSqr(Vec3.atCenterOf(mineBlock)) > maxReach * maxReach) {
-            this.cancelRotation();
-            this.transitionState(MacroState.SCANNING);
-            return;
-        }
-
-        if (this.rotationHandle == null || !this.rotationHandle.isStateSecondary()) {
-            this.startAimingAt(mineBlock);
-        }
-
-        boolean settled = this.rotationHandle != null && this.rotationHandle.isState();
-        if (isCrosshairOnBlock(mc, mineBlock) || (settled && now - this.stateEnteredMs >= 120L)) {
-            InputController.INSTANCE.pressKey(mc.options.keyAttack);
-            this.transitionState(MacroState.MINING);
-            return;
-        }
-
-        if (now - this.stateEnteredMs > AIM_TIMEOUT_MS) {
-            this.cancelRotation();
-            this.putOnCooldown(target.blockPos(), COOLDOWN_ON_SKIP_MS, now);
-            this.resetActiveSelection();
-            this.transitionState(MacroState.SCANNING);
-        }
+        double reach = this.owner.getMineReach();
+        double speedMod = Math.clamp(this.owner.getRotationSpeedMultiplier(), 0.3, 2.5);
+        BlockMiningController.MiningSettings settings = new BlockMiningController.MiningSettings(
+            reach,
+            speedMod,
+            () -> this.miningSucceeded = true,
+            () -> this.miningFailed = true
+        );
+        BlockMiningController.INSTANCE.executeNativeBlockPos(this.activeBlockToMine, settings);
+        this.transitionState(MacroState.MINING);
     }
 
-    private void tickMining(Minecraft mc, ClientLevel level, LocalPlayer player, long now) {
+    private void tickMining(ClientLevel level, LocalPlayer player, long now) {
         FrozenTreasureTarget target = this.activeTarget;
         BlockPos mineBlock = this.activeBlockToMine;
         if (target == null || mineBlock == null) {
-            this.releaseAttackKey(mc);
-            this.cancelRotation();
+            this.stopMiningController(true);
             this.transitionState(MacroState.SCANNING);
             return;
         }
         if (!FrozenTreasureScanner.isTargetStillValid(level, target)) {
-            this.finishMinedOrTimedOutTarget(mc, target.blockPos(), COOLDOWN_AFTER_MINE_MS, now);
+            this.finishMinedOrTimedOutTarget(target.blockPos(), COOLDOWN_AFTER_MINE_MS, now);
             return;
         }
-        if (!FrozenTreasureScanner.isTreasureIce(level.getBlockState(mineBlock))) {
-            this.handleBrokenBlockingLayer(mc, level, player, target);
+        if (this.miningSucceeded || !FrozenTreasureScanner.isTreasureIce(level.getBlockState(mineBlock))) {
+            this.handleBrokenBlockingLayer(level, player, target);
+            return;
+        }
+        if (this.miningFailed) {
+            this.finishMinedOrTimedOutTarget(target.blockPos(), COOLDOWN_ON_SKIP_MS, now);
             return;
         }
 
-        double maxReach = this.owner.getMineReach() + 0.3;
+        double maxReach = this.owner.getMineReach() + 0.35;
         if (player.getEyePosition().distanceToSqr(Vec3.atCenterOf(mineBlock)) > maxReach * maxReach) {
-            this.releaseAttackKey(mc);
-            this.cancelRotation();
+            this.stopMiningController(true);
+            this.resetActiveSelection();
             this.transitionState(MacroState.SCANNING);
             return;
         }
         if (now - this.stateEnteredMs > this.owner.getMineTimeoutMs()) {
-            this.finishMinedOrTimedOutTarget(mc, target.blockPos(), COOLDOWN_ON_SKIP_MS, now);
+            this.finishMinedOrTimedOutTarget(target.blockPos(), COOLDOWN_ON_SKIP_MS, now);
             return;
         }
 
-        InputController.INSTANCE.pressKey(mc.options.keyAttack);
+        if (!BlockMiningController.INSTANCE.isRunning()) {
+            this.startMiningBlock(target, mineBlock);
+            return;
+        }
+
         this.triggerPickaxeAbilityIfReady(now);
     }
 
-    private void finishMinedOrTimedOutTarget(Minecraft mc, BlockPos targetPos, long cooldownMs, long now) {
-        this.releaseAttackKey(mc);
-        this.cancelRotation();
+    private void finishMinedOrTimedOutTarget(BlockPos targetPos, long cooldownMs, long now) {
+        this.stopMiningController(true);
         this.putOnCooldown(targetPos, cooldownMs, now);
         this.resetActiveSelection();
         this.recoveryTicksRemaining = 2;
@@ -442,13 +413,11 @@ final class FrozenTreasureStateRunner {
     }
 
     private void handleBrokenBlockingLayer(
-        Minecraft mc,
         ClientLevel level,
         LocalPlayer player,
         FrozenTreasureTarget target
     ) {
-        this.releaseAttackKey(mc);
-        this.cancelRotation();
+        this.stopMiningController(false);
         BlockPos nextBlock = this.resolveMineableBlockInReach(
             level,
             player,
@@ -458,11 +427,10 @@ final class FrozenTreasureStateRunner {
             this.owner.isBreakBlockingIce()
         );
         if (nextBlock != null) {
-            this.activeBlockToMine = nextBlock;
-            this.startAimingAt(nextBlock);
-            this.transitionState(MacroState.AIMING);
+            this.startMiningBlock(target, nextBlock);
             return;
         }
+        this.stopMiningController(true);
         this.resetActiveSelection();
         this.transitionState(MacroState.SCANNING);
     }
@@ -515,6 +483,7 @@ final class FrozenTreasureStateRunner {
     }
 
     private void startPathfindingTo(BlockPos standPos, BlockPos treasurePos) {
+        this.stopMiningController(true);
         this.stopPathfinding();
         try {
             Vec3 targetCenter = WorldUtils.centerOf(treasurePos);
@@ -541,59 +510,38 @@ final class FrozenTreasureStateRunner {
         } catch (RuntimeException ex) {
             NebulaClient.INSTANCE.getLOGGER().debug("Failed to stop Frozen Treasure pathfinding", ex);
         }
-        MovementController.OverrideClientInput.INSTANCE.stopAllMovement();
+        MovementController.OverrideClientInput.INSTANCE.clearAllOverrides();
     }
 
-    private void startAimingAt(BlockPos pos) {
-        this.cancelRotation();
-        double reach = this.owner.getMineReach();
-        double speedMod = Math.clamp(this.owner.getRotationSpeedMultiplier(), 0.3, 2.5);
-        this.rotationHandle = RotationController.invokeWithDefaults(
-            RotationController.INSTANCE,
-            new BlockAim(pos, null, reach, null, false, false, 58, null),
-            new AimSettings(speedMod, true, true, null, null, null, 56, null),
-            false,
-            4,
-            null
-        );
-    }
-
-    private void cancelRotation() {
-        RotationHandle handle = this.rotationHandle;
-        this.rotationHandle = null;
-        if (handle == null) {
-            return;
-        }
+    private void stopMiningController(boolean releaseInputs) {
         try {
-            handle.processTarget();
+            BlockMiningController.INSTANCE.stopIfRunning();
+            if (releaseInputs) {
+                BlockMiningController.INSTANCE.updateState();
+                BlockMiningController.INSTANCE.applyEnabled(true);
+                MovementController.OverrideClientInput.INSTANCE.clearAllOverrides();
+            }
         } catch (RuntimeException ex) {
-            NebulaClient.INSTANCE.getLOGGER().debug("Failed to cancel Frozen Treasure rotation", ex);
+            NebulaClient.INSTANCE.getLOGGER().debug("Failed to stop BlockMiningController for Frozen Treasure", ex);
         }
     }
 
     void clearActiveTargetAndControls() {
-        Minecraft mc = MinecraftAccessor.getInstance();
-        if (mc != null) {
-            this.releaseAttackKey(mc);
-        }
-        InputController.INSTANCE.releaseAllInputs();
+        this.stopMiningController(true);
         this.stopPathfinding();
-        this.cancelRotation();
+        InputController.INSTANCE.releaseAllInputs();
+        MovementController.OverrideClientInput.INSTANCE.clearAllOverrides();
         this.resetActiveSelection();
         this.pathingArrived = false;
         this.pathingFailed = false;
+        this.miningSucceeded = false;
+        this.miningFailed = false;
     }
 
     private void resetActiveSelection() {
         this.activeTarget = null;
         this.activeBlockToMine = null;
         this.activeStandPos = null;
-    }
-
-    private void releaseAttackKey(Minecraft mc) {
-        if (mc != null && mc.options != null) {
-            InputController.INSTANCE.releaseKey(mc.options.keyAttack);
-        }
     }
 
     private void transitionState(MacroState nextState) {
@@ -624,11 +572,6 @@ final class FrozenTreasureStateRunner {
         if (!this.standSpotCooldowns.isEmpty()) {
             this.standSpotCooldowns.entrySet().removeIf(entry -> entry.getValue() <= now);
         }
-    }
-
-    private static boolean isCrosshairOnBlock(Minecraft mc, BlockPos targetPos) {
-        HitResult hit = mc.hitResult;
-        return hit instanceof BlockHitResult bhr && targetPos.equals(bhr.getBlockPos());
     }
 
     private void ensurePickaxeEquipped(LocalPlayer player) {

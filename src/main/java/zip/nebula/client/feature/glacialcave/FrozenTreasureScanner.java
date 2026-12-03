@@ -16,7 +16,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SnowLayerBlock;
@@ -31,7 +33,14 @@ import zip.nebula.client.util.player.MinecraftAccessor;
 
 public final class FrozenTreasureScanner {
     private static final Pattern COLOR_CODE_PATTERN = Pattern.compile("\u00a7.");
-    private static final int[][] NEIGHBOR_OFFSETS = buildNeighborOffsets();
+    private static final Pattern PET_LEVEL_PATTERN = Pattern.compile("\\[Lv\\d+\\]", Pattern.CASE_INSENSITIVE);
+    private static final double[] NORMAL_HEAD_Y_OFFSETS = {1.65, 1.45, 1.80, 1.25};
+    private static final double[] SMALL_HEAD_Y_OFFSETS = {0.72, 0.55, 0.90};
+    private static final double[] NORMAL_HAND_Y_OFFSETS = {1.05, 0.85, 1.30};
+    private static final double[] SMALL_HAND_Y_OFFSETS = {0.55, 0.75};
+    private static final double[][] HAND_XZ_OFFSETS = {
+        {0.0, 0.0}, {0.30, 0.0}, {-0.30, 0.0}, {0.0, 0.30}, {0.0, -0.30}
+    };
 
     private FrozenTreasureScanner() {
     }
@@ -58,6 +67,12 @@ public final class FrozenTreasureScanner {
     ) {
     }
 
+    private record DisplayedItem(ItemStack stack, EquipmentSlot slot) {
+    }
+
+    private record EmbeddedIceHit(BlockPos blockPos, Vec3 anchorPos) {
+    }
+
     private record StandSearchContext(
         ClientLevel level,
         LocalPlayer player,
@@ -73,19 +88,6 @@ public final class FrozenTreasureScanner {
     private static final class BestStandCandidate {
         BlockPos pos;
         double score = Double.MAX_VALUE;
-    }
-
-    private static int[][] buildNeighborOffsets() {
-        List<int[]> offsets = new ArrayList<>(27);
-        for (int dx = -1; dx <= 1; dx++) {
-            for (int dy = -1; dy <= 1; dy++) {
-                for (int dz = -1; dz <= 1; dz++) {
-                    offsets.add(new int[]{dx, dy, dz});
-                }
-            }
-        }
-        offsets.sort(Comparator.comparingInt(a -> a[0] * a[0] + a[1] * a[1] + a[2] * a[2]));
-        return offsets.toArray(new int[0][]);
     }
 
     public static String stripFormatting(String raw) {
@@ -135,13 +137,35 @@ public final class FrozenTreasureScanner {
         double clampedRadius = Math.clamp(radius, 8.0, 80.0);
         double maxDistSq = clampedRadius * clampedRadius;
         Vec3 eyePos = player.getEyePosition();
-        Map<BlockPos, FrozenTreasureTarget> byBlock = new HashMap<>();
+        List<ArmorStand> candidates = new ArrayList<>();
+        List<Vec3> petNametagPositions = new ArrayList<>();
 
         for (Entity entity : level.entitiesForRendering()) {
-            if (!(entity instanceof ArmorStand stand)) {
+            if (!(entity instanceof ArmorStand stand) || !stand.isAlive()) {
                 continue;
             }
-            FrozenTreasureTarget candidate = evaluateArmorStand(level, player, eyePos, maxDistSq, stand);
+            if (stand.hasCustomName()) {
+                String cleanName = stripFormatting(stand.getCustomName().getString());
+                if (PET_LEVEL_PATTERN.matcher(cleanName).find()) {
+                    petNametagPositions.add(stand.position());
+                }
+                continue;
+            }
+            if (stand.isInvisible()) {
+                candidates.add(stand);
+            }
+        }
+
+        Map<BlockPos, FrozenTreasureTarget> byBlock = new HashMap<>();
+        for (ArmorStand stand : candidates) {
+            FrozenTreasureTarget candidate = evaluateArmorStand(
+                level,
+                player,
+                eyePos,
+                maxDistSq,
+                stand,
+                petNametagPositions
+            );
             if (candidate == null) {
                 continue;
             }
@@ -161,49 +185,136 @@ public final class FrozenTreasureScanner {
         LocalPlayer player,
         Vec3 eyePos,
         double maxDistSq,
-        ArmorStand stand
+        ArmorStand stand,
+        List<Vec3> petNametagPositions
     ) {
-        if (!stand.isAlive() || !stand.isInvisible() || stand.hasCustomName()) {
+        if (!isStationaryStand(stand) || isNearPetNametag(stand, petNametagPositions)) {
             return null;
         }
-        ItemStack displayed = resolveDisplayedStack(stand);
-        if (displayed.isEmpty()) {
+        DisplayedItem displayed = resolveDisplayedItem(stand);
+        if (displayed == null || !isPlausibleFrozenTreasureStack(displayed.stack())) {
             return null;
         }
         if (stand.distanceToSqr(eyePos.x, eyePos.y, eyePos.z) > maxDistSq + 9.0) {
             return null;
         }
 
-        double headYOffset = stand.isSmall() ? 0.75 : 1.65;
-        Vec3 headAnchor = new Vec3(stand.getX(), stand.getY() + headYOffset, stand.getZ());
-        Vec3 torsoAnchor = new Vec3(stand.getX(), stand.getY() + 1.0, stand.getZ());
-
-        BlockPos icePos = resolveClosestIceBlock(level, headAnchor);
-        Vec3 usedAnchor = headAnchor;
-        if (icePos == null) {
-            icePos = resolveClosestIceBlock(level, torsoAnchor);
-            usedAnchor = torsoAnchor;
-        }
-        if (icePos == null) {
+        EmbeddedIceHit hit = resolveEmbeddedIceBlock(level, stand, displayed.slot());
+        if (hit == null) {
             return null;
         }
 
-        double blockDistSq = eyePos.distanceToSqr(Vec3.atCenterOf(icePos));
+        double blockDistSq = eyePos.distanceToSqr(Vec3.atCenterOf(hit.blockPos()));
         if (blockDistSq > maxDistSq) {
             return null;
         }
 
-        OcclusionResult occlusion = inspectOcclusion(level, player, eyePos, icePos);
+        OcclusionResult occlusion = inspectOcclusion(level, player, eyePos, hit.blockPos());
         return new FrozenTreasureTarget(
             stand.getId(),
-            icePos.immutable(),
-            usedAnchor,
-            extractItemHint(displayed),
+            hit.blockPos().immutable(),
+            hit.anchorPos(),
+            extractItemHint(displayed.stack()),
             occlusion.exposed(),
             occlusion.firstBlockingIce(),
             occlusion.blockingLayers(),
             blockDistSq
         );
+    }
+
+    private static boolean isStationaryStand(ArmorStand stand) {
+        if (stand.getDeltaMovement().lengthSqr() > 1.0E-5) {
+            return false;
+        }
+        return Math.abs(stand.getX() - stand.xOld) <= 1.0E-3
+            && Math.abs(stand.getY() - stand.yOld) <= 1.0E-3
+            && Math.abs(stand.getZ() - stand.zOld) <= 1.0E-3;
+    }
+
+    private static boolean isNearPetNametag(ArmorStand stand, List<Vec3> petNametagPositions) {
+        double sx = stand.getX();
+        double sy = stand.getY();
+        double sz = stand.getZ();
+        for (Vec3 tagPos : petNametagPositions) {
+            double dx = tagPos.x - sx;
+            double dz = tagPos.z - sz;
+            double dy = tagPos.y - sy;
+            if (dx * dx + dz * dz <= 0.85 * 0.85 && dy >= -0.6 && dy <= 2.4) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean isPlausibleFrozenTreasureStack(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return false;
+        }
+        Item item = stack.getItem();
+        if (item == Items.PLAYER_HEAD
+            || item == Items.ICE
+            || item == Items.PACKED_ICE
+            || item == Items.BLUE_ICE
+            || item == Items.SNOW
+            || item == Items.SNOW_BLOCK
+            || item == Items.SNOWBALL
+            || item == Items.PRISMARINE_SHARD
+            || item == Items.PRISMARINE_CRYSTALS
+            || item == Items.AMETHYST_SHARD
+            || item == Items.LEATHER_CHESTPLATE
+            || item == Items.COBBLESTONE
+            || item == Items.NETHERRACK
+            || item == Items.MAGMA_BLOCK
+            || item == Items.STONE
+            || item == Items.COD
+            || item == Items.SALMON
+            || item == Items.TROPICAL_FISH
+            || item == Items.PUFFERFISH) {
+            return true;
+        }
+        String lowerName = stripFormatting(stack.getHoverName().getString()).toLowerCase(Locale.ROOT);
+        return lowerName.contains("gift")
+            || lowerName.contains("glacial")
+            || lowerName.contains("ice")
+            || lowerName.contains("snow")
+            || lowerName.contains("bait")
+            || lowerName.contains("volcanic")
+            || lowerName.contains("hoodie");
+    }
+
+    private static EmbeddedIceHit resolveEmbeddedIceBlock(
+        ClientLevel level,
+        ArmorStand stand,
+        EquipmentSlot slot
+    ) {
+        double sx = stand.getX();
+        double sy = stand.getY();
+        double sz = stand.getZ();
+        boolean small = stand.isSmall();
+
+        if (slot == EquipmentSlot.HEAD) {
+            double[] yOffsets = small ? SMALL_HEAD_Y_OFFSETS : NORMAL_HEAD_Y_OFFSETS;
+            for (double yOff : yOffsets) {
+                Vec3 anchor = new Vec3(sx, sy + yOff, sz);
+                BlockPos pos = BlockPos.containing(anchor);
+                if (isTreasureIce(level.getBlockState(pos))) {
+                    return new EmbeddedIceHit(pos, anchor);
+                }
+            }
+            return null;
+        }
+
+        double[] yOffsets = small ? SMALL_HAND_Y_OFFSETS : NORMAL_HAND_Y_OFFSETS;
+        for (double yOff : yOffsets) {
+            for (double[] xz : HAND_XZ_OFFSETS) {
+                Vec3 anchor = new Vec3(sx + xz[0], sy + yOff, sz + xz[1]);
+                BlockPos pos = BlockPos.containing(anchor);
+                if (isTreasureIce(level.getBlockState(pos))) {
+                    return new EmbeddedIceHit(pos, anchor);
+                }
+            }
+        }
+        return null;
     }
 
     public static boolean isTargetStillValid(ClientLevel level, FrozenTreasureTarget target) {
@@ -217,7 +328,8 @@ public final class FrozenTreasureScanner {
         return entity instanceof ArmorStand stand
             && stand.isAlive()
             && stand.isInvisible()
-            && !stand.hasCustomName();
+            && !stand.hasCustomName()
+            && isStationaryStand(stand);
     }
 
     public static BlockPos findStandPosition(
@@ -376,20 +488,20 @@ public final class FrozenTreasureScanner {
         return Double.NaN;
     }
 
-    private static ItemStack resolveDisplayedStack(ArmorStand stand) {
+    private static DisplayedItem resolveDisplayedItem(ArmorStand stand) {
         ItemStack head = stand.getItemBySlot(EquipmentSlot.HEAD);
         if (head != null && !head.isEmpty()) {
-            return head;
+            return new DisplayedItem(head, EquipmentSlot.HEAD);
         }
         ItemStack main = stand.getItemBySlot(EquipmentSlot.MAINHAND);
         if (main != null && !main.isEmpty()) {
-            return main;
+            return new DisplayedItem(main, EquipmentSlot.MAINHAND);
         }
         ItemStack off = stand.getItemBySlot(EquipmentSlot.OFFHAND);
         if (off != null && !off.isEmpty()) {
-            return off;
+            return new DisplayedItem(off, EquipmentSlot.OFFHAND);
         }
-        return ItemStack.EMPTY;
+        return null;
     }
 
     private static String extractItemHint(ItemStack stack) {
@@ -401,32 +513,9 @@ public final class FrozenTreasureScanner {
             return "Treasure";
         }
         if (name.equalsIgnoreCase("Player Head") || name.equalsIgnoreCase("Head")) {
-            return "Skull Loot";
+            return "Frozen Skull";
         }
         return name;
-    }
-
-    private static BlockPos resolveClosestIceBlock(ClientLevel level, Vec3 anchor) {
-        BlockPos base = BlockPos.containing(anchor);
-        if (isTreasureIce(level.getBlockState(base))) {
-            return base;
-        }
-
-        BlockPos closest = null;
-        double closestDistSq = Double.MAX_VALUE;
-        for (int i = 1; i < NEIGHBOR_OFFSETS.length; i++) {
-            int[] off = NEIGHBOR_OFFSETS[i];
-            BlockPos candidate = base.offset(off[0], off[1], off[2]);
-            if (!isTreasureIce(level.getBlockState(candidate))) {
-                continue;
-            }
-            double distSq = Vec3.atCenterOf(candidate).distanceToSqr(anchor);
-            if (distSq < closestDistSq) {
-                closestDistSq = distSq;
-                closest = candidate;
-            }
-        }
-        return closest;
     }
 
     public static OcclusionResult inspectOcclusion(
@@ -436,14 +525,16 @@ public final class FrozenTreasureScanner {
         BlockPos targetPos
     ) {
         Vec3 targetCenter = Vec3.atCenterOf(targetPos);
-        BlockHitResult hit = level.clip(
-            new ClipContext(eyePos, targetCenter, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player)
-        );
-        if (hit.getType() == HitResult.Type.MISS || targetPos.equals(hit.getBlockPos())) {
+        BlockHitResult centerHit = clipBlock(level, player, eyePos, targetCenter);
+        if (centerHit.getType() == HitResult.Type.MISS || targetPos.equals(centerHit.getBlockPos())) {
             return new OcclusionResult(true, null, 0);
         }
 
-        BlockPos firstBlock = hit.getBlockPos().immutable();
+        if (hasClearFaceLineOfSight(level, player, eyePos, targetPos, targetCenter)) {
+            return new OcclusionResult(true, null, 0);
+        }
+
+        BlockPos firstBlock = centerHit.getBlockPos().immutable();
         if (!isTreasureIce(level.getBlockState(firstBlock))) {
             return new OcclusionResult(false, null, 3);
         }
@@ -454,8 +545,33 @@ public final class FrozenTreasureScanner {
             return new OcclusionResult(true, null, 0);
         }
         Vec3 unit = dir.scale(1.0 / totalLen);
-        Vec3 probeStart = hit.getLocation().add(unit.scale(0.15));
+        Vec3 probeStart = centerHit.getLocation().add(unit.scale(0.15));
         return traceBlockingIceLayers(level, player, targetPos, targetCenter, firstBlock, unit, probeStart);
+    }
+
+    private static boolean hasClearFaceLineOfSight(
+        ClientLevel level,
+        LocalPlayer player,
+        Vec3 eyePos,
+        BlockPos targetPos,
+        Vec3 targetCenter
+    ) {
+        for (Direction dir : Direction.values()) {
+            Vec3 facePoint = targetCenter.add(
+                dir.getStepX() * 0.45,
+                dir.getStepY() * 0.45,
+                dir.getStepZ() * 0.45
+            );
+            BlockHitResult hit = clipBlock(level, player, eyePos, facePoint);
+            if (hit.getType() == HitResult.Type.BLOCK && targetPos.equals(hit.getBlockPos())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static BlockHitResult clipBlock(ClientLevel level, LocalPlayer player, Vec3 from, Vec3 to) {
+        return level.clip(new ClipContext(from, to, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
     }
 
     private static OcclusionResult traceBlockingIceLayers(
@@ -475,9 +591,7 @@ public final class FrozenTreasureScanner {
             if (probeStart.distanceToSqr(targetCenter) <= 0.16) {
                 return new OcclusionResult(false, firstBlock, layers);
             }
-            BlockHitResult nextHit = level.clip(
-                new ClipContext(probeStart, targetCenter, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player)
-            );
+            BlockHitResult nextHit = clipBlock(level, player, probeStart, targetCenter);
             if (nextHit.getType() == HitResult.Type.MISS || targetPos.equals(nextHit.getBlockPos())) {
                 return new OcclusionResult(false, firstBlock, layers);
             }
