@@ -611,11 +611,11 @@ public final class WalkGraphSearch {
             cost += t.liquidTransition() * 0.5F;
         }
         if ((toFlags & FLAG_SNEAK) != 0) {
-            cost *= 1.724138F;
+            cost = cost * 4.0F + 18.0F;
         }
 
         cost += computeArriveExtraCost(curIdx, arena, arrive, dy, t);
-        return cost + computeWallAndAreaPenalty(toBlock, toFeet, toFlags, toLiquid, avoidRegions, t, world);
+        return cost + computeWallAndAreaPenalty(toBlock, toFeet, toFlags, toLiquid, arrive, avoidRegions, t, world);
     }
 
     private static float computeArriveExtraCost(int curIdx, NodeArena arena, int arrive, double dy, WalkTuning t) {
@@ -636,13 +636,17 @@ public final class WalkGraphSearch {
         Vec3 toFeet,
         int toFlags,
         boolean toLiquid,
+        int arrive,
         List<SpatialRegion> avoidRegions,
         WalkTuning t,
         HyperlaneWorldState world
     ) {
         float penalty = 0.0F;
-        if (t.wall() > 0.01F && !toLiquid && (toFlags & FLAG_CLIMBABLE) == 0) {
-            if (hasAdjacentWallOrLedge(toBlock, toFeet.y, world)) {
+        if (!toLiquid && (toFlags & FLAG_CLIMBABLE) == 0) {
+            if (isNarrowPinchCorridor(toBlock, toFeet.y, world)) {
+                boolean hasLowOverhead = isSolidObstacle(world.getBlockEntryAt(toBlock.getX(), (int) Math.floor(toFeet.y) + 2, toBlock.getZ()));
+                penalty += (arrive != ARRIVE_WALK || hasLowOverhead) ? 10.0F : 6.0F;
+            } else if (t.wall() > 0.01F && hasAdjacentWallOrLedge(toBlock, toFeet.y, world)) {
                 penalty += t.wall() * 0.12F;
             }
         }
@@ -655,6 +659,28 @@ public final class WalkGraphSearch {
             }
         }
         return penalty;
+    }
+
+    private static boolean isSolidObstacle(HyperlaneBlockEntry entry) {
+        return entry != null && !entry.isAir() && !entry.isLiquid() && !entry.collisionBoxes.isEmpty();
+    }
+
+    private static boolean isNarrowPinchCorridor(BlockPos pos, double feetY, HyperlaneWorldState world) {
+        int x = pos.getX();
+        int y = (int) Math.floor(feetY);
+        int z = pos.getZ();
+        boolean blockWest = isSolidObstacle(world.getBlockEntryAt(x - 1, y, z))
+            || isSolidObstacle(world.getBlockEntryAt(x - 1, y + 1, z));
+        boolean blockEast = isSolidObstacle(world.getBlockEntryAt(x + 1, y, z))
+            || isSolidObstacle(world.getBlockEntryAt(x + 1, y + 1, z));
+        if (blockWest && blockEast) {
+            return true;
+        }
+        boolean blockNorth = isSolidObstacle(world.getBlockEntryAt(x, y, z - 1))
+            || isSolidObstacle(world.getBlockEntryAt(x, y + 1, z - 1));
+        boolean blockSouth = isSolidObstacle(world.getBlockEntryAt(x, y, z + 1))
+            || isSolidObstacle(world.getBlockEntryAt(x, y + 1, z + 1));
+        return blockNorth && blockSouth;
     }
 
     private static boolean hasAdjacentWallOrLedge(BlockPos pos, double feetY, HyperlaneWorldState world) {

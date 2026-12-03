@@ -413,6 +413,19 @@ public final class HyperlaneSurfaceEvaluator {
             )) {
             return false;
         }
+        double midX = (from.getFeet().x + to.getFeet().x) * 0.5;
+        double midZ = (from.getFeet().z + to.getFeet().z) * 0.5;
+        double midBase = highTop + EPS;
+        if (ceilingTop > midBase
+            && !world.isPassableBody(
+                midX,
+                midBase,
+                midZ,
+                PLAYER_HALF_WIDTH * 2.0,
+                ceilingTop - midBase
+            )) {
+            return false;
+        }
         if (dx != 0 && dz != 0) {
             return hasDiagonalCornerClearance(world, from, dx, dz, lowTop, stepHeight, ceilingTop);
         }

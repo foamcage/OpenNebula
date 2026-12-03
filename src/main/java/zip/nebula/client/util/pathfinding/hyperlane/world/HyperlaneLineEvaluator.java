@@ -101,7 +101,10 @@ public final class HyperlaneLineEvaluator {
                 return new NativePathfinderBridge.LineCheck(false, bigY, hasLiquid);
             }
             double highTop = Math.max(prevTop, curSurf.getTop());
-            if (!world.isPassableBody(sx, highTop + EPS, sz, PLAYER_HALF_WIDTH * 2.0, PLAYER_HEIGHT - EPS)) {
+            if ((curSurf.getFlags() & HyperlaneSurfaceEvaluator.SURF_SNEAK_ONLY) != 0) {
+                return new NativePathfinderBridge.LineCheck(false, bigY, hasLiquid);
+            }
+            if (!world.isPassableBody(sx, highTop + EPS, sz, LINE_WALK_HALF_WIDTH * 2.0, PLAYER_HEIGHT - EPS)) {
                 return new NativePathfinderBridge.LineCheck(false, bigY, hasLiquid);
             }
             if ((curSurf.getFlags() & LIQUID_FLAGS) != 0) {
