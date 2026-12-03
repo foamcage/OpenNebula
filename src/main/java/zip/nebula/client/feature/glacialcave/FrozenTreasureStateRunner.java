@@ -12,6 +12,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -57,6 +58,10 @@ final class FrozenTreasureStateRunner {
     private static final long MINING_NO_SWING_RECOVER_MS = 1_000L;
     private static final long MINING_NO_SWING_ABORT_MS = 2_400L;
     private static final double MINING_FACE_INSET = 0.20;
+    private static final double MINING_SLIVER_FACE_INSET = 0.08;
+    private static final int MULTI_HIT_MAX_REBREAKS = 8;
+    private static final int STANDARD_MAX_REBREAKS = 2;
+    private static final int MULTI_HIT_WAIT_TICKS = 8;
 
     private record InReachSelection(FrozenTreasureTarget target, BlockPos blockToMine) {
     }
@@ -101,6 +106,12 @@ final class FrozenTreasureStateRunner {
     private volatile long lastMiningActivityMs = 0L;
     private volatile boolean retriedMiningAim = false;
     private volatile boolean lastScanNoReachable = false;
+    private volatile BlockState activeBlockInitialState = null;
+    private volatile int sameBlockRebreakCount = 0;
+    private volatile long miningSessionStartedMs = 0L;
+    private volatile long lastTreasureFoundMs = 0L;
+    private volatile FrozenTreasureTarget rebreakWaitTarget = null;
+    private volatile int rebreakWaitTicks = 0;
 
     FrozenTreasureStateRunner(FrozenTreasureMacroFeature owner) {
         this.owner = owner;
@@ -113,6 +124,10 @@ final class FrozenTreasureStateRunner {
         this.blacklistedEntities.clear();
         this.pendingBreakChecks.clear();
         this.lastScanNoReachable = false;
+        this.rebreakWaitTarget = null;
+        this.rebreakWaitTicks = 0;
+        this.sameBlockRebreakCount = 0;
+        this.activeBlockInitialState = null;
         this.cachedTargets = Collections.emptyList();
         this.lastScanMs = 0L;
         this.clearActiveTargetAndControls();
@@ -126,10 +141,16 @@ final class FrozenTreasureStateRunner {
     void onDisable() {
         this.pendingBreakChecks.clear();
         this.lastScanNoReachable = false;
+        this.rebreakWaitTarget = null;
+        this.rebreakWaitTicks = 0;
         this.clearActiveTargetAndControls();
         this.rogueSwordReturnSlot = -1;
         this.rogueSwordSwapTicks = 0;
         this.transitionState(MacroState.IDLE);
+    }
+
+    void onTreasureFoundChat(String dropName) {
+        this.lastTreasureFoundMs = System.currentTimeMillis();
     }
 
     void onMountJerryCrack() {
@@ -153,6 +174,10 @@ final class FrozenTreasureStateRunner {
         this.blacklistedEntities.clear();
         this.pendingBreakChecks.clear();
         this.lastScanNoReachable = false;
+        this.rebreakWaitTarget = null;
+        this.rebreakWaitTicks = 0;
+        this.sameBlockRebreakCount = 0;
+        this.activeBlockInitialState = null;
         this.cachedTargets = Collections.emptyList();
         this.lastScanMs = 0L;
         this.clearActiveTargetAndControls();
@@ -491,6 +516,14 @@ final class FrozenTreasureStateRunner {
         long now
     ) {
         this.stopPathfinding();
+        if (!FrozenTreasureScanner.isTargetStillValid(level, target)) {
+            this.resetActiveSelection();
+            this.transitionState(MacroState.SCANNING);
+            this.lastScanMs = 0L;
+            this.refreshTargetScanIfNeeded(now);
+            this.tickScanning(level, player, now);
+            return;
+        }
         BlockPos refreshedBlock = this.resolveMineableBlockInReach(level, player, eyePos, target, mineReach, breakBlocking);
         if (refreshedBlock == null) {
             double arrivalGraceReach = Math.min(4.4, mineReach + 0.15);
@@ -531,21 +564,42 @@ final class FrozenTreasureStateRunner {
     }
 
     private void startMiningBlock(FrozenTreasureTarget target, BlockPos blockToMine) {
+        this.startMiningBlock(target, blockToMine, false);
+    }
+
+    private void startMiningBlock(FrozenTreasureTarget target, BlockPos blockToMine, boolean keepMultiHitProgress) {
+        ClientLevel level = MinecraftAccessor.getLevel();
+        LocalPlayer player = MinecraftAccessor.getPlayer();
+        if (level != null && !FrozenTreasureScanner.isTargetStillValid(level, target)) {
+            this.stopMiningController(true);
+            this.resetActiveSelection();
+            this.transitionState(MacroState.SCANNING);
+            return;
+        }
+        long now = System.currentTimeMillis();
         this.activeTarget = target;
         this.activeBlockToMine = blockToMine.immutable();
         this.activeStandPos = null;
+        this.rebreakWaitTarget = null;
+        this.rebreakWaitTicks = 0;
         this.miningSucceeded = false;
         this.miningFailed = false;
-        this.lastMiningActivityMs = System.currentTimeMillis();
+        this.lastMiningActivityMs = now;
         this.retriedMiningAim = false;
+        this.activeBlockInitialState = level != null ? level.getBlockState(this.activeBlockToMine) : null;
+        if (!keepMultiHitProgress) {
+            this.sameBlockRebreakCount = 0;
+            this.miningSessionStartedMs = now;
+        }
 
         double reach = this.owner.getMineReach();
         double speedMod = Math.clamp(this.owner.getRotationSpeedMultiplier(), 0.3, 2.5);
-        ClientLevel level = MinecraftAccessor.getLevel();
-        LocalPlayer player = MinecraftAccessor.getPlayer();
         Vec3 facePoint = (level != null && player != null)
             ? FrozenTreasureScanner.findBestVisibleFacePoint(level, player, player.getEyePosition(), this.activeBlockToMine, reach)
             : null;
+        double effectiveInset = isEdgeSliverPoint(this.activeBlockToMine, facePoint)
+            ? MINING_SLIVER_FACE_INSET
+            : MINING_FACE_INSET;
         BlockMiningController.MiningSettings settings = new BlockMiningController.MiningSettings(
             false,
             reach,
@@ -560,10 +614,38 @@ final class FrozenTreasureStateRunner {
             () -> this.miningFailed = true,
             false,
             facePoint,
-            MINING_FACE_INSET
+            effectiveInset
         );
         BlockMiningController.INSTANCE.executeNativeBlockPos(this.activeBlockToMine, settings);
         this.transitionState(MacroState.MINING);
+    }
+
+    private static boolean isEdgeSliverPoint(BlockPos pos, Vec3 point) {
+        if (pos == null || point == null) {
+            return false;
+        }
+        double lx = point.x - pos.getX();
+        double ly = point.y - pos.getY();
+        double lz = point.z - pos.getZ();
+        int nearEdgeAxes = 0;
+        if (lx > 0.05 && lx < 0.95 && (lx < 0.22 || lx > 0.78)) {
+            nearEdgeAxes++;
+        }
+        if (ly > 0.05 && ly < 0.95 && (ly < 0.22 || ly > 0.78)) {
+            nearEdgeAxes++;
+        }
+        if (lz > 0.05 && lz < 0.95 && (lz < 0.22 || lz > 0.78)) {
+            nearEdgeAxes++;
+        }
+        return nearEdgeAxes > 0;
+    }
+
+    private static boolean isMultiHitTreasure(FrozenTreasureTarget target) {
+        if (target == null) {
+            return false;
+        }
+        int idx = FrozenTreasureScanner.classifyTreasureFilterIndex(target.itemHint());
+        return idx == 7 || idx == 8 || idx == 9;
     }
 
     private void tickMining(ClientLevel level, LocalPlayer player, long now) {
@@ -578,8 +660,27 @@ final class FrozenTreasureStateRunner {
             this.finishMinedOrTimedOutTarget(target.blockPos(), COOLDOWN_AFTER_MINE_MS, now);
             return;
         }
+        boolean foundViaChat = this.lastTreasureFoundMs >= this.miningSessionStartedMs;
+        if (foundViaChat && mineBlock.equals(target.blockPos()) && !FrozenTreasureScanner.isStandStillAlive(level, target.entityId())) {
+            this.entityFailureCounts.remove(target.entityId());
+            this.finishTargetImmediately(level, player, target.blockPos(), COOLDOWN_AFTER_MINE_MS, now);
+            return;
+        }
         if (!FrozenTreasureScanner.isTargetStillValid(level, target)) {
-            if (FrozenTreasureScanner.isStandStillAlive(level, target.entityId())) {
+            if (!foundViaChat
+                && isMultiHitTreasure(target)
+                && mineBlock.equals(target.blockPos())
+                && FrozenTreasureScanner.isStandStillAlive(level, target.entityId())
+                && this.sameBlockRebreakCount < MULTI_HIT_MAX_REBREAKS) {
+                // Multi-hit Glacial Fragment: wait briefly for Hypixel to replace the ice block for the next hit.
+                this.stopMiningController(true);
+                this.rebreakWaitTarget = target;
+                this.rebreakWaitTicks = MULTI_HIT_WAIT_TICKS;
+                this.recoveryTicksRemaining = MULTI_HIT_WAIT_TICKS;
+                this.transitionState(MacroState.COOLDOWN_RECOVERY);
+                return;
+            }
+            if (!foundViaChat && FrozenTreasureScanner.isStandStillAlive(level, target.entityId())) {
                 // Verify asynchronously in the background while immediately moving on to the next treasure.
                 this.pendingBreakChecks.put(target.entityId(), new PendingBreakCheck(target, now + POST_BREAK_VERIFY_DELAY_MS));
             } else {
@@ -588,12 +689,36 @@ final class FrozenTreasureStateRunner {
             this.finishTargetImmediately(level, player, target.blockPos(), COOLDOWN_AFTER_MINE_MS, now);
             return;
         }
-        if (this.miningSucceeded || !FrozenTreasureScanner.isTreasureIce(level.getBlockState(mineBlock))) {
+        BlockState currentMineState = level.getBlockState(mineBlock);
+        boolean iceStageChanged = this.activeBlockInitialState != null && !currentMineState.equals(this.activeBlockInitialState);
+        if (this.miningSucceeded || !FrozenTreasureScanner.isTreasureIce(currentMineState) || iceStageChanged) {
             if (mineBlock.equals(target.blockPos())) {
-                if (FrozenTreasureScanner.isTreasureIce(level.getBlockState(mineBlock))) {
-                    // BlockMiningController reported done while the target block is still solid ice (unbreakable / rolled back).
+                if (foundViaChat) {
+                    this.entityFailureCounts.remove(target.entityId());
+                    this.finishTargetImmediately(level, player, target.blockPos(), COOLDOWN_AFTER_MINE_MS, now);
+                    return;
+                }
+                if (FrozenTreasureScanner.isTreasureIce(currentMineState)) {
+                    int maxRebreaks = isMultiHitTreasure(target) ? MULTI_HIT_MAX_REBREAKS : STANDARD_MAX_REBREAKS;
+                    if (iceStageChanged || this.sameBlockRebreakCount < maxRebreaks) {
+                        // Glacial Fragments and multi-layer ice downgrade/reset multiple times until FROZEN TREASURE! triggers.
+                        this.sameBlockRebreakCount++;
+                        this.stopMiningController(false);
+                        this.startMiningBlock(target, mineBlock, true);
+                        return;
+                    }
                     this.recordEntityFailure(level, target, "mine_block_persisted", COOLDOWN_ON_WRONG_BLOCK_MS, now);
                     this.finishMinedOrTimedOutTarget(target.blockPos(), COOLDOWN_ON_WRONG_BLOCK_MS, now);
+                    return;
+                }
+                if (isMultiHitTreasure(target)
+                    && FrozenTreasureScanner.isStandStillAlive(level, target.entityId())
+                    && this.sameBlockRebreakCount < MULTI_HIT_MAX_REBREAKS) {
+                    this.stopMiningController(true);
+                    this.rebreakWaitTarget = target;
+                    this.rebreakWaitTicks = MULTI_HIT_WAIT_TICKS;
+                    this.recoveryTicksRemaining = MULTI_HIT_WAIT_TICKS;
+                    this.transitionState(MacroState.COOLDOWN_RECOVERY);
                     return;
                 }
                 this.pendingBreakChecks.put(target.entityId(), new PendingBreakCheck(target, now + POST_BREAK_VERIFY_DELAY_MS));
@@ -771,6 +896,43 @@ final class FrozenTreasureStateRunner {
     }
 
     private void tickRecovery(ClientLevel level, long now) {
+        FrozenTreasureTarget waitTarget = this.rebreakWaitTarget;
+        if (waitTarget != null) {
+            LocalPlayer player = MinecraftAccessor.getPlayer();
+            if (this.lastTreasureFoundMs >= this.miningSessionStartedMs
+                || !FrozenTreasureScanner.isStandStillAlive(level, waitTarget.entityId())) {
+                this.rebreakWaitTarget = null;
+                this.rebreakWaitTicks = 0;
+                this.entityFailureCounts.remove(waitTarget.entityId());
+                if (player != null) {
+                    this.finishTargetImmediately(level, player, waitTarget.blockPos(), COOLDOWN_AFTER_MINE_MS, now);
+                } else {
+                    this.resetActiveSelection();
+                    this.transitionState(MacroState.SCANNING);
+                }
+                return;
+            }
+            if (FrozenTreasureScanner.isTargetStillValid(level, waitTarget)) {
+                this.rebreakWaitTarget = null;
+                this.rebreakWaitTicks = 0;
+                this.sameBlockRebreakCount++;
+                this.startMiningBlock(waitTarget, waitTarget.blockPos(), true);
+                return;
+            }
+            if (this.rebreakWaitTicks > 0) {
+                this.rebreakWaitTicks--;
+                return;
+            }
+            this.rebreakWaitTarget = null;
+            this.pendingBreakChecks.put(waitTarget.entityId(), new PendingBreakCheck(waitTarget, now + POST_BREAK_VERIFY_DELAY_MS));
+            if (player != null) {
+                this.finishTargetImmediately(level, player, waitTarget.blockPos(), COOLDOWN_AFTER_MINE_MS, now);
+            } else {
+                this.resetActiveSelection();
+                this.transitionState(MacroState.SCANNING);
+            }
+            return;
+        }
         if (this.recoveryTicksRemaining > 0) {
             this.recoveryTicksRemaining--;
             return;

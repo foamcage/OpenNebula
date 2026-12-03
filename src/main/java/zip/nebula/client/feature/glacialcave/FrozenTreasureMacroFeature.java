@@ -342,6 +342,10 @@ public final class FrozenTreasureMacroFeature extends SkyblockMacroBase implemen
         this.runner.onMountJerryCrack();
     }
 
+    public void onTreasureFoundChat(String dropName) {
+        this.runner.onTreasureFoundChat(dropName);
+    }
+
     public void onRogueSwordExpiredChat() {
         this.runner.onRogueSwordExpiredChat();
     }

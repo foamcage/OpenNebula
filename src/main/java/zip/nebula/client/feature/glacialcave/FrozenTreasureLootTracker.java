@@ -128,6 +128,7 @@ public final class FrozenTreasureLootTracker {
             return false;
         }
         this.recordDrop(drop);
+        FrozenTreasureMacroFeature.INSTANCE.onTreasureFoundChat(drop.itemName());
         return true;
     }
 

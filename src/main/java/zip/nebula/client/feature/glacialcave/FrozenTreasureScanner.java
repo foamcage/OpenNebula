@@ -476,11 +476,19 @@ public final class FrozenTreasureScanner {
             return false;
         }
         Entity entity = level.getEntity(target.entityId());
-        return entity instanceof ArmorStand stand
-            && stand.isAlive()
-            && stand.isInvisible()
-            && !stand.hasCustomName()
-            && isStationaryStand(stand);
+        if (!(entity instanceof ArmorStand stand)
+            || !stand.isAlive()
+            || stand.isRemoved()
+            || !stand.isInvisible()
+            || stand.hasCustomName()
+            || !isStationaryStand(stand)) {
+            return false;
+        }
+        DisplayedItem displayed = resolveDisplayedItem(stand);
+        if (displayed == null || !isPlausibleFrozenTreasureStack(displayed.stack())) {
+            return false;
+        }
+        return stand.position().distanceToSqr(target.anchorPos()) <= 9.0;
     }
 
     public static boolean isStandStillAlive(ClientLevel level, int entityId) {
@@ -488,10 +496,15 @@ public final class FrozenTreasureScanner {
             return false;
         }
         Entity entity = level.getEntity(entityId);
-        return entity instanceof ArmorStand stand
-            && stand.isAlive()
-            && stand.isInvisible()
-            && !stand.hasCustomName();
+        if (!(entity instanceof ArmorStand stand)
+            || !stand.isAlive()
+            || stand.isRemoved()
+            || !stand.isInvisible()
+            || stand.hasCustomName()) {
+            return false;
+        }
+        DisplayedItem displayed = resolveDisplayedItem(stand);
+        return displayed != null && isPlausibleFrozenTreasureStack(displayed.stack());
     }
 
     public static String describeTargetEntity(ClientLevel level, FrozenTreasureTarget target) {
@@ -806,28 +819,36 @@ public final class FrozenTreasureScanner {
             return bestPoint;
         }
 
-        // Second pass: inset face points (+/- 0.22) when face centers are partially occluded.
-        for (Direction dir : Direction.values()) {
-            Vec3 faceCenter = center.add(dir.getStepX() * 0.48, dir.getStepY() * 0.48, dir.getStepZ() * 0.48);
-            for (double a : new double[]{-0.22, 0.22}) {
-                for (double b : new double[]{-0.22, 0.22}) {
-                    Vec3 sample = switch (dir.getAxis()) {
-                        case Y -> faceCenter.add(a, 0.0, b);
-                        case X -> faceCenter.add(0.0, a, b);
-                        case Z -> faceCenter.add(a, b, 0.0);
-                    };
-                    Vec3 hitLoc = resolveClearHitPoint(level, player, eyePos, targetPos, sample, reachSq);
-                    if (hitLoc != null) {
-                        double distSq = eyePos.distanceToSqr(hitLoc);
-                        if (distSq < bestDistSq) {
-                            bestDistSq = distSq;
-                            bestPoint = hitLoc;
+        // Second pass: inset face points (+/- 0.22), then near-edge sliver points (+/- 0.36) for pillar-occluded blocks.
+        for (double offset : new double[]{0.22, 0.36}) {
+            for (Direction dir : Direction.values()) {
+                Vec3 faceCenter = center.add(dir.getStepX() * 0.48, dir.getStepY() * 0.48, dir.getStepZ() * 0.48);
+                for (double a : new double[]{-offset, 0.0, offset}) {
+                    for (double b : new double[]{-offset, 0.0, offset}) {
+                        if (a == 0.0 && b == 0.0) {
+                            continue;
+                        }
+                        Vec3 sample = switch (dir.getAxis()) {
+                            case Y -> faceCenter.add(a, 0.0, b);
+                            case X -> faceCenter.add(0.0, a, b);
+                            case Z -> faceCenter.add(a, b, 0.0);
+                        };
+                        Vec3 hitLoc = resolveClearHitPoint(level, player, eyePos, targetPos, sample, reachSq);
+                        if (hitLoc != null) {
+                            double distSq = eyePos.distanceToSqr(hitLoc);
+                            if (distSq < bestDistSq) {
+                                bestDistSq = distSq;
+                                bestPoint = hitLoc;
+                            }
                         }
                     }
                 }
             }
+            if (bestPoint != null) {
+                return bestPoint;
+            }
         }
-        return bestPoint;
+        return null;
     }
 
     private static Vec3 resolveClearHitPoint(
@@ -871,33 +892,25 @@ public final class FrozenTreasureScanner {
             return true;
         }
         for (Direction dir : Direction.values()) {
-            double nx = dir.getStepX() * 0.45;
-            double ny = dir.getStepY() * 0.45;
-            double nz = dir.getStepZ() * 0.45;
+            double nx = dir.getStepX() * 0.48;
+            double ny = dir.getStepY() * 0.48;
+            double nz = dir.getStepZ() * 0.48;
             Vec3 faceCenter = center.add(nx, ny, nz);
             if (hitsTargetWithinReach(level, player, eyePos, targetPos, faceCenter, reachSq)) {
                 return true;
             }
-            if (dir.getAxis() == Direction.Axis.Y) {
-                for (double ox : new double[]{-0.25, 0.25}) {
-                    for (double oz : new double[]{-0.25, 0.25}) {
-                        if (hitsTargetWithinReach(level, player, eyePos, targetPos, faceCenter.add(ox, 0.0, oz), reachSq)) {
-                            return true;
+            for (double offset : new double[]{0.24, 0.36}) {
+                for (double a : new double[]{-offset, 0.0, offset}) {
+                    for (double b : new double[]{-offset, 0.0, offset}) {
+                        if (a == 0.0 && b == 0.0) {
+                            continue;
                         }
-                    }
-                }
-            } else if (dir.getAxis() == Direction.Axis.X) {
-                for (double oy : new double[]{-0.25, 0.25}) {
-                    for (double oz : new double[]{-0.25, 0.25}) {
-                        if (hitsTargetWithinReach(level, player, eyePos, targetPos, faceCenter.add(0.0, oy, oz), reachSq)) {
-                            return true;
-                        }
-                    }
-                }
-            } else {
-                for (double ox : new double[]{-0.25, 0.25}) {
-                    for (double oy : new double[]{-0.25, 0.25}) {
-                        if (hitsTargetWithinReach(level, player, eyePos, targetPos, faceCenter.add(ox, oy, 0.0), reachSq)) {
+                        Vec3 sample = switch (dir.getAxis()) {
+                            case Y -> faceCenter.add(a, 0.0, b);
+                            case X -> faceCenter.add(0.0, a, b);
+                            case Z -> faceCenter.add(a, b, 0.0);
+                        };
+                        if (hitsTargetWithinReach(level, player, eyePos, targetPos, sample, reachSq)) {
                             return true;
                         }
                     }
@@ -930,13 +943,38 @@ public final class FrozenTreasureScanner {
     ) {
         for (Direction dir : Direction.values()) {
             Vec3 facePoint = targetCenter.add(
-                dir.getStepX() * 0.45,
-                dir.getStepY() * 0.45,
-                dir.getStepZ() * 0.45
+                dir.getStepX() * 0.48,
+                dir.getStepY() * 0.48,
+                dir.getStepZ() * 0.48
             );
             BlockHitResult hit = clipBlock(level, player, eyePos, facePoint);
             if (hit.getType() == HitResult.Type.BLOCK && targetPos.equals(hit.getBlockPos())) {
                 return true;
+            }
+        }
+        for (double offset : new double[]{0.24, 0.36}) {
+            for (Direction dir : Direction.values()) {
+                Vec3 faceCenter = targetCenter.add(
+                    dir.getStepX() * 0.48,
+                    dir.getStepY() * 0.48,
+                    dir.getStepZ() * 0.48
+                );
+                for (double a : new double[]{-offset, 0.0, offset}) {
+                    for (double b : new double[]{-offset, 0.0, offset}) {
+                        if (a == 0.0 && b == 0.0) {
+                            continue;
+                        }
+                        Vec3 sample = switch (dir.getAxis()) {
+                            case Y -> faceCenter.add(a, 0.0, b);
+                            case X -> faceCenter.add(0.0, a, b);
+                            case Z -> faceCenter.add(a, b, 0.0);
+                        };
+                        BlockHitResult hit = clipBlock(level, player, eyePos, sample);
+                        if (hit.getType() == HitResult.Type.BLOCK && targetPos.equals(hit.getBlockPos())) {
+                            return true;
+                        }
+                    }
+                }
             }
         }
         return false;
