@@ -17,6 +17,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -266,7 +267,7 @@ public final class FrozenTreasureScanner {
             return null;
         }
 
-        EmbeddedIceHit hit = resolveEmbeddedIceBlock(level, stand, displayed.slot());
+        EmbeddedIceHit hit = resolveEmbeddedIceBlock(level, stand, displayed.slot(), displayed.stack());
         if (hit == null) {
             return null;
         }
@@ -342,6 +343,7 @@ public final class FrozenTreasureScanner {
         String lowerName = stripFormatting(stack.getHoverName().getString()).toLowerCase(Locale.ROOT);
         return lowerName.contains("gift")
             || lowerName.contains("glacial")
+            || lowerName.contains("fragment")
             || lowerName.contains("ice")
             || lowerName.contains("snow")
             || lowerName.contains("bait")
@@ -352,9 +354,10 @@ public final class FrozenTreasureScanner {
     private static EmbeddedIceHit resolveEmbeddedIceBlock(
         ClientLevel level,
         ArmorStand stand,
-        EquipmentSlot slot
+        EquipmentSlot slot,
+        ItemStack stack
     ) {
-        Vec3 exactAnchor = computeRenderedItemAnchor(stand, slot);
+        Vec3 exactAnchor = computeRenderedItemAnchor(stand, slot, stack);
         for (double dy : EMBEDDED_Y_NUDGES) {
             Vec3 probe = exactAnchor.add(0.0, dy, 0.0);
             BlockPos pos = BlockPos.containing(probe);
@@ -380,7 +383,7 @@ public final class FrozenTreasureScanner {
         return closestPos != null ? new EmbeddedIceHit(closestPos, closestProbe) : null;
     }
 
-    private static Vec3 computeRenderedItemAnchor(ArmorStand stand, EquipmentSlot slot) {
+    private static Vec3 computeRenderedItemAnchor(ArmorStand stand, EquipmentSlot slot, ItemStack stack) {
         boolean small = stand.isSmall();
         double yawRad = Math.toRadians(stand.getYRot());
         double fwdX = -Math.sin(yawRad);
@@ -399,11 +402,20 @@ public final class FrozenTreasureScanner {
         if (slot == EquipmentSlot.HEAD) {
             pose = stand.getHeadPose();
             // Vanilla ArmorStandModel + HumanoidModel.BABY_TRANSFORMER (head scale 0.75, yHeadOffset 16px).
+            // Non-BlockItem items (e.g., minecraft:paper Glacial Fragment, fish, shards) inherit item/generated
+            // display.head translation [0, 13, 7] applied inside CustomHeadLayer's scale(0.625, -0.625, -0.625).
+            double headScale = small ? 0.75 : 1.0;
+            boolean isBlockItem = stack != null && stack.getItem() instanceof BlockItem;
             pivotX = 0.0;
             pivotY = small ? (17.0 / 32.0) : (1.0 / 16.0);
             localX = 0.0;
-            localY = small ? (-3.0 / 16.0) : (-4.0 / 16.0);
-            localZ = 0.0;
+            if (isBlockItem) {
+                localY = (-4.0 / 16.0) * headScale;
+                localZ = 0.0;
+            } else {
+                localY = ((-4.0 / 16.0) - 0.625 * (13.0 / 16.0)) * headScale;
+                localZ = (0.625 * (7.0 / 16.0)) * headScale;
+            }
         } else {
             boolean isRight = slot == EquipmentSlot.MAINHAND;
             pose = isRight ? stand.getRightArmPose() : stand.getLeftArmPose();
@@ -543,7 +555,7 @@ public final class FrozenTreasureScanner {
         if (eyeHeight <= 0.5 || !Double.isFinite(eyeHeight)) {
             eyeHeight = 1.62;
         }
-        double effectiveReach = Math.clamp(mineReach - 0.35, 1.5, 4.2);
+        double effectiveReach = Math.clamp(mineReach - 0.12, 1.5, 4.35);
         StandSearchContext context = new StandSearchContext(
             level,
             player,
@@ -606,8 +618,12 @@ public final class FrozenTreasureScanner {
         Vec3 playerPos = ctx.playerPos();
         double distFromPlayer = Math.sqrt(playerPos.distanceToSqr(feet.getX() + 0.5, standY, feet.getZ() + 0.5));
         double yDiffPenalty = Math.abs(standY - playerPos.y) * 2.0;
-        double preferredReach = Math.min(1.75, Math.sqrt(ctx.maxReachSq()) - 0.2);
-        double reachPreference = Math.abs(Math.sqrt(reachDistSq) - preferredReach) * 1.5;
+        double reachDist = Math.sqrt(reachDistSq);
+        double maxReach = Math.sqrt(ctx.maxReachSq());
+        double comfortableReach = Math.max(1.5, maxReach - 0.35);
+        double edgeReachPenalty = reachDist > comfortableReach ? (reachDist - comfortableReach) * 14.0 : 0.0;
+        double preferredReach = Math.min(1.75, comfortableReach);
+        double reachPreference = Math.abs(reachDist - preferredReach) * 1.5 + edgeReachPenalty;
         double ceilingPenalty = ctx.level().getBlockState(feet.above(2)).getCollisionShape(ctx.level(), feet.above(2)).isEmpty()
             ? 0.0
             : 2.5;
