@@ -141,7 +141,7 @@ dependencies {
     // Companion Fabric mods
     implementation("net.fabricmc.fabric-api:fabric-api:$fabricApiVersion")
     implementation("net.fabricmc:fabric-language-kotlin:$fabricKotlinVersion")
-    implementation("net.azureaaron:hm-api:$hmApiVersion") {
+    bundled("net.azureaaron:hm-api:$hmApiVersion") {
         exclude(group = "net.fabricmc", module = "fabric-loader")
         exclude(group = "net.fabricmc.fabric-api")
     }
