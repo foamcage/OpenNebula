@@ -28,9 +28,11 @@ import zip.nebula.client.util.player.MovementController;
 import zip.nebula.client.util.world.WorldUtils;
 
 final class FrozenTreasureStateRunner {
-    private static final long COOLDOWN_AFTER_MINE_MS = 1_500L;
-    private static final long COOLDOWN_ON_SKIP_MS = 10_000L;
-    private static final long COOLDOWN_ON_UNREACHABLE_MS = 25_000L;
+    private static final long COOLDOWN_AFTER_MINE_MS = 1_200L;
+    private static final long COOLDOWN_ON_SKIP_MS = 4_500L;
+    private static final long COOLDOWN_ON_UNREACHABLE_MS = 8_000L;
+    private static final long COOLDOWN_NO_STAND_MS = 3_000L;
+    private static final double EXPOSED_DETOUR_PREFER_DIST = 5.5;
     private static final long PATH_STALL_TIMEOUT_MS = 2_500L;
     private static final double PATH_PROGRESS_MIN_DIST_SQ = 0.36;
     private static final double PATH_PROGRESS_APPROACH_DELTA = 0.35;
@@ -207,7 +209,15 @@ final class FrozenTreasureStateRunner {
             return;
         }
 
-        PathSelection pathChoice = this.selectBestPathTarget(level, player, mineReach, breakBlocking, now);
+        PathSelection pathChoice = this.selectBestPathTarget(level, player, mineReach, breakBlocking, now, false);
+        if (pathChoice == null && !this.cachedTargets.isEmpty() && !this.blockCooldowns.isEmpty()) {
+            // Never sit idle in Scanning for 10+ seconds when valid treasures exist only on cooldown.
+            pathChoice = this.selectBestPathTarget(level, player, mineReach, breakBlocking, now, true);
+            if (pathChoice != null) {
+                this.blockCooldowns.remove(pathChoice.target().blockPos());
+                this.standSpotCooldowns.remove(pathChoice.standPos());
+            }
+        }
         if (pathChoice != null) {
             this.activeTarget = pathChoice.target();
             this.activeBlockToMine = pathChoice.target().blockPos();
@@ -217,7 +227,7 @@ final class FrozenTreasureStateRunner {
             this.lastPathProgressPos = player.position();
             this.lastPathProgressMs = now;
             this.bestPathDistToStand = player.position().distanceTo(Vec3.atBottomCenterOf(pathChoice.standPos()));
-            this.startPathfindingTo(pathChoice.standPos());
+            this.startPathfindingTo(pathChoice.standPos(), pathChoice.target().blockPos());
             this.transitionState(MacroState.PATHFINDING);
         }
     }
@@ -242,6 +252,16 @@ final class FrozenTreasureStateRunner {
             if (blockToMine == null) {
                 continue;
             }
+            // If this treasure is blocked from our current angle but has a nearby exposed stand spot,
+            // prefer walking around the corner rather than mining the blocking ice block in front.
+            if (!blockToMine.equals(candidate.blockPos())) {
+                BlockPos exposedStand = FrozenTreasureScanner.findStandPosition(level, player, candidate.blockPos(), mineReach, false);
+                if (exposedStand != null
+                    && player.position().distanceToSqr(Vec3.atBottomCenterOf(exposedStand))
+                        <= EXPOSED_DETOUR_PREFER_DIST * EXPOSED_DETOUR_PREFER_DIST) {
+                    continue;
+                }
+            }
             double tunnelPenalty = blockToMine.equals(candidate.blockPos()) ? 0.0 : 4.0;
             double score = eyePos.distanceToSqr(Vec3.atCenterOf(blockToMine)) + tunnelPenalty;
             if (score < bestScore) {
@@ -258,7 +278,8 @@ final class FrozenTreasureStateRunner {
         LocalPlayer player,
         double mineReach,
         boolean breakBlocking,
-        long now
+        long now,
+        boolean ignoreCooldowns
     ) {
         Vec3 playerPos = player.position();
         FrozenTreasureTarget bestTarget = null;
@@ -266,8 +287,18 @@ final class FrozenTreasureStateRunner {
         double bestScore = Double.MAX_VALUE;
 
         for (FrozenTreasureTarget candidate : this.cachedTargets) {
-            if (this.isOnCooldown(candidate.blockPos(), now) || !FrozenTreasureScanner.isTargetStillValid(level, candidate)) {
+            if (!FrozenTreasureScanner.isTargetStillValid(level, candidate)) {
                 continue;
+            }
+            if (!ignoreCooldowns && this.isOnCooldown(candidate.blockPos(), now)) {
+                continue;
+            }
+            if (ignoreCooldowns) {
+                Long expiresAt = this.blockCooldowns.get(candidate.blockPos());
+                // Only recycle cooled-down targets once they have rested briefly (>= 1.5s since last attempt).
+                if (expiresAt != null && expiresAt - now > COOLDOWN_ON_UNREACHABLE_MS - 1_500L) {
+                    continue;
+                }
             }
             BlockPos standPos = FrozenTreasureScanner.findStandPosition(
                 level,
@@ -276,8 +307,13 @@ final class FrozenTreasureStateRunner {
                 mineReach,
                 breakBlocking
             );
-            if (standPos == null || this.isStandSpotOnCooldown(standPos, now)) {
-                this.putOnCooldown(candidate.blockPos(), COOLDOWN_ON_UNREACHABLE_MS, now);
+            if (standPos == null) {
+                if (!ignoreCooldowns) {
+                    this.putOnCooldown(candidate.blockPos(), COOLDOWN_NO_STAND_MS, now);
+                }
+                continue;
+            }
+            if (!ignoreCooldowns && this.isStandSpotOnCooldown(standPos, now)) {
                 continue;
             }
             double dx = standPos.getX() + 0.5 - playerPos.x;
@@ -307,10 +343,12 @@ final class FrozenTreasureStateRunner {
         boolean breakBlocking = this.owner.isBreakBlockingIce();
         Vec3 eyePos = player.getEyePosition();
 
-        BlockPos mineableNow = this.resolveMineableBlockInReach(level, player, eyePos, target, mineReach - 0.1, breakBlocking);
-        if (mineableNow != null) {
+        // Only interrupt pathfinding early if the actual treasure block itself is directly exposed in reach.
+        // Never abort walking to an exposed stand spot just to mine a blocking block passed along the way.
+        BlockPos directMineable = this.resolveMineableBlockInReach(level, player, eyePos, target, mineReach - 0.1, false);
+        if (directMineable != null) {
             this.stopPathfinding();
-            this.startMiningBlock(target, mineableNow);
+            this.startMiningBlock(target, directMineable);
             return;
         }
         if (this.pathingArrived) {
@@ -599,16 +637,22 @@ final class FrozenTreasureStateRunner {
             : null;
     }
 
-    private void startPathfindingTo(BlockPos standPos) {
+    private void startPathfindingTo(BlockPos standPos, BlockPos treasurePos) {
         this.stopMiningController(true);
         this.stopPathfinding();
         try {
+            Vec3 targetCenter = WorldUtils.centerOf(treasurePos);
             Runnable onArrive = () -> this.pathingArrived = true;
             Function1 onFail = reason -> {
                 this.pathingFailed = true;
                 return Unit.INSTANCE;
             };
-            PathfindingEngine.Settings settings = new PathfindingEngine.Settings(onArrive, onFail, PATH_ARRIVAL_THRESHOLD);
+            PathfindingEngine.Settings settings = new PathfindingEngine.Settings(
+                onArrive,
+                onFail,
+                PATH_ARRIVAL_THRESHOLD,
+                targetCenter
+            );
             PathfindingEngine.INSTANCE.handlePathOptions(
                 SpatialTargetFactory.fromBlockPos(standPos),
                 this.owner.getTravelConfig(),

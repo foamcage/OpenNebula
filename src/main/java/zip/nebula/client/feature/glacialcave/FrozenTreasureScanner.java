@@ -306,13 +306,15 @@ public final class FrozenTreasureScanner {
             Rotations head = stand.getHeadPose();
             double rx = Math.toRadians(head.x());
             double rz = Math.toRadians(head.z());
-            double headCenterOffset = 0.25 * scale;
+            // Vanilla BabyModelTransform keeps small ArmorStand head at ~0.75 scale around y + 1.00 pivot.
+            double headPivotY = stand.isSmall() ? 1.00 : 1.4375;
+            double headCenterOffset = stand.isSmall() ? 0.1875 : 0.25;
             double localUp = headCenterOffset * Math.cos(rx) * Math.cos(rz);
             double localFwd = headCenterOffset * Math.sin(rx);
             double localRight = -headCenterOffset * Math.sin(rz);
             return new Vec3(
                 stand.getX() + fwdX * localFwd + rightX * localRight,
-                stand.getY() + 1.4375 * scale + localUp,
+                stand.getY() + headPivotY + localUp,
                 stand.getZ() + fwdZ * localFwd + rightZ * localRight
             );
         }
