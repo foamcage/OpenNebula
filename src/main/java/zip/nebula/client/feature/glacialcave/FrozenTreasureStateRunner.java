@@ -27,8 +27,10 @@ import zip.nebula.client.util.world.WorldUtils;
 
 final class FrozenTreasureStateRunner {
     private static final long COOLDOWN_AFTER_MINE_MS = 1_500L;
-    private static final long COOLDOWN_ON_SKIP_MS = 6_000L;
-    private static final long COOLDOWN_ON_UNREACHABLE_MS = 8_000L;
+    private static final long COOLDOWN_ON_SKIP_MS = 10_000L;
+    private static final long COOLDOWN_ON_UNREACHABLE_MS = 25_000L;
+    private static final long PATH_STALL_TIMEOUT_MS = 2_500L;
+    private static final double PATH_PROGRESS_MIN_DIST_SQ = 0.36;
     private static final long PICKAXE_ABILITY_THROTTLE_MS = 2_500L;
 
     private record InReachSelection(FrozenTreasureTarget target, BlockPos blockToMine) {
@@ -55,6 +57,8 @@ final class FrozenTreasureStateRunner {
     private volatile boolean miningSucceeded = false;
     private volatile boolean miningFailed = false;
     private volatile long lastAbilityClickMs = 0L;
+    private volatile Vec3 lastPathProgressPos = null;
+    private volatile long lastPathProgressMs = 0L;
 
     FrozenTreasureStateRunner(FrozenTreasureMacroFeature owner) {
         this.owner = owner;
@@ -200,6 +204,8 @@ final class FrozenTreasureStateRunner {
             this.activeStandPos = pathChoice.standPos();
             this.pathingArrived = false;
             this.pathingFailed = false;
+            this.lastPathProgressPos = player.position();
+            this.lastPathProgressMs = now;
             this.startPathfindingTo(pathChoice.standPos(), pathChoice.target().blockPos());
             this.transitionState(MacroState.PATHFINDING);
         }
@@ -300,8 +306,18 @@ final class FrozenTreasureStateRunner {
             this.handlePathArrived(level, player, eyePos, target, mineReach, breakBlocking, now);
             return;
         }
+        this.updatePathProgress(player, now);
         if (this.hasPathfindingStalledOrTimedOut(now)) {
             this.abortUnreachablePathTarget(target, now);
+        }
+    }
+
+    private void updatePathProgress(LocalPlayer player, long now) {
+        Vec3 currentPos = player.position();
+        Vec3 anchor = this.lastPathProgressPos;
+        if (anchor == null || currentPos.distanceToSqr(anchor) >= PATH_PROGRESS_MIN_DIST_SQ) {
+            this.lastPathProgressPos = currentPos;
+            this.lastPathProgressMs = now;
         }
     }
 
@@ -326,6 +342,9 @@ final class FrozenTreasureStateRunner {
     private boolean hasPathfindingStalledOrTimedOut(long now) {
         long elapsed = now - this.stateEnteredMs;
         if (this.pathingFailed || elapsed > this.owner.getWalkTimeoutMs()) {
+            return true;
+        }
+        if (this.lastPathProgressMs > 0L && now - this.lastPathProgressMs >= PATH_STALL_TIMEOUT_MS) {
             return true;
         }
         boolean engineIdle = !PathfindingEngine.INSTANCE.hasPathfindingEngine()
@@ -384,8 +403,8 @@ final class FrozenTreasureStateRunner {
             return;
         }
 
-        double maxReach = this.owner.getMineReach() + 0.35;
-        if (player.getEyePosition().distanceToSqr(Vec3.atCenterOf(mineBlock)) > maxReach * maxReach) {
+        double maxReach = this.owner.getMineReach() + 0.25;
+        if (FrozenTreasureScanner.distanceSqToBlockBounds(player.getEyePosition(), mineBlock) > maxReach * maxReach) {
             this.stopMiningController(true);
             this.resetActiveSelection();
             this.transitionState(MacroState.SCANNING);
@@ -465,7 +484,7 @@ final class FrozenTreasureStateRunner {
         boolean breakBlockingIce
     ) {
         double reachSq = mineReach * mineReach;
-        if (eyePos.distanceToSqr(Vec3.atCenterOf(target.blockPos())) > reachSq) {
+        if (FrozenTreasureScanner.distanceSqToBlockBounds(eyePos, target.blockPos()) > reachSq) {
             return null;
         }
         OcclusionResult occ = FrozenTreasureScanner.inspectOcclusion(level, player, eyePos, target.blockPos());
@@ -479,7 +498,7 @@ final class FrozenTreasureStateRunner {
         if (!FrozenTreasureScanner.isTreasureIce(level.getBlockState(blocking))) {
             return null;
         }
-        return eyePos.distanceToSqr(Vec3.atCenterOf(blocking)) <= reachSq ? blocking : null;
+        return FrozenTreasureScanner.distanceSqToBlockBounds(eyePos, blocking) <= reachSq ? blocking : null;
     }
 
     private void startPathfindingTo(BlockPos standPos, BlockPos treasurePos) {

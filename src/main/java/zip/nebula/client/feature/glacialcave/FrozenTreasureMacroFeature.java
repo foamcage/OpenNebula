@@ -106,11 +106,11 @@ public final class FrozenTreasureMacroFeature extends SkyblockMacroBase implemen
 
     public static final SliderSetting MINE_REACH_SETTING = FeatureBase.numberSettingWithDefaults(
         INSTANCE,
-        4.4,
+        2.9,
         "Mine Reach",
         "Maximum reach distance to mine a Frozen Treasure ice block.",
-        3.5,
-        4.8,
+        2.0,
+        4.5,
         1,
         null,
         null,

@@ -11,6 +11,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Rotations;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -34,13 +35,7 @@ import zip.nebula.client.util.player.MinecraftAccessor;
 public final class FrozenTreasureScanner {
     private static final Pattern COLOR_CODE_PATTERN = Pattern.compile("\u00a7.");
     private static final Pattern PET_LEVEL_PATTERN = Pattern.compile("\\[Lv\\d+\\]", Pattern.CASE_INSENSITIVE);
-    private static final double[] NORMAL_HEAD_Y_OFFSETS = {1.65, 1.45, 1.80, 1.25};
-    private static final double[] SMALL_HEAD_Y_OFFSETS = {0.72, 0.55, 0.90};
-    private static final double[] NORMAL_HAND_Y_OFFSETS = {1.05, 0.85, 1.30};
-    private static final double[] SMALL_HAND_Y_OFFSETS = {0.55, 0.75};
-    private static final double[][] HAND_XZ_OFFSETS = {
-        {0.0, 0.0}, {0.30, 0.0}, {-0.30, 0.0}, {0.0, 0.30}, {0.0, -0.30}
-    };
+    private static final double[] EMBEDDED_Y_NUDGES = {0.0, -0.18, 0.18, -0.35};
 
     private FrozenTreasureScanner() {
     }
@@ -287,34 +282,64 @@ public final class FrozenTreasureScanner {
         ArmorStand stand,
         EquipmentSlot slot
     ) {
-        double sx = stand.getX();
-        double sy = stand.getY();
-        double sz = stand.getZ();
-        boolean small = stand.isSmall();
-
-        if (slot == EquipmentSlot.HEAD) {
-            double[] yOffsets = small ? SMALL_HEAD_Y_OFFSETS : NORMAL_HEAD_Y_OFFSETS;
-            for (double yOff : yOffsets) {
-                Vec3 anchor = new Vec3(sx, sy + yOff, sz);
-                BlockPos pos = BlockPos.containing(anchor);
-                if (isTreasureIce(level.getBlockState(pos))) {
-                    return new EmbeddedIceHit(pos, anchor);
-                }
-            }
-            return null;
-        }
-
-        double[] yOffsets = small ? SMALL_HAND_Y_OFFSETS : NORMAL_HAND_Y_OFFSETS;
-        for (double yOff : yOffsets) {
-            for (double[] xz : HAND_XZ_OFFSETS) {
-                Vec3 anchor = new Vec3(sx + xz[0], sy + yOff, sz + xz[1]);
-                BlockPos pos = BlockPos.containing(anchor);
-                if (isTreasureIce(level.getBlockState(pos))) {
-                    return new EmbeddedIceHit(pos, anchor);
-                }
+        Vec3 exactAnchor = computeRenderedItemAnchor(stand, slot);
+        for (double dy : EMBEDDED_Y_NUDGES) {
+            Vec3 probe = exactAnchor.add(0.0, dy, 0.0);
+            BlockPos pos = BlockPos.containing(probe);
+            if (isTreasureIce(level.getBlockState(pos))) {
+                return new EmbeddedIceHit(pos, probe);
             }
         }
         return null;
+    }
+
+    private static Vec3 computeRenderedItemAnchor(ArmorStand stand, EquipmentSlot slot) {
+        double scale = stand.isSmall() ? 0.5 : 1.0;
+        double yawRad = Math.toRadians(stand.getYRot());
+        double fwdX = -Math.sin(yawRad);
+        double fwdZ = Math.cos(yawRad);
+        double rightX = -Math.cos(yawRad);
+        double rightZ = -Math.sin(yawRad);
+
+        if (slot == EquipmentSlot.HEAD) {
+            Rotations head = stand.getHeadPose();
+            double rx = Math.toRadians(head.x());
+            double rz = Math.toRadians(head.z());
+            double headCenterOffset = 0.25 * scale;
+            double localUp = headCenterOffset * Math.cos(rx) * Math.cos(rz);
+            double localFwd = headCenterOffset * Math.sin(rx);
+            double localRight = -headCenterOffset * Math.sin(rz);
+            return new Vec3(
+                stand.getX() + fwdX * localFwd + rightX * localRight,
+                stand.getY() + 1.4375 * scale + localUp,
+                stand.getZ() + fwdZ * localFwd + rightZ * localRight
+            );
+        }
+
+        boolean isRight = slot == EquipmentSlot.MAINHAND;
+        Rotations arm = isRight ? stand.getRightArmPose() : stand.getLeftArmPose();
+        double sideSign = isRight ? 1.0 : -1.0;
+        double shoulderRight = sideSign * 0.3125 * scale;
+        double shoulderY = 1.375 * scale;
+
+        double rx = Math.toRadians(arm.x());
+        double ry = Math.toRadians(arm.y());
+        double rz = Math.toRadians(arm.z());
+        double armLen = 0.65 * scale;
+
+        // Default arm hangs straight down (0, -armLen, 0); negative xRot swings forward (+fwd).
+        double armUp = -armLen * Math.cos(rx) * Math.cos(rz);
+        double armFwd = -armLen * Math.sin(rx);
+        double armSide = sideSign * armLen * Math.sin(rz);
+        double rotFwd = armFwd * Math.cos(ry) - armSide * Math.sin(ry);
+        double rotRight = armFwd * Math.sin(ry) + armSide * Math.cos(ry);
+
+        double totalRight = shoulderRight + rotRight;
+        return new Vec3(
+            stand.getX() + fwdX * rotFwd + rightX * totalRight,
+            stand.getY() + shoulderY + armUp,
+            stand.getZ() + fwdZ * rotFwd + rightZ * totalRight
+        );
     }
 
     public static boolean isTargetStillValid(ClientLevel level, FrozenTreasureTarget target) {
@@ -356,7 +381,7 @@ public final class FrozenTreasureScanner {
         if (eyeHeight <= 0.5 || !Double.isFinite(eyeHeight)) {
             eyeHeight = 1.62;
         }
-        double effectiveReach = Math.clamp(mineReach - 0.15, 3.2, 4.6);
+        double effectiveReach = Math.clamp(mineReach - 0.15, 1.8, 4.5);
         StandSearchContext context = new StandSearchContext(
             level,
             player,
@@ -369,7 +394,8 @@ public final class FrozenTreasureScanner {
         );
 
         BestStandCandidate best = new BestStandCandidate();
-        for (int radius = 1; radius <= 4; radius++) {
+        int maxRadius = (int) Math.ceil(effectiveReach);
+        for (int radius = 1; radius <= maxRadius; radius++) {
             evaluatePerimeterRing(context, radius, best);
         }
         return best.pos;
@@ -404,8 +430,8 @@ public final class FrozenTreasureScanner {
         }
 
         Vec3 standEye = new Vec3(feet.getX() + 0.5, standY + ctx.eyeHeight(), feet.getZ() + 0.5);
-        double reachDistSq = standEye.distanceToSqr(ctx.targetCenter());
-        if (reachDistSq > ctx.maxReachSq() || reachDistSq < 1.0) {
+        double reachDistSq = distanceSqToBlockBounds(standEye, ctx.targetPos());
+        if (reachDistSq > ctx.maxReachSq() || standEye.distanceToSqr(ctx.targetCenter()) < 0.85) {
             return Double.MAX_VALUE;
         }
 
@@ -418,8 +444,22 @@ public final class FrozenTreasureScanner {
         Vec3 playerPos = ctx.playerPos();
         double distFromPlayer = Math.sqrt(playerPos.distanceToSqr(feet.getX() + 0.5, standY, feet.getZ() + 0.5));
         double yDiffPenalty = Math.abs(standY - playerPos.y) * 2.0;
-        double reachPreference = Math.abs(Math.sqrt(reachDistSq) - 2.85) * 1.5;
-        return penalty + distFromPlayer + yDiffPenalty + reachPreference;
+        double preferredReach = Math.min(2.15, Math.sqrt(ctx.maxReachSq()) - 0.25);
+        double reachPreference = Math.abs(Math.sqrt(reachDistSq) - preferredReach) * 1.5;
+        double ceilingPenalty = ctx.level().getBlockState(feet.above(2)).getCollisionShape(ctx.level(), feet.above(2)).isEmpty()
+            ? 0.0
+            : 2.5;
+        return penalty + distFromPlayer + yDiffPenalty + reachPreference + ceilingPenalty;
+    }
+
+    public static double distanceSqToBlockBounds(Vec3 eyePos, BlockPos pos) {
+        double cx = Math.clamp(eyePos.x, pos.getX(), pos.getX() + 1.0);
+        double cy = Math.clamp(eyePos.y, pos.getY(), pos.getY() + 1.0);
+        double cz = Math.clamp(eyePos.z, pos.getZ(), pos.getZ() + 1.0);
+        double dx = eyePos.x - cx;
+        double dy = eyePos.y - cy;
+        double dz = eyePos.z - cz;
+        return dx * dx + dy * dy + dz * dz;
     }
 
     private static double resolveStandOcclusionPenalty(
