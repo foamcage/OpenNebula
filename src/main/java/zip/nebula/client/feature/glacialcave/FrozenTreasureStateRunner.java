@@ -34,9 +34,14 @@ import zip.nebula.client.util.world.WorldUtils;
 
 final class FrozenTreasureStateRunner {
     private static final long COOLDOWN_AFTER_MINE_MS = 1_200L;
-    private static final long COOLDOWN_ON_SKIP_MS = 4_500L;
-    private static final long COOLDOWN_ON_UNREACHABLE_MS = 8_000L;
-    private static final long COOLDOWN_NO_STAND_MS = 3_000L;
+    private static final long COOLDOWN_ON_SKIP_MS = 6_000L;
+    private static final long COOLDOWN_ON_WRONG_BLOCK_MS = 15_000L;
+    private static final long COOLDOWN_ON_UNREACHABLE_MS = 10_000L;
+    private static final long COOLDOWN_NO_STAND_MS = 4_000L;
+    private static final long COOLDOWN_MIN_REST_BEFORE_RECYCLE_MS = 2_500L;
+    private static final int ENTITY_MAX_FAILURES = 2;
+    private static final long ENTITY_BLACKLIST_MS = 60_000L;
+    private static final int POST_BREAK_VERIFY_TICKS = 6;
     private static final double EXPOSED_DETOUR_PREFER_DIST = 5.5;
     private static final long PATH_STALL_TIMEOUT_MS = 2_500L;
     private static final double PATH_PROGRESS_MIN_DIST_SQ = 0.36;
@@ -58,14 +63,20 @@ final class FrozenTreasureStateRunner {
     private record PathSelection(FrozenTreasureTarget target, BlockPos standPos) {
     }
 
+    private record CooldownEntry(long startedMs, long expiresMs) {
+    }
+
     private final FrozenTreasureMacroFeature owner;
-    private final ConcurrentHashMap<BlockPos, Long> blockCooldowns = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<BlockPos, CooldownEntry> blockCooldowns = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<BlockPos, Long> standSpotCooldowns = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<Integer, Integer> entityFailureCounts = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<Integer, Long> blacklistedEntities = new ConcurrentHashMap<>();
 
     private volatile List<FrozenTreasureTarget> cachedTargets = Collections.emptyList();
     private volatile long lastScanMs = 0L;
     private volatile MacroState state = MacroState.IDLE;
     private volatile FrozenTreasureTarget activeTarget = null;
+    private volatile FrozenTreasureTarget pendingVerifyTarget = null;
     private volatile BlockPos activeBlockToMine = null;
     private volatile BlockPos activeStandPos = null;
     private volatile long stateEnteredMs = 0L;
@@ -92,6 +103,9 @@ final class FrozenTreasureStateRunner {
     void onEnable() {
         this.blockCooldowns.clear();
         this.standSpotCooldowns.clear();
+        this.entityFailureCounts.clear();
+        this.blacklistedEntities.clear();
+        this.pendingVerifyTarget = null;
         this.cachedTargets = Collections.emptyList();
         this.lastScanMs = 0L;
         this.clearActiveTargetAndControls();
@@ -103,6 +117,7 @@ final class FrozenTreasureStateRunner {
     }
 
     void onDisable() {
+        this.pendingVerifyTarget = null;
         this.clearActiveTargetAndControls();
         this.rogueSwordReturnSlot = -1;
         this.rogueSwordSwapTicks = 0;
@@ -112,6 +127,9 @@ final class FrozenTreasureStateRunner {
     void onMountJerryCrack() {
         this.blockCooldowns.clear();
         this.standSpotCooldowns.clear();
+        this.entityFailureCounts.clear();
+        this.blacklistedEntities.clear();
+        this.pendingVerifyTarget = null;
         this.lastScanMs = 0L;
         if (this.state == MacroState.COOLDOWN_RECOVERY) {
             this.recoveryTicksRemaining = 0;
@@ -122,6 +140,9 @@ final class FrozenTreasureStateRunner {
     void onWorldChange() {
         this.blockCooldowns.clear();
         this.standSpotCooldowns.clear();
+        this.entityFailureCounts.clear();
+        this.blacklistedEntities.clear();
+        this.pendingVerifyTarget = null;
         this.cachedTargets = Collections.emptyList();
         this.lastScanMs = 0L;
         this.clearActiveTargetAndControls();
@@ -154,9 +175,10 @@ final class FrozenTreasureStateRunner {
     }
 
     int getAllowedTargetCount() {
+        long now = System.currentTimeMillis();
         int count = 0;
         for (FrozenTreasureTarget target : this.cachedTargets) {
-            if (this.owner.isTreasureAllowed(target)) {
+            if (this.owner.isTreasureAllowed(target) && !this.isEntityBlacklisted(target.entityId(), now)) {
                 count++;
             }
         }
@@ -165,15 +187,16 @@ final class FrozenTreasureStateRunner {
 
     String getHudStatusText() {
         FrozenTreasureTarget target = this.activeTarget;
+        double liveDist = target != null ? this.resolveLiveTargetDistance(target) : 0.0;
         return switch (this.state) {
             case MINING -> target != null
-                ? String.format(Locale.ROOT, "Mining %s (%.1fm)", target.itemHint(), target.getDistance())
+                ? String.format(Locale.ROOT, "Mining %s (%.1fm)", target.itemHint(), liveDist)
                 : "Mining Frozen Treasure";
             case AIMING -> target != null
-                ? String.format(Locale.ROOT, "Aiming at %s (%.1fm)", target.itemHint(), target.getDistance())
+                ? String.format(Locale.ROOT, "Aiming at %s (%.1fm)", target.itemHint(), liveDist)
                 : "Aiming at treasure";
             case PATHFINDING -> target != null
-                ? String.format(Locale.ROOT, "Walking to treasure (%.1fm)", target.getDistance())
+                ? String.format(Locale.ROOT, "Walking to treasure (%.1fm)", liveDist)
                 : "Pathfinding to treasure";
             case COOLDOWN_RECOVERY -> "Acquiring next treasure";
             case SCANNING -> {
@@ -186,6 +209,14 @@ final class FrozenTreasureStateRunner {
             }
             default -> "Idle";
         };
+    }
+
+    private double resolveLiveTargetDistance(FrozenTreasureTarget target) {
+        LocalPlayer player = MinecraftAccessor.getPlayer();
+        if (player == null) {
+            return target.getDistance();
+        }
+        return player.getEyePosition().distanceTo(Vec3.atCenterOf(target.blockPos()));
     }
 
     void onClientTick() {
@@ -224,7 +255,7 @@ final class FrozenTreasureStateRunner {
             case SCANNING -> this.tickScanning(level, player, now);
             case PATHFINDING -> this.tickPathfinding(level, player, now);
             case MINING, AIMING -> this.tickMining(level, player, now);
-            case COOLDOWN_RECOVERY -> this.tickRecovery();
+            case COOLDOWN_RECOVERY -> this.tickRecovery(level, now);
             default -> {
             }
         }
@@ -287,6 +318,7 @@ final class FrozenTreasureStateRunner {
 
         for (FrozenTreasureTarget candidate : this.cachedTargets) {
             if (!this.owner.isTreasureAllowed(candidate)
+                || this.isEntityBlacklisted(candidate.entityId(), now)
                 || this.isOnCooldown(candidate.blockPos(), now)
                 || !FrozenTreasureScanner.isTargetStillValid(level, candidate)) {
                 continue;
@@ -330,16 +362,21 @@ final class FrozenTreasureStateRunner {
         double bestScore = Double.MAX_VALUE;
 
         for (FrozenTreasureTarget candidate : this.cachedTargets) {
-            if (!this.owner.isTreasureAllowed(candidate) || !FrozenTreasureScanner.isTargetStillValid(level, candidate)) {
+            if (!this.owner.isTreasureAllowed(candidate)
+                || this.isEntityBlacklisted(candidate.entityId(), now)
+                || !FrozenTreasureScanner.isTargetStillValid(level, candidate)) {
                 continue;
             }
             if (!ignoreCooldowns && this.isOnCooldown(candidate.blockPos(), now)) {
                 continue;
             }
             if (ignoreCooldowns) {
-                Long expiresAt = this.blockCooldowns.get(candidate.blockPos());
-                // Only recycle cooled-down targets once they have rested briefly (>= 1.5s since last attempt).
-                if (expiresAt != null && expiresAt - now > COOLDOWN_ON_UNREACHABLE_MS - 1_500L) {
+                CooldownEntry entry = this.blockCooldowns.get(candidate.blockPos());
+                // Only recycle cooled-down targets after a real rest period, and never recycle repeated failures.
+                if (entry != null && now - entry.startedMs() < COOLDOWN_MIN_REST_BEFORE_RECYCLE_MS) {
+                    continue;
+                }
+                if (this.entityFailureCounts.getOrDefault(candidate.entityId(), 0) >= ENTITY_MAX_FAILURES) {
                     continue;
                 }
             }
@@ -375,7 +412,10 @@ final class FrozenTreasureStateRunner {
 
     private void tickPathfinding(ClientLevel level, LocalPlayer player, long now) {
         FrozenTreasureTarget target = this.activeTarget;
-        if (target == null || !this.owner.isTreasureAllowed(target) || !FrozenTreasureScanner.isTargetStillValid(level, target)) {
+        if (target == null
+            || !this.owner.isTreasureAllowed(target)
+            || this.isEntityBlacklisted(target.entityId(), now)
+            || !FrozenTreasureScanner.isTargetStillValid(level, target)) {
             this.stopPathfinding();
             this.resetActiveSelection();
             this.transitionState(MacroState.SCANNING);
@@ -457,7 +497,7 @@ final class FrozenTreasureStateRunner {
 
     private void abortUnreachablePathTarget(FrozenTreasureTarget target, long now) {
         this.stopPathfinding();
-        this.putOnCooldown(target.blockPos(), COOLDOWN_ON_UNREACHABLE_MS, now);
+        this.recordEntityFailure(MinecraftAccessor.getLevel(), target, "path_unreachable", COOLDOWN_ON_UNREACHABLE_MS, now);
         if (this.activeStandPos != null) {
             this.standSpotCooldowns.put(this.activeStandPos.immutable(), now + COOLDOWN_ON_UNREACHABLE_MS);
         }
@@ -509,15 +549,46 @@ final class FrozenTreasureStateRunner {
             this.transitionState(MacroState.SCANNING);
             return;
         }
-        if (!this.owner.isTreasureAllowed(target) || !FrozenTreasureScanner.isTargetStillValid(level, target)) {
+        if (!this.owner.isTreasureAllowed(target) || this.isEntityBlacklisted(target.entityId(), now)) {
+            this.finishMinedOrTimedOutTarget(target.blockPos(), COOLDOWN_AFTER_MINE_MS, now);
+            return;
+        }
+        if (!FrozenTreasureScanner.isTargetStillValid(level, target)) {
+            if (FrozenTreasureScanner.isStandStillAlive(level, target.entityId())) {
+                // Mapped ice block disappeared while the ArmorStand stayed alive: verify after a brief server tick grace.
+                this.stopMiningController(true);
+                this.putOnCooldown(target.blockPos(), COOLDOWN_AFTER_MINE_MS, now);
+                this.pendingVerifyTarget = target;
+                this.resetActiveSelection();
+                this.recoveryTicksRemaining = POST_BREAK_VERIFY_TICKS;
+                this.transitionState(MacroState.COOLDOWN_RECOVERY);
+                return;
+            }
+            this.entityFailureCounts.remove(target.entityId());
             this.finishMinedOrTimedOutTarget(target.blockPos(), COOLDOWN_AFTER_MINE_MS, now);
             return;
         }
         if (this.miningSucceeded || !FrozenTreasureScanner.isTreasureIce(level.getBlockState(mineBlock))) {
+            if (mineBlock.equals(target.blockPos())) {
+                if (FrozenTreasureScanner.isTreasureIce(level.getBlockState(mineBlock))) {
+                    // BlockMiningController reported done while the target block is still solid ice (unbreakable / rolled back).
+                    this.recordEntityFailure(level, target, "mine_block_persisted", COOLDOWN_ON_WRONG_BLOCK_MS, now);
+                    this.finishMinedOrTimedOutTarget(target.blockPos(), COOLDOWN_ON_WRONG_BLOCK_MS, now);
+                    return;
+                }
+                this.stopMiningController(true);
+                this.putOnCooldown(target.blockPos(), COOLDOWN_AFTER_MINE_MS, now);
+                this.pendingVerifyTarget = target;
+                this.resetActiveSelection();
+                this.recoveryTicksRemaining = POST_BREAK_VERIFY_TICKS;
+                this.transitionState(MacroState.COOLDOWN_RECOVERY);
+                return;
+            }
             this.handleBrokenBlockingLayer(level, player, target);
             return;
         }
         if (this.miningFailed) {
+            this.recordEntityFailure(level, target, "mine_failed", COOLDOWN_ON_SKIP_MS, now);
             this.finishMinedOrTimedOutTarget(target.blockPos(), COOLDOWN_ON_SKIP_MS, now);
             return;
         }
@@ -530,6 +601,7 @@ final class FrozenTreasureStateRunner {
             return;
         }
         if (now - this.stateEnteredMs > this.owner.getMineTimeoutMs()) {
+            this.recordEntityFailure(level, target, "mine_timeout", COOLDOWN_ON_SKIP_MS, now);
             this.finishMinedOrTimedOutTarget(target.blockPos(), COOLDOWN_ON_SKIP_MS, now);
             return;
         }
@@ -564,6 +636,7 @@ final class FrozenTreasureStateRunner {
             return false;
         }
         if (idleMs >= MINING_NO_SWING_ABORT_MS) {
+            this.recordEntityFailure(level, target, "no_swing_abort", COOLDOWN_ON_SKIP_MS, now);
             this.finishMinedOrTimedOutTarget(target.blockPos(), COOLDOWN_ON_SKIP_MS, now);
             return true;
         }
@@ -641,10 +714,19 @@ final class FrozenTreasureStateRunner {
         }
     }
 
-    private void tickRecovery() {
+    private void tickRecovery(ClientLevel level, long now) {
         if (this.recoveryTicksRemaining > 0) {
             this.recoveryTicksRemaining--;
             return;
+        }
+        FrozenTreasureTarget verify = this.pendingVerifyTarget;
+        this.pendingVerifyTarget = null;
+        if (verify != null) {
+            if (FrozenTreasureScanner.isStandStillAlive(level, verify.entityId())) {
+                this.recordEntityFailure(level, verify, "stand_survived_block_break", COOLDOWN_ON_WRONG_BLOCK_MS, now);
+            } else {
+                this.entityFailureCounts.remove(verify.entityId());
+            }
         }
         this.transitionState(MacroState.SCANNING);
     }
@@ -766,14 +848,43 @@ final class FrozenTreasureStateRunner {
     }
 
     private boolean isOnCooldown(BlockPos pos, long now) {
-        Long expiresAt = this.blockCooldowns.get(pos);
-        return expiresAt != null && expiresAt > now;
+        CooldownEntry entry = this.blockCooldowns.get(pos);
+        return entry != null && entry.expiresMs() > now;
     }
 
     private void putOnCooldown(BlockPos pos, long durationMs, long now) {
         if (pos != null) {
-            this.blockCooldowns.put(pos.immutable(), now + durationMs);
+            this.blockCooldowns.put(pos.immutable(), new CooldownEntry(now, now + durationMs));
         }
+    }
+
+    private boolean isEntityBlacklisted(int entityId, long now) {
+        Long expiresAt = this.blacklistedEntities.get(entityId);
+        return expiresAt != null && expiresAt > now;
+    }
+
+    private void recordEntityFailure(
+        ClientLevel level,
+        FrozenTreasureTarget target,
+        String reason,
+        long blockCooldownMs,
+        long now
+    ) {
+        if (target == null) {
+            return;
+        }
+        this.putOnCooldown(target.blockPos(), blockCooldownMs, now);
+        int strikes = this.entityFailureCounts.merge(target.entityId(), 1, Integer::sum);
+        if (strikes >= ENTITY_MAX_FAILURES) {
+            this.blacklistedEntities.put(target.entityId(), now + ENTITY_BLACKLIST_MS);
+        }
+        NebulaClient.INSTANCE.getLOGGER().info(
+            "[FrozenTreasure] Target failure ({}, strike {}/{}): {}",
+            reason,
+            strikes,
+            ENTITY_MAX_FAILURES,
+            FrozenTreasureScanner.describeTargetEntity(level, target)
+        );
     }
 
     private boolean isStandSpotOnCooldown(BlockPos pos, long now) {
@@ -783,10 +894,19 @@ final class FrozenTreasureStateRunner {
 
     private void pruneExpiredCooldowns(long now) {
         if (!this.blockCooldowns.isEmpty()) {
-            this.blockCooldowns.entrySet().removeIf(entry -> entry.getValue() <= now);
+            this.blockCooldowns.entrySet().removeIf(entry -> entry.getValue().expiresMs() <= now);
         }
         if (!this.standSpotCooldowns.isEmpty()) {
             this.standSpotCooldowns.entrySet().removeIf(entry -> entry.getValue() <= now);
+        }
+        if (!this.blacklistedEntities.isEmpty()) {
+            this.blacklistedEntities.entrySet().removeIf(entry -> {
+                if (entry.getValue() <= now) {
+                    this.entityFailureCounts.remove(entry.getKey());
+                    return true;
+                }
+                return false;
+            });
         }
     }
 

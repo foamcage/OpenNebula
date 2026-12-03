@@ -36,12 +36,12 @@ import zip.nebula.client.util.world.RaycastUtil;
 public final class FrozenTreasureScanner {
     private static final Pattern COLOR_CODE_PATTERN = Pattern.compile("\u00a7.");
     private static final Pattern PET_LEVEL_PATTERN = Pattern.compile("\\[Lv\\d+\\]", Pattern.CASE_INSENSITIVE);
-    private static final double[] EMBEDDED_Y_NUDGES = {0.0, -0.15, 0.15, -0.30, 0.30};
+    private static final double[] EMBEDDED_Y_NUDGES = {0.0, 0.15, -0.15};
     private static final double[][] EMBEDDED_XZ_NUDGES = {
-        {0.20, 0.0},
-        {-0.20, 0.0},
-        {0.0, 0.20},
-        {0.0, -0.20}
+        {0.15, 0.0},
+        {-0.15, 0.0},
+        {0.0, 0.15},
+        {0.0, -0.15}
     };
 
     public static final String[] TREASURE_FILTER_OPTIONS = {
@@ -409,19 +409,19 @@ public final class FrozenTreasureScanner {
             pose = isRight ? stand.getRightArmPose() : stand.getLeftArmPose();
             double armSign = isRight ? -1.0 : 1.0;
             // Vanilla ArmorStandModel arm pivot + ItemInHandLayer (XP(-90) * YP(180) * translate)
-            // + item/generated thirdperson_righthand display offset ([0, +3, +1] + visual item center).
+            // + item/generated thirdperson_righthand display translation ([0, +3, +1] in 1/16 blocks).
             if (small) {
                 pivotX = armSign * (2.5 / 16.0);
                 pivotY = 13.0 / 16.0;
-                localX = 0.0;
-                localY = 4.0 / 16.0;
-                localZ = -4.0 / 16.0;
+                localX = armSign * (0.5 / 16.0);
+                localY = 4.5 / 16.0;
+                localZ = -2.5 / 16.0;
             } else {
                 pivotX = armSign * (5.0 / 16.0);
                 pivotY = 2.0 / 16.0;
                 localX = armSign * (1.0 / 16.0);
                 localY = 9.0 / 16.0;
-                localZ = -7.5 / 16.0;
+                localZ = -5.0 / 16.0;
             }
         }
 
@@ -469,6 +469,54 @@ public final class FrozenTreasureScanner {
             && stand.isInvisible()
             && !stand.hasCustomName()
             && isStationaryStand(stand);
+    }
+
+    public static boolean isStandStillAlive(ClientLevel level, int entityId) {
+        if (level == null) {
+            return false;
+        }
+        Entity entity = level.getEntity(entityId);
+        return entity instanceof ArmorStand stand
+            && stand.isAlive()
+            && stand.isInvisible()
+            && !stand.hasCustomName();
+    }
+
+    public static String describeTargetEntity(ClientLevel level, FrozenTreasureTarget target) {
+        if (level == null || target == null) {
+            return "null";
+        }
+        Entity entity = level.getEntity(target.entityId());
+        if (!(entity instanceof ArmorStand stand)) {
+            return String.format(Locale.ROOT, "id=%d(gone) hint=%s block=%s", target.entityId(), target.itemHint(), target.blockPos().toShortString());
+        }
+        DisplayedItem displayed = resolveDisplayedItem(stand);
+        String slotName = displayed != null ? displayed.slot().name() : "NONE";
+        String itemId = displayed != null ? displayed.stack().getItem().toString() : "EMPTY";
+        Rotations pose = displayed != null && displayed.slot() == EquipmentSlot.HEAD
+            ? stand.getHeadPose()
+            : (displayed != null && displayed.slot() == EquipmentSlot.OFFHAND ? stand.getLeftArmPose() : stand.getRightArmPose());
+        return String.format(
+            Locale.ROOT,
+            "id=%d hint=%s item=%s slot=%s small=%b stand=(%.2f,%.2f,%.2f) yaw=%.1f pose=(%.1f,%.1f,%.1f) anchor=(%.2f,%.2f,%.2f) block=%s(%s)",
+            target.entityId(),
+            target.itemHint(),
+            itemId,
+            slotName,
+            stand.isSmall(),
+            stand.getX(),
+            stand.getY(),
+            stand.getZ(),
+            stand.getYRot(),
+            pose.x(),
+            pose.y(),
+            pose.z(),
+            target.anchorPos().x,
+            target.anchorPos().y,
+            target.anchorPos().z,
+            target.blockPos().toShortString(),
+            level.getBlockState(target.blockPos()).getBlock().getName().getString()
+        );
     }
 
     public static BlockPos findStandPosition(
