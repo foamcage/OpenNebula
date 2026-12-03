@@ -431,10 +431,23 @@ public final class MiningMacroCoordinator {
         }
     }
 
+    public static BlockMiningController.MiningSettings buildMiningSettings(MiningMacroFeature owner) {
+        return new BlockMiningController.MiningSettings(
+            MiningMacroFeature.SETTINGS.getReach(owner).doubleValue(),
+            owner.getMovement(),
+            owner.getSneak(),
+            MiningMacroFeature.SETTINGS.getPacketMining(owner),
+            MiningMacroFeature.SETTINGS.getRotationDistanceThreshold(owner).floatValue(),
+            MiningMacroFeature.SETTINGS.getSelectClosestRotations(owner),
+            owner.getRotationDurationMultiplier().doubleValue()
+        );
+    }
+
     public static boolean onEnableMacro(MiningMacroFeature owner, boolean nativeStateValid) {
         MiningMacroFeature.count = owner.getMiningTarget();
         owner.resetTransientState();
         AutoHotmUpgrader.INSTANCE.processTargetSecondary();
+        MiningMacroFeature.contextFallback = buildMiningSettings(owner);
         if (!nativeStateValid) {
             return false;
         }

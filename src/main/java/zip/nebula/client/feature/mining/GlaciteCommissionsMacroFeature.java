@@ -542,6 +542,31 @@ public final class GlaciteCommissionsMacroFeature extends SkyblockMacroBase impl
     public void processActionCallbackPrimary(Function0 action) { GlaciteCommissionsController.scheduleWarpToCamp(this, action); }
     public void logTarget() { GlaciteCommissionsController.stopDynamicWalk(this); }
 
+    public static BlockMiningController.MiningSettings buildActiveMiningSettings() {
+        if (primaryCount == 0) {
+            Companion c = Companion.INSTANCE;
+            return new BlockMiningController.MiningSettings(
+                c.getReach().doubleValue(),
+                c.getMovement(),
+                c.getSneak(),
+                c.getPacketMining(),
+                c.getRotationDistanceThreshold().floatValue(),
+                c.getSelectClosestRotations(),
+                c.getMinerRotationDurationMultiplier().doubleValue()
+            );
+        }
+        GlaciteUmber g = GlaciteUmber.INSTANCE;
+        return new BlockMiningController.MiningSettings(
+            g.getReach().doubleValue(),
+            g.getMovement(),
+            g.getSneak(),
+            g.getPacketMining(),
+            g.getRotationDistanceThreshold().floatValue(),
+            g.getSelectClosestRotations(),
+            g.getMinerRotationDurationMultiplier().doubleValue()
+        );
+    }
+
     public void processTargetDirect() {
         if (goblinTarget != null) {
             MiningTargetController controller = goblinTarget;

@@ -167,8 +167,10 @@ import zip.nebula.client.feature.mining.commissions.DwarvenMineLocations;
 import zip.nebula.client.feature.mining.commissions.GoldenGoblinCombatTask;
 import zip.nebula.client.feature.mining.core.MiningStatsFetcher;
 import zip.nebula.client.feature.mining.core.MiningTargetController;
+import zip.nebula.client.feature.mining.core.MiningTargetProfiles;
 import zip.nebula.client.feature.mining.core.PickaxeAbilityManager;
 import zip.nebula.client.feature.mining.hotm.HotmPlannerConfig;
+import zip.nebula.client.feature.mining.vein.solver.VeinBlockCandidateStrategy;
 import zip.nebula.client.feature.mining.vein.solver.VeinClaimCache;
 import zip.nebula.client.feature.mining.vein.solver.VeinContestTracker;
 
@@ -248,19 +250,18 @@ final class DwarvenCommissionsMacroHelpers {
                                 String text4 = (String) it2.next();
                                 List list7 = DwarvenCommissionsMacroFeature.items;
                                 int index3 = 0;
+                                int matchedIdx = -1;
                                 Iterator it3 = list7.iterator();
-                                matched = ((-1) != 0);
                                 while (it3.hasNext()) {
                                     Object item4 = it3.next();
                                     Regex regex = (Regex) item4;
                                     if (regex.matches(text4)) {
-                                        matched = ((index3) != 0);
+                                        matchedIdx = index3;
                                         break;
                                     }
                                     index3++;
                                 }
-                                int index4 = ((matched) ? 1 : 0);
-                                Pair pair2 = index4 != -1 ? TuplesKt.to(index4, text4) : null;
+                                Pair pair2 = matchedIdx != -1 ? TuplesKt.to(matchedIdx, text4) : null;
                                 if (pair2 == null) {
                                     continue;
                                 }
@@ -465,5 +466,132 @@ final class DwarvenCommissionsMacroHelpers {
                 }
             }
         }
+    }
+
+    static boolean matchDwarvenCommissionSlot(int idx, String area) {
+        return idx >= 0 && idx <= 7 && (idx >= 2 || (area != null && !area.isEmpty()));
+    }
+
+    static void parseDwarvenCommissionList(DwarvenCommissionsMacroFeature self, List list) {
+        if (list == null || list.isEmpty()) {
+            return;
+        }
+        List<String> activeNames = new ArrayList<>();
+        int bestType = Integer.MAX_VALUE;
+        String bestArea = "";
+        int bestExp = Integer.MIN_VALUE;
+
+        for (Object item : list) {
+            if (!(item instanceof Pair<?, ?> outer)) {
+                continue;
+            }
+            int typeIdx = ((Number) outer.getFirst()).intValue();
+            Pair<?, ?> inner = (Pair<?, ?>) outer.getSecond();
+            String area = inner != null && inner.getFirst() != null ? inner.getFirst().toString() : "";
+            int exp = inner != null && inner.getSecond() instanceof Number n ? n.intValue() : 0;
+            if (matchDwarvenCommissionSlot(typeIdx, area)) {
+                activeNames.add(self.resolveMithril(typeIdx, area));
+                if (typeIdx < bestType || (typeIdx == bestType && exp > bestExp)) {
+                    bestType = typeIdx;
+                    bestArea = typeIdx < 2 ? area : "";
+                    bestExp = exp;
+                }
+            }
+        }
+
+        DwarvenCommissionsMacroFeature.internalItems = activeNames;
+        if (bestType <= 7) {
+            DwarvenCommissionsMacroFeature.primaryCount = bestType;
+            DwarvenCommissionsMacroFeature.currentMiningArea = bestArea;
+            DwarvenCommissionsMacroFeature.enabled = (bestType == 1 || bestType == 7);
+            DwarvenCommissionsMacroFeature.uiState.setValue(self.resolveMithril(bestType, bestArea));
+            DwarvenCommissionsMacroFeature.primaryUiState.setValue(0.0F);
+        }
+    }
+
+    static void tickDwarvenCommissionState(DwarvenCommissionsMacroFeature self) {
+        int idx = DwarvenCommissionsMacroFeature.primaryCount;
+        boolean isMiningCommission = (idx >= 0 && idx < 2) || (idx >= 6 && idx < 8);
+        if (isMiningCommission) {
+            VeinTargetSelector veinSelector = new VeinTargetSelector(
+                () -> self.getOptimizeMiningSpread(),
+                DwarvenCommissionsMacroFeature::resolveCount
+            );
+            VeinBlockCandidateStrategy candidateStrategy = new VeinBlockCandidateStrategy(veinSelector);
+            Function2<BlockPos, BlockState, Boolean> predicate = (pos, state) ->
+                DwarvenCommissionsMacroFeature.isDwarvenCommissionsMacroFeature(self, pos, state);
+            double reach = self.getReach().doubleValue();
+            ConfigurableBlockSelector selector = DwarvenCommissionsMacroFeature.enabled
+                ? MiningTargetProfiles.INSTANCE.createMithrilFastestWithTitaniumProfile(reach, null, predicate, false, candidateStrategy)
+                : MiningTargetProfiles.createMithrilFastestProfileDefault(
+                    MiningTargetProfiles.INSTANCE, reach, null, predicate, false, candidateStrategy, null, 40, null
+                );
+            DwarvenCommissionsMacroFeature.alternateClientClass = selector;
+            DwarvenCommissionsMacroFeature.goblinTarget = new MiningTargetController(selector, veinSelector);
+            DwarvenCommissionsMacroFeature.alternateNestedState = new BlockMiningController.MiningSettings(
+                reach,
+                self.getMovement(),
+                self.getSneak(),
+                self.getPacketMining(),
+                self.getRotationDistanceThreshold().floatValue(),
+                self.getSelectClosestRotations(),
+                self.getMinerRotationDurationMultiplier().doubleValue()
+            );
+        } else if (idx >= 2 && idx < 6) {
+            DwarvenCommissionsMacroFeature.alternateClientClass = null;
+            DwarvenCommissionsMacroFeature.goblinTarget = null;
+            HotbarSlotStack.INSTANCE.processCount(self.getWeaponSlot().intValue() - 1, "dwarvencommissions-weapon");
+        }
+    }
+
+    static void resetDwarvenCommissionState(DwarvenCommissionsMacroFeature self) {
+        if (DwarvenCommissionsMacroFeature.fallbackEnabled) {
+            DwarvenCommissionsMacroFeature.tryStartHotmUpgrade();
+            if (self.resolveTargetExtended() != DwarvenCommissionsMacroFeature.Mode.Start) {
+                return;
+            }
+        }
+        List tabComms = self.resolveItemsPrimary();
+        if (tabComms == null || tabComms.isEmpty()) {
+            self.updateState(DwarvenCommissionsMacroFeature.Mode.OpenCommissions);
+            return;
+        }
+        List<Pair<Integer, Pair<String, Integer>>> parsed = new ArrayList<>();
+        for (Object entryObj : tabComms) {
+            if (!(entryObj instanceof Pair<?, ?> entry)) {
+                continue;
+            }
+            String commName = entry.getFirst() != null ? entry.getFirst().toString().trim() : "";
+            String progress = entry.getSecond() != null ? entry.getSecond().toString().trim() : "";
+            if (Objects.equals(progress, "COMPLETE")) {
+                self.updateState(DwarvenCommissionsMacroFeature.Mode.OpenCommissions);
+                return;
+            }
+            int matchedIdx = -1;
+            List regexList = DwarvenCommissionsMacroFeature.items;
+            for (int i = 0; i < regexList.size(); i++) {
+                Regex regex = (Regex) regexList.get(i);
+                if (regex.matches(commName)) {
+                    matchedIdx = i;
+                    break;
+                }
+            }
+            if (matchedIdx >= 0 && matchedIdx <= 7) {
+                String area = "";
+                if (matchedIdx < 2) {
+                    MatchResult match = ((Regex) regexList.get(matchedIdx)).matchEntire(commName);
+                    if (match != null && match.getGroupValues().size() > 1) {
+                        area = match.getGroupValues().get(1);
+                    }
+                }
+                parsed.add(TuplesKt.to(matchedIdx, TuplesKt.to(area, 0)));
+            }
+        }
+        if (parsed.isEmpty()) {
+            self.updateState(DwarvenCommissionsMacroFeature.Mode.OpenCommissions);
+            return;
+        }
+        self.parseDwarvenCommissionList(parsed);
+        self.processTargetSource();
     }
 }

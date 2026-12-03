@@ -419,8 +419,13 @@ public final class MiningMacroSettingsInit {
     }
 
     public static BlockMiningController.MiningSettings copySneakMiningSettings(MiningMacroFeature owner) {
+        BlockMiningController.MiningSettings base = MiningMacroFeature.contextFallback;
+        if (base == null) {
+            base = MiningMacroCoordinator.buildMiningSettings(owner);
+            MiningMacroFeature.contextFallback = base;
+        }
         return BlockMiningController.MiningSettings.copyWithDefaults(
-            MiningMacroFeature.contextFallback,
+            base,
             false,
             0.0,
             false,

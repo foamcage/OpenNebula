@@ -661,6 +661,10 @@ public final class GlaciteCommissionsController {
         double eyeHeightOffset = MobHeadTextureUtil.resolveVecForPlayerAlt(MinecraftAccessor.getPlayer()).y - MinecraftAccessor.getPlayer().getY();
         Vec3 eyeFromStand = WorldUtils.offsetFromCorner(standPos, 0.5, standTopY + eyeHeightOffset, 0.5);
         BlockMiningController.MiningSettings settings = GlaciteCommissionsMacroFeature.secondaryNestedState;
+        if (settings == null) {
+            settings = GlaciteCommissionsMacroFeature.buildActiveMiningSettings();
+            GlaciteCommissionsMacroFeature.secondaryNestedState = settings;
+        }
         double effectiveReach = settings.isMovement() ? Math.min(settings.getReach(), 4.5) : settings.getReach();
         double verticalDelta = (double) targetPos.getY() - eyeFromStand.y;
         return verticalDelta >= -4.0

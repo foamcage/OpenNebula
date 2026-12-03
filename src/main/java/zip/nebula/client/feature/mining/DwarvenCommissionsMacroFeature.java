@@ -632,7 +632,7 @@ public final class DwarvenCommissionsMacroFeature extends SkyblockMacroBase impl
     public boolean isBlockPos(BlockPos pos, BlockState blockState) { return DwarvenCommissionsController.isMineableCandidateReachable(this, pos); }
     public boolean needsEmissaryNpcTravel() { return DwarvenCommissionsController.needsEmissaryNpcTravel(this); }
     public boolean shouldSwitchToGoblinWeapon() { return DwarvenCommissionsController.checkGoblinCombat(this); }
-    public final boolean matchDwarvenCommissionSlot(int idx, String str) { return false; }
+    public final boolean matchDwarvenCommissionSlot(int idx, String str) { return DwarvenCommissionsMacroHelpers.matchDwarvenCommissionSlot(idx, str); }
 
     public String getText(String str) { return DwarvenCommissionsMacroTasks.getText(this, str); }
     public String resolveMithril(int idx, String str) { return DwarvenCommissionsMacroTasks.resolveMithril(this, idx, str); }
@@ -645,9 +645,9 @@ public final class DwarvenCommissionsMacroFeature extends SkyblockMacroBase impl
     public List resolveItemsPrimary() { return DwarvenCommissionsMacroTasks.resolveItemsPrimary(this); }
     public List resolveItemsPrimary(List list) { return this.getPickTitaniumSpot() && enabled ? this.resolveItems(list) : list; }
 
-    public final void parseDwarvenCommissionList(List list) { }
-    public final void tickDwarvenCommissionState() { }
-    public final void resetDwarvenCommissionState() { }
+    public final void parseDwarvenCommissionList(List list) { DwarvenCommissionsMacroHelpers.parseDwarvenCommissionList(this, list); }
+    public final void tickDwarvenCommissionState() { DwarvenCommissionsMacroHelpers.tickDwarvenCommissionState(this); }
+    public final void resetDwarvenCommissionState() { DwarvenCommissionsMacroHelpers.resetDwarvenCommissionState(this); }
 
     public void resetState() { if (rotationHandle != null) { rotationHandle.processTarget(); } rotationHandle = null; }
     public void processTarget() { DwarvenCommissionsMacroTasks.processTarget(this); }

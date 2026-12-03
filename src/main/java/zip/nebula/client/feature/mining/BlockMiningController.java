@@ -268,8 +268,8 @@ public final class BlockMiningController extends SubTaskBase {
     private static void disablePacketMiningForFailsafe(FailsafeTriggerEvent event) {
         if (!event.isCancelled() && MacroLifecycleManager.INSTANCE.hasState()) {
             NebulaChatLogger.processTextSecondary("Disabling packet mining due to failsafe.");
-            INSTANCE.stopTask();
             INSTANCE.updateState();
+            INSTANCE.stopTask();
             startedAtSecondary = System.INSTANCE.now();
         }
     }

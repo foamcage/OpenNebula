@@ -284,11 +284,14 @@ public final class BlockMiningExecutionHelper {
             248,
             null
         );
-        if (!BlockMiningController.enabledSecondary && hit.getType() != HitResult.Type.BLOCK) {
+        if (!BlockMiningController.enabledSecondary
+                && (hit.getType() != HitResult.Type.BLOCK
+                    || !RaycastUtil.INSTANCE.didHitBlock(hit, BlockMiningController.blockPos))) {
             return false;
         }
         if (BlockMiningController.enabledSecondary) {
-            MinecraftAccessor.getLevel().addBreakingBlockEffect(hit.getBlockPos(), hit.getDirection());
+            BlockPos effectPos = hit.getType() == HitResult.Type.BLOCK ? hit.getBlockPos() : BlockMiningController.blockPos;
+            MinecraftAccessor.getLevel().addBreakingBlockEffect(effectPos, hit.getDirection());
             MinecraftAccessor.getPlayer().swing(InteractionHand.MAIN_HAND);
             return true;
         }

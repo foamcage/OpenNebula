@@ -291,6 +291,10 @@ final class GlaciteCommissionsMacroTasks {
                                                     pos2 = target.getPos();
                                                     miningTargetController = GlaciteCommissionsMacroFeature.goblinTarget;
                                                     miningSettings = GlaciteCommissionsMacroFeature.secondaryNestedState;
+                                                    if (miningSettings == null) {
+                                                        miningSettings = GlaciteCommissionsMacroFeature.buildActiveMiningSettings();
+                                                        GlaciteCommissionsMacroFeature.secondaryNestedState = miningSettings;
+                                                    }
                                                     if (routeWaypoint2 != null) {
                                                         Boolean allowMovement = routeWaypoint2.getAllowMovement();
                                                         if (allowMovement != null) {
@@ -298,7 +302,7 @@ final class GlaciteCommissionsMacroTasks {
                                                             break label188;
                                                         }
                                                     }
-                                                    matched2 = GlaciteCommissionsMacroFeature.secondaryNestedState.isMovement();
+                                                    matched2 = miningSettings.isMovement();
                                                 }
                                                 boolean matched3;
                                                 label183: {
@@ -309,7 +313,7 @@ final class GlaciteCommissionsMacroTasks {
                                                             break label183;
                                                         }
                                                     }
-                                                    matched3 = GlaciteCommissionsMacroFeature.secondaryNestedState.isSneak();
+                                                    matched3 = miningSettings.isSneak();
                                                 }
                                                 ((BlockMiningController)(obj)).applyBlockPos(pos2, miningTargetController.attachTargetCallbacks(BlockMiningController.MiningSettings.copyWithDefaults(miningSettings, false, 0.0, matched2, matched3, false, 0.0F, false, false, 0.0, null, null, false, null, null, 16371, null), target, ((kotlin.jvm.functions.Function1) pos -> GlaciteCommissionsMacroFeature.resolveBlockPos((BlockPos) pos))));
                                             }
@@ -515,6 +519,7 @@ final class GlaciteCommissionsMacroTasks {
             return false;
         } else {
             GlaciteCommissionsMacroFeature.secondaryIndex = intVal2;
+            GlaciteCommissionsMacroFeature.secondaryNestedState = GlaciteCommissionsMacroFeature.buildActiveMiningSettings();
             return true;
         }
     }
