@@ -68,22 +68,13 @@ public final class FrozenTreasureMacroFeature extends SkyblockMacroBase implemen
         null
     );
 
+    private static final double DEFAULT_SEARCH_RADIUS = 80.0;
+
     public static final ToggleSetting SHOW_HUD_SETTING = FeatureBase.booleanSettingWithDefaults(
         INSTANCE,
         true,
         "Show Stats HUD",
         "Display the Frozen Treasure Stats HUD panel while the macro is active.",
-        null,
-        null,
-        24,
-        null
-    );
-
-    public static final ToggleSetting AUTO_SELECT_PICKAXE_SETTING = FeatureBase.booleanSettingWithDefaults(
-        INSTANCE,
-        true,
-        "Auto Select Pickaxe",
-        "Automatically equip the best drill, gauntlet, or pickaxe from your hotbar.",
         null,
         null,
         24,
@@ -100,21 +91,6 @@ public final class FrozenTreasureMacroFeature extends SkyblockMacroBase implemen
         null,
         null,
         112,
-        null
-    );
-
-    public static final SliderSetting SEARCH_RADIUS_SETTING = FeatureBase.numberSettingWithDefaults(
-        INSTANCE,
-        48,
-        "Search Radius",
-        "Maximum distance (in blocks) to scan for Frozen Treasures.",
-        12,
-        80,
-        0,
-        null,
-        null,
-        null,
-        448,
         null
     );
 
@@ -148,28 +124,6 @@ public final class FrozenTreasureMacroFeature extends SkyblockMacroBase implemen
         null
     );
 
-    public static final ToggleSetting BREAK_BLOCKING_ICE_SETTING = FeatureBase.booleanSettingWithDefaults(
-        INSTANCE,
-        true,
-        "Break Blocking Ice",
-        "Automatically tunnel through 1-2 blocking ice layers when treasure is buried inside ice.",
-        null,
-        null,
-        24,
-        null
-    );
-
-    public static final ToggleSetting PATHFIND_TO_TREASURES_SETTING = FeatureBase.booleanSettingWithDefaults(
-        INSTANCE,
-        true,
-        "Pathfind To Treasures",
-        "Automatically walk to nearby Frozen Treasures when none are within mine reach.",
-        null,
-        null,
-        24,
-        null
-    );
-
     public static final ToggleSetting USE_PICKAXE_ABILITY_SETTING = FeatureBase.booleanSettingWithDefaults(
         INSTANCE,
         false,
@@ -181,11 +135,11 @@ public final class FrozenTreasureMacroFeature extends SkyblockMacroBase implemen
         null
     );
 
-    public static final ToggleSetting ONLY_IN_GLACIAL_CAVE_SETTING = FeatureBase.booleanSettingWithDefaults(
+    public static final ToggleSetting USE_ROGUE_SWORD_SETTING = FeatureBase.booleanSettingWithDefaults(
         INSTANCE,
-        true,
-        "Only in Glacial Cave",
-        "Only scan and mine while in Jerry's Workshop / Glacial Cave.",
+        false,
+        "Use Rogue Sword",
+        "Right-click the Rogue Sword on your hotbar for Speed Boost and automatically refresh it when the 30s speed ends.",
         null,
         null,
         24,
@@ -266,11 +220,11 @@ public final class FrozenTreasureMacroFeature extends SkyblockMacroBase implemen
     }
 
     public boolean isAutoSelectPickaxe() {
-        return Boolean.TRUE.equals(AUTO_SELECT_PICKAXE_SETTING.getValue());
+        return true;
     }
 
     public double getSearchRadius() {
-        return ((Number) SEARCH_RADIUS_SETTING.getValue()).doubleValue();
+        return DEFAULT_SEARCH_RADIUS;
     }
 
     public double getMineReach() {
@@ -282,19 +236,23 @@ public final class FrozenTreasureMacroFeature extends SkyblockMacroBase implemen
     }
 
     public boolean isBreakBlockingIce() {
-        return Boolean.TRUE.equals(BREAK_BLOCKING_ICE_SETTING.getValue());
+        return true;
     }
 
     public boolean isPathfindToTreasures() {
-        return Boolean.TRUE.equals(PATHFIND_TO_TREASURES_SETTING.getValue());
+        return true;
     }
 
     public boolean isUsePickaxeAbility() {
         return Boolean.TRUE.equals(USE_PICKAXE_ABILITY_SETTING.getValue());
     }
 
+    public boolean isUseRogueSword() {
+        return Boolean.TRUE.equals(USE_ROGUE_SWORD_SETTING.getValue());
+    }
+
     public boolean isOnlyInGlacialCave() {
-        return Boolean.TRUE.equals(ONLY_IN_GLACIAL_CAVE_SETTING.getValue());
+        return true;
     }
 
     public long getMineTimeoutMs() {
@@ -350,10 +308,10 @@ public final class FrozenTreasureMacroFeature extends SkyblockMacroBase implemen
             NebulaChatLogger.processTextSecondary(this.getMacroName(), "Cannot enable: join a world first.");
             return false;
         }
-        if (this.isOnlyInGlacialCave() && !FrozenTreasureScanner.isInGlacialCave()) {
+        if (!FrozenTreasureScanner.isInGlacialCave()) {
             NebulaChatLogger.processTextSecondary(
                 this.getMacroName(),
-                "Not in Glacial Cave (disable 'Only in Glacial Cave' to override)."
+                "Cannot enable: enter Jerry's Workshop / Glacial Cave first."
             );
             return false;
         }
@@ -380,6 +338,14 @@ public final class FrozenTreasureMacroFeature extends SkyblockMacroBase implemen
 
     public void onMountJerryCrack() {
         this.runner.onMountJerryCrack();
+    }
+
+    public void onRogueSwordExpiredChat() {
+        this.runner.onRogueSwordExpiredChat();
+    }
+
+    public void onRogueSwordLowManaChat() {
+        this.runner.onRogueSwordLowManaChat();
     }
 
     public MacroState getActiveState() {

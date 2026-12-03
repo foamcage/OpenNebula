@@ -107,6 +107,11 @@ public final class FrozenTreasureLootTracker {
         }
 
         String lower = clean.toLowerCase(Locale.ROOT);
+        if (lower.contains("speed boost") && lower.contains("expired")) {
+            FrozenTreasureMacroFeature.INSTANCE.onRogueSwordExpiredChat();
+        } else if (lower.contains("not enough mana") || lower.contains("don't have enough mana")) {
+            FrozenTreasureMacroFeature.INSTANCE.onRogueSwordLowManaChat();
+        }
         if (lower.contains("explosion from mount jerry") && lower.contains("glacial cave")) {
             this.resurfaceEvents.incrementAndGet();
             FrozenTreasureMacroFeature.INSTANCE.onMountJerryCrack();

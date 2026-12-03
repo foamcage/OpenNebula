@@ -5,11 +5,13 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ConcurrentHashMap;
 import kotlin.Unit;
+import kotlin.jvm.functions.Function0;
 import kotlin.jvm.functions.Function1;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -19,6 +21,8 @@ import zip.nebula.client.feature.glacialcave.FrozenTreasureScanner.FrozenTreasur
 import zip.nebula.client.feature.glacialcave.FrozenTreasureScanner.OcclusionResult;
 import zip.nebula.client.feature.mining.BlockMiningController;
 import zip.nebula.client.feature.mining.core.PickaxeAbilityManager;
+import zip.nebula.client.skyblock.item.SkyBlockItemUtils;
+import zip.nebula.client.skyblock.scoreboard.ActionBarStatsParser;
 import zip.nebula.client.util.inventory.HotbarSwapManager;
 import zip.nebula.client.util.pathfinding.engine.PathfindingEngine;
 import zip.nebula.client.util.pathfinding.engine.SpatialTargetFactory;
@@ -38,6 +42,11 @@ final class FrozenTreasureStateRunner {
     private static final double PATH_PROGRESS_APPROACH_DELTA = 0.35;
     private static final double PATH_ARRIVAL_THRESHOLD = 0.45;
     private static final long PICKAXE_ABILITY_THROTTLE_MS = 2_500L;
+    private static final long ROGUE_SWORD_REFRESH_MS = 29_500L;
+    private static final int ROGUE_SWORD_MIN_MANA = 50;
+    private static final long ROGUE_SWORD_MANA_FRESH_MS = 3_000L;
+    private static final int ROGUE_SWORD_RETURN_DELAY_TICKS = 2;
+    private static final int ROGUE_SWORD_SWAP_TIMEOUT_TICKS = 30;
     private static final long MINING_NO_SWING_RECOVER_MS = 1_000L;
     private static final long MINING_NO_SWING_ABORT_MS = 2_400L;
     private static final double MINING_FACE_INSET = 0.20;
@@ -66,6 +75,9 @@ final class FrozenTreasureStateRunner {
     private volatile boolean miningSucceeded = false;
     private volatile boolean miningFailed = false;
     private volatile long lastAbilityClickMs = 0L;
+    private volatile long nextRogueSwordCastMs = 0L;
+    private volatile int rogueSwordReturnSlot = -1;
+    private volatile int rogueSwordSwapTicks = 0;
     private volatile Vec3 lastPathProgressPos = null;
     private volatile long lastPathProgressMs = 0L;
     private volatile double bestPathDistToStand = Double.MAX_VALUE;
@@ -81,6 +93,9 @@ final class FrozenTreasureStateRunner {
         this.standSpotCooldowns.clear();
         this.clearActiveTargetAndControls();
         this.tickCounter = 0;
+        this.nextRogueSwordCastMs = 0L;
+        this.rogueSwordReturnSlot = -1;
+        this.rogueSwordSwapTicks = 0;
         this.transitionState(MacroState.SCANNING);
     }
 
@@ -105,6 +120,9 @@ final class FrozenTreasureStateRunner {
         this.cachedTargets = Collections.emptyList();
         this.lastScanMs = 0L;
         this.clearActiveTargetAndControls();
+        this.nextRogueSwordCastMs = 0L;
+        this.rogueSwordReturnSlot = -1;
+        this.rogueSwordSwapTicks = 0;
         if (this.state != MacroState.IDLE) {
             this.transitionState(MacroState.SCANNING);
         }
@@ -174,8 +192,9 @@ final class FrozenTreasureStateRunner {
         long now = System.currentTimeMillis();
         this.pruneExpiredCooldowns(now);
         this.refreshTargetScanIfNeeded(now);
+        this.tickRogueSwordBuff(player, now);
 
-        if (this.owner.isAutoSelectPickaxe() && this.state != MacroState.PATHFINDING) {
+        if (this.owner.isAutoSelectPickaxe() && this.state != MacroState.PATHFINDING && this.rogueSwordReturnSlot < 0) {
             this.ensurePickaxeEquipped(player);
         }
 
@@ -740,6 +759,91 @@ final class FrozenTreasureStateRunner {
         if (!this.standSpotCooldowns.isEmpty()) {
             this.standSpotCooldowns.entrySet().removeIf(entry -> entry.getValue() <= now);
         }
+    }
+
+    private void tickRogueSwordBuff(LocalPlayer player, long now) {
+        if (this.rogueSwordReturnSlot >= 0) {
+            this.rogueSwordSwapTicks++;
+            if (this.rogueSwordSwapTicks > ROGUE_SWORD_SWAP_TIMEOUT_TICKS) {
+                this.rogueSwordReturnSlot = -1;
+                this.rogueSwordSwapTicks = 0;
+                return;
+            }
+            if (HotbarSwapManager.INSTANCE.isState() || this.rogueSwordSwapTicks < ROGUE_SWORD_RETURN_DELAY_TICKS) {
+                return;
+            }
+            int returnSlot = this.rogueSwordReturnSlot;
+            this.rogueSwordReturnSlot = -1;
+            this.rogueSwordSwapTicks = 0;
+            if (returnSlot <= 8 && player.getInventory().getSelectedSlot() != returnSlot) {
+                HotbarSwapManager.invokeWithDefaults(HotbarSwapManager.INSTANCE, returnSlot, false, null, 6, null);
+            }
+            return;
+        }
+        if (!this.owner.isUseRogueSword() || now < this.nextRogueSwordCastMs) {
+            return;
+        }
+        if (HotbarSwapManager.INSTANCE.isState() || BlockMiningController.INSTANCE.isRunning()) {
+            return;
+        }
+        int mana = ActionBarStatsParser.INSTANCE.getFallbackCount();
+        long manaUpdatedAt = ActionBarStatsParser.INSTANCE.getPrimaryTimestamp();
+        if (mana >= 0 && now - manaUpdatedAt <= ROGUE_SWORD_MANA_FRESH_MS && mana < ROGUE_SWORD_MIN_MANA) {
+            this.nextRogueSwordCastMs = now + 500L;
+            return;
+        }
+        int rogueSlot = findRogueSwordSlot(player);
+        if (rogueSlot < 0) {
+            this.nextRogueSwordCastMs = now + 1_000L;
+            return;
+        }
+        int currentSlot = player.getInventory().getSelectedSlot();
+        this.nextRogueSwordCastMs = now + ROGUE_SWORD_REFRESH_MS;
+        if (currentSlot == rogueSlot) {
+            InputController.INSTANCE.rightClick();
+            return;
+        }
+        int pickaxeSlot = FrozenTreasureMacroFeature.findBestPickaxeSlot(player);
+        this.rogueSwordReturnSlot = pickaxeSlot >= 0 ? pickaxeSlot : currentSlot;
+        this.rogueSwordSwapTicks = 0;
+        HotbarSwapManager.invokeWithDefaults(
+            HotbarSwapManager.INSTANCE,
+            rogueSlot,
+            false,
+            ((Function0) FrozenTreasureStateRunner::triggerRogueSwordRightClick),
+            2,
+            null
+        );
+    }
+
+    private static Unit triggerRogueSwordRightClick() {
+        InputController.INSTANCE.rightClick();
+        return Unit.INSTANCE;
+    }
+
+    private static int findRogueSwordSlot(LocalPlayer player) {
+        for (int slot = 0; slot < 9; slot++) {
+            ItemStack stack = player.getInventory().getItem(slot);
+            if (stack == null || stack.isEmpty()) {
+                continue;
+            }
+            if ("ROGUE_SWORD".equalsIgnoreCase(SkyBlockItemUtils.resolveText(stack))) {
+                return slot;
+            }
+            String cleanName = FrozenTreasureScanner.stripFormatting(stack.getHoverName().getString()).toLowerCase(Locale.ROOT);
+            if (cleanName.contains("rogue sword")) {
+                return slot;
+            }
+        }
+        return -1;
+    }
+
+    void onRogueSwordExpiredChat() {
+        this.nextRogueSwordCastMs = 0L;
+    }
+
+    void onRogueSwordLowManaChat() {
+        this.nextRogueSwordCastMs = Math.max(this.nextRogueSwordCastMs, System.currentTimeMillis() + 2_500L);
     }
 
     private void ensurePickaxeEquipped(LocalPlayer player) {
