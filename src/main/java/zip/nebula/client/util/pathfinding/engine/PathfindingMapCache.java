@@ -96,6 +96,9 @@ public final class PathfindingMapCache {
     public static long activeLastTimestamp;
     public static final ArrayDeque queue = new ArrayDeque();
     public static long currentLastTimestamp;
+    private static volatile long lastPeriodicSaveMs = 0L;
+    private static volatile int lastSavedChunkCount = 0;
+    private static final long PERIODIC_SAVE_INTERVAL_MS = 30_000L;
 
     static {
         SkyBlockProfileTracker.Stage[] transientStages = new SkyBlockProfileTracker.Stage[]{
@@ -122,6 +125,8 @@ public final class PathfindingMapCache {
         }
         int savedChunks = NativePathfinderBridge.INSTANCE.saveMapCacheFile(this.resolveFile(matchingStage).getAbsolutePath());
         if (savedChunks > 0) {
+            lastSavedChunkCount = savedChunks;
+            lastPeriodicSaveMs = System.currentTimeMillis();
             NebulaClient.INSTANCE.getLOGGER().info(
                     "Saved the pathfinder map for " + activeLabel + " (" + savedChunks + " chunks)."
             );
@@ -225,6 +230,9 @@ public final class PathfindingMapCache {
     @Subscribe
     public final void onUnload(ChunkEvent.Unload unload) {
         LevelChunk chunk = unload.getChunk();
+        if (chunk == null) {
+            return;
+        }
         if (strategy == null) {
             strategy = PalettedContainerFactory.create(unload.getLevel().registryAccess()).blockStatesStrategy();
         }
@@ -320,30 +328,10 @@ public final class PathfindingMapCache {
     }
 
     private Object resolveMapCache(Continuation continuation) {
-        MapCacheCoroutines.LoadMapContinuation cont = this.unwrapLoadContinuation(continuation);
-        Object result = cont.result;
-        Object coroutineSuspended = IntrinsicsKt.getCOROUTINE_SUSPENDED();
-        try {
-            if (cont.counter == 0) {
-                ResultKt.throwOnFailure(result);
-                if (this.startArchiveInstallAsync(cont) == coroutineSuspended) {
-                    return coroutineSuspended;
-                }
-            } else if (cont.counter == 1) {
-                ResultKt.throwOnFailure(result);
-            } else {
-                throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
-            }
-            return Unit.INSTANCE;
-        } catch (CancellationException cancelEx) {
-            throw cancelEx;
-        } catch (Exception ex) {
-            NebulaClient.INSTANCE.getLOGGER().error(
-                    "Failed to install the shipped pathfinder maps, using the maps on disk.",
-                    ex
-            );
-            return Unit.INSTANCE;
-        }
+        // OpenNebula runs offline without Nebula's authenticated remote asset CDN (world-cache.zip HTTP 401);
+        // use the local on-disk .hlw caches in `cache` directly without stalling startup on a 401 request.
+        cache.mkdirs();
+        return Unit.INSTANCE;
     }
 
     private Object startArchiveInstallAsync(MapCacheCoroutines.LoadMapContinuation cont) {
@@ -475,7 +463,23 @@ public final class PathfindingMapCache {
                 MapCacheSectionCodec.flushBlockUpdates(concurrentMap, generation, atomicCounter.get());
             }
             MapCacheSectionCodec.syncTrackedShulkerChunks(trackedChunks, activeConcurrentMap);
+            this.savePeriodicallyIfDirty();
             return Unit.INSTANCE;
+        }
+    }
+
+    private void savePeriodicallyIfDirty() {
+        if (!cachedActive || label == null || !NativePathfinderBridge.INSTANCE.isReady()) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        if (now - lastPeriodicSaveMs < PERIODIC_SAVE_INTERVAL_MS) {
+            return;
+        }
+        lastPeriodicSaveMs = now;
+        NativePathfinderBridge.WalkIndexStatus status = NativePathfinderBridge.INSTANCE.getWalkIndexStatus();
+        if (status != null && status.chunkCount() > lastSavedChunkCount) {
+            this.updateMapCache();
         }
     }
 
@@ -679,9 +683,14 @@ public final class PathfindingMapCache {
             boolean loaded = (Boolean) loadResult.component1();
             int chunkCount = ((Number) loadResult.component2()).intValue();
             if (loaded) {
+                lastSavedChunkCount = chunkCount;
+                lastPeriodicSaveMs = System.currentTimeMillis();
                 NebulaClient.INSTANCE.getLOGGER().info(
                         "Loaded the pathfinder map for " + worldName + " (" + chunkCount + " chunks)."
                 );
+            } else {
+                lastSavedChunkCount = 0;
+                lastPeriodicSaveMs = System.currentTimeMillis();
             }
             cachedActive = true;
         }

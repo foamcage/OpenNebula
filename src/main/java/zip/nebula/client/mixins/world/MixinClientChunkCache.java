@@ -30,7 +30,10 @@ public class MixinClientChunkCache {
       at = {@At("TAIL")}
    )
    private void processCount(int idx, int index, FriendlyByteBuf friendlyByteBuf, Map map, Consumer consumer, CallbackInfoReturnable callbackInfoReturnable) {
-      new ChunkEvent.Unload(this.level, (LevelChunk)callbackInfoReturnable.getReturnValue()).postEvent();
+      LevelChunk chunk = (LevelChunk)callbackInfoReturnable.getReturnValue();
+      if (chunk != null) {
+         new ChunkEvent.Unload(this.level, chunk).postEvent();
+      }
    }
 
    @Inject(

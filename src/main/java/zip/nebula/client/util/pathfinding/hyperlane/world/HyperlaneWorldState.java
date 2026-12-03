@@ -420,7 +420,10 @@ public final class HyperlaneWorldState {
         boolean playerKnown = this.movementProfileKnown || MinecraftAccessor.getPlayer() != null;
         boolean hasWalkIndex = paletteReady && chunks > 0;
         boolean matchesPlayer = hasWalkIndex && playerKnown;
-        boolean roadmapBuilt = hasWalkIndex && this.roadmapRequested;
+        // Pure-Java Hyperlane queries walk/etherwarp graphs directly from the live chunk store,
+        // so the roadmap is immediately ready once the walk index and chunks are loaded.
+        boolean roadmapBuilt = hasWalkIndex;
+        boolean roadmapRequestedFlag = hasWalkIndex || this.roadmapRequested;
         int rows = roadmapBuilt ? chunks : 0;
 
         return new HyperlaneBinaryCodec.Writer(18)
@@ -429,9 +432,9 @@ public final class HyperlaneWorldState {
             .writeBool(matchesPlayer)
             .writeBool(hasWalkIndex)
             .writeBool(roadmapBuilt)
-            .writeBool(this.roadmapRequested)
+            .writeBool(roadmapRequestedFlag)
             .writeI32(rows)
-            .writeI32(chunks)
+            .writeI32(rows)
             .writeI32(chunks)
             .toByteArray();
     }

@@ -611,13 +611,31 @@ public final class HyperlaneChunkStore {
     }
 
     private void populateSmallChunkRect(int minX, int minZ, int maxX, int maxZ, int airStateId) {
-        long spanX = (long) maxX - (long) minX + 1L;
-        long spanZ = (long) maxZ - (long) minZ + 1L;
-        if (spanX * spanZ > 1024L) {
+        var player = MinecraftAccessor.getPlayer();
+        var mc = MinecraftAccessor.getInstance();
+        int startX = minX;
+        int endX = maxX;
+        int startZ = minZ;
+        int endZ = maxZ;
+        if (player != null && mc != null) {
+            int pcx = player.blockPosition().getX() >> 4;
+            int pcz = player.blockPosition().getZ() >> 4;
+            int viewRadius = ((Number) mc.options.renderDistance().get()).intValue() + 2;
+            startX = Math.max(minX, pcx - viewRadius);
+            endX = Math.min(maxX, pcx + viewRadius);
+            startZ = Math.max(minZ, pcz - viewRadius);
+            endZ = Math.min(maxZ, pcz + viewRadius);
+        }
+        if (startX > endX || startZ > endZ) {
             return;
         }
-        for (int cx = minX; cx <= maxX; cx++) {
-            for (int cz = minZ; cz <= maxZ; cz++) {
+        long spanX = (long) endX - (long) startX + 1L;
+        long spanZ = (long) endZ - (long) startZ + 1L;
+        if (spanX * spanZ > 2048L) {
+            return;
+        }
+        for (int cx = startX; cx <= endX; cx++) {
+            for (int cz = startZ; cz <= endZ; cz++) {
                 getOrPopulateChunk(cx, cz, airStateId);
             }
         }
