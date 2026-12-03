@@ -90,6 +90,17 @@ public final class FrozenTreasureEspFeature implements FeatureBase {
         null
     );
 
+    public static final ToggleSetting FILTER_BY_MACRO_SELECTION_SETTING = FeatureBase.booleanSettingWithDefaults(
+        INSTANCE,
+        false,
+        "Only Show Selected Treasures",
+        "Hide Frozen Treasures that are unchecked in the macro's Treasures To Mine filter.",
+        ((Function0) FrozenTreasureEspFeature::isEspDisabled),
+        null,
+        16,
+        null
+    );
+
     public static final SliderSetting ESP_RADIUS_SETTING = FeatureBase.numberSettingWithDefaults(
         INSTANCE,
         48,
@@ -200,8 +211,12 @@ public final class FrozenTreasureEspFeature implements FeatureBase {
         boolean highlightActive = this.isHighlightActiveTarget();
         boolean showTracers = this.isShowTracers();
         boolean showLabels = this.isShowLabels();
+        boolean filterSelected = Boolean.TRUE.equals(FILTER_BY_MACRO_SELECTION_SETTING.getValue());
 
         for (FrozenTreasureTarget target : targets) {
+            if (filterSelected && !FrozenTreasureMacroFeature.INSTANCE.isTreasureAllowed(target)) {
+                continue;
+            }
             boolean isActive = highlightActive && activeBlockPos != null && activeBlockPos.equals(target.blockPos());
             renderSingleTarget(event, target, isActive, showTracers, showLabels);
         }

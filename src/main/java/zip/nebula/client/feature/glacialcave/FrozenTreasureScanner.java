@@ -36,7 +36,77 @@ import zip.nebula.client.util.world.RaycastUtil;
 public final class FrozenTreasureScanner {
     private static final Pattern COLOR_CODE_PATTERN = Pattern.compile("\u00a7.");
     private static final Pattern PET_LEVEL_PATTERN = Pattern.compile("\\[Lv\\d+\\]", Pattern.CASE_INSENSITIVE);
-    private static final double[] EMBEDDED_Y_NUDGES = {0.0, -0.18, 0.18, -0.35};
+    private static final double[] EMBEDDED_Y_NUDGES = {0.0, -0.15, 0.15, -0.30, 0.30};
+    private static final double[][] EMBEDDED_XZ_NUDGES = {
+        {0.20, 0.0},
+        {-0.20, 0.0},
+        {0.0, 0.20},
+        {0.0, -0.20}
+    };
+
+    public static final String[] TREASURE_FILTER_OPTIONS = {
+        "White Gift",
+        "Green Gift",
+        "Red Gift",
+        "Party Gift",
+        "Ice Bait",
+        "Frozen Bait",
+        "Glowy Chum Bait",
+        "Glacial Talisman",
+        "Glacial Fragment",
+        "Einary's Red Hoodie",
+        "Ice / Packed Ice",
+        "Snow",
+        "Other / Unknown"
+    };
+
+    public static final int[] DEFAULT_TREASURE_FILTER_INDICES = {
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12
+    };
+
+    public static int classifyTreasureFilterIndex(String itemHint) {
+        if (itemHint == null || itemHint.isEmpty()) {
+            return 12;
+        }
+        String lower = itemHint.toLowerCase(Locale.ROOT);
+        if (lower.contains("white gift")) {
+            return 0;
+        }
+        if (lower.contains("green gift")) {
+            return 1;
+        }
+        if (lower.contains("red gift")) {
+            return 2;
+        }
+        if (lower.contains("party gift")) {
+            return 3;
+        }
+        if (lower.contains("ice bait")) {
+            return 4;
+        }
+        if (lower.contains("frozen bait")) {
+            return 5;
+        }
+        if (lower.contains("glowy chum")) {
+            return 6;
+        }
+        if (lower.contains("glacial talisman")) {
+            return 7;
+        }
+        if (lower.contains("glacial fragment")) {
+            return 8;
+        }
+        if (lower.contains("hoodie")) {
+            return 9;
+        }
+        if (lower.contains("ice")) {
+            return 10;
+        }
+        if (lower.contains("snow")) {
+            return 11;
+        }
+        return 12;
+    }
 
     private FrozenTreasureScanner() {
     }
@@ -291,57 +361,89 @@ public final class FrozenTreasureScanner {
                 return new EmbeddedIceHit(pos, probe);
             }
         }
-        return null;
+        BlockPos closestPos = null;
+        Vec3 closestProbe = null;
+        double closestDistSq = Double.MAX_VALUE;
+        for (double[] xz : EMBEDDED_XZ_NUDGES) {
+            Vec3 probe = exactAnchor.add(xz[0], 0.0, xz[1]);
+            BlockPos pos = BlockPos.containing(probe);
+            if (isTreasureIce(level.getBlockState(pos))) {
+                double distSq = exactAnchor.distanceToSqr(Vec3.atCenterOf(pos));
+                if (distSq < closestDistSq) {
+                    closestDistSq = distSq;
+                    closestPos = pos;
+                    closestProbe = probe;
+                }
+            }
+        }
+        return closestPos != null ? new EmbeddedIceHit(closestPos, closestProbe) : null;
     }
 
     private static Vec3 computeRenderedItemAnchor(ArmorStand stand, EquipmentSlot slot) {
-        double scale = stand.isSmall() ? 0.5 : 1.0;
+        boolean small = stand.isSmall();
         double yawRad = Math.toRadians(stand.getYRot());
         double fwdX = -Math.sin(yawRad);
         double fwdZ = Math.cos(yawRad);
-        double rightX = -Math.cos(yawRad);
-        double rightZ = -Math.sin(yawRad);
+        double leftX = Math.cos(yawRad);
+        double leftZ = Math.sin(yawRad);
+
+        double pivotX;
+        double pivotY;
+        double pivotZ = 0.0;
+        double localX;
+        double localY;
+        double localZ;
+        Rotations pose;
 
         if (slot == EquipmentSlot.HEAD) {
-            Rotations head = stand.getHeadPose();
-            double rx = Math.toRadians(head.x());
-            double rz = Math.toRadians(head.z());
-            // Vanilla BabyModelTransform keeps small ArmorStand head at ~0.75 scale around y + 1.00 pivot.
-            double headPivotY = stand.isSmall() ? 1.00 : 1.4375;
-            double headCenterOffset = stand.isSmall() ? 0.1875 : 0.25;
-            double localUp = headCenterOffset * Math.cos(rx) * Math.cos(rz);
-            double localFwd = headCenterOffset * Math.sin(rx);
-            double localRight = -headCenterOffset * Math.sin(rz);
-            return new Vec3(
-                stand.getX() + fwdX * localFwd + rightX * localRight,
-                stand.getY() + headPivotY + localUp,
-                stand.getZ() + fwdZ * localFwd + rightZ * localRight
-            );
+            pose = stand.getHeadPose();
+            // Vanilla ArmorStandModel + HumanoidModel.BABY_TRANSFORMER (head scale 0.75, yHeadOffset 16px).
+            pivotX = 0.0;
+            pivotY = small ? (17.0 / 32.0) : (1.0 / 16.0);
+            localX = 0.0;
+            localY = small ? (-3.0 / 16.0) : (-4.0 / 16.0);
+            localZ = 0.0;
+        } else {
+            boolean isRight = slot == EquipmentSlot.MAINHAND;
+            pose = isRight ? stand.getRightArmPose() : stand.getLeftArmPose();
+            double armSign = isRight ? -1.0 : 1.0;
+            double scale = small ? 0.5 : 1.0;
+            // Vanilla ArmorStandModel arm pivot + ItemInHandLayer hand item offset.
+            pivotX = armSign * (5.0 / 16.0) * scale;
+            pivotY = small ? (13.0 / 16.0) : (2.0 / 16.0);
+            localX = armSign * (1.0 / 16.0) * scale;
+            localY = (10.0 / 16.0) * scale;
+            localZ = (-3.5 / 16.0) * scale;
         }
 
-        boolean isRight = slot == EquipmentSlot.MAINHAND;
-        Rotations arm = isRight ? stand.getRightArmPose() : stand.getLeftArmPose();
-        double sideSign = isRight ? 1.0 : -1.0;
-        double shoulderRight = sideSign * 0.3125 * scale;
-        double shoulderY = 1.375 * scale;
+        // Exact Minecraft ModelPart.translateAndRotate order: Rz(zRot) * Ry(yRot) * Rx(xRot).
+        double rx = Math.toRadians(pose.x());
+        double ry = Math.toRadians(pose.y());
+        double rz = Math.toRadians(pose.z());
+        double cosX = Math.cos(rx);
+        double sinX = Math.sin(rx);
+        double cosY = Math.cos(ry);
+        double sinY = Math.sin(ry);
+        double cosZ = Math.cos(rz);
+        double sinZ = Math.sin(rz);
 
-        double rx = Math.toRadians(arm.x());
-        double ry = Math.toRadians(arm.y());
-        double rz = Math.toRadians(arm.z());
-        double armLen = 0.65 * scale;
+        double x1 = localX;
+        double y1 = localY * cosX - localZ * sinX;
+        double z1 = localY * sinX + localZ * cosX;
 
-        // Default arm hangs straight down (0, -armLen, 0); negative xRot swings forward (+fwd).
-        double armUp = -armLen * Math.cos(rx) * Math.cos(rz);
-        double armFwd = -armLen * Math.sin(rx);
-        double armSide = sideSign * armLen * Math.sin(rz);
-        double rotFwd = armFwd * Math.cos(ry) - armSide * Math.sin(ry);
-        double rotRight = armFwd * Math.sin(ry) + armSide * Math.cos(ry);
+        double x2 = x1 * cosY + z1 * sinY;
+        double y2 = y1;
+        double z2 = -x1 * sinY + z1 * cosY;
 
-        double totalRight = shoulderRight + rotRight;
+        double mx = pivotX + (x2 * cosZ - y2 * sinZ);
+        double my = pivotY + (x2 * sinZ + y2 * cosZ);
+        double mz = pivotZ + z2;
+
+        // Convert model space (+X left, +Y down from y+1.501, -Z forward) to world coordinates.
         return new Vec3(
-            stand.getX() + fwdX * rotFwd + rightX * totalRight,
-            stand.getY() + shoulderY + armUp,
-            stand.getZ() + fwdZ * rotFwd + rightZ * totalRight
+            stand.getX() + leftX * mx + fwdX * (-mz),
+            stand.getY() + (1.501 - my),
+            stand.getZ() + leftZ * mx + fwdZ * (-mz)
         );
     }
 

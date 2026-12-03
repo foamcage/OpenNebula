@@ -245,7 +245,9 @@ final class FrozenTreasureStateRunner {
         double bestScore = Double.MAX_VALUE;
 
         for (FrozenTreasureTarget candidate : this.cachedTargets) {
-            if (this.isOnCooldown(candidate.blockPos(), now) || !FrozenTreasureScanner.isTargetStillValid(level, candidate)) {
+            if (!this.owner.isTreasureAllowed(candidate)
+                || this.isOnCooldown(candidate.blockPos(), now)
+                || !FrozenTreasureScanner.isTargetStillValid(level, candidate)) {
                 continue;
             }
             BlockPos blockToMine = this.resolveMineableBlockInReach(level, player, eyePos, candidate, mineReach, breakBlocking);
@@ -287,7 +289,7 @@ final class FrozenTreasureStateRunner {
         double bestScore = Double.MAX_VALUE;
 
         for (FrozenTreasureTarget candidate : this.cachedTargets) {
-            if (!FrozenTreasureScanner.isTargetStillValid(level, candidate)) {
+            if (!this.owner.isTreasureAllowed(candidate) || !FrozenTreasureScanner.isTargetStillValid(level, candidate)) {
                 continue;
             }
             if (!ignoreCooldowns && this.isOnCooldown(candidate.blockPos(), now)) {
@@ -332,7 +334,7 @@ final class FrozenTreasureStateRunner {
 
     private void tickPathfinding(ClientLevel level, LocalPlayer player, long now) {
         FrozenTreasureTarget target = this.activeTarget;
-        if (target == null || !FrozenTreasureScanner.isTargetStillValid(level, target)) {
+        if (target == null || !this.owner.isTreasureAllowed(target) || !FrozenTreasureScanner.isTargetStillValid(level, target)) {
             this.stopPathfinding();
             this.resetActiveSelection();
             this.transitionState(MacroState.SCANNING);
@@ -466,7 +468,7 @@ final class FrozenTreasureStateRunner {
             this.transitionState(MacroState.SCANNING);
             return;
         }
-        if (!FrozenTreasureScanner.isTargetStillValid(level, target)) {
+        if (!this.owner.isTreasureAllowed(target) || !FrozenTreasureScanner.isTargetStillValid(level, target)) {
             this.finishMinedOrTimedOutTarget(target.blockPos(), COOLDOWN_AFTER_MINE_MS, now);
             return;
         }

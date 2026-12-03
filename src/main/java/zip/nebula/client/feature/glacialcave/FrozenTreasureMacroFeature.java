@@ -14,6 +14,7 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
 import zip.nebula.client.config.ConfigManager;
 import zip.nebula.client.config.setting.KeybindSetting;
+import zip.nebula.client.config.setting.MultiSelectSetting;
 import zip.nebula.client.config.setting.SettingCategory;
 import zip.nebula.client.config.setting.SliderSetting;
 import zip.nebula.client.config.setting.ToggleSetting;
@@ -86,6 +87,19 @@ public final class FrozenTreasureMacroFeature extends SkyblockMacroBase implemen
         null,
         null,
         24,
+        null
+    );
+
+    public static final MultiSelectSetting TREASURES_TO_MINE_SETTING = FeatureBase.prioritySettingWithDefaults(
+        INSTANCE,
+        FrozenTreasureScanner.DEFAULT_TREASURE_FILTER_INDICES,
+        "Treasures To Mine",
+        "Select which Frozen Treasure item types the macro is allowed to mine.",
+        FrozenTreasureScanner.TREASURE_FILTER_OPTIONS,
+        null,
+        null,
+        null,
+        112,
         null
     );
 
@@ -289,6 +303,23 @@ public final class FrozenTreasureMacroFeature extends SkyblockMacroBase implemen
 
     public long getWalkTimeoutMs() {
         return (long) (((Number) WALK_TIMEOUT_SETTING.getValue()).doubleValue() * 1000.0);
+    }
+
+    public boolean isTreasureAllowed(FrozenTreasureScanner.FrozenTreasureTarget target) {
+        if (target == null) {
+            return false;
+        }
+        int[] selected = (int[]) TREASURES_TO_MINE_SETTING.getValue();
+        if (selected == null || selected.length == 0) {
+            return false;
+        }
+        int category = FrozenTreasureScanner.classifyTreasureFilterIndex(target.itemHint());
+        for (int idx : selected) {
+            if (idx == category) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
