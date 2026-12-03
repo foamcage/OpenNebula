@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Pattern;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -149,7 +150,8 @@ public final class FrozenTreasureScanner {
         Vec3 playerPos,
         double eyeHeight,
         double maxReachSq,
-        boolean allowBlockingIce
+        boolean allowBlockingIce,
+        Set<BlockPos> excludedStandSpots
     ) {
     }
 
@@ -560,6 +562,17 @@ public final class FrozenTreasureScanner {
         double mineReach,
         boolean allowBlockingIce
     ) {
+        return findStandPosition(level, player, targetPos, mineReach, allowBlockingIce, null);
+    }
+
+    public static BlockPos findStandPosition(
+        ClientLevel level,
+        LocalPlayer player,
+        BlockPos targetPos,
+        double mineReach,
+        boolean allowBlockingIce,
+        Set<BlockPos> excludedStandSpots
+    ) {
         if (level == null || player == null || targetPos == null) {
             return null;
         }
@@ -577,7 +590,8 @@ public final class FrozenTreasureScanner {
             player.position(),
             eyeHeight,
             effectiveReach * effectiveReach,
-            allowBlockingIce
+            allowBlockingIce,
+            excludedStandSpots
         );
 
         BestStandCandidate best = new BestStandCandidate();
@@ -611,6 +625,9 @@ public final class FrozenTreasureScanner {
     }
 
     private static double scoreStandCandidate(StandSearchContext ctx, BlockPos feet) {
+        if (ctx.excludedStandSpots() != null && ctx.excludedStandSpots().contains(feet)) {
+            return Double.MAX_VALUE;
+        }
         double standY = resolveWalkableStandY(ctx.level(), feet);
         if (Double.isNaN(standY)) {
             return Double.MAX_VALUE;

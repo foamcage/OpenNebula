@@ -3,6 +3,8 @@ package zip.nebula.client.feature.glacialcave;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import kotlin.Unit;
 import kotlin.jvm.functions.Function0;
@@ -62,6 +64,11 @@ final class FrozenTreasureStateRunner {
     private static final int MULTI_HIT_MAX_REBREAKS = 8;
     private static final int STANDARD_MAX_REBREAKS = 2;
     private static final int MULTI_HIT_WAIT_TICKS = 8;
+    private static final long IDLE_ROAM_DELAY_MS = 2_500L;
+    private static final double CAVE_ANCHOR_MIN_SPACING_SQ = 14.0 * 14.0;
+    private static final double CAVE_ROAM_MIN_DIST_SQ = 16.0 * 16.0;
+    private static final int MAX_CAVE_ANCHORS = 14;
+    private static final long RECOVERY_WATCHDOG_MS = 3_000L;
 
     private record InReachSelection(FrozenTreasureTarget target, BlockPos blockToMine) {
     }
@@ -81,6 +88,7 @@ final class FrozenTreasureStateRunner {
     private final ConcurrentHashMap<Integer, Integer> entityFailureCounts = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<Integer, Long> blacklistedEntities = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<Integer, PendingBreakCheck> pendingBreakChecks = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<BlockPos, Long> caveAnchorSpots = new ConcurrentHashMap<>();
 
     private volatile List<FrozenTreasureTarget> cachedTargets = Collections.emptyList();
     private volatile long lastScanMs = 0L;
@@ -88,6 +96,8 @@ final class FrozenTreasureStateRunner {
     private volatile FrozenTreasureTarget activeTarget = null;
     private volatile BlockPos activeBlockToMine = null;
     private volatile BlockPos activeStandPos = null;
+    private volatile BlockPos roamingStandPos = null;
+    private volatile long lastActivityMs = 0L;
     private volatile long stateEnteredMs = 0L;
     private volatile int recoveryTicksRemaining = 0;
     private volatile int tickCounter = 0;
@@ -123,6 +133,8 @@ final class FrozenTreasureStateRunner {
         this.entityFailureCounts.clear();
         this.blacklistedEntities.clear();
         this.pendingBreakChecks.clear();
+        this.caveAnchorSpots.clear();
+        this.roamingStandPos = null;
         this.lastScanNoReachable = false;
         this.rebreakWaitTarget = null;
         this.rebreakWaitTicks = 0;
@@ -135,11 +147,18 @@ final class FrozenTreasureStateRunner {
         this.nextRogueSwordCastMs = 0L;
         this.rogueSwordReturnSlot = -1;
         this.rogueSwordSwapTicks = 0;
+        long now = System.currentTimeMillis();
+        this.lastActivityMs = now;
+        LocalPlayer player = MinecraftAccessor.getPlayer();
+        if (player != null) {
+            this.recordCaveAnchor(player.blockPosition(), now);
+        }
         this.transitionState(MacroState.SCANNING);
     }
 
     void onDisable() {
         this.pendingBreakChecks.clear();
+        this.roamingStandPos = null;
         this.lastScanNoReachable = false;
         this.rebreakWaitTarget = null;
         this.rebreakWaitTicks = 0;
@@ -173,6 +192,8 @@ final class FrozenTreasureStateRunner {
         this.entityFailureCounts.clear();
         this.blacklistedEntities.clear();
         this.pendingBreakChecks.clear();
+        this.caveAnchorSpots.clear();
+        this.roamingStandPos = null;
         this.lastScanNoReachable = false;
         this.rebreakWaitTarget = null;
         this.rebreakWaitTicks = 0;
@@ -230,9 +251,14 @@ final class FrozenTreasureStateRunner {
             case AIMING -> target != null
                 ? String.format(Locale.ROOT, "Aiming at %s (%.1fm)", target.itemHint(), liveDist)
                 : "Aiming at treasure";
-            case PATHFINDING -> target != null
-                ? String.format(Locale.ROOT, "Walking to treasure (%.1fm)", liveDist)
-                : "Pathfinding to treasure";
+            case PATHFINDING -> {
+                if (this.roamingStandPos != null && target == null) {
+                    yield "Patrolling Glacial Cave...";
+                }
+                yield target != null
+                    ? String.format(Locale.ROOT, "Walking to treasure (%.1fm)", liveDist)
+                    : "Pathfinding to treasure";
+            }
             case COOLDOWN_RECOVERY -> "Acquiring next treasure";
             case SCANNING -> {
                 if (this.cachedTargets.isEmpty()) {
@@ -290,13 +316,19 @@ final class FrozenTreasureStateRunner {
             this.ensurePickaxeEquipped(player);
         }
 
-        switch (this.state) {
-            case SCANNING -> this.tickScanning(level, player, now);
-            case PATHFINDING -> this.tickPathfinding(level, player, now);
-            case MINING, AIMING -> this.tickMining(level, player, now);
-            case COOLDOWN_RECOVERY -> this.tickRecovery(level, now);
-            default -> {
+        try {
+            switch (this.state) {
+                case SCANNING -> this.tickScanning(level, player, now);
+                case PATHFINDING -> this.tickPathfinding(level, player, now);
+                case MINING, AIMING -> this.tickMining(level, player, now);
+                case COOLDOWN_RECOVERY -> this.tickRecovery(level, now);
+                default -> {
+                }
             }
+        } catch (RuntimeException ex) {
+            NebulaClient.INSTANCE.getLOGGER().warn("[FrozenTreasure] Recovering from state tick error", ex);
+            this.clearActiveTargetAndControls();
+            this.transitionState(MacroState.SCANNING);
         }
     }
 
@@ -308,11 +340,13 @@ final class FrozenTreasureStateRunner {
     }
 
     private void tickScanning(ClientLevel level, LocalPlayer player, long now) {
+        this.recordCaveAnchor(player.blockPosition(), now);
         double mineReach = this.owner.getMineReach();
         boolean breakBlocking = this.owner.isBreakBlockingIce();
         InReachSelection inReach = this.selectInReachTarget(level, player, mineReach, breakBlocking, now);
         if (inReach != null) {
             this.lastScanNoReachable = false;
+            this.lastActivityMs = now;
             this.startMiningBlock(inReach.target(), inReach.blockToMine());
             return;
         }
@@ -323,7 +357,9 @@ final class FrozenTreasureStateRunner {
         }
 
         PathSelection pathChoice = this.selectBestPathTarget(level, player, mineReach, breakBlocking, now, false);
-        if (pathChoice == null && !this.cachedTargets.isEmpty() && !this.blockCooldowns.isEmpty()) {
+        if (pathChoice == null
+            && !this.cachedTargets.isEmpty()
+            && (!this.blockCooldowns.isEmpty() || !this.standSpotCooldowns.isEmpty())) {
             // Never sit idle in Scanning for 10+ seconds when valid treasures exist only on cooldown.
             pathChoice = this.selectBestPathTarget(level, player, mineReach, breakBlocking, now, true);
             if (pathChoice != null) {
@@ -333,6 +369,8 @@ final class FrozenTreasureStateRunner {
         }
         if (pathChoice != null) {
             this.lastScanNoReachable = false;
+            this.lastActivityMs = now;
+            this.roamingStandPos = null;
             this.activeTarget = pathChoice.target();
             this.activeBlockToMine = pathChoice.target().blockPos();
             this.activeStandPos = pathChoice.standPos();
@@ -347,6 +385,24 @@ final class FrozenTreasureStateRunner {
             return;
         }
         this.lastScanNoReachable = true;
+        if (now - this.lastActivityMs >= IDLE_ROAM_DELAY_MS) {
+            BlockPos roamPos = this.selectCavePatrolAnchor(player.position(), now);
+            if (roamPos != null) {
+                this.lastActivityMs = now;
+                this.roamingStandPos = roamPos;
+                this.activeTarget = null;
+                this.activeBlockToMine = null;
+                this.activeStandPos = roamPos;
+                this.pathingArrived = false;
+                this.pathingFailed = false;
+                this.lastPathProgressPos = player.position();
+                this.lastPathProgressMs = now;
+                this.lastPathApproachMs = now;
+                this.bestPathDistToStand = player.position().distanceTo(Vec3.atBottomCenterOf(roamPos));
+                this.startPathfindingTo(roamPos, null);
+                this.transitionState(MacroState.PATHFINDING);
+            }
+        }
     }
 
     private InReachSelection selectInReachTarget(
@@ -425,12 +481,14 @@ final class FrozenTreasureStateRunner {
                     continue;
                 }
             }
+            Set<BlockPos> excludedStands = ignoreCooldowns ? null : this.standSpotCooldowns.keySet();
             BlockPos standPos = FrozenTreasureScanner.findStandPosition(
                 level,
                 player,
                 candidate.blockPos(),
                 mineReach,
-                breakBlocking
+                breakBlocking,
+                excludedStands
             );
             if (standPos == null) {
                 if (!ignoreCooldowns) {
@@ -456,6 +514,10 @@ final class FrozenTreasureStateRunner {
     }
 
     private void tickPathfinding(ClientLevel level, LocalPlayer player, long now) {
+        if (this.roamingStandPos != null && this.activeTarget == null) {
+            this.tickCavePatrol(level, player, now);
+            return;
+        }
         FrozenTreasureTarget target = this.activeTarget;
         if (target == null
             || !this.owner.isTreasureAllowed(target)
@@ -487,6 +549,104 @@ final class FrozenTreasureStateRunner {
         if (this.hasPathfindingStalledOrTimedOut(now)) {
             this.abortUnreachablePathTarget(target, now);
         }
+    }
+
+    private void tickCavePatrol(ClientLevel level, LocalPlayer player, long now) {
+        double mineReach = this.owner.getMineReach();
+        boolean breakBlocking = this.owner.isBreakBlockingIce();
+        if (this.tickCounter % 4 == 0) {
+            InReachSelection inReach = this.selectInReachTarget(level, player, mineReach, breakBlocking, now);
+            if (inReach != null) {
+                this.stopPathfinding();
+                this.roamingStandPos = null;
+                this.activeStandPos = null;
+                this.lastActivityMs = now;
+                this.startMiningBlock(inReach.target(), inReach.blockToMine());
+                return;
+            }
+            PathSelection found = this.selectBestPathTarget(level, player, mineReach, breakBlocking, now, false);
+            if (found != null) {
+                this.stopPathfinding();
+                this.roamingStandPos = null;
+                this.resetActiveSelection();
+                this.lastActivityMs = now;
+                this.transitionState(MacroState.SCANNING);
+                this.tickScanning(level, player, now);
+                return;
+            }
+        }
+        if (this.pathingArrived) {
+            BlockPos reached = this.roamingStandPos;
+            this.stopPathfinding();
+            if (reached != null) {
+                this.caveAnchorSpots.put(reached, now);
+            }
+            this.roamingStandPos = null;
+            this.resetActiveSelection();
+            this.lastActivityMs = now;
+            this.transitionState(MacroState.SCANNING);
+            return;
+        }
+        this.updatePathProgress(player, now);
+        if (this.hasPathfindingStalledOrTimedOut(now)) {
+            BlockPos failedAnchor = this.roamingStandPos;
+            this.stopPathfinding();
+            if (failedAnchor != null) {
+                this.standSpotCooldowns.put(failedAnchor.immutable(), now + COOLDOWN_ON_UNREACHABLE_MS * 2L);
+                this.caveAnchorSpots.put(failedAnchor, now);
+            }
+            this.roamingStandPos = null;
+            this.resetActiveSelection();
+            this.lastActivityMs = now;
+            this.transitionState(MacroState.SCANNING);
+        }
+    }
+
+    private void recordCaveAnchor(BlockPos feetPos, long now) {
+        if (feetPos == null) {
+            return;
+        }
+        BlockPos immutable = feetPos.immutable();
+        for (BlockPos existing : this.caveAnchorSpots.keySet()) {
+            if (existing.distSqr(immutable) < CAVE_ANCHOR_MIN_SPACING_SQ) {
+                this.caveAnchorSpots.put(existing, now);
+                return;
+            }
+        }
+        if (this.caveAnchorSpots.size() >= MAX_CAVE_ANCHORS) {
+            BlockPos oldest = null;
+            long oldestMs = Long.MAX_VALUE;
+            for (Map.Entry<BlockPos, Long> entry : this.caveAnchorSpots.entrySet()) {
+                if (entry.getValue() < oldestMs) {
+                    oldestMs = entry.getValue();
+                    oldest = entry.getKey();
+                }
+            }
+            if (oldest != null) {
+                this.caveAnchorSpots.remove(oldest);
+            }
+        }
+        this.caveAnchorSpots.put(immutable, now);
+    }
+
+    private BlockPos selectCavePatrolAnchor(Vec3 playerPos, long now) {
+        BlockPos best = null;
+        long oldestVisit = Long.MAX_VALUE;
+        for (Map.Entry<BlockPos, Long> entry : this.caveAnchorSpots.entrySet()) {
+            BlockPos pos = entry.getKey();
+            if (this.isStandSpotOnCooldown(pos, now)) {
+                continue;
+            }
+            double distSq = playerPos.distanceToSqr(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+            if (distSq < CAVE_ROAM_MIN_DIST_SQ) {
+                continue;
+            }
+            if (entry.getValue() < oldestVisit) {
+                oldestVisit = entry.getValue();
+                best = pos;
+            }
+        }
+        return best;
     }
 
     private void updatePathProgress(LocalPlayer player, long now) {
@@ -935,7 +1095,9 @@ final class FrozenTreasureStateRunner {
         }
         if (this.recoveryTicksRemaining > 0) {
             this.recoveryTicksRemaining--;
-            return;
+            if (now - this.stateEnteredMs < RECOVERY_WATCHDOG_MS) {
+                return;
+            }
         }
         this.transitionState(MacroState.SCANNING);
     }
@@ -975,7 +1137,7 @@ final class FrozenTreasureStateRunner {
         this.stopMiningController(true);
         this.stopPathfinding();
         try {
-            Vec3 targetCenter = WorldUtils.centerOf(treasurePos);
+            Vec3 targetCenter = treasurePos != null ? WorldUtils.centerOf(treasurePos) : null;
             Runnable onArrive = () -> this.pathingArrived = true;
             Function1 onFail = reason -> {
                 this.pathingFailed = true;
@@ -984,7 +1146,7 @@ final class FrozenTreasureStateRunner {
             PathfindingEngine.Settings settings = new PathfindingEngine.Settings(
                 onArrive,
                 onFail,
-                PATH_ARRIVAL_THRESHOLD,
+                treasurePos != null ? PATH_ARRIVAL_THRESHOLD : 1.0,
                 targetCenter
             );
             PathfindingEngine.INSTANCE.handlePathOptions(
@@ -1037,12 +1199,19 @@ final class FrozenTreasureStateRunner {
         InputController.INSTANCE.releaseAllInputs();
         MovementController.OverrideClientInput.INSTANCE.clearAllOverrides();
         this.resetActiveSelection();
+        this.roamingStandPos = null;
+        this.rebreakWaitTarget = null;
+        this.rebreakWaitTicks = 0;
+        this.recoveryTicksRemaining = 0;
         this.pathingArrived = false;
         this.pathingFailed = false;
         this.miningSucceeded = false;
         this.miningFailed = false;
         this.rogueSwordReturnSlot = -1;
         this.rogueSwordSwapTicks = 0;
+        if (this.state != MacroState.IDLE) {
+            this.transitionState(MacroState.SCANNING);
+        }
     }
 
     private void resetActiveSelection() {
