@@ -537,10 +537,17 @@ final class DwarvenCommissionsMacroHelpers {
                 self.getSelectClosestRotations(),
                 self.getMinerRotationDurationMultiplier().doubleValue()
             );
+            HotbarSlotStack.INSTANCE.applyText("dwarvencommissions-weapon");
+            HotbarSlotStack.invokeWithDefaults(HotbarSlotStack.INSTANCE, DwarvenCommissionsMacroFeature.count, "dwarvencommissions-pickaxe", null, 4, null);
         } else if (idx >= 2 && idx < 6) {
             DwarvenCommissionsMacroFeature.alternateClientClass = null;
             DwarvenCommissionsMacroFeature.goblinTarget = null;
-            HotbarSlotStack.INSTANCE.processCount(self.getWeaponSlot().intValue() - 1, "dwarvencommissions-weapon");
+            if (idx >= 3 && idx < 5) {
+                HotbarSlotStack.invokeWithDefaults(HotbarSlotStack.INSTANCE, self.getWeaponSlot().intValue() - 1, "dwarvencommissions-weapon", null, 4, null);
+            } else {
+                HotbarSlotStack.INSTANCE.applyText("dwarvencommissions-weapon");
+                HotbarSlotStack.invokeWithDefaults(HotbarSlotStack.INSTANCE, DwarvenCommissionsMacroFeature.count, "dwarvencommissions-pickaxe", null, 4, null);
+            }
         }
     }
 

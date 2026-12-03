@@ -317,6 +317,7 @@ public final class DwarvenCommissionsMacroFeature extends SkyblockMacroBase impl
         if (!this.hasPendingCommissionTarget()) {
             return false;
         }
+        HotbarSlotStack.invokeWithDefaults(HotbarSlotStack.INSTANCE, count, "dwarvencommissions-pickaxe", null, 4, null);
         fallbackEnabled = true;
         return true;
     }
@@ -336,6 +337,9 @@ public final class DwarvenCommissionsMacroFeature extends SkyblockMacroBase impl
     @Override
     public boolean onFailsafeResume() {
         this.resetTransientState();
+        if (count >= 0 && count < 9) {
+            HotbarSlotStack.invokeWithDefaults(HotbarSlotStack.INSTANCE, count, "dwarvencommissions-pickaxe", null, 4, null);
+        }
         return true;
     }
 

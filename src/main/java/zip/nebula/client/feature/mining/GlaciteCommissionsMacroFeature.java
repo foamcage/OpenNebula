@@ -281,6 +281,7 @@ public final class GlaciteCommissionsMacroFeature extends SkyblockMacroBase impl
         if (!this.isHoldingValidMiningTool()) {
             return false;
         }
+        HotbarSlotStack.invokeWithDefaults(HotbarSlotStack.INSTANCE, count, "glacitecommissions-pickaxe", null, 4, null);
         internalEnabled = true;
         return true;
     }
