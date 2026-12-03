@@ -307,11 +307,19 @@ public final class BlockMiningExecutionHelper {
     }
 
     private static boolean setAttackKeyPressed(boolean press) {
+        var keyAttack = MinecraftAccessor.getInstance().options.keyAttack;
         if (press) {
-            InputController.INSTANCE.pressKey(MinecraftAccessor.getInstance().options.keyAttack);
+            var gameMode = MinecraftAccessor.getInstance().gameMode;
+            if (keyAttack.isDown()
+                    && BlockMiningController.tickCounter >= 2
+                    && gameMode != null
+                    && !gameMode.isDestroying()) {
+                InputController.INSTANCE.resetKey(keyAttack);
+            }
+            InputController.INSTANCE.pressKey(keyAttack);
             return true;
         }
-        InputController.INSTANCE.resetKey(MinecraftAccessor.getInstance().options.keyAttack);
+        InputController.INSTANCE.resetKey(keyAttack);
         return false;
     }
 
@@ -336,16 +344,28 @@ public final class BlockMiningExecutionHelper {
             95,
             null
         );
-        if (!moving && !doesRotationHitTarget(targetRotation, 4.5)) {
-            NebulaChatLogger.logText("Changing corner because can't reach");
+        boolean targetOutOfRange = !moving && !doesRotationHitTarget(targetRotation, 4.5);
+        boolean crosshairStalled = !moving && !attacking && !RotationController.INSTANCE.isRunning();
+        if (targetOutOfRange || crosshairStalled) {
             BlockMiningController.tickCounterPrimary++;
-            if (BlockMiningController.tickCounterPrimary >= 40) {
-                NebulaChatLogger.logText("Target unreachable for too long");
+            if (targetOutOfRange) {
+                NebulaChatLogger.logText("Changing corner because can't reach");
+                if (BlockMiningController.tickCounterPrimary >= 40) {
+                    NebulaChatLogger.logText("Target unreachable for too long");
+                    failAndStop(owner);
+                    return true;
+                }
+                BlockMiningController.vec = null;
+                BlockMiningController.enabledPrimary = false;
+            } else if (BlockMiningController.tickCounterPrimary >= 24) {
+                NebulaChatLogger.logText("Crosshair failed to lock onto target block");
                 failAndStop(owner);
                 return true;
+            } else if (BlockMiningController.tickCounterPrimary % 6 == 0) {
+                NebulaChatLogger.logText("Re-sampling aim point because crosshair missed target");
+                BlockMiningController.vec = null;
+                BlockMiningController.enabledPrimary = false;
             }
-            BlockMiningController.vec = null;
-            BlockMiningController.enabledPrimary = false;
         } else {
             BlockMiningController.tickCounterPrimary = 0;
         }

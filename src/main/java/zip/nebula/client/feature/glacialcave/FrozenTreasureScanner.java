@@ -468,12 +468,17 @@ public final class FrozenTreasureScanner {
         OcclusionResult occ
     ) {
         if (occ.exposed()) {
+            double effectiveReach = Math.sqrt(ctx.maxReachSq());
+            if (!hasVisiblePointInReach(ctx.level(), ctx.player(), standEye, ctx.targetPos(), effectiveReach)) {
+                return Double.POSITIVE_INFINITY;
+            }
             return 0.0;
         }
         if (!ctx.allowBlockingIce() || occ.firstBlockingIce() == null || occ.blockingLayers() > 2) {
             return Double.POSITIVE_INFINITY;
         }
-        if (standEye.distanceToSqr(Vec3.atCenterOf(occ.firstBlockingIce())) > ctx.maxReachSq()) {
+        double effectiveReach = Math.sqrt(ctx.maxReachSq());
+        if (!hasVisiblePointInReach(ctx.level(), ctx.player(), standEye, occ.firstBlockingIce(), effectiveReach)) {
             return Double.POSITIVE_INFINITY;
         }
         return occ.blockingLayers() == 1 ? 18.0 : 45.0;
@@ -587,6 +592,75 @@ public final class FrozenTreasureScanner {
         Vec3 unit = dir.scale(1.0 / totalLen);
         Vec3 probeStart = centerHit.getLocation().add(unit.scale(0.15));
         return traceBlockingIceLayers(level, player, targetPos, targetCenter, firstBlock, unit, probeStart);
+    }
+
+    public static boolean hasVisiblePointInReach(
+        ClientLevel level,
+        LocalPlayer player,
+        Vec3 eyePos,
+        BlockPos targetPos,
+        double reach
+    ) {
+        if (level == null || player == null || eyePos == null || targetPos == null || reach <= 0.0) {
+            return false;
+        }
+        double reachSq = reach * reach;
+        if (distanceSqToBlockBounds(eyePos, targetPos) > reachSq) {
+            return false;
+        }
+        Vec3 center = Vec3.atCenterOf(targetPos);
+        if (hitsTargetWithinReach(level, player, eyePos, targetPos, center, reachSq)) {
+            return true;
+        }
+        for (Direction dir : Direction.values()) {
+            double nx = dir.getStepX() * 0.45;
+            double ny = dir.getStepY() * 0.45;
+            double nz = dir.getStepZ() * 0.45;
+            Vec3 faceCenter = center.add(nx, ny, nz);
+            if (hitsTargetWithinReach(level, player, eyePos, targetPos, faceCenter, reachSq)) {
+                return true;
+            }
+            if (dir.getAxis() == Direction.Axis.Y) {
+                for (double ox : new double[]{-0.25, 0.25}) {
+                    for (double oz : new double[]{-0.25, 0.25}) {
+                        if (hitsTargetWithinReach(level, player, eyePos, targetPos, faceCenter.add(ox, 0.0, oz), reachSq)) {
+                            return true;
+                        }
+                    }
+                }
+            } else if (dir.getAxis() == Direction.Axis.X) {
+                for (double oy : new double[]{-0.25, 0.25}) {
+                    for (double oz : new double[]{-0.25, 0.25}) {
+                        if (hitsTargetWithinReach(level, player, eyePos, targetPos, faceCenter.add(0.0, oy, oz), reachSq)) {
+                            return true;
+                        }
+                    }
+                }
+            } else {
+                for (double ox : new double[]{-0.25, 0.25}) {
+                    for (double oy : new double[]{-0.25, 0.25}) {
+                        if (hitsTargetWithinReach(level, player, eyePos, targetPos, faceCenter.add(ox, oy, 0.0), reachSq)) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean hitsTargetWithinReach(
+        ClientLevel level,
+        LocalPlayer player,
+        Vec3 eyePos,
+        BlockPos targetPos,
+        Vec3 sample,
+        double reachSq
+    ) {
+        BlockHitResult hit = clipBlock(level, player, eyePos, sample);
+        return hit.getType() == HitResult.Type.BLOCK
+            && targetPos.equals(hit.getBlockPos())
+            && eyePos.distanceToSqr(hit.getLocation()) <= reachSq;
     }
 
     private static boolean hasClearFaceLineOfSight(

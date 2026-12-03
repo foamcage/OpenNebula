@@ -230,6 +230,12 @@ public final class BlockMiningAimResolver {
         if (!RaycastUtil.INSTANCE.didHitBlock(hit, pos)) {
             return false;
         }
+        double distToHit = eyePos.distanceTo(hit.getLocation());
+        if (RaycastUtil.raycastEntityByRotationDefault(
+                RaycastUtil.INSTANCE, eyePos, rotation, distToHit, null, 8, null
+            ) != null) {
+            return false;
+        }
         Vec3 local = hit.getLocation().subtract((double) pos.getX(), (double) pos.getY(), (double) pos.getZ());
         Pair<Double, Double> uv = switch (hit.getDirection().getAxis()) {
             case X -> TuplesKt.to(local.y, local.z);
