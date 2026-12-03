@@ -33,10 +33,12 @@ final class FrozenTreasureStateRunner {
     private static final long COOLDOWN_ON_UNREACHABLE_MS = 25_000L;
     private static final long PATH_STALL_TIMEOUT_MS = 2_500L;
     private static final double PATH_PROGRESS_MIN_DIST_SQ = 0.36;
+    private static final double PATH_PROGRESS_APPROACH_DELTA = 0.35;
+    private static final double PATH_ARRIVAL_THRESHOLD = 0.45;
     private static final long PICKAXE_ABILITY_THROTTLE_MS = 2_500L;
     private static final long MINING_NO_SWING_RECOVER_MS = 1_000L;
     private static final long MINING_NO_SWING_ABORT_MS = 2_400L;
-    private static final double MINING_FACE_INSET = 0.16;
+    private static final double MINING_FACE_INSET = 0.20;
 
     private record InReachSelection(FrozenTreasureTarget target, BlockPos blockToMine) {
     }
@@ -64,6 +66,7 @@ final class FrozenTreasureStateRunner {
     private volatile long lastAbilityClickMs = 0L;
     private volatile Vec3 lastPathProgressPos = null;
     private volatile long lastPathProgressMs = 0L;
+    private volatile double bestPathDistToStand = Double.MAX_VALUE;
     private volatile long lastMiningActivityMs = 0L;
     private volatile boolean retriedMiningAim = false;
 
@@ -213,7 +216,8 @@ final class FrozenTreasureStateRunner {
             this.pathingFailed = false;
             this.lastPathProgressPos = player.position();
             this.lastPathProgressMs = now;
-            this.startPathfindingTo(pathChoice.standPos(), pathChoice.target().blockPos());
+            this.bestPathDistToStand = player.position().distanceTo(Vec3.atBottomCenterOf(pathChoice.standPos()));
+            this.startPathfindingTo(pathChoice.standPos());
             this.transitionState(MacroState.PATHFINDING);
         }
     }
@@ -321,6 +325,16 @@ final class FrozenTreasureStateRunner {
 
     private void updatePathProgress(LocalPlayer player, long now) {
         Vec3 currentPos = player.position();
+        BlockPos stand = this.activeStandPos;
+        if (stand != null) {
+            double distToStand = currentPos.distanceTo(Vec3.atBottomCenterOf(stand));
+            if (distToStand + PATH_PROGRESS_APPROACH_DELTA < this.bestPathDistToStand) {
+                this.bestPathDistToStand = distToStand;
+                this.lastPathProgressPos = currentPos;
+                this.lastPathProgressMs = now;
+            }
+            return;
+        }
         Vec3 anchor = this.lastPathProgressPos;
         if (anchor == null || currentPos.distanceToSqr(anchor) >= PATH_PROGRESS_MIN_DIST_SQ) {
             this.lastPathProgressPos = currentPos;
@@ -381,6 +395,11 @@ final class FrozenTreasureStateRunner {
 
         double reach = this.owner.getMineReach();
         double speedMod = Math.clamp(this.owner.getRotationSpeedMultiplier(), 0.3, 2.5);
+        ClientLevel level = MinecraftAccessor.getLevel();
+        LocalPlayer player = MinecraftAccessor.getPlayer();
+        Vec3 facePoint = (level != null && player != null)
+            ? FrozenTreasureScanner.findBestVisibleFacePoint(level, player, player.getEyePosition(), this.activeBlockToMine, reach)
+            : null;
         BlockMiningController.MiningSettings settings = new BlockMiningController.MiningSettings(
             false,
             reach,
@@ -389,12 +408,12 @@ final class FrozenTreasureStateRunner {
             false,
             10.0F,
             false,
-            true,
+            false,
             speedMod,
             () -> this.miningSucceeded = true,
             () -> this.miningFailed = true,
             false,
-            null,
+            facePoint,
             MINING_FACE_INSET
         );
         BlockMiningController.INSTANCE.executeNativeBlockPos(this.activeBlockToMine, settings);
@@ -580,17 +599,16 @@ final class FrozenTreasureStateRunner {
             : null;
     }
 
-    private void startPathfindingTo(BlockPos standPos, BlockPos treasurePos) {
+    private void startPathfindingTo(BlockPos standPos) {
         this.stopMiningController(true);
         this.stopPathfinding();
         try {
-            Vec3 targetCenter = WorldUtils.centerOf(treasurePos);
             Runnable onArrive = () -> this.pathingArrived = true;
             Function1 onFail = reason -> {
                 this.pathingFailed = true;
                 return Unit.INSTANCE;
             };
-            PathfindingEngine.Settings settings = new PathfindingEngine.Settings(onArrive, onFail, 1.0, targetCenter);
+            PathfindingEngine.Settings settings = new PathfindingEngine.Settings(onArrive, onFail, PATH_ARRIVAL_THRESHOLD);
             PathfindingEngine.INSTANCE.handlePathOptions(
                 SpatialTargetFactory.fromBlockPos(standPos),
                 this.owner.getTravelConfig(),

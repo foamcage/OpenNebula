@@ -31,6 +31,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import zip.nebula.client.skyblock.scoreboard.SkyBlockProfileTracker;
 import zip.nebula.client.skyblock.tab.TabListStateTracker;
 import zip.nebula.client.util.player.MinecraftAccessor;
+import zip.nebula.client.util.world.RaycastUtil;
 
 public final class FrozenTreasureScanner {
     private static final Pattern COLOR_CODE_PATTERN = Pattern.compile("\u00a7.");
@@ -381,7 +382,7 @@ public final class FrozenTreasureScanner {
         if (eyeHeight <= 0.5 || !Double.isFinite(eyeHeight)) {
             eyeHeight = 1.62;
         }
-        double effectiveReach = Math.clamp(mineReach - 0.15, 1.8, 4.5);
+        double effectiveReach = Math.clamp(mineReach - 0.35, 1.5, 4.2);
         StandSearchContext context = new StandSearchContext(
             level,
             player,
@@ -444,7 +445,7 @@ public final class FrozenTreasureScanner {
         Vec3 playerPos = ctx.playerPos();
         double distFromPlayer = Math.sqrt(playerPos.distanceToSqr(feet.getX() + 0.5, standY, feet.getZ() + 0.5));
         double yDiffPenalty = Math.abs(standY - playerPos.y) * 2.0;
-        double preferredReach = Math.min(2.15, Math.sqrt(ctx.maxReachSq()) - 0.25);
+        double preferredReach = Math.min(1.75, Math.sqrt(ctx.maxReachSq()) - 0.2);
         double reachPreference = Math.abs(Math.sqrt(reachDistSq) - preferredReach) * 1.5;
         double ceilingPenalty = ctx.level().getBlockState(feet.above(2)).getCollisionShape(ctx.level(), feet.above(2)).isEmpty()
             ? 0.0
@@ -592,6 +593,86 @@ public final class FrozenTreasureScanner {
         Vec3 unit = dir.scale(1.0 / totalLen);
         Vec3 probeStart = centerHit.getLocation().add(unit.scale(0.15));
         return traceBlockingIceLayers(level, player, targetPos, targetCenter, firstBlock, unit, probeStart);
+    }
+
+    public static Vec3 findBestVisibleFacePoint(
+        ClientLevel level,
+        LocalPlayer player,
+        Vec3 eyePos,
+        BlockPos targetPos,
+        double reach
+    ) {
+        if (level == null || player == null || eyePos == null || targetPos == null || reach <= 0.0) {
+            return null;
+        }
+        double reachSq = reach * reach;
+        if (distanceSqToBlockBounds(eyePos, targetPos) > reachSq) {
+            return null;
+        }
+        Vec3 center = Vec3.atCenterOf(targetPos);
+        Vec3 bestPoint = null;
+        double bestDistSq = Double.MAX_VALUE;
+
+        // First pass: prefer dead-center points on faces facing the player (zero side bias).
+        for (Direction dir : Direction.values()) {
+            Vec3 faceCenter = center.add(dir.getStepX() * 0.48, dir.getStepY() * 0.48, dir.getStepZ() * 0.48);
+            Vec3 hitLoc = resolveClearHitPoint(level, player, eyePos, targetPos, faceCenter, reachSq);
+            if (hitLoc != null) {
+                double distSq = eyePos.distanceToSqr(hitLoc);
+                if (distSq < bestDistSq) {
+                    bestDistSq = distSq;
+                    bestPoint = hitLoc;
+                }
+            }
+        }
+        if (bestPoint != null) {
+            return bestPoint;
+        }
+
+        // Second pass: inset face points (+/- 0.22) when face centers are partially occluded.
+        for (Direction dir : Direction.values()) {
+            Vec3 faceCenter = center.add(dir.getStepX() * 0.48, dir.getStepY() * 0.48, dir.getStepZ() * 0.48);
+            for (double a : new double[]{-0.22, 0.22}) {
+                for (double b : new double[]{-0.22, 0.22}) {
+                    Vec3 sample = switch (dir.getAxis()) {
+                        case Y -> faceCenter.add(a, 0.0, b);
+                        case X -> faceCenter.add(0.0, a, b);
+                        case Z -> faceCenter.add(a, b, 0.0);
+                    };
+                    Vec3 hitLoc = resolveClearHitPoint(level, player, eyePos, targetPos, sample, reachSq);
+                    if (hitLoc != null) {
+                        double distSq = eyePos.distanceToSqr(hitLoc);
+                        if (distSq < bestDistSq) {
+                            bestDistSq = distSq;
+                            bestPoint = hitLoc;
+                        }
+                    }
+                }
+            }
+        }
+        return bestPoint;
+    }
+
+    private static Vec3 resolveClearHitPoint(
+        ClientLevel level,
+        LocalPlayer player,
+        Vec3 eyePos,
+        BlockPos targetPos,
+        Vec3 sample,
+        double reachSq
+    ) {
+        BlockHitResult hit = clipBlock(level, player, eyePos, sample);
+        if (hit.getType() != HitResult.Type.BLOCK || !targetPos.equals(hit.getBlockPos())) {
+            return null;
+        }
+        Vec3 hitLoc = hit.getLocation();
+        if (eyePos.distanceToSqr(hitLoc) > reachSq) {
+            return null;
+        }
+        if (RaycastUtil.raycastEntityDefault(RaycastUtil.INSTANCE, eyePos, hitLoc, null, 4, null) != null) {
+            return null;
+        }
+        return hitLoc;
     }
 
     public static boolean hasVisiblePointInReach(

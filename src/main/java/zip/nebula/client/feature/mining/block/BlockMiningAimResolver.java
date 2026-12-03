@@ -209,9 +209,12 @@ public final class BlockMiningAimResolver {
         Vec3 eyePos = MinecraftAccessor.getPlayer().getEyePosition();
         double minInset = inset.doubleValue();
         Function1 validator = rot -> hitsFaceWithInset(eyePos, pos, minInset, (Rotation) rot);
-        return MouseGcdGrid.searchBoxGridDefault(
-            gcdGrid, new AABB(pos), eyePos, Rotation.COMPANION.getRotationSecondary(), new HashSet<>(), 0, validator, 16, null
-        );
+        if (BlockMiningController.miningSettings.isClosestRotation()) {
+            return MouseGcdGrid.searchBoxGridDefault(
+                gcdGrid, new AABB(pos), eyePos, Rotation.COMPANION.getRotationSecondary(), new HashSet<>(), 0, validator, 16, null
+            );
+        }
+        return gcdGrid.sampleInteriorRotation(new AABB(pos), eyePos, validator);
     }
 
     public static boolean hitsWithinBounds(Vec3 eyePos, BlockPos pos, AABB bounds, Rotation rotation) {
