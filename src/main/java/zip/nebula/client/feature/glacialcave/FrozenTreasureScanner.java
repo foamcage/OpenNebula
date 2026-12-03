@@ -580,7 +580,7 @@ public final class FrozenTreasureScanner {
         }
 
         BlockPos firstBlock = centerHit.getBlockPos().immutable();
-        if (!isTreasureIce(level.getBlockState(firstBlock))) {
+        if (!isTreasureIce(level.getBlockState(firstBlock)) || firstBlock.distSqr(targetPos) > 4.0) {
             return new OcclusionResult(false, null, 3);
         }
 

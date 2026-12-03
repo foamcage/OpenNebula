@@ -476,6 +476,7 @@ final class FrozenTreasureStateRunner {
             && mc.hitResult instanceof BlockHitResult hit
             && hit.getType() == HitResult.Type.BLOCK
             && !mineBlock.equals(hit.getBlockPos())
+            && hit.getBlockPos().distSqr(target.blockPos()) <= 4.0
             && FrozenTreasureScanner.isTreasureIce(level.getBlockState(hit.getBlockPos()))
             && FrozenTreasureScanner.hasVisiblePointInReach(
                 level,
@@ -556,6 +557,10 @@ final class FrozenTreasureStateRunner {
         double mineReach,
         boolean breakBlockingIce
     ) {
+        double reachSq = mineReach * mineReach;
+        if (FrozenTreasureScanner.distanceSqToBlockBounds(eyePos, target.blockPos()) > reachSq) {
+            return null;
+        }
         OcclusionResult occ = FrozenTreasureScanner.inspectOcclusion(level, player, eyePos, target.blockPos());
         if (occ.exposed()) {
             return FrozenTreasureScanner.hasVisiblePointInReach(level, player, eyePos, target.blockPos(), mineReach)
@@ -566,7 +571,8 @@ final class FrozenTreasureStateRunner {
             return null;
         }
         BlockPos blocking = occ.firstBlockingIce();
-        if (!FrozenTreasureScanner.isTreasureIce(level.getBlockState(blocking))) {
+        if (!FrozenTreasureScanner.isTreasureIce(level.getBlockState(blocking))
+            || blocking.distSqr(target.blockPos()) > 4.0) {
             return null;
         }
         return FrozenTreasureScanner.hasVisiblePointInReach(level, player, eyePos, blocking, mineReach)
