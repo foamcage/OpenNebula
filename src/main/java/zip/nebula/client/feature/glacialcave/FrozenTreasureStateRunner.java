@@ -29,6 +29,7 @@ import zip.nebula.client.util.pathfinding.engine.SpatialTargetFactory;
 import zip.nebula.client.util.player.InputController;
 import zip.nebula.client.util.player.MinecraftAccessor;
 import zip.nebula.client.util.player.MovementController;
+import zip.nebula.client.util.rotation.core.RotationController;
 import zip.nebula.client.util.world.WorldUtils;
 
 final class FrozenTreasureStateRunner {
@@ -91,6 +92,8 @@ final class FrozenTreasureStateRunner {
     void onEnable() {
         this.blockCooldowns.clear();
         this.standSpotCooldowns.clear();
+        this.cachedTargets = Collections.emptyList();
+        this.lastScanMs = 0L;
         this.clearActiveTargetAndControls();
         this.tickCounter = 0;
         this.nextRogueSwordCastMs = 0L;
@@ -101,6 +104,8 @@ final class FrozenTreasureStateRunner {
 
     void onDisable() {
         this.clearActiveTargetAndControls();
+        this.rogueSwordReturnSlot = -1;
+        this.rogueSwordSwapTicks = 0;
         this.transitionState(MacroState.IDLE);
     }
 
@@ -148,6 +153,16 @@ final class FrozenTreasureStateRunner {
         return this.lastScanMs;
     }
 
+    int getAllowedTargetCount() {
+        int count = 0;
+        for (FrozenTreasureTarget target : this.cachedTargets) {
+            if (this.owner.isTreasureAllowed(target)) {
+                count++;
+            }
+        }
+        return count;
+    }
+
     String getHudStatusText() {
         FrozenTreasureTarget target = this.activeTarget;
         return switch (this.state) {
@@ -161,7 +176,14 @@ final class FrozenTreasureStateRunner {
                 ? String.format(Locale.ROOT, "Walking to treasure (%.1fm)", target.getDistance())
                 : "Pathfinding to treasure";
             case COOLDOWN_RECOVERY -> "Acquiring next treasure";
-            case SCANNING -> this.cachedTargets.isEmpty() ? "Scanning Glacial Cave..." : "Selecting next treasure";
+            case SCANNING -> {
+                if (this.cachedTargets.isEmpty()) {
+                    yield "Scanning Glacial Cave...";
+                }
+                yield this.getAllowedTargetCount() > 0
+                    ? "Selecting next treasure"
+                    : "Waiting for selected treasures...";
+            }
             default -> "Idle";
         };
     }
@@ -716,6 +738,11 @@ final class FrozenTreasureStateRunner {
     void clearActiveTargetAndControls() {
         this.stopMiningController(true);
         this.stopPathfinding();
+        try {
+            RotationController.INSTANCE.stopIfRunning();
+        } catch (RuntimeException ex) {
+            NebulaClient.INSTANCE.getLOGGER().debug("Failed to stop RotationController for Frozen Treasure", ex);
+        }
         InputController.INSTANCE.releaseAllInputs();
         MovementController.OverrideClientInput.INSTANCE.clearAllOverrides();
         this.resetActiveSelection();
@@ -723,6 +750,8 @@ final class FrozenTreasureStateRunner {
         this.pathingFailed = false;
         this.miningSucceeded = false;
         this.miningFailed = false;
+        this.rogueSwordReturnSlot = -1;
+        this.rogueSwordSwapTicks = 0;
     }
 
     private void resetActiveSelection() {

@@ -315,6 +315,8 @@ public final class FrozenTreasureMacroFeature extends SkyblockMacroBase implemen
             );
             return false;
         }
+        this.setPauseReason(null);
+        this.setExternallyPaused(false);
         this.runner.onEnable();
         FrozenTreasureLootTracker.INSTANCE.markSessionActive();
         return true;
@@ -373,7 +375,7 @@ public final class FrozenTreasureMacroFeature extends SkyblockMacroBase implemen
     }
 
     public int getDetectedNearbyCount() {
-        return this.runner.getCachedTargets().size();
+        return this.runner.getAllowedTargetCount();
     }
 
     public String getHudStatusText() {

@@ -87,16 +87,17 @@ public final class FrozenTreasureScanner {
         if (lower.contains("frozen bait")) {
             return 5;
         }
-        if (lower.contains("glowy chum")) {
+        if (lower.contains("glowy chum") || lower.contains("cod") || lower.contains("salmon")
+            || lower.contains("tropical fish") || lower.contains("pufferfish")) {
             return 6;
         }
         if (lower.contains("glacial talisman")) {
             return 7;
         }
-        if (lower.contains("glacial fragment")) {
+        if (lower.contains("glacial fragment") || lower.contains("amethyst") || lower.contains("prismarine")) {
             return 8;
         }
-        if (lower.contains("hoodie")) {
+        if (lower.contains("hoodie") || lower.contains("leather tunic") || lower.contains("leather chestplate")) {
             return 9;
         }
         if (lower.contains("ice")) {
@@ -407,13 +408,21 @@ public final class FrozenTreasureScanner {
             boolean isRight = slot == EquipmentSlot.MAINHAND;
             pose = isRight ? stand.getRightArmPose() : stand.getLeftArmPose();
             double armSign = isRight ? -1.0 : 1.0;
-            double scale = small ? 0.5 : 1.0;
-            // Vanilla ArmorStandModel arm pivot + ItemInHandLayer hand item offset.
-            pivotX = armSign * (5.0 / 16.0) * scale;
-            pivotY = small ? (13.0 / 16.0) : (2.0 / 16.0);
-            localX = armSign * (1.0 / 16.0) * scale;
-            localY = (10.0 / 16.0) * scale;
-            localZ = (-3.5 / 16.0) * scale;
+            // Vanilla ArmorStandModel arm pivot + ItemInHandLayer (XP(-90) * YP(180) * translate)
+            // + item/generated thirdperson_righthand display offset ([0, +3, +1] + visual item center).
+            if (small) {
+                pivotX = armSign * (2.5 / 16.0);
+                pivotY = 13.0 / 16.0;
+                localX = 0.0;
+                localY = 4.0 / 16.0;
+                localZ = -4.0 / 16.0;
+            } else {
+                pivotX = armSign * (5.0 / 16.0);
+                pivotY = 2.0 / 16.0;
+                localX = armSign * (1.0 / 16.0);
+                localY = 9.0 / 16.0;
+                localZ = -7.5 / 16.0;
+            }
         }
 
         // Exact Minecraft ModelPart.translateAndRotate order: Rz(zRot) * Ry(yRot) * Rx(xRot).
