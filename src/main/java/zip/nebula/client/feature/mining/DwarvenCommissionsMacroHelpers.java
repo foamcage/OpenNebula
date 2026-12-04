@@ -554,8 +554,8 @@ final class DwarvenCommissionsMacroHelpers {
 
     static void resetDwarvenCommissionState(DwarvenCommissionsMacroFeature self) {
         if (DwarvenCommissionsMacroFeature.fallbackEnabled) {
-            if (!SkyBlockProfileTracker.INSTANCE.isSecondaryActive()
-                || !SkyBlockProfileTracker.INSTANCE.isAltActive()
+            if (!SkyBlockProfileTracker.INSTANCE.isAltActive()
+                || !SkyBlockProfileTracker.INSTANCE.isFallbackActive()
                 || !PathfindingMapCache.INSTANCE.isActive()) {
                 return;
             }

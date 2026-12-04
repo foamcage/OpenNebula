@@ -39,23 +39,62 @@ import zip.nebula.client.core.MacroLifecycleManager;
 import zip.nebula.client.core.NebulaRuntime;
 import zip.nebula.client.core.ServerTickTracker;
 import zip.nebula.client.core.ShutdownHookManager;
+import zip.nebula.client.core.SkyblockerCompat;
+import zip.nebula.client.core.TickScheduler;
 import zip.nebula.client.event.ClientEventBus;
 import zip.nebula.client.event.ScreenOpenEvent;
+import zip.nebula.client.feature.combat.BowVelocityLearner;
+import zip.nebula.client.feature.combat.LushlilacBuffTask;
+import zip.nebula.client.feature.combat.healing.HealingManager;
+import zip.nebula.client.feature.debug.RotationCsvRecorder;
+import zip.nebula.client.feature.economy.auction.BinAuctionChatTracker;
+import zip.nebula.client.feature.economy.bazaar.BazaarAutomationManager;
+import zip.nebula.client.feature.economy.bazaar.BazaarInstantSeller;
+import zip.nebula.client.feature.economy.tracker.CollectionTracker;
+import zip.nebula.client.feature.economy.tracker.LootValueTracker;
+import zip.nebula.client.feature.foraging.ForagingStatsFetcher;
+import zip.nebula.client.feature.inventoryqol.custom.AutoCrafter;
+import zip.nebula.client.feature.mining.AutoHotmUpgrader;
+import zip.nebula.client.feature.mining.MithrilGourmandHandler;
+import zip.nebula.client.feature.mining.core.MiningStatsFetcher;
+import zip.nebula.client.feature.mining.core.PickaxeAbilityManager;
+import zip.nebula.client.feature.mining.powder.PowderSessionTracker;
+import zip.nebula.client.feature.mining.vein.solver.VeinContestTracker;
+import zip.nebula.client.feature.miningqol.core.MineshaftCorpseDetector;
+import zip.nebula.client.feature.misc.duel.DuelSessionManager;
+import zip.nebula.client.feature.misc.duel.MinigameDuelOverlay;
+import zip.nebula.client.feature.qol.action.ZeroPingEtherwarpController;
+import zip.nebula.client.feature.qol.misc.BehaviorTreeQuestActions;
+import zip.nebula.client.feature.slayer.InfernoGummyBearTask;
+import zip.nebula.client.feature.slayer.core.HellionShieldManager;
+import zip.nebula.client.feature.slayer.core.SlayerShurikenSwapper;
+import zip.nebula.client.feature.slayer.core.TwilightArrowPoisonManager;
+import zip.nebula.client.feature.visuals.NickProtectFormatter;
 import zip.nebula.client.identity.IdentityService;
 import zip.nebula.client.identity.UserProfile;
 import zip.nebula.client.model.Role;
 import zip.nebula.client.module.ModuleRegistry;
+import zip.nebula.client.module.dev.DebugModule;
+import zip.nebula.client.network.http.HypixelElectionService;
 import zip.nebula.client.network.packet.HypixelModApiBridge;
 import zip.nebula.client.network.proxy.ProxyStore;
 import zip.nebula.client.network.telemetry.LocalStatisticsStore;
+import zip.nebula.client.network.telemetry.PlaytimeStatsTracker;
 import zip.nebula.client.network.telemetry.ServerPingTracker;
+import zip.nebula.client.skyblock.item.ArrowQuiverRefillTask;
+import zip.nebula.client.skyblock.item.PersonalCompactorManager;
+import zip.nebula.client.skyblock.menu.BackpackStorageTask;
 import zip.nebula.client.skyblock.menu.ScreenSyncTracker;
+import zip.nebula.client.skyblock.menu.TradesMenuHelper;
 import zip.nebula.client.skyblock.party.SkyBlockPartyTracker;
+import zip.nebula.client.skyblock.pet.PetSwapperTask;
 import zip.nebula.client.skyblock.scoreboard.ActionBarStatsParser;
 import zip.nebula.client.skyblock.scoreboard.SkillXpTracker;
 import zip.nebula.client.skyblock.scoreboard.SkyBlockProfileTracker;
 import zip.nebula.client.skyblock.tab.TabListManager;
 import zip.nebula.client.skyblock.tab.TabListStateTracker;
+import zip.nebula.client.skyblock.wardrobe.LoadoutSwapperTask;
+import zip.nebula.client.skyblock.wardrobe.WardrobeSwapperTask;
 import zip.nebula.client.ui.compose.runtime.ContainerOverlayRegistry;
 import zip.nebula.client.ui.hud.layout.HudLayoutRegistry;
 import zip.nebula.client.ui.hud.overlay.ScreenTitleManager;
@@ -63,9 +102,13 @@ import zip.nebula.client.ui.hud.overlay.ToastNotificationOverlay;
 import zip.nebula.client.ui.render.world.CapeRuntimeManager;
 import zip.nebula.client.ui.screen.AltMainMenuScreen;
 import zip.nebula.client.ui.screen.ClientGuiScreen;
+import zip.nebula.client.ui.screen.PictureInPictureManager;
 import zip.nebula.client.util.entity.HypixelMobTracker;
+import zip.nebula.client.util.inventory.DropsPickerTask;
+import zip.nebula.client.util.inventory.HotbarSlotStack;
 import zip.nebula.client.util.inventory.HotbarSwapManager;
 import zip.nebula.client.util.inventory.InventoryTaskManager;
+import zip.nebula.client.util.kotlin.ClientCoroutineScope;
 import zip.nebula.client.util.kotlin.KotlinReflectBridge;
 import zip.nebula.client.util.player.MinecraftAccessor;
 import zip.nebula.client.util.player.MouseUngrabController;
@@ -145,32 +188,74 @@ public final class NebulaClient {
     private void registerCoreEventListeners() {
         Object[] coreListeners = new Object[]{
             INSTANCE,
-            ServerTickTracker.INSTANCE,
-            CommandKeybindManager.INSTANCE,
-            NebulaCommandRegistry.INSTANCE,
-            HudLayoutRegistry.INSTANCE,
-            ContainerOverlayRegistry.INSTANCE,
-            ScreenTitleManager.INSTANCE,
-            ToastNotificationOverlay.INSTANCE,
-            CapeRuntimeManager.INSTANCE,
             HypixelModApiBridge.INSTANCE,
-            LocalStatisticsStore.INSTANCE,
-            ServerPingTracker.INSTANCE,
-            ActionBarStatsParser.INSTANCE,
-            SkillXpTracker.INSTANCE,
+            ClientCoroutineScope.ClientTickDispatcher.INSTANCE,
+            DuelSessionManager.INSTANCE,
+            NebulaCommandRegistry.IrcChatCommand.INSTANCE,
+            WorldRenderQueue.INSTANCE,
+            ContainerOverlayRegistry.INSTANCE,
+            MinigameDuelOverlay.INSTANCE,
+            ToastNotificationOverlay.INSTANCE,
+            HudLayoutRegistry.INSTANCE,
             SkyBlockProfileTracker.INSTANCE,
-            TabListManager.INSTANCE,
-            TabListStateTracker.INSTANCE,
-            SkyBlockPartyTracker.INSTANCE,
             ScreenSyncTracker.INSTANCE,
+            BehaviorTreeQuestActions.GalateaObjectiveTracker.INSTANCE,
+            ActionBarStatsParser.INSTANCE,
+            MiningStatsFetcher.INSTANCE,
+            AutoHotmUpgrader.INSTANCE,
+            PickaxeAbilityManager.INSTANCE,
+            MineshaftCorpseDetector.INSTANCE,
+            PowderSessionTracker.INSTANCE,
+            VeinContestTracker.INSTANCE,
+            HealingManager.INSTANCE,
+            HellionShieldManager.INSTANCE,
+            ArrowQuiverRefillTask.INSTANCE,
+            InfernoGummyBearTask.INSTANCE,
+            LushlilacBuffTask.INSTANCE,
+            SlayerShurikenSwapper.INSTANCE,
+            TwilightArrowPoisonManager.INSTANCE,
+            BowVelocityLearner.INSTANCE,
+            ForagingStatsFetcher.INSTANCE,
+            SkillXpTracker.INSTANCE,
+            PlaytimeStatsTracker.INSTANCE,
+            LootValueTracker.INSTANCE,
+            CollectionTracker.INSTANCE,
+            BazaarAutomationManager.INSTANCE,
+            BazaarInstantSeller.INSTANCE,
+            TradesMenuHelper.INSTANCE,
+            BackpackStorageTask.INSTANCE,
+            PersonalCompactorManager.INSTANCE,
+            AutoCrafter.INSTANCE,
+            DropsPickerTask.INSTANCE,
             HypixelMobTracker.INSTANCE,
+            BinAuctionChatTracker.INSTANCE,
+            NebulaRuntime.TickTaskQueue.INSTANCE,
+            TickScheduler.INSTANCE,
+            ServerTickTracker.INSTANCE,
+            ServerPositionTracker.INSTANCE,
+            ZeroPingEtherwarpController.INSTANCE,
+            MithrilGourmandHandler.GourmandProgressTracker.INSTANCE,
+            TabListStateTracker.INSTANCE,
+            TabListManager.INSTANCE,
+            RotationController.INSTANCE,
+            RotationCsvRecorder.INSTANCE,
+            DebugModule.RotationCommandHandler.RotationBenchRunner.INSTANCE,
             HotbarSwapManager.INSTANCE,
             InventoryTaskManager.INSTANCE,
+            HotbarSlotStack.INSTANCE,
+            ScreenTitleManager.INSTANCE,
+            ServerPingTracker.INSTANCE,
+            SkyBlockPartyTracker.INSTANCE,
             MovementController.INSTANCE,
-            ServerPositionTracker.INSTANCE,
+            WardrobeSwapperTask.INSTANCE,
+            LoadoutSwapperTask.INSTANCE,
+            PetSwapperTask.INSTANCE,
+            CommandKeybindManager.INSTANCE,
             MouseUngrabController.INSTANCE,
-            WorldRenderQueue.INSTANCE,
-            RotationController.INSTANCE,
+            PictureInPictureManager.INSTANCE,
+            NebulaCommandRegistry.INSTANCE,
+            CapeRuntimeManager.INSTANCE,
+            LocalStatisticsStore.INSTANCE,
             ServerTickClock.INSTANCE
         };
         for (Object listener : coreListeners) {
@@ -187,6 +272,11 @@ public final class NebulaClient {
             ClientGeneralSettings.INSTANCE.runNativeAction();
         } catch (Throwable t) {
             LOGGER.error("Failed to initialize OpenNebula client settings", t);
+        }
+        try {
+            SkyblockerCompat.INSTANCE.handleSkyblocker();
+        } catch (Throwable t) {
+            LOGGER.warn("Failed to apply Skyblocker compatibility hooks", t);
         }
         try {
             ProxyStore.INSTANCE.updateState();
@@ -207,6 +297,24 @@ public final class NebulaClient {
             NebulaCommandRegistry.INSTANCE.initializeCommands();
         } catch (Throwable t) {
             LOGGER.error("Failed to initialize OpenNebula commands", t);
+        }
+        try {
+            HypixelElectionService.INSTANCE.updateHypixelElection();
+        } catch (Throwable t) {
+            LOGGER.warn("Failed to initialize Hypixel election service", t);
+        }
+        try {
+            NickProtectFormatter.INSTANCE.runNativeAction();
+        } catch (Throwable t) {
+            LOGGER.warn("Failed to initialize nick protect formatter", t);
+        }
+        try {
+            net.minecraft.client.Minecraft mc = MinecraftAccessor.getInstance();
+            if (mc != null && mc.options != null) {
+                mc.options.pauseOnLostFocus = false;
+            }
+        } catch (Throwable t) {
+            LOGGER.debug("Could not disable pauseOnLostFocus during init", t);
         }
     }
 

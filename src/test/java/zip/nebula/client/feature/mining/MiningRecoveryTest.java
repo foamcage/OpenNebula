@@ -82,4 +82,25 @@ class MiningRecoveryTest {
             assertTrue(offending.isEmpty(), "Found decompiler negative-boolean sentinel bug in: " + offending);
         }
     }
+
+    @Test
+    void nebulaClientRegistersCriticalRuntimeAndMiningListeners() throws IOException {
+        String src = Files.readString(Path.of("src/main/java/zip/nebula/client/NebulaClient.java"));
+        List<String> required = List.of(
+            "HotbarSlotStack.INSTANCE",
+            "HotbarSwapManager.INSTANCE",
+            "MiningStatsFetcher.INSTANCE",
+            "AutoHotmUpgrader.INSTANCE",
+            "PickaxeAbilityManager.INSTANCE",
+            "PowderSessionTracker.INSTANCE",
+            "VeinContestTracker.INSTANCE",
+            "TickScheduler.INSTANCE",
+            "ClientCoroutineScope.ClientTickDispatcher.INSTANCE",
+            "NebulaRuntime.TickTaskQueue.INSTANCE",
+            "MithrilGourmandHandler.GourmandProgressTracker.INSTANCE"
+        );
+        for (String listener : required) {
+            assertTrue(src.contains(listener), "NebulaClient.registerCoreEventListeners missing " + listener);
+        }
+    }
 }

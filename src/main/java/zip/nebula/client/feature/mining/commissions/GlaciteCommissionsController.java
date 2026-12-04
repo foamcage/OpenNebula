@@ -380,8 +380,8 @@ public final class GlaciteCommissionsController {
 
     public static void startGlaciteCommissions(GlaciteCommissionsMacroFeature self) {
         if (GlaciteCommissionsMacroFeature.internalEnabled) {
-            if (!SkyBlockProfileTracker.INSTANCE.isSecondaryActive()
-                || !SkyBlockProfileTracker.INSTANCE.isAltActive()
+            if (!SkyBlockProfileTracker.INSTANCE.isAltActive()
+                || !SkyBlockProfileTracker.INSTANCE.isFallbackActive()
                 || !PathfindingMapCache.INSTANCE.isActive()) {
                 return;
             }
