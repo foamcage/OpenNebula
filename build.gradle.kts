@@ -183,6 +183,9 @@ dependencies {
     }
     bundled("com.github.caoimhebyrne:KDiscordIPC:$kdiscordipcVersion")
     bundled("com.github.NebulaClientTeam:keventbus:$keventbusVersion")
+
+    testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 // Register every resolved runtime JAR in `bundle` as a Fabric Jar-in-Jar `include`
@@ -227,6 +230,10 @@ kotlin {
             "-opt-in=androidx.compose.ui.text.ExperimentalTextApi"
         )
     }
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
 
 tasks.processResources {

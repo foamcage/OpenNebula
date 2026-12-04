@@ -541,6 +541,7 @@ public final class PeltHunterFeature extends SkyblockMacroBase implements Featur
 
     @Override
     public void resetTransientState() {
+        this.executePeltHunterNativeSafe();
     }
 
     @Subscribe

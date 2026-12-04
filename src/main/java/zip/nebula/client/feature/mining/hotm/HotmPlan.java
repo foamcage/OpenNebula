@@ -518,20 +518,19 @@ public final class HotmPlan {
                      int index4 = 0;
                      Iterator it = list.iterator();
 
-                     flag = ((-1) != 0);
+                     int index5 = -1;
                      while (it.hasNext()) {
 
                         Object item2 = it.next();
                         HotmMilestone hotmMilestone = (HotmMilestone)item2;
                         if (Objects.equals(hotmMilestone.getPerkId(), hotmPerkId.getLabel()) && hotmMilestone.getTargetLevel() >= index3) {
-                           flag = ((index4) != 0);
+                           index5 = index4;
                            break;
                         }
 
                         index4++;
                      }
 
-                     int index5 = ((flag) ? 1 : 0);
                      if (index5 < 0 || ((HotmMilestone)list.get(index5)).getTargetLevel() != index3 && hotmPowderType == hotmPerkId.resolveHotmPowderTypeForCount(idx)) {
                         list.add(index5 >= 0 ? index5 : list.size(), new HotmMilestone(hotmPerkId.getLabel(), index3));
                         obj = ((HotmPlan)obj).resolveHotmPlan(hotmPowderType, list);

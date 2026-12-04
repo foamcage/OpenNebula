@@ -3,7 +3,9 @@ package zip.nebula.client.feature.mining;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.mojang.blaze3d.platform.InputConstants;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -14,6 +16,7 @@ import kotlin.collections.SetsKt;
 import kotlin.coroutines.Continuation;
 import kotlin.jvm.functions.Function0;
 import kotlin.jvm.functions.Function1;
+import kotlin.jvm.functions.Function2;
 import kotlin.jvm.internal.MutablePropertyReference1Impl;
 import kotlin.jvm.internal.PropertyReference1Impl;
 import kotlin.reflect.KProperty;
@@ -21,7 +24,9 @@ import kotlin.time.TimeMark;
 import kotlinx.coroutines.Job;
 import me.kbrewster.eventbus.Subscribe;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import zip.nebula.client.config.ConfigManager;
@@ -39,6 +44,9 @@ import zip.nebula.client.event.SkyBlockEvents.PickaxeAbilityEvent;
 import zip.nebula.client.feature.FeatureBase;
 import zip.nebula.client.feature.combat.healing.HealingPolicy;
 import zip.nebula.client.feature.mining.block.BrokenBlockTracker;
+import zip.nebula.client.feature.mining.block.ConfigurableBlockSelector;
+import zip.nebula.client.feature.mining.block.MiningBlock;
+import zip.nebula.client.feature.mining.block.MiningBlockPresets;
 import zip.nebula.client.feature.mining.block.MiningMacroCoordinator;
 import zip.nebula.client.feature.mining.block.MiningMacroSettingsInit;
 import zip.nebula.client.feature.mining.block.MiningMacroTargetEvaluator;
@@ -47,6 +55,7 @@ import zip.nebula.client.feature.mining.commissions.GoldenGoblinCombatTask;
 import zip.nebula.client.feature.mining.core.MiningSessionController;
 import zip.nebula.client.feature.mining.core.MiningStatsFetcher;
 import zip.nebula.client.feature.mining.core.MiningTargetController;
+import zip.nebula.client.feature.mining.core.MiningTargetProfiles;
 import zip.nebula.client.feature.mining.core.PickaxeAbilityManager;
 import zip.nebula.client.feature.mining.core.PristineDropTracker;
 import zip.nebula.client.feature.mining.mineshaft.core.MineshaftHostBridgeFeature;
@@ -54,6 +63,7 @@ import zip.nebula.client.feature.mining.mineshaft.nav.MineshaftCoordinatorFeatur
 import zip.nebula.client.feature.mining.mineshaft.step.MineshaftCampfireTask;
 import zip.nebula.client.feature.mining.vein.solver.MiningVeinController;
 import zip.nebula.client.feature.mining.vein.solver.SiteMiningSession;
+import zip.nebula.client.feature.mining.vein.solver.VeinBlockCandidateStrategy;
 import zip.nebula.client.feature.mining.vein.solver.VeinBreakBatch;
 import zip.nebula.client.feature.mining.vein.solver.VeinClaimCache;
 import zip.nebula.client.feature.routes.engine.MiningRoute;
@@ -69,6 +79,8 @@ import zip.nebula.client.util.player.InputController;
 import zip.nebula.client.util.player.MinecraftAccessor;
 import zip.nebula.client.util.rotation.core.Rotation;
 import zip.nebula.client.util.rotation.human.RotationHandle;
+import zip.nebula.client.util.text.NebulaChatLogger;
+import zip.nebula.client.util.world.BlockCandidateStrategy;
 import zip.nebula.client.util.world.BlockTargetFilter;
 
 public final class MiningMacroFeature extends SkyblockMacroBase implements FeatureBase {
@@ -294,7 +306,148 @@ public final class MiningMacroFeature extends SkyblockMacroBase implements Featu
     }
 
     final boolean evaluateNativeState() {
-        return false;
+        index = this.getIndex();
+        if (index == null) {
+            NebulaChatLogger.processTextSecondary(this.getMacroName(), "No valid mining tool found in your hotbar!");
+            return false;
+        }
+        boolean routeMode = this.getRouteMode();
+        if (routeMode) {
+            miningRoute = this.getSelectedMiningRoute();
+            if (miningRoute == null) {
+                NebulaChatLogger.processTextSecondary(this.getMacroName(), "No mining route selected!");
+                return false;
+            }
+            itemSet = miningRoute.getEntries();
+        } else {
+            miningRoute = null;
+            itemSet = SetsKt.emptySet();
+        }
+        int anchorMode = this.getAnchorBlocksMode();
+        Function0<List> anchorSupplier = (routeMode && anchorMode >= 2) ? MiningMacroFeature::getItems : null;
+        boolean anchorWhitelist = anchorMode == 2;
+        Function2<BlockPos, BlockState, Boolean> candidatePredicate = (pos, state) ->
+            MiningMacroFeature.matchesMiningMacroFeaturePrimary(this, pos, state);
+
+        int target = this.getMiningTarget();
+        double reach = this.getReach().doubleValue();
+        boolean useSpread = target != 6 && this.getOptimizeMiningSpread();
+        VeinTargetSelector veinSelector = useSpread
+            ? new VeinTargetSelector(MiningMacroFeature::isReadyItem, MiningMacroFeature::getCount)
+            : null;
+        BlockCandidateStrategy candidateStrategy = useSpread
+            ? new VeinBlockCandidateStrategy(veinSelector)
+            : BlockCandidateStrategy.Neutral.INSTANCE;
+
+        ConfigurableBlockSelector selector;
+        switch (target) {
+            case 0 -> {
+                List rawTargets = this.getCustomTargets();
+                Set<Block> customBlocks = new LinkedHashSet<>();
+                if (rawTargets != null) {
+                    for (Object rawObj : rawTargets) {
+                        if (rawObj == null) {
+                            continue;
+                        }
+                        String id = rawObj.toString().trim().toLowerCase();
+                        if (id.isEmpty()) {
+                            continue;
+                        }
+                        String targetPath = id.contains(":") ? id.substring(id.indexOf(':') + 1) : id;
+                        for (Block block : BuiltInRegistries.BLOCK) {
+                            if (Objects.equals(BuiltInRegistries.BLOCK.getKey(block).getPath(), targetPath)) {
+                                customBlocks.add(block);
+                                break;
+                            }
+                        }
+                    }
+                }
+                if (customBlocks.isEmpty()) {
+                    NebulaChatLogger.processTextSecondary(this.getMacroName(), "No valid custom target blocks configured!");
+                    return false;
+                }
+                MiningBlock customBlock = new MiningBlock("Custom", 0, customBlocks, state -> true);
+                selector = MiningTargetProfiles.INSTANCE.createAngleOnlyProfile(
+                    SetsKt.setOf(customBlock), reach, anchorSupplier, candidatePredicate, anchorWhitelist, candidateStrategy
+                );
+            }
+            case 1 -> selector = MiningTargetProfiles.createMithrilFastestProfileDefault(
+                MiningTargetProfiles.INSTANCE, reach, anchorSupplier, candidatePredicate, anchorWhitelist, candidateStrategy, null, 32, null
+            );
+            case 2 -> selector = MiningTargetProfiles.INSTANCE.createMithrilHighestTierProfile(
+                reach, anchorSupplier, candidatePredicate, anchorWhitelist, candidateStrategy
+            );
+            case 3 -> selector = MiningTargetProfiles.INSTANCE.createMithrilFastestWithTitaniumProfile(
+                reach, anchorSupplier, candidatePredicate, anchorWhitelist, candidateStrategy
+            );
+            case 4 -> selector = MiningTargetProfiles.INSTANCE.createMithrilHighestTierWithTitaniumProfile(
+                reach, anchorSupplier, candidatePredicate, anchorWhitelist, candidateStrategy
+            );
+            case 5 -> {
+                List<MiningBlock> allPureOres = new ArrayList<>(MiningBlockPresets.PureCoal.INSTANCE.getAquamarinePreset());
+                int[] selected = this.getPureOresSelector();
+                Set<MiningBlock> chosen = new LinkedHashSet<>();
+                if (selected != null) {
+                    for (int selIdx : selected) {
+                        if (selIdx >= 0 && selIdx < allPureOres.size()) {
+                            chosen.add(allPureOres.get(selIdx));
+                        }
+                    }
+                }
+                if (chosen.isEmpty()) {
+                    chosen.addAll(allPureOres);
+                }
+                selector = MiningTargetProfiles.INSTANCE.createAngleOnlyProfile(
+                    chosen, reach, anchorSupplier, candidatePredicate, anchorWhitelist, candidateStrategy
+                );
+            }
+            case 6 -> {
+                List<MiningBlock> allGems = new ArrayList<>(MiningBlockPresets.Ruby.INSTANCE.getItemSet());
+                int[] selected = this.getGemstonesSelector();
+                Set<MiningBlock> chosen = new LinkedHashSet<>();
+                if (selected != null) {
+                    for (int selIdx : selected) {
+                        if (selIdx >= 0 && selIdx < allGems.size()) {
+                            chosen.add(allGems.get(selIdx));
+                        }
+                    }
+                }
+                if (chosen.isEmpty()) {
+                    chosen.addAll(allGems);
+                }
+                selector = MiningTargetProfiles.INSTANCE.createGemstoneRouteProfile(
+                    chosen, SETTINGS.getMsbOnTopaz(this), reach, anchorSupplier, candidatePredicate, anchorWhitelist
+                );
+            }
+            case 7 -> selector = MiningTargetProfiles.INSTANCE.createGlaciteProfile(
+                reach, anchorSupplier, candidatePredicate, anchorWhitelist, candidateStrategy
+            );
+            case 8 -> selector = MiningTargetProfiles.INSTANCE.createAllUmberProfile(
+                reach, anchorSupplier, candidatePredicate, anchorWhitelist, candidateStrategy
+            );
+            case 9 -> selector = MiningTargetProfiles.INSTANCE.createHighUmberProfile(
+                reach, anchorSupplier, candidatePredicate, anchorWhitelist, candidateStrategy
+            );
+            case 10 -> selector = MiningTargetProfiles.INSTANCE.createAllTungstenProfile(
+                reach, anchorSupplier, candidatePredicate, anchorWhitelist, candidateStrategy
+            );
+            case 11 -> selector = MiningTargetProfiles.INSTANCE.createHighTungstenProfile(
+                reach, anchorSupplier, candidatePredicate, anchorWhitelist, candidateStrategy
+            );
+            case 12 -> selector = MiningTargetProfiles.INSTANCE.createAllUmberAndTungstenProfile(
+                reach, anchorSupplier, candidatePredicate, anchorWhitelist, candidateStrategy
+            );
+            case 13 -> selector = MiningTargetProfiles.INSTANCE.createHighUmberAndTungstenProfile(
+                reach, anchorSupplier, candidatePredicate, anchorWhitelist, candidateStrategy
+            );
+            default -> {
+                NebulaChatLogger.processTextSecondary(this.getMacroName(), "Unknown mining target: " + target);
+                return false;
+            }
+        }
+        contextSecondary = selector;
+        contextCached = new MiningTargetController(selector, veinSelector);
+        return true;
     }
 
     public final int getMiningTarget() { return ((Number) SETTINGS.miningTargetDelegate.getValueDelegate(this, DELEGATED_PROPERTIES[0])).intValue(); }

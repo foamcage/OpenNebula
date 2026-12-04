@@ -139,6 +139,7 @@ import zip.nebula.client.util.pathfinding.engine.MacroTravelSettings;
 import zip.nebula.client.util.pathfinding.grid.PathGeometryHelper;
 import zip.nebula.client.util.pathfinding.search.PathResult;
 import zip.nebula.client.util.pathfinding.engine.PathfindingEngine;
+import zip.nebula.client.util.pathfinding.engine.PathfindingMapCache;
 import zip.nebula.client.util.pathfinding.engine.SpatialTarget;
 import zip.nebula.client.util.pathfinding.engine.SpatialTargetFactory;
 import zip.nebula.client.util.player.InputController;
@@ -553,10 +554,23 @@ final class DwarvenCommissionsMacroHelpers {
 
     static void resetDwarvenCommissionState(DwarvenCommissionsMacroFeature self) {
         if (DwarvenCommissionsMacroFeature.fallbackEnabled) {
-            DwarvenCommissionsMacroFeature.tryStartHotmUpgrade();
-            if (self.resolveTargetExtended() != DwarvenCommissionsMacroFeature.Mode.Start) {
+            if (!SkyBlockProfileTracker.INSTANCE.isSecondaryActive()
+                || !SkyBlockProfileTracker.INSTANCE.isAltActive()
+                || !PathfindingMapCache.INSTANCE.isActive()) {
                 return;
             }
+            if (SkyBlockProfileTracker.INSTANCE.getEntry() != SkyBlockProfileTracker.Stage.DWARVEN_MINES) {
+                NebulaChatLogger.processTextSecondary(self.getMacroName(), "You must be in the Dwarven Mines to start this macro!");
+                MacroLifecycleManager.INSTANCE.scheduleMacroTransition(self, MacroLifecycleManager.Mode.ERROR);
+                return;
+            }
+            self.updateState(DwarvenCommissionsMacroFeature.Mode.Idle);
+            HotbarSlotStack.INSTANCE.processCount(
+                DwarvenCommissionsMacroFeature.count,
+                "dwarvencommissions-pickaxe",
+                DwarvenCommissionsMacroFeature::resolveTargetDirect
+            );
+            return;
         }
         List tabComms = self.resolveItemsPrimary();
         if (tabComms == null || tabComms.isEmpty()) {
@@ -599,6 +613,6 @@ final class DwarvenCommissionsMacroHelpers {
             return;
         }
         self.parseDwarvenCommissionList(parsed);
-        self.processTargetSource();
+        self.updateState(DwarvenCommissionsMacroFeature.Mode.GoToCommission);
     }
 }

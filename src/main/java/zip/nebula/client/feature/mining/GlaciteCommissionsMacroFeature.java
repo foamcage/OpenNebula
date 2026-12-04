@@ -281,7 +281,6 @@ public final class GlaciteCommissionsMacroFeature extends SkyblockMacroBase impl
         if (!this.isHoldingValidMiningTool()) {
             return false;
         }
-        HotbarSlotStack.invokeWithDefaults(HotbarSlotStack.INSTANCE, count, "glacitecommissions-pickaxe", null, 4, null);
         internalEnabled = true;
         return true;
     }
@@ -452,10 +451,10 @@ public final class GlaciteCommissionsMacroFeature extends SkyblockMacroBase impl
     public static final Unit resolveTargetCompact() { INSTANCE.updateState(Mode.GoToCommission); return Unit.INSTANCE; }
     public static final Unit resolveTargetFallback() { return GlaciteCommissionsMacroTasks.resolveTargetFallback(); }
     public static final Unit resolveTargetExtended() { return GlaciteCommissionsMacroTasks.resolveTargetExtended(); }
-    static final Unit resolveTarget() { MiningStatsFetcher.INSTANCE.applyTask(GlaciteCommissionsMacroFeature::tryStartHotmUpgrade); return Unit.INSTANCE; }
-    static final Unit resolveTargetSecondary() { INSTANCE.updateState(Mode.Start); return Unit.INSTANCE; }
-    static final int resolveCountPrimary() { return MiningStatsFetcher.INSTANCE.getCountSecondary(); }
-    static final List resolveItems() { return GlaciteCommissionsController.resolveActiveWaypointItems(); }
+    public static final Unit resolveTarget() { MiningStatsFetcher.INSTANCE.applyTask(GlaciteCommissionsMacroFeature::tryStartHotmUpgrade); return Unit.INSTANCE; }
+    public static final Unit resolveTargetSecondary() { INSTANCE.updateState(Mode.Start); return Unit.INSTANCE; }
+    public static final int resolveCountPrimary() { return MiningStatsFetcher.INSTANCE.getCountSecondary(); }
+    public static final List resolveItems() { return GlaciteCommissionsController.resolveActiveWaypointItems(); }
     public static final void tryStartHotmUpgrade() { GlaciteCommissionsController.tryStartInitialHotmUpgrade(INSTANCE); }
 
     public static final boolean hasBlockState(BlockState blockState) { return secondaryClientClass != null && secondaryClientClass.matchesBlockState(blockState); }

@@ -1,9 +1,12 @@
 package zip.nebula.client.feature.mining.commissions;
 
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import kotlin.NoWhenBranchMatchedException;
 import kotlin.Pair;
 import kotlin.TuplesKt;
@@ -18,12 +21,20 @@ import kotlin.jvm.functions.Function2;
 import kotlin.jvm.functions.Function3;
 import kotlin.jvm.internal.Reflection;
 import kotlin.ranges.RangesKt;
+import kotlin.text.MatchResult;
 import kotlin.text.Regex;
+import kotlin.text.StringsKt;
 import kotlin.time.DurationKt;
 import kotlin.time.DurationUnit;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -44,12 +55,17 @@ import zip.nebula.client.feature.mining.BlockMiningController;
 import zip.nebula.client.feature.mining.GlaciteCommissionsMacroAsyncTask;
 import zip.nebula.client.feature.mining.GlaciteCommissionsMacroFeature;
 import zip.nebula.client.feature.mining.MiningVeinRouteSolver;
+import zip.nebula.client.feature.mining.VeinTargetSelector;
 import zip.nebula.client.feature.mining.block.BrokenBlockTracker;
+import zip.nebula.client.feature.mining.block.ConfigurableBlockSelector;
+import zip.nebula.client.feature.mining.block.MiningBlock;
+import zip.nebula.client.feature.mining.block.MiningBlockPresets;
 import zip.nebula.client.feature.mining.core.MiningStatsFetcher;
 import zip.nebula.client.feature.mining.core.MiningTargetController;
 import zip.nebula.client.feature.mining.core.MiningTargetProfiles;
 import zip.nebula.client.feature.mining.core.PickaxeAbilityManager;
 import zip.nebula.client.feature.mining.hotm.HotmPlannerConfig;
+import zip.nebula.client.feature.mining.vein.solver.VeinBlockCandidateStrategy;
 import zip.nebula.client.feature.mining.vein.solver.VeinClaimCache;
 import zip.nebula.client.feature.mining.vein.solver.VeinContestTracker;
 import zip.nebula.client.feature.routes.engine.MiningRoute;
@@ -57,12 +73,15 @@ import zip.nebula.client.feature.routes.engine.RouteBase;
 import zip.nebula.client.feature.routes.engine.RouteExecutor;
 import zip.nebula.client.feature.routes.waypoint.ItemPlaceWaypoint;
 import zip.nebula.client.feature.routes.waypoint.RouteWaypoint;
+import zip.nebula.client.skyblock.item.SkyBlockItemUtils;
+import zip.nebula.client.skyblock.menu.SkyBlockMenuHelper;
 import zip.nebula.client.skyblock.scoreboard.SkyBlockProfileTracker;
 import zip.nebula.client.ui.compose.facade.KotlinStdlib;
 import zip.nebula.client.util.entity.MobHeadTextureUtil;
 import zip.nebula.client.util.inventory.HotbarSlotStack;
 import zip.nebula.client.util.inventory.HotbarSwapManager;
 import zip.nebula.client.util.kotlin.CoroutineUtils;
+import zip.nebula.client.util.kotlin.KotlinStringUtils;
 import zip.nebula.client.util.pathfinding.engine.PathfindingEngine;
 import zip.nebula.client.util.pathfinding.engine.PathfindingMapCache;
 import zip.nebula.client.util.pathfinding.engine.SpatialTargetFactory;
@@ -79,6 +98,7 @@ import zip.nebula.client.util.rotation.core.Rotation;
 import zip.nebula.client.util.rotation.core.RotationController;
 import zip.nebula.client.util.rotation.core.ViewAim;
 import zip.nebula.client.util.text.NebulaChatLogger;
+import zip.nebula.client.util.world.BlockCandidateStrategy;
 import zip.nebula.client.util.world.WorldUtils;
 
 public final class GlaciteCommissionsController {
@@ -348,12 +368,223 @@ public final class GlaciteCommissionsController {
     public static void dispatchClientTick(GlaciteCommissionsMacroFeature self) {
         self.processTargetSecondary();
         switch (self.resolveTargetDetailed()) {
-            case Start -> { }
+            case Start -> startGlaciteCommissions(self);
             case OpenCommissions -> openCommissionsMenu(self);
-            case CheckOutCommissions, UpgradeHotm, Idle -> { }
+            case CheckOutCommissions -> checkOutCommissionsMenu(self);
+            case UpgradeHotm, Idle -> { }
             case GoToCommission -> goToCommission(self);
             case DoCommission -> self.resetStatePrimary();
             default -> throw new NoWhenBranchMatchedException();
+        }
+    }
+
+    public static void startGlaciteCommissions(GlaciteCommissionsMacroFeature self) {
+        if (GlaciteCommissionsMacroFeature.internalEnabled) {
+            if (!SkyBlockProfileTracker.INSTANCE.isSecondaryActive()
+                || !SkyBlockProfileTracker.INSTANCE.isAltActive()
+                || !PathfindingMapCache.INSTANCE.isActive()) {
+                return;
+            }
+            if (SkyBlockProfileTracker.INSTANCE.getEntry() != SkyBlockProfileTracker.Stage.DWARVEN_MINES) {
+                NebulaChatLogger.processTextSecondary(self.getMacroName(), "You must be in the Dwarven Mines to start this macro!");
+                MacroLifecycleManager.INSTANCE.scheduleMacroTransition(self, MacroLifecycleManager.Mode.ERROR);
+                return;
+            }
+            self.updateState(GlaciteCommissionsMacroFeature.Mode.Idle);
+            HotbarSlotStack.INSTANCE.processCount(
+                GlaciteCommissionsMacroFeature.count,
+                "glacitecommissions-pickaxe",
+                GlaciteCommissionsMacroFeature::resolveTarget
+            );
+            return;
+        }
+        if (MiningStatsFetcher.INSTANCE.getCountPrimary() >= self.getColdThreshold().intValue()) {
+            self.updateState(GlaciteCommissionsMacroFeature.Mode.Idle);
+            self.processActionCallbackPrimary(GlaciteCommissionsMacroFeature::resolveTargetPrimary);
+        } else {
+            self.updateState(GlaciteCommissionsMacroFeature.Mode.OpenCommissions);
+        }
+    }
+
+    public static void checkOutCommissionsMenu(GlaciteCommissionsMacroFeature self) {
+        Screen screen = MinecraftAccessor.getInstance().gui.screen();
+        if (!(screen instanceof ContainerScreen containerScreen)) {
+            NebulaChatLogger.processTextPrimary(self.getMacroName(), "Unexpectedly closed commissions menu!");
+            self.updateState(GlaciteCommissionsMacroFeature.Mode.OpenCommissions);
+            return;
+        }
+        int waitTicks = GlaciteCommissionsMacroFeature.fallbackCount;
+        GlaciteCommissionsMacroFeature.fallbackCount = waitTicks - 1;
+        if (waitTicks > 0) {
+            return;
+        }
+        ChestMenu menu = (ChestMenu) containerScreen.getMenu();
+        List<Slot> slots = menu.slots.subList(11, 16);
+        Map<Integer, Pair<String, Integer>> parsed = new LinkedHashMap<>();
+        for (Slot slot : slots) {
+            if (!slot.hasItem()) {
+                return;
+            }
+            ItemStack itemStack = slot.getItem();
+            if (!itemStack.is(Items.WRITABLE_BOOK)) {
+                continue;
+            }
+            List<?> rawLore = SkyBlockItemUtils.resolveItems(itemStack);
+            List<String> cleanedLore = new ArrayList<>(CollectionsKt.collectionSizeOrDefault(rawLore, 10));
+            for (Object lineObj : rawLore) {
+                cleanedLore.add(StringsKt.trim(NebulaRuntime.parseTextSecondary((String) lineObj)).toString());
+            }
+            List<String> reversedLore = CollectionsKt.reversed(cleanedLore);
+            boolean completed = false;
+            int hotmXp = 0;
+            for (String line : reversedLore) {
+                if (Objects.equals(line, "COMPLETED")) {
+                    completed = true;
+                }
+                if (line.contains("HOTM Exp")) {
+                    String numStr = StringsKt.removePrefix(
+                        StringsKt.removePrefix(KotlinStringUtils.substringBefore(line, " HOTM Exp"), "- "),
+                        "+"
+                    );
+                    try {
+                        hotmXp += Integer.parseInt(numStr);
+                    } catch (NumberFormatException ignored) {
+                    }
+                }
+            }
+            if (completed) {
+                SkyBlockMenuHelper.invokeWithDefaults(SkyBlockMenuHelper.INSTANCE, menu, slot.index, 0, null, 6, null);
+                GlaciteCommissionsMacroFeature.fallbackCount = 10;
+                GlaciteCommissionsMacroFeature.nestedState.applyDistance(1.0);
+                GlaciteCommissionsMacroFeature.primaryNestedState.applyDistance((double) hotmXp);
+                return;
+            }
+            List regexes = GlaciteCommissionsMacroFeature.rotationDistanceThresholdSetting;
+            for (String line : reversedLore) {
+                int matchedIdx = -1;
+                for (int i = 0; i < regexes.size(); i++) {
+                    Regex regex = (Regex) regexes.get(i);
+                    if (regex.matches(line)) {
+                        matchedIdx = i;
+                        break;
+                    }
+                }
+                if (matchedIdx != -1) {
+                    MatchResult match = ((Regex) regexes.get(matchedIdx)).matchEntire(line);
+                    if (match != null && match.getGroupValues().size() > 1) {
+                        String targetName = match.getGroupValues().get(1);
+                        parsed.putIfAbsent(matchedIdx, TuplesKt.to(targetName, hotmXp));
+                    }
+                    break;
+                }
+            }
+        }
+        Integer bestKey = (Integer) CollectionsKt.minOrNull(parsed.keySet());
+        if (bestKey == null) {
+            NebulaChatLogger.processTextSecondary(self.getMacroName(), "Failed to parse commissions!");
+            MacroLifecycleManager.INSTANCE.scheduleMacroTransition(self, MacroLifecycleManager.Mode.ERROR);
+            return;
+        }
+        Pair<String, Integer> chosen = parsed.get(bestKey);
+        GlaciteCommissionsMacroFeature.primaryCount = bestKey;
+        GlaciteCommissionsMacroFeature.currentGemstoneType = chosen.component1();
+        GlaciteCommissionsMacroFeature.secondaryCount = chosen.component2();
+        self.updateText(self.resolveGemstoneCollector());
+        MinecraftAccessor.getPlayer().closeContainer();
+        if (GlaciteCommissionsMacroFeature.primaryIndex != null) {
+            HotbarSlotStack.INSTANCE.processCount(GlaciteCommissionsMacroFeature.primaryIndex, "glacitecommissions-drill");
+        }
+        GlaciteCommissionsMacroFeature.cooldownTimer.reset();
+        GlaciteCommissionsMacroFeature.items = null;
+        GlaciteCommissionsMacroFeature.alternateCount = -1;
+        refreshGlaciteCommissionTarget(self);
+        self.processTargetCompact();
+    }
+
+    public static void refreshGlaciteCommissionTarget(GlaciteCommissionsMacroFeature self) {
+        self.clearRuntimeState();
+        int commissionType = GlaciteCommissionsMacroFeature.primaryCount;
+        String targetName = GlaciteCommissionsMacroFeature.currentGemstoneType;
+        int anchorMode = self.resolveCount();
+        boolean routesMode = self.getRoutesMode();
+        Function0<List> anchorSupplier = (routesMode && anchorMode >= 2) ? GlaciteCommissionsMacroFeature::resolveItems : null;
+        boolean anchorWhitelist = anchorMode == 2;
+        Function2<BlockPos, BlockState, Boolean> targetPredicate = (pos, state) ->
+            GlaciteCommissionsMacroFeature.isGlaciteCommissionsMacroFeature(self, pos, state);
+
+        GlaciteCommissionsMacroFeature.routeData = null;
+        if (commissionType == 0) {
+            MiningBlock gemBlock = null;
+            for (Object item : MiningBlockPresets.Ruby.INSTANCE.getItemSet()) {
+                MiningBlock candidate = (MiningBlock) item;
+                if (Objects.equals(candidate.getName(), targetName)) {
+                    gemBlock = candidate;
+                    break;
+                }
+            }
+            if (gemBlock == null) {
+                NebulaChatLogger.processTextSecondary(self.getMacroName(), "Unknown gemstone commission target: " + targetName);
+                MacroLifecycleManager.INSTANCE.scheduleMacroTransition(self, MacroLifecycleManager.Mode.ERROR);
+                return;
+            }
+            if (routesMode && self.getUseGemstoneRoutes()) {
+                RouteOptionSetting routeSetting = (RouteOptionSetting) GlaciteCommissionsMacroFeature.lookupMap.get(targetName);
+                Object opt = routeSetting != null ? routeSetting.getValue() : null;
+                if (opt instanceof RouteBase rb) {
+                    GlaciteCommissionsMacroFeature.routeData = rb;
+                }
+            }
+            double reach = GlaciteCommissionsMacroFeature.Companion.INSTANCE.getReach().doubleValue();
+            ConfigurableBlockSelector selector = MiningTargetProfiles.INSTANCE.createGemstoneRouteProfile(
+                SetsKt.setOf(gemBlock), false, reach, anchorSupplier, targetPredicate, anchorWhitelist
+            );
+            GlaciteCommissionsMacroFeature.secondaryClientClass = selector;
+            GlaciteCommissionsMacroFeature.secondaryNestedState = GlaciteCommissionsMacroFeature.buildActiveMiningSettings();
+            GlaciteCommissionsMacroFeature.itemSet = (routesMode && GlaciteCommissionsMacroFeature.routeData instanceof MiningRoute mr)
+                ? mr.getEntries()
+                : SetsKt.emptySet();
+            GlaciteCommissionsMacroFeature.goblinTarget = new MiningTargetController(selector, null);
+        } else if (commissionType == 1) {
+            VeinTargetSelector veinSelector = new VeinTargetSelector(
+                () -> GlaciteCommissionsMacroFeature.GlaciteUmber.INSTANCE.getOptimizeMiningSpread(),
+                GlaciteCommissionsMacroFeature::resolveCountPrimary
+            );
+            BlockCandidateStrategy candidateStrategy = GlaciteCommissionsMacroFeature.GlaciteUmber.INSTANCE.getOptimizeMiningSpread()
+                ? new VeinBlockCandidateStrategy(veinSelector)
+                : BlockCandidateStrategy.Neutral.INSTANCE;
+            double reach = GlaciteCommissionsMacroFeature.GlaciteUmber.INSTANCE.getReach().doubleValue();
+            ConfigurableBlockSelector selector;
+            switch (targetName) {
+                case "Glacite" -> {
+                    if (routesMode && self.getUseGlaciteRoute() && self.getGlaciteRoute() instanceof RouteBase rb) {
+                        GlaciteCommissionsMacroFeature.routeData = rb;
+                    }
+                    selector = MiningTargetProfiles.INSTANCE.createGlaciteProfile(reach, anchorSupplier, targetPredicate, anchorWhitelist, candidateStrategy);
+                }
+                case "Tungsten" -> {
+                    if (routesMode && self.getUseTungstenRoute() && self.getTungstenRoute() instanceof RouteBase rb) {
+                        GlaciteCommissionsMacroFeature.routeData = rb;
+                    }
+                    selector = MiningTargetProfiles.INSTANCE.createAllTungstenProfile(reach, anchorSupplier, targetPredicate, anchorWhitelist, candidateStrategy);
+                }
+                case "Umber" -> {
+                    if (routesMode && self.getUseUmberRoute() && self.getUmberRoute() instanceof RouteBase rb) {
+                        GlaciteCommissionsMacroFeature.routeData = rb;
+                    }
+                    selector = MiningTargetProfiles.INSTANCE.createAllUmberProfile(reach, anchorSupplier, targetPredicate, anchorWhitelist, candidateStrategy);
+                }
+                default -> {
+                    NebulaChatLogger.processTextSecondary(self.getMacroName(), "Unknown glacite commission target: " + targetName);
+                    MacroLifecycleManager.INSTANCE.scheduleMacroTransition(self, MacroLifecycleManager.Mode.ERROR);
+                    return;
+                }
+            }
+            GlaciteCommissionsMacroFeature.secondaryClientClass = selector;
+            GlaciteCommissionsMacroFeature.secondaryNestedState = GlaciteCommissionsMacroFeature.buildActiveMiningSettings();
+            GlaciteCommissionsMacroFeature.itemSet = (routesMode && GlaciteCommissionsMacroFeature.routeData instanceof MiningRoute mr)
+                ? mr.getEntries()
+                : SetsKt.emptySet();
+            GlaciteCommissionsMacroFeature.goblinTarget = new MiningTargetController(selector, veinSelector);
         }
     }
 

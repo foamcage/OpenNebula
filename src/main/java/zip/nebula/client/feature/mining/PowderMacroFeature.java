@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import kotlin.Pair;
@@ -31,11 +32,14 @@ import kotlin.time.DurationUnit;
 import me.kbrewster.eventbus.Subscribe;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.ClientboundHurtAnimationPacket;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import zip.nebula.client.util.player.MinecraftAccessor;
+import zip.nebula.client.util.rotation.core.RotationController;
 import zip.nebula.client.api.MacroTravelTask;
 import zip.nebula.client.config.ConfigManager;
 import zip.nebula.client.config.setting.CustomPlanSetting;
@@ -476,12 +480,175 @@ public final class PowderMacroFeature extends SkyblockMacroBase implements Featu
     private static void setMutableMacroState(MutableState state, Object val) { state.setValue(val); }
     public void setMacroState(PowderMacroState stateVal) { PowderMacroTasks.setMacroState(this, stateVal); }
 
-    public final void handleMacroError(String str) { }
-    public final void stopTunnelMining(boolean flag) { }
-    public final void startTunnelHeading(double headingYaw, int strafeDirection, boolean resetTimers, boolean preservePitch) { }
-    public final boolean shouldRefuelDrill() { return false; }
-    public final void tickPowderMacro() { }
-    public final boolean isSafeToMine() { return false; }
+    public final void handleMacroError(String str) {
+        PowderMacroState state = this.getCurrentState();
+        long nowMs = System.currentTimeMillis();
+        BlockPos refusedPos = null;
+        if (state == PowderMacroState.OPENING && lastKnownChestLine != null && lastKnownChestLine.getFirst() instanceof BlockPos bp) {
+            refusedPos = bp;
+        } else {
+            BlockPos crosshair = this.getCrosshairBlockPos();
+            refusedPos = crosshair != null ? crosshair : MinecraftAccessor.getPlayer().blockPosition();
+        }
+        if (refusedPos != null) {
+            FAILED_ESCAPE_SPOTS.put(refusedPos, nowMs + 60000L);
+            PowderTunnelScanner.INSTANCE.markServerRefusedBlock(refusedPos);
+        }
+        if (state == PowderMacroState.DIGGING || !OBSTACLE_RECOVERY_COOLDOWN.hasElapsed(true)) {
+            return;
+        }
+        switch (state) {
+            case MINING -> {
+                recordTurnHeadingWithDefaults(this, tunnelHeadingYaw, nowMs, 0L, 4, null);
+                stopTunnelMiningWithDefaults(this, false, 1, null);
+            }
+            case OPENING -> {
+                if (activeChestPos != null) {
+                    this.abandonTreasureChest("protected area", activeChestPos);
+                }
+            }
+            case ESCAPING -> {
+                activeEscapeSpot = null;
+                this.setMacroState(PowderMacroState.NONE);
+            }
+            default -> { }
+        }
+    }
+
+    public final void stopTunnelMining(boolean flag) {
+        this.releaseAttackAndClearLock();
+        this.clearPlannedTurn();
+        RotationController.INSTANCE.stopIfRunning();
+        if (flag) {
+            OBSTACLE_RECOVERY_COOLDOWN.reset();
+            return;
+        }
+        long nowMs = System.currentTimeMillis();
+        RECENT_TURN_HEADINGS.removeIf(entry -> isRecentHeadingExpired(nowMs, (Pair) entry));
+        List<Double> recentYaws = new ArrayList<>(RECENT_TURN_HEADINGS.size());
+        for (Object item : RECENT_TURN_HEADINGS) {
+            recentYaws.add(((Number) ((Pair) item).getFirst()).doubleValue());
+        }
+        PowderTunnelScanner.TunnelCandidate candidate = PowderTunnelScanner.INSTANCE.scanBestTunnelHeading(
+            lookAheadHeadingYaw,
+            recentYaws,
+            (Function1) yaw -> Double.valueOf(this.evaluateDirectionClearance(((Number) yaw).doubleValue())),
+            (Function1) vec -> PowderMacroFeature.isSpotInsideBiomeForTurn((Vec3) vec)
+        );
+        if (candidate != null) {
+            startTunnelHeadingWithDefaults(this, candidate.getYaw(), candidate.getGap(), false, false, 12, null);
+            OBSTACLE_RECOVERY_COOLDOWN.reset();
+        } else {
+            OBSTACLE_RECOVERY_COOLDOWN.reset();
+            this.beginEscapeToOpenStone();
+        }
+    }
+
+    public final void startTunnelHeading(double headingYaw, int strafeDirection, boolean resetTimers, boolean preservePitch) {
+        tunnelHeadingYaw = Mth.wrapDegrees(headingYaw);
+        lookAheadHeadingYaw = tunnelHeadingYaw;
+        pendingTurnAngle = null;
+        lastObstacleBlockPos = null;
+        lastMinedBlockPos = null;
+        this.clearPlannedTurn();
+        needsWallTurn = false;
+        lastMotionVector = null;
+        consecutiveObstructions = 0;
+        ACTION_STEP_COOLDOWN.reset();
+        if (resetTimers) {
+            ACTION_STEP_COOLDOWN.rewindByDuration(KotlinStdlib.durationPlus(ACTION_BASE_DELAY, DurationKt.toDuration(250L, DurationUnit.MILLISECONDS)));
+        }
+        Vec3 playerPos = MinecraftAccessor.getPlayer().position();
+        tunnelOriginPos = playerPos;
+        currentLookYaw = tunnelHeadingYaw;
+        isCrouchingForTunnel = false;
+        minTunnelClearance = this.getStandDistance().getMin();
+        maxTunnelClearance = this.getStandDistance().getMax();
+        lastSampledPlayerPos = null;
+        STUCK_CHECK_COOLDOWN.reset();
+
+        Vec3 forwardDir = PowderTunnelScanner.INSTANCE.yawToHorizontalDirection(tunnelHeadingYaw);
+        List faceBlocks = PowderTunnelScanner.INSTANCE.collectTunnelFaceBlocks(forwardDir, this.getEffectiveTunnelWidth(), tunnelOriginPos);
+        PowderTunnelScanner.FaceBlock firstFace = (PowderTunnelScanner.FaceBlock) CollectionsKt.firstOrNull(faceBlocks);
+        measuredMiningReach = firstFace != null ? firstFace.getAlong() : null;
+
+        double halfSpan = this.computeHalfTunnelOffset();
+        tunnelCeilingPitch = halfSpan;
+        tunnelFloorPitch = halfSpan;
+        double effectiveDist = measuredMiningReach != null ? RangesKt.coerceAtLeast(measuredMiningReach.doubleValue(), 1.5) : 3.0;
+        double maxYawRad = Math.atan2(halfSpan, effectiveDist);
+        swayTargetYawOffset = Math.toDegrees(maxYawRad);
+        double playerYaw = MinecraftAccessor.getPlayer().getYRot();
+        double relYaw = Mth.wrapDegrees(playerYaw - tunnelHeadingYaw);
+        double cosArg = swayTargetYawOffset > 1e-4 ? RangesKt.coerceIn(relYaw / swayTargetYawOffset, -1.0, 1.0) : 0.0;
+        swayPhaseRadians = Math.acos(cosArg);
+        if (!preservePitch) {
+            currentLookPitch = this.computeMidPitchAngle();
+        }
+        lastRotationUpdateNs = System.nanoTime();
+        smoothedRotationDelta = new Rotation(0.0F, 0.0F);
+        targetRotationDelta = new Rotation(0.0F, 0.0F);
+        desiredYawVelocity = 0.0;
+        desiredPitchVelocity = 0.0;
+        isStrafingRight = false;
+        RotationController.INSTANCE.stopIfRunning();
+        isRotationSamplerActive = false;
+        lastSampledRotation = null;
+        Rotation targetRot = computeTunnelAnglesWithDefaults(this, 0.0, 0.0, 2, null);
+        Rotation currentRot = Rotation.COMPANION.getRotationSecondary();
+        smoothedRotationDelta = new Rotation(
+            Rotation.COMPANION.resolveFactorAlt(targetRot.getYaw() - currentRot.getYaw()),
+            targetRot.getPitch() - currentRot.getPitch()
+        );
+    }
+
+    public final boolean shouldRefuelDrill() {
+        if (!WALL_SCAN_COOLDOWN.hasElapsed(true)) {
+            return false;
+        }
+        double probeYaw = pendingTurnAngle != null ? pendingTurnAngle : tunnelHeadingYaw;
+        PowderTunnelScanner.TunnelProbe probe = PowderTunnelScanner.INSTANCE.probeTunnelAhead(
+            probeYaw, (Function1) vec -> PowderMacroFeature.isSpotInsideBiomeForTurn((Vec3) vec)
+        );
+        if (probe.isClear()) {
+            return false;
+        }
+        if (probe.getStopDistance() != null && probe.getStopDistance() > 5 && !probe.isHitStructure() && !probe.isHitVoid()) {
+            return false;
+        }
+        long nowMs = System.currentTimeMillis();
+        recordTurnHeadingWithDefaults(this, probeYaw, nowMs, 0L, 4, null);
+        stopTunnelMiningWithDefaults(this, false, 1, null);
+        return true;
+    }
+
+    public final void tickPowderMacro() {
+        Vec3 playerPos = MinecraftAccessor.getPlayer().position();
+        String areaName = SkyBlockProfileTracker.INSTANCE.getDEFERRED_TEXT();
+        if (Objects.equals(areaName, "Crystal Nucleus")) {
+            this.checkWorldCacheSync();
+            return;
+        }
+        this.resetElevationBaseline();
+        currentBiomeArea = CrystalHollowsRegion.Companion.computeCrystalHollowsRegion(playerPos);
+        if (currentBiomeArea == null) {
+            this.checkWorldCacheSync();
+            return;
+        }
+        PowderTunnelScanner.TunnelCandidate best = findBestTurnWithDefaults(this, null, null, 3, null);
+        double startYaw = best != null ? best.getYaw() : MinecraftAccessor.getPlayer().getYRot();
+        this.setMacroState(PowderMacroState.MINING);
+        startTunnelHeadingWithDefaults(this, startYaw, best != null ? best.getGap() : 0, false, false, 12, null);
+        this.selectMiningToolSlot();
+    }
+
+    public final boolean isSafeToMine() {
+        BlockPos pos = MinecraftAccessor.getPlayer().blockPosition();
+        double density = PowderTunnelScanner.INSTANCE.measureLocalMineableDensity(
+            pos, (Function1) vec -> PowderMacroFeature.isSpotInsideBiomeForChest((Vec3) vec)
+        );
+        return density >= 0.15;
+    }
 
     public void recordChestOpened() { PowderMacroTasks.recordChestOpened(this); }
     public void resumeMiningOrOpenNextChest(boolean flag) { PowderMacroSolver.resumeMiningOrOpenNextChest(this, flag); }
