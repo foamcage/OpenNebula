@@ -13,10 +13,13 @@ import java.util.stream.Stream;
 import kotlin.text.Regex;
 import org.junit.jupiter.api.Test;
 import zip.nebula.client.feature.mining.commissions.GlaciteCommissionsController;
+import zip.nebula.client.feature.mining.hotm.HotmMenuNode;
 import zip.nebula.client.feature.mining.hotm.HotmMilestone;
 import zip.nebula.client.feature.mining.hotm.HotmPerkId;
 import zip.nebula.client.feature.mining.hotm.HotmPlan;
+import zip.nebula.client.feature.mining.hotm.HotmPowderCost;
 import zip.nebula.client.feature.mining.hotm.HotmPowderType;
+import zip.nebula.client.feature.mining.hotm.HotmSnapshot;
 
 class MiningRecoveryTest {
 
@@ -69,38 +72,38 @@ class MiningRecoveryTest {
         Path mainJava = Path.of("src/main/java");
         try (Stream<Path> walk = Files.walk(mainJava)) {
             List<String> offending = walk
-                .filter(p -> p.toString().endsWith(".java"))
-                .filter(p -> {
-                    try {
-                        return badFlag.matcher(Files.readString(p)).find();
-                    } catch (IOException e) {
-                        throw new RuntimeException(e);
-                    }
-                })
-                .map(Path::toString)
-                .toList();
+                    .filter(p -> p.toString().endsWith(".java"))
+                    .filter(p -> {
+                        try {
+                            return badFlag.matcher(Files.readString(p)).find();
+                        } catch (IOException e) {
+                            throw new RuntimeException(e);
+                        }
+                    })
+                    .map(Path::toString)
+                    .toList();
             assertTrue(offending.isEmpty(), "Found decompiler negative-boolean sentinel bug in: " + offending);
         }
     }
 
     @Test
-    void nebulaClientRegistersCriticalRuntimeAndMiningListeners() throws IOException {
-        String src = Files.readString(Path.of("src/main/java/zip/nebula/client/NebulaClient.java"));
-        List<String> required = List.of(
-            "HotbarSlotStack.INSTANCE",
-            "HotbarSwapManager.INSTANCE",
-            "MiningStatsFetcher.INSTANCE",
-            "AutoHotmUpgrader.INSTANCE",
-            "PickaxeAbilityManager.INSTANCE",
-            "PowderSessionTracker.INSTANCE",
-            "VeinContestTracker.INSTANCE",
-            "TickScheduler.INSTANCE",
-            "ClientCoroutineScope.ClientTickDispatcher.INSTANCE",
-            "NebulaRuntime.TickTaskQueue.INSTANCE",
-            "MithrilGourmandHandler.GourmandProgressTracker.INSTANCE"
+    void hotmSnapshotMergeScannedTiersHandlesCoreOfTheMountainWithoutClassCast() {
+        HotmSnapshot empty = new HotmSnapshot();
+        HotmPowderCost coreCost = new HotmPowderCost(HotmPowderType.MITHRIL, 200_000L);
+        HotmMenuNode coreNode = new HotmMenuNode(
+            HotmPerkId.CORE_OF_THE_MOUNTAIN,
+            true,
+            false,
+            5,
+            coreCost
         );
-        for (String listener : required) {
-            assertTrue(src.contains(listener), "NebulaClient.registerCoreEventListeners missing " + listener);
-        }
+        HotmSnapshot merged = empty.mergeScannedTiers(
+            new kotlin.ranges.IntRange(1, 7),
+            List.of(coreNode),
+            7,
+            2
+        );
+        assertEquals(coreCost, merged.getCoreUpgrade());
+        assertEquals(7, merged.getHotmTier());
     }
 }

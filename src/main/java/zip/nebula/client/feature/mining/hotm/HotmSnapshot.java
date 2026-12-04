@@ -184,35 +184,15 @@ public final class HotmSnapshot {
       idx = HotmPerkId.CORE_OF_THE_MOUNTAIN.getCount();
       HotmPowderCost hotmPowderCost;
       if ((first <= idx) && (idx <= last)) {
-         Iterable iterable6 = collection;
-         boolean matched3 = matched2;
-         boolean matched4 = matched;
-         Set set9 = set8;
-         Map map4 = map;
-
-         label87: {
-            for (Object item7 : iterable6) {
-               HotmMenuNode hotmMenuNode6 = (HotmMenuNode)item7;
-               if (hotmMenuNode6.getPerk() == HotmPerkId.CORE_OF_THE_MOUNTAIN) {
-                  hotmSnapshot = (HotmSnapshot)item7;
-                  break label87;
-               }
+         HotmMenuNode coreNode = null;
+         for (Object item7 : collection) {
+            HotmMenuNode hotmMenuNode6 = (HotmMenuNode) item7;
+            if (hotmMenuNode6.getPerk() == HotmPerkId.CORE_OF_THE_MOUNTAIN) {
+               coreNode = hotmMenuNode6;
+               break;
             }
-
-            hotmSnapshot = null;
          }
-
-         Object obj = hotmSnapshot;
-         hotmSnapshot = this;
-         index = index4;
-         index2 = index3;
-         set3 = set4;
-         set5 = set7;
-         map = map4;
-         set8 = set9;
-         matched = matched4;
-         matched2 = matched3;
-         hotmPowderCost = (HotmMenuNode)obj != null ? ((HotmMenuNode)obj).getNextUpgrade() : null;
+         hotmPowderCost = coreNode != null ? coreNode.getNextUpgrade() : null;
       } else {
          hotmPowderCost = this.coreUpgrade;
       }
